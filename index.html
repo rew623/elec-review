@@ -300,7 +300,7 @@ button.fl-next{display:flex;flex-direction:column;align-items:flex-start;width:1
 <div class="wrap">
   <header class="top">
     <div class="brand"><span class="logo" aria-hidden="true">⚡</span><div><h1>전기설계 검토</h1><div class="sub">도면 PDF를 올리면 분류하고, 문제가 될 만한 곳부터 알려 드려요</div></div></div>
-    <div class="hbtns"><button type="button" id="installBtn" hidden>📲 앱 설치</button><button type="button" id="verBtn" class="ver" title="업데이트 확인">v</button><span class="filebtn btn primary">📂 도면 PDF 열기<input id="pdfFile" type="file" accept="application/pdf,.pdf" aria-label="PDF 파일 선택"></span></div>
+    <div class="hbtns"><button type="button" id="installBtn" hidden>📲 앱 설치</button><button type="button" id="verBtn" class="ver" title="업데이트 확인">v</button><span class="filebtn btn primary">📂 도면 열기(PDF·DWG)<input id="pdfFile" type="file" accept="application/pdf,.pdf,.dwg,.dxf" aria-label="PDF·CAD 파일 선택"></span></div>
   </header>
   <div class="updbar" id="updateBar" hidden>🔄 새 버전이 있습니다. <button id="updateBtn" type="button" class="primary">업데이트</button></div>
   <div class="priv2">🔒 도면은 이 기기의 브라우저 안에서만 처리되고, 어디로도 전송되지 않습니다.</div>
@@ -339,6 +339,7 @@ button.fl-next{display:flex;flex-direction:column;align-items:flex-start;width:1
       <div class="hint" id="hint">PDF를 열면 여기에 도면이 표시됩니다.</div>
     </div>
     <div class="side">
+      <div class="panel autop" id="cadPanel" hidden></div>
       <div class="panel autop" id="mdlPanel" hidden></div>
       <div class="panel autop" id="autoPanel"></div>
       <div class="panel autop" id="studyPanel" hidden></div>
@@ -389,6 +390,7 @@ function css(n){return getComputedStyle(document.documentElement).getPropertyVal
 function lib(){return window.pdfjsLib||window['pdfjs-dist/build/pdf']}
 function setStatus(m,bad){var s=$('status');s.textContent=m;s.className=bad?'bad':''}
 async function openPdf(file){
+  S.cad=null;S.cadPick=null;if($('cadPanel'))$('cadPanel').hidden=true;
   setStatus('선택한 파일: '+file.name+' ('+(file.size/1048576).toFixed(1)+'MB)');
   if(!lib()){setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);toast('PDF 라이브러리를 불러오지 못했습니다.',5000);return}
   S.loading=true;$('hint').textContent='PDF 여는 중…';setStatus('PDF 여는 중… ('+file.name+')');
@@ -736,6 +738,7 @@ function paint(){
   }
   paintWire(k);
   paintMdl(k);
+  paintCad(k);
   /* 표시 */
   S.groups.forEach(function(g){
     if(!g.show)return;
@@ -769,6 +772,166 @@ function zoomAt(f,sx,sy){
   v.z=nz;v.x=px-sx/nz;v.y=py-sy/nz;draw();
 }
 
+/* ===================== CAD 원본(DWG·DXF) 열기: libredwg-web(WebAssembly, GPL-3.0)으로 기기 안에서 읽는다 ===================== */
+/* 블록(등기구·콘센트 심벌)은 '세는' 게 아니라 '읽는다' — 블록 이름별 삽입 개수가 정확한 수량 */
+var LDWG_VER='0.9.4',LDWG_BASE='https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@'+LDWG_VER;
+var _ldwg=null;
+function ldwgLib(){
+  if(_ldwg)return _ldwg;
+  _ldwg=import(LDWG_BASE+'/dist/libredwg-web.js').then(function(m){return m.LibreDwg.create(LDWG_BASE+'/wasm').then(function(lib){return {lib:lib,T:m.Dwg_File_Type}})});
+  _ldwg.catch(function(){_ldwg=null});
+  return _ldwg;
+}
+/* 글자 깨짐 복구: UTF-8·CP949 바이트가 cp1252로 읽힌 경우 */
+var CP1252={0x20ac:0x80,0x201a:0x82,0x192:0x83,0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2c6:0x88,0x2030:0x89,0x160:0x8a,0x2039:0x8b,0x152:0x8c,0x17d:0x8e,0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2dc:0x98,0x2122:0x99,0x161:0x9a,0x203a:0x9b,0x153:0x9c,0x17e:0x9e,0x178:0x9f};
+var _tdU=new TextDecoder('utf-8',{fatal:true}),_tdK=null;try{_tdK=new TextDecoder('euc-kr',{fatal:true})}catch(e){}
+function fixStr(s){
+  if(typeof s!=='string'||!/[\u0080-ÿŒ-™]/.test(s)||/[가-힣]/.test(s))return s;
+  var b=[];for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c<256)b.push(c);else if(CP1252[c]!=null)b.push(CP1252[c]);else return s}
+  var u=new Uint8Array(b);
+  try{return _tdU.decode(u)}catch(e){}
+  if(_tdK)try{return _tdK.decode(u)}catch(e){}
+  return s;
+}
+function mtextPlain(t){return String(t||'').replace(/\\[Pp]/g,'\n').replace(/\\[A-Za-z][^;\\{}]*;/g,'').replace(/\\[~]/g,' ').replace(/[{}]/g,'').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±')}
+/* 2D 아핀 변환 [a,b,c,d,e,f]: x'=a x + c y + e, y'=b x + d y + f */
+function amul(m,n){return [m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]]}
+function ap(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
+function cadParse(db,name){
+  var blocks={};(db.tables.BLOCK_RECORD&&db.tables.BLOCK_RECORD.entries||[]).forEach(function(b){blocks[b.name]=b});
+  var unit={1:25.4,2:304.8,4:1,5:10,6:1000}[db.header&&db.header.INSUNITS]||1;
+  var segs=[],texts=[],ins=[],cap=900000,over=false;
+  function seg(m,pts){if(segs.length>=cap){over=true;return}var q=[];for(var i=0;i<pts.length;i+=2){var r=ap(m,pts[i],pts[i+1]);q.push(r[0],r[1])}segs.push(q)}
+  function arc(m,cx,cy,r,a0,a1){/* 반시계 a0→a1, 90°마다 베지어 */
+    while(a1<=a0)a1+=2*Math.PI;var n=Math.max(1,Math.ceil((a1-a0)/(Math.PI/2)-1e-9)),da=(a1-a0)/n,k=4/3*Math.tan(da/4);
+    for(var i=0;i<n;i++){var s=a0+i*da,e=s+da,c0=Math.cos(s),s0=Math.sin(s),c1=Math.cos(e),s1=Math.sin(e);
+      seg(m,[cx+r*c0,cy+r*s0,cx+r*(c0-k*s0),cy+r*(s0+k*c0),cx+r*(c1+k*s1),cy+r*(s1-k*c1),cx+r*c1,cy+r*s1])}
+  }
+  function bulgeSeg(m,p,q){var b=p.bulge||0;if(Math.abs(b)<1e-9){seg(m,[p.x,p.y,q.x,q.y]);return}
+    var th=4*Math.atan(b),dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);if(L<1e-12)return;var r=L/(2*Math.sin(Math.abs(th)/2)),mx=(p.x+q.x)/2,my=(p.y+q.y)/2,h=Math.sqrt(Math.max(0,r*r-L*L/4))*(Math.abs(th)>Math.PI?-1:1),sg=b>0?1:-1;
+    var cx=mx-sg*h*dy/L,cy=my+sg*h*dx/L,a0=Math.atan2(p.y-cy,p.x-cx),a1=Math.atan2(q.y-cy,q.x-cx);
+    if(b>0)arc(m,cx,cy,r,a0,a1);else arc(m,cx,cy,r,a1,a0)}
+  function ocs(m,e){return e.extrusionDirection&&e.extrusionDirection.z<0?amul(m,[-1,0,0,1,0,0]):m}
+  function txt(m,s,x,y,h,rot){s=fixStr(String(s||''));if(!s.trim())return;var p=ap(m,x,y),sc=Math.hypot(m[0],m[1]),ang=rot+Math.atan2(m[1],m[0]);
+    s.split('\n').forEach(function(line,i){if(!line.trim())return;texts.push({s:line,X:p[0]+Math.sin(ang)*h*sc*1.6*i,Y:p[1]-Math.cos(ang)*h*sc*1.6*i,h:h*sc,a:ang})})}
+  function walk(ents,m,depth,top){
+    for(var i=0;i<ents.length;i++){var e=ents[i];if(e.isVisible===false)continue;var t=e.type,M=m;
+      try{
+      if(t==='LINE')seg(m,[e.startPoint.x,e.startPoint.y,e.endPoint.x,e.endPoint.y]);
+      else if(t==='LWPOLYLINE'||t==='POLYLINE2D'||t==='POLYLINE3D'){M=t==='LWPOLYLINE'?ocs(m,e):m;var v=e.vertices||[];for(var j=1;j<v.length;j++)bulgeSeg(M,v[j-1],v[j]);if((e.flag&1)&&v.length>2)bulgeSeg(M,v[v.length-1],v[0])}
+      else if(t==='CIRCLE'){M=ocs(m,e);arc(M,e.center.x,e.center.y,e.radius,0,2*Math.PI)}
+      else if(t==='ARC'){M=ocs(m,e);arc(M,e.center.x,e.center.y,e.radius,e.startAngle,e.endAngle)}
+      else if(t==='ELLIPSE'){var c=e.center,ma=e.majorAxisEndPoint,R=Math.hypot(ma.x,ma.y),rb=R*e.axisRatio,ro=Math.atan2(ma.y,ma.x),a0=e.startAngle,a1=e.endAngle;while(a1<=a0)a1+=2*Math.PI;var n=Math.max(8,Math.ceil((a1-a0)/(Math.PI/16))),pv=null;
+        for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n,px=c.x+R*Math.cos(a)*Math.cos(ro)-rb*Math.sin(a)*Math.sin(ro),py=c.y+R*Math.cos(a)*Math.sin(ro)+rb*Math.sin(a)*Math.cos(ro);if(pv)seg(m,[pv[0],pv[1],px,py]);pv=[px,py]}}
+      else if(t==='SPLINE'){var cp=(e.fitPoints&&e.fitPoints.length?e.fitPoints:e.controlPoints)||[];for(var j2=1;j2<cp.length;j2++)seg(m,[cp[j2-1].x,cp[j2-1].y,cp[j2].x,cp[j2].y])}
+      else if(t==='SOLID'||t==='3DFACE'){var cs=[e.corner1,e.corner2,e.corner4||e.corner3,e.corner3].filter(Boolean);for(var j3=0;j3<cs.length;j3++){var A=cs[j3],B=cs[(j3+1)%cs.length];seg(m,[A.x,A.y,B.x,B.y])}}
+      else if(t==='TEXT'){var al=(e.halign||e.valign)&&e.endPoint&&(e.endPoint.x||e.endPoint.y)?e.endPoint:e.startPoint;txt(ocs(m,e),e.text,al.x,al.y,e.textHeight||1,e.rotation||0)}
+      else if(t==='MTEXT'){var h=e.textHeight||1,rot=e.direction?Math.atan2(e.direction.y,e.direction.x):(e.rotation||0),ap1=e.attachmentPoint||1,ip=e.insertionPoint;txt(m,mtextPlain(e.text),ip.x,ip.y-(ap1<=3?h:ap1<=6?-h/2:0),h,rot)}
+      else if(t==='INSERT'){
+        var b=blocks[e.name],ip2=e.insertionPoint,r2=e.rotation||0,sx=e.xScale||1,sy=e.yScale||1,bp=b&&b.basePoint||{x:0,y:0};
+        var L=amul(amul(amul(ocs(m,e),[1,0,0,1,ip2.x,ip2.y]),[Math.cos(r2),Math.sin(r2),-Math.sin(r2),Math.cos(r2),0,0]),amul([sx,0,0,sy,0,0],[1,0,0,1,-bp.x,-bp.y]));
+        var at={};(e.attribs||[]).forEach(function(a){var tt=a.text||{},v=fixStr(tt.text||'');at[fixStr(a.tag||'')]=v;if(!(a.flags&1)&&tt.startPoint)txt(m,v,tt.startPoint.x,tt.startPoint.y,tt.textHeight||1,tt.rotation||0)});
+        var w=ap(L,bp.x,bp.y);
+        if(e.name&&e.name[0]!=='*')ins.push({n:fixStr(e.name),l:fixStr(e.layer||''),x:w[0],y:w[1],top:!!top,at:at,r:Math.atan2(L[1],L[0])});
+        if(b&&b.entities&&depth<6)walk(b.entities,L,depth+1,false);
+      }else if(t==='DIMENSION'&&e.name&&blocks[e.name]&&depth<6)walk(blocks[e.name].entities||[],m,depth+1,false);
+      }catch(err){}
+    }
+  }
+  walk(db.entities||[],[unit,0,0,unit,0,0],0,true);
+  /* 화면 좌표: 그림이 A1 정도(약 2400pt)에 들어가게 줄이고 위아래를 뒤집는다(CAD는 y가 위로) */
+  var xs=[],ys=[];for(var i=0;i<segs.length;i+=Math.max(1,segs.length/20000|0)){xs.push(segs[i][0]);ys.push(segs[i][1])}
+  xs.sort(function(a,b){return a-b});ys.sort(function(a,b){return a-b});
+  var q=function(a,p){return a.length?a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))]:0};
+  var x0=q(xs,0.005),x1=q(xs,0.995),y0=q(ys,0.005),y1=q(ys,0.995),W=Math.max(1,x1-x0),H=Math.max(1,y1-y0),pad=0.03*Math.max(W,H);
+  x0-=pad;y1+=pad;W+=2*pad;H+=2*pad;var f=2400/Math.max(W,H);
+  function tx(x){return (x-x0)*f}function ty(y){return (y1-y)*f}
+  var S2=segs.map(function(p){var o=[];for(var i=0;i<p.length;i+=2)o.push(tx(p[i]),ty(p[i+1]));return {p:o,lw:1,dk:true}});
+  var T2=texts.map(function(t){var z=t.h*f;return {s:t.s,x:tx(t.X),y:ty(t.Y),r:-t.a,z:z,w:t.s.length*z*0.85}});
+  var I2=ins.map(function(o){return {n:o.n,l:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at}});
+  return {name:name,segs:S2,texts:T2,ins:I2,f:f,pw:W*f,ph:H*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[db.header&&db.header.INSUNITS]||'mm(가정)',layers:(db.tables.LAYER&&db.tables.LAYER.entries||[]).map(function(l){return fixStr(l.name)})};
+}
+async function openCad(file){
+  setStatus('CAD 파일을 읽는 중… (처음 한 번은 판독기(약 8MB)를 내려받아요)');
+  if(file.size>80e6)toast('파일이 커서('+Math.round(file.size/1e6)+'MB) 폰에서는 멈출 수 있어요. CAD에서 필요한 시트만 따로 저장(WBLOCK)해 여는 게 좋아요.',7000);
+  var L;try{L=await ldwgLib()}catch(e){setStatus('');toast('CAD 판독기를 불러오지 못했어요(인터넷 연결 필요): '+e.message,6000);return}
+  await sleep0();
+  var buf=new Uint8Array(await file.arrayBuffer()),isDxf=/\.dxf$/i.test(file.name),dwg=null;
+  try{dwg=L.lib.dwg_read_data(buf,isDxf?L.T.DXF:L.T.DWG)}catch(e){}
+  if(!dwg){setStatus('');toast('이 CAD 파일을 읽지 못했어요. AutoCAD에서 2018 이하 형식 DWG나 DXF로 다시 저장해 보세요.',7000);return}
+  var db;try{db=L.lib.convert(dwg)}finally{try{L.lib.dwg_free(dwg)}catch(e){}}
+  var C=cadParse(db,file.name);db=null;
+  S.cad=C;S.pdf=null;S.file=file;S.idx=null;S.rev=null;
+  S.pageNum=1;S.pw=C.pw;S.ph=C.ph;S.segs=C.segs;S.fills=[];S.texts=C.texts;S.bg=null;
+  buildDark();
+  var joined=C.texts.map(function(t){return t.s}).join(' '),mm=joined.match(/E\s*-\s*\d{3,4}/g);S.pageName=mm?mm[mm.length-1].replace(/\s+/g,''):file.name.replace(/\.[^.]+$/,'');
+  $('pageInfo').textContent='CAD · '+file.name+' · 선 '+C.segs.length.toLocaleString()+' · 블록 '+C.ins.length.toLocaleString();
+  setTab('qty');fitView();
+  S.groups=S.groups.filter(function(g){return !g.auto});S.auto={mode:null};renderGroups();
+  S.mdl=null;if(S.mode==='mdl'){mdlLoad();renderMdlPanel()}
+  try{S.cadMap=JSON.parse(localStorage.getItem('ed-cadmap')||'{}')||{}}catch(e){S.cadMap={}}
+  renderCadPanel();draw();setStatus('CAD 열기 완료 · '+file.name);
+  if(C.over)toast('도형이 너무 많아 일부(90만 개 넘는 부분)는 그리지 않았어요. 블록 수량은 모두 셌어요.',6000);
+  setTimeout(function(){autoPage()},30);
+}
+/* ---------- 블록 집계 패널 ---------- */
+function cadInView(o){if(!S.cadView)return true;var r=stage.getBoundingClientRect(),v=S.view;return o.x>=v.x&&o.x<=v.x+r.width/v.z&&o.y>=v.y&&o.y<=v.y+r.height/v.z}
+function cadCounts(){
+  var m={},C=S.cad;C.ins.forEach(function(o){if(!S.cadNested&&!o.top)return;if(!cadInView(o))return;var k=o.n;var r=m[k]||(m[k]={n:o.n,ls:{},c:0,at:{}});r.c++;r.ls[o.l]=1;for(var a in o.at)if(o.at[a])r.at[a+'='+o.at[a]]=(r.at[a+'='+o.at[a]]||0)+1});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.c-a.c});
+}
+function renderCadPanel(){
+  var box=$('cadPanel');if(!box)return;box.hidden=!S.cad;if(!S.cad)return;
+  var C=S.cad,rows=cadCounts(),q=(S.cadQ||'').toLowerCase(),map=S.cadMap||{};
+  if(q)rows=rows.filter(function(r){return (r.n+' '+Object.keys(r.ls).join(' ')).toLowerCase().indexOf(q)>=0});
+  var h='<h2>📦 CAD 블록 수량(원본에서 읽음)</h2><div class="mini">'+esc(C.name)+' · 단위 '+C.units+' · 블록 삽입 '+C.ins.length.toLocaleString()+'개 · 레이어 '+C.layers.length+'개. 도면을 세는 게 아니라 블록을 읽어서 정확해요.</div>';
+  h+='<div class="mini" style="margin:6px 0"><label><input type="checkbox" id="cadView"'+(S.cadView?' checked':'')+'> 지금 화면에 보이는 영역만 세기(층별 집계)</label> <label><input type="checkbox" id="cadNest"'+(S.cadNested?' checked':'')+'> 블록 안 블록도 세기</label></div>';
+  h+='<input id="cadQ" type="search" placeholder="블록·레이어 이름 거르기 (예: LT, 전등, E-LIGHT)" value="'+esc(S.cadQ||'')+'" style="width:100%;box-sizing:border-box;min-height:38px">';
+  h+='<div class="tablewrap" style="max-height:340px;overflow:auto;margin-top:6px"><table class="sum"><tr><th>블록</th><th class="n">수량</th><th>전등 타입</th><th></th></tr>'+rows.slice(0,300).map(function(r){
+    var at=Object.keys(r.at).slice(0,2).join(', ');
+    return '<tr'+(S.cadPick===r.n?' class="act"':'')+'><td><b>'+esc(r.n)+'</b><div class="mini">'+esc(Object.keys(r.ls).slice(0,3).join(', '))+(at?' · '+esc(at):'')+'</div></td><td class="n"><b>'+r.c+'</b></td><td><input data-cm="'+esc(r.n)+'" value="'+esc(map[r.n]||'')+'" placeholder="A·B…" style="width:52px"></td><td><button type="button" data-cp="'+esc(r.n)+'">'+(S.cadPick===r.n?'끄기':'보기')+'</button></td></tr>'}).join('')+'</table></div>';
+  /* 타입별 합계 */
+  var tot={};rows.forEach(function(r){var t=(map[r.n]||'').trim();if(t)tot[t]=(tot[t]||0)+r.c});
+  var tk=Object.keys(tot).sort();
+  h+='<div class="fl-tool"><h3>전등 타입별 합계</h3>'+(tk.length?'<div class="mini">'+tk.map(function(t){return '<b>'+esc(t)+'</b> '+tot[t]}).join(' · ')+'</div>':'<div class="mini">위 표에서 블록마다 전등표 타입(A, B, C1…)을 적으면 타입별로 합쳐요. 한 번 적으면 이 기기에 기억해요.</div>');
+  var floors=BOQ?Object.keys(BOQ.floors):[];
+  h+='<div class="g3" style="margin-top:6px">'+(floors.length?'<select id="cadFloor">'+floors.map(function(f){return '<option value="'+f+'"'+(S.cadFloor===f?' selected':'')+'>'+floorName(f)+'</option>'}).join('')+'</select><button type="button" id="cadCmp" class="primary">산출서와 비교</button>':'<label class="btn" style="cursor:pointer">산출서 불러오기<input type="file" id="cadBoq" accept=".xlsx" hidden></label>')+'<button type="button" id="cadCopy">표 복사</button></div><div id="cadCmpBox"></div></div>';
+  box.innerHTML=h;
+  $('cadView').addEventListener('change',function(){S.cadView=$('cadView').checked;renderCadPanel()});
+  $('cadNest').addEventListener('change',function(){S.cadNested=$('cadNest').checked;renderCadPanel()});
+  var qi=$('cadQ');qi.addEventListener('input',function(){S.cadQ=qi.value;var p=qi.selectionStart;renderCadPanel();var n=$('cadQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});
+  box.querySelectorAll('[data-cm]').forEach(function(el){el.addEventListener('change',function(){S.cadMap[el.dataset.cm]=el.value.trim();try{localStorage.setItem('ed-cadmap',JSON.stringify(S.cadMap))}catch(e){}renderCadPanel()})});
+  box.querySelectorAll('[data-cp]').forEach(function(b){b.addEventListener('click',function(){var n=b.dataset.cp;S.cadPick=S.cadPick===n?null:n;if(S.cadPick){var pts=S.cad.ins.filter(function(o){return o.n===n&&(S.cadNested||o.top)});if(pts.length&&!S.cadView)zoomToPts(pts)}renderCadPanel();draw()})});
+  var cb=$('cadBoq');if(cb)cb.addEventListener('change',function(){if(cb.files[0])loadBoqFile(cb.files[0]).then(function(){renderCadPanel()})});
+  var cf=$('cadFloor');if(cf)cf.addEventListener('change',function(){S.cadFloor=cf.value});
+  var cc=$('cadCmp');if(cc)cc.addEventListener('click',function(){var f=$('cadFloor').value;S.cadFloor=f;
+    var items=tk.map(function(t){return {type:t,desc:'',qty:null,n:tot[t],bare:false}});
+    $('cadCmpBox').innerHTML='<div class="mini" style="margin:6px 0"><b>'+floorName(f)+'</b> · '+(S.cadView?'화면에 보이는 영역':'파일 전체')+' 기준</div>'+boqTable(boqRows({floor:f,items:items}))});
+  $('cadCopy').addEventListener('click',function(){var R=[['블록','레이어','수량','타입']];cadCounts().forEach(function(r){R.push([r.n,Object.keys(r.ls).join(' '),r.c,map[r.n]||''])});copyText(R.map(function(r){return r.join('\t')}).join('\n'))});
+}
+function paintCad(k){
+  if(!S.cad||!S.cadPick)return;
+  ctx.strokeStyle='#e8590c';ctx.lineWidth=Math.max(0.6,2.2/k);var R=Math.max(3,9/k);
+  S.cad.ins.forEach(function(o){if(o.n!==S.cadPick||(!S.cadNested&&!o.top))return;ctx.beginPath();ctx.arc(o.x,o.y,R,0,7);ctx.stroke()});
+}
+/* ===================== 등기구 배광(IES LM-63) 읽기 ===================== */
+function parseIES(txt){
+  var lines=String(txt).split(/\r?\n/),i=0;while(i<lines.length&&!/^TILT\s*=/.test(lines[i].trim()))i++;
+  if(i>=lines.length)throw new Error('IES 형식이 아니에요(TILT 줄 없음)');
+  var tilt=lines[i].trim().split('=')[1].trim();i++;if(tilt==='INCLUDE')i+=4;
+  var nums=lines.slice(i).join(' ').trim().split(/[\s,]+/).map(Number).filter(function(x){return !isNaN(x)});
+  var p=0,nl=nums[p++],lm=nums[p++],mult=nums[p++],nv=nums[p++],nh=nums[p++];p+=2;p+=3;p+=3;
+  var va=nums.slice(p,p+nv);p+=nv;var ha=nums.slice(p,p+nh);p+=nh;
+  var cd=[];for(var h=0;h<nh;h++){cd.push(nums.slice(p,p+nv).map(function(c){return c*mult}));p+=nv}
+  /* 수평각 평균(대칭 근사) */
+  var avg=va.map(function(_,j){var s=0;cd.forEach(function(r){s+=r[j]||0});return s/cd.length});
+  /* 전광속: 아래 반구 적분(평균 배광으로) */
+  var F=0;for(var j=1;j<va.length;j++){var a0=va[j-1]*Math.PI/180,a1=va[j]*Math.PI/180;F+=2*Math.PI*(avg[j-1]+avg[j])/2*(Math.cos(a0)-Math.cos(a1))}
+  var lmTot=lm>0?lm*nl:F;
+  return {va:va,cd:avg,lm:Math.round(lmTot),F:Math.round(F)};
+}
+function iesI(ies,th){/* th: 연직각(도) */var v=ies.va,c=ies.cd;if(th<=v[0])return c[0];for(var i=1;i<v.length;i++)if(th<=v[i])return c[i-1]+(c[i]-c[i-1])*(th-v[i-1])/(v[i]-v[i-1]);return 0}
+
 /* ===================== 검토 모델링: 축척·측정, 장비 배치·이격, 문 회전반경, 케이블트레이, 실 조도, 3D ===================== */
 /* 좌표는 PDF 쪽 단위(pt). 실제 길이(mm) = 쪽 단위 × M.k. 쪽마다 이 기기(localStorage)에 저장 */
 var EQ_TYPES=[
@@ -788,6 +951,7 @@ function mdlKey(){return 'ed-mdl-'+(typeof scanKey==='function'?scanKey():'')+'#
 function mdlLoad(){
   var M=null;try{M=JSON.parse(localStorage.getItem(mdlKey())||'null')}catch(e){}
   if(!M)M={k:0,ks:'',items:[]};
+  if(!M.k&&S.cad){M.k=1/S.cad.f;M.ks='CAD 원본 치수(mm)'}
   if(!M.k){var sc=mdlScaleText();if(sc){M.k=0.3528*sc;M.ks='도면 축척 1/'+sc+'(자동)'}}
   S.mdl=M;S.mSel=null;S.mPend=[];
 }
@@ -875,7 +1039,7 @@ function roomLux(rm){
   var step=Math.max((x1-x0),(y1-y0))/28,grid=[],sum=0,n=0;
   for(var gy=y0+step/2;gy<y1;gy+=step)for(var gx=x0+step/2;gx<x1;gx+=step){
     if(!inPoly(gx,gy,rm.pts))continue;var e=0;
-    fx.forEach(function(o){var dx=(gx-o.x)*S.mdl.k/1000,dy=(gy-o.y)*S.mdl.k/1000,d2=dx*dx+dy*dy+hm*hm;e+=(o.lm||0)/Math.PI*hm*hm/(d2*d2)});
+    fx.forEach(function(o){var dx=(gx-o.x)*S.mdl.k/1000,dy=(gy-o.y)*S.mdl.k/1000,d2=dx*dx+dy*dy+hm*hm,d=Math.sqrt(d2);if(o.ies)e+=iesI(o.ies,Math.acos(hm/d)*180/Math.PI)*hm/(d2*d);else e+=(o.lm||0)/Math.PI*hm*hm/(d2*d2)});
     grid.push([gx,gy,e]);sum+=e;n++;
   }
   var f=n&&sum>0?Eavg/(sum/n):0,mn=Infinity,mx=0;
@@ -955,7 +1119,7 @@ function mdlTap(pt){
   }else if(tool==='eq'){
     var T=eqT(S.mEqT||'lv');mdlNew('eq',{t:T[0],x:pt.x,y:pt.y,r:0,w:T[2],d:T[3],h:T[4],nm:''});
   }else if(tool==='lum'){
-    mdlNew('lum',{x:pt.x,y:pt.y,lm:S.mLm||4000});
+    mdlNew('lum',S.mIes?{x:pt.x,y:pt.y,lm:S.mIes.lm,ies:S.mIes}:{x:pt.x,y:pt.y,lm:S.mLm||4000});
   }
   renderMdlPanel();draw();
 }
@@ -996,7 +1160,7 @@ function renderMdlPanel(){
   h+='<div class="chips" style="margin:6px 0">'+MDL_TOOLS.map(function(t){return '<button type="button" class="chip" data-mt="'+t[0]+'" aria-pressed="'+(tool===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
   h+='<div class="mini">'+MDL_HINT[tool]+'</div>';
   if(tool==='eq')h+='<select id="mEqT" style="width:100%;margin-top:6px;min-height:38px">'+EQ_TYPES.map(function(t){return '<option value="'+t[0]+'"'+((S.mEqT||'lv')===t[0]?' selected':'')+'>'+t[1]+' '+t[2]+'×'+t[3]+(t[5]?' · 앞 '+t[5]+'/뒤 '+t[6]+'/옆 '+(t[7]||t[8]):'')+'</option>'}).join('')+'</select>';
-  if(tool==='lum')h+='<label class="mini">등기구 광속(lm) <input id="mLm" inputmode="numeric" value="'+(S.mLm||4000)+'" style="width:90px"></label>';
+  if(tool==='lum')h+='<label class="mini">등기구 광속(lm) <input id="mLm" inputmode="numeric" value="'+(S.mLm||4000)+'" style="width:90px"></label> <label class="btn mini" style="cursor:pointer;min-height:32px">배광 IES 불러오기<input type="file" id="mIes" accept=".ies,.IES" hidden></label>'+(S.mIes?'<div class="mini">적용 중: '+esc(S.mIes.nm||'IES')+' · '+S.mIes.lm+' lm (새로 놓는 등기구에 실제 배광 적용) <button type="button" id="mIesOff">해제</button></div>':'');
   if(tool==='room'||tool==='tray'||S.mPend.length)h+='<div class="g3" style="margin-top:6px"><button type="button" id="mDone" class="primary">완료</button><button type="button" id="mUndo">점 하나 지우기</button><button type="button" id="mCancel">취소</button></div>';
   /* 선택한 것의 속성 */
   var o=S.mSel&&mdlItem(S.mSel);
@@ -1017,6 +1181,8 @@ function renderMdlPanel(){
   box.querySelectorAll('[data-mt]').forEach(function(b){b.addEventListener('click',function(){S.mTool=b.dataset.mt;S.mPend=[];renderMdlPanel();draw()})});
   var et=$('mEqT');if(et)et.addEventListener('change',function(){S.mEqT=et.value});
   var lm=$('mLm');if(lm)lm.addEventListener('change',function(){S.mLm=+lm.value||4000});
+  var mi=$('mIes');if(mi)mi.addEventListener('change',function(){var f=mi.files[0];if(!f)return;f.text().then(function(t){try{var I=parseIES(t);I.nm=f.name;S.mIes=I;toast('배광을 읽었어요: '+I.lm+' lm');renderMdlPanel()}catch(e){toast(e.message,5000)}})});
+  var mo=$('mIesOff');if(mo)mo.addEventListener('click',function(){S.mIes=null;renderMdlPanel()});
   if($('mDone')){$('mDone').addEventListener('click',mdlFinish);$('mUndo').addEventListener('click',function(){S.mPend.pop();renderMdlPanel();draw()});$('mCancel').addEventListener('click',function(){S.mPend=[];renderMdlPanel();draw()})}
   $('mDrw').addEventListener('change',function(){M.useDrw=$('mDrw').checked;mdlSave();renderMdlPanel();draw()});
   $('mLux').addEventListener('change',function(){M.showLux=$('mLux').checked;mdlSave();draw()});
@@ -1029,7 +1195,7 @@ function renderMdlPanel(){
     it[f]=v;mdlSave();renderMdlPanel();draw()})});
   box.querySelectorAll('[data-ma]').forEach(function(b){b.addEventListener('click',function(){var it=mdlItem(S.mSel);if(!it)return;var a=b.dataset.ma;
     if(a==='rot'){it.r=((it.r||0)+90)%360}else if(a==='flip'){it.s=-it.s}else if(a==='del'){S.mdl.items=S.mdl.items.filter(function(x){return x!==it});S.mSel=null}
-    else if(a==='imp'){mdlImportFix(it)}else if(a==='lmall'){var v=parseFloat(prompt('이 실 등기구의 광속(lm)을 모두 같은 값으로',''));if(v>0)roomFix(it).forEach(function(f){f.lm=v})}
+    else if(a==='imp'){mdlImportFix(it)}else if(a==='ies'){if(!S.mIes){toast('💡 등기구 도구에서 IES 파일을 먼저 불러오세요.');return}roomFix(it).forEach(function(f){f.ies=S.mIes;f.lm=S.mIes.lm})}else if(a==='lmall'){var v=parseFloat(prompt('이 실 등기구의 광속(lm)을 모두 같은 값으로',''));if(v>0)roomFix(it).forEach(function(f){f.lm=v})}
     mdlSave();renderMdlPanel();draw()})});
 }
 function numIn(f,v,lab,w){return '<label class="mini mp">'+lab+' <input data-mp="'+f+'" inputmode="decimal" value="'+(v==null?'':v)+'" style="width:'+(w||70)+'px"></label>'}
@@ -1046,8 +1212,8 @@ function mdlProps(o){
     h+='<h3>⬛ 실</h3><div><label class="mini mp">이름 <input data-mp="nm" value="'+esc(o.nm||'')+'" style="width:90px"></label>'+numIn('h',o.h,'천장고 m')+numIn('wp',o.wp,'작업면 m')+numIn('mf',o.mf,'보수율')+numIn('u',o.u,'조명률(비우면 근사)',60)+'</div>';
     h+='<label class="mini"><input type="checkbox" data-mp="wall"'+(o.wall!==false?' checked':'')+'> 이 실 경계를 벽(장애물)으로</label>';
     if(R)h+='<div class="mini" style="margin-top:4px">면적 '+R.A.toFixed(2)+'㎡ · 실지수 '+R.K.toFixed(2)+' · 조명률 '+R.U.toFixed(2)+(o.u?'':'(근사)')+' · 보수율 '+R.MF+' · 등기구 '+R.N+'개 합계 '+Math.round(R.F).toLocaleString()+' lm</div>'+
-      (R.N?'<div style="margin-top:4px"><b>평균 '+Math.round(R.Eavg)+' lx</b> · 최소 '+Math.round(R.min)+' · 최대 '+Math.round(R.max)+' · 최대/최소 '+(isFinite(R.uni)?R.uni.toFixed(2):'-')+'</div><div class="mini" style="color:'+(R.Eavg>=LUX_STD&&R.uni<=3?'#2b8a3e':'#c92a2a')+'">학교보건법 시행규칙 별표 2(교실): 책상면 300 lx 이상, 최대:최소 3:1 이하 → '+(R.Eavg>=LUX_STD?'평균 적합':'평균 부족')+' / '+(R.uni<=3?'균제 적합':'균제 부적합')+'</div><div class="mini">평균은 광속법(E=N·F·U·M/A), 분포는 코사인 배광 점광원으로 계산해 평균에 맞춘 근사예요. 기구 배광(IES)·조명률표가 있으면 조명률을 직접 넣으세요.</div>':'<div class="mini">등기구가 없어요. ‘등기구 가져오기’나 💡 등기구 도구로 놓아 주세요.</div>');
-    h+='<div class="g3" style="margin-top:6px"><button type="button" data-ma="imp">자동 집계 등기구 가져오기</button><button type="button" data-ma="lmall">광속 한 번에</button><button type="button" data-ma="del">지우기</button></div>';
+      (R.N?'<div style="margin-top:4px"><b>평균 '+Math.round(R.Eavg)+' lx</b> · 최소 '+Math.round(R.min)+' · 최대 '+Math.round(R.max)+' · 최대/최소 '+(isFinite(R.uni)?R.uni.toFixed(2):'-')+'</div><div class="mini" style="color:'+(R.Eavg>=LUX_STD&&R.uni<=3?'#2b8a3e':'#c92a2a')+'">학교보건법 시행규칙 별표 2(교실): 책상면 300 lx 이상, 최대:최소 3:1 이하 → '+(R.Eavg>=LUX_STD?'평균 적합':'평균 부족')+' / '+(R.uni<=3?'균제 적합':'균제 부적합')+'</div><div class="mini">평균은 광속법(E=N·F·U·M/A), 분포는 점광원 계산(IES를 적용한 등기구는 실제 배광, 아니면 코사인 배광)을 평균에 맞춘 근사예요. 기구 배광(IES)·조명률표가 있으면 조명률을 직접 넣으세요.</div>':'<div class="mini">등기구가 없어요. ‘등기구 가져오기’나 💡 등기구 도구로 놓아 주세요.</div>');
+    h+='<div class="g3" style="margin-top:6px"><button type="button" data-ma="imp">자동 집계 등기구 가져오기</button><button type="button" data-ma="lmall">광속 한 번에</button><button type="button" data-ma="ies">IES 배광 적용</button><button type="button" data-ma="del">지우기</button></div>';
   }else if(o.kind==='door'){var hs=doorHit(o);
     h+='<h3>🚪 문</h3><div class="mini">문 폭 '+(S.mdl.k?Math.round(u2mm(Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1])))+' mm':'-')+' · '+(hs.length?'<b style="color:#c92a2a">회전반경 안에 '+esc(hs.join(', '))+'</b>':'<span style="color:#2b8a3e">회전반경 간섭 없음</span>')+'</div>';
     h+='<div class="mini">전기실 출입문은 갑종방화문으로 비상구 방향 개폐, 문턱 없이(매뉴얼 2.2.4 가). 장비 반입 폭도 함께 확인하세요.</div>';
@@ -1211,7 +1377,7 @@ var PDFSAVE={
   put:function(f){return PDFSAVE.db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('f','readwrite');t.objectStore('f').put(f,'last');t.objectStore('f').put({name:f.name,type:f.type,mod:f.lastModified},'meta');t.oncomplete=res;t.onerror=rej})})},
   get:function(){return PDFSAVE.db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('f','readonly'),a=t.objectStore('f').get('last'),m=t.objectStore('f').get('meta');t.oncomplete=function(){res(a.result?{blob:a.result,meta:m.result||{}}:null)};t.onerror=rej})})}
 };
-$('pdfFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f){openPdf(f);PDFSAVE.put(f).catch(function(){toast('도면을 이 기기에 저장하지 못했습니다(저장 공간 부족일 수 있음). 다시 켜면 다시 열어야 합니다.',5000)})}});
+$('pdfFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f&&/\.(dwg|dxf)$/i.test(f.name)){openCad(f);return}if(f){openPdf(f);PDFSAVE.put(f).catch(function(){toast('도면을 이 기기에 저장하지 못했습니다(저장 공간 부족일 수 있음). 다시 켜면 다시 열어야 합니다.',5000)})}});
 setTimeout(function(){
   try{PDFSAVE.get().then(function(r){if(r&&!S.pdf&&!S.loading){var m=r.meta;openPdf(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}))}}).catch(function(){})}catch(e){}
 },800);
@@ -3552,7 +3718,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='1.10.0';
+var APP_VERSION='1.11.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -3605,7 +3771,7 @@ function checkLib(n){
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }
 checkLib(10);
-window.__app={mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
+window.__app={renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadParse:cadParse,cadCounts:cadCounts,parseIES:parseIES,fixStr:fixStr,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
 </body>
