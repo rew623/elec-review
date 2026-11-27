@@ -294,6 +294,7 @@ button.fl-next{display:flex;flex-direction:column;align-items:flex-start;width:1
 .qa-tile{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border:1px solid var(--line,#dde);border-left:5px solid var(--c);border-radius:10px;padding:10px;background:var(--panel)}.qa-tile b{font-size:24px;color:var(--c)}.qa-tile span{font-size:13px}
 .qa-chk summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px}.qa-dot{width:12px;height:12px;border-radius:50%;flex:none}
 .qa-list{display:grid;gap:6px}.qa-it{border:1px solid var(--line,#dde);border-radius:8px;padding:8px;overflow-wrap:anywhere}.qa-ab{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px}.qa-ab span:first-child{color:#c92a2a}.qa-ab span:last-child{color:var(--muted)}
+.cadprog{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}.cadprog-box{background:var(--panel,#fff);border-radius:14px;padding:16px;width:min(360px,100%);display:grid;gap:8px}.cadprog-box button{justify-self:end}
 </style>
 <script>
 (function(){
@@ -932,93 +933,29 @@ function renderQA(){
 
 /* ===================== CAD 원본(DWG·DXF) 열기: libredwg-web(WebAssembly, GPL-3.0)으로 기기 안에서 읽는다 ===================== */
 /* 블록(등기구·콘센트 심벌)은 '세는' 게 아니라 '읽는다' — 블록 이름별 삽입 개수가 정확한 수량 */
-var LDWG_VER='0.9.4',LDWG_BASE='https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@'+LDWG_VER;
-var _ldwg=null;
-function ldwgLib(){
-  if(_ldwg)return _ldwg;
-  _ldwg=import(LDWG_BASE+'/dist/libredwg-web.js').then(function(m){return m.LibreDwg.create(LDWG_BASE+'/wasm').then(function(lib){return {lib:lib,T:m.Dwg_File_Type}})});
-  _ldwg.catch(function(){_ldwg=null});
-  return _ldwg;
-}
-/* 글자 깨짐 복구: UTF-8·CP949 바이트가 cp1252로 읽힌 경우 */
-var CP1252={0x20ac:0x80,0x201a:0x82,0x192:0x83,0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2c6:0x88,0x2030:0x89,0x160:0x8a,0x2039:0x8b,0x152:0x8c,0x17d:0x8e,0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2dc:0x98,0x2122:0x99,0x161:0x9a,0x203a:0x9b,0x153:0x9c,0x17e:0x9e,0x178:0x9f};
-var _tdU=new TextDecoder('utf-8',{fatal:true}),_tdK=null;try{_tdK=new TextDecoder('euc-kr',{fatal:true})}catch(e){}
-function fixStr(s){
-  if(typeof s!=='string'||!/[\u0080-ÿŒ-™]/.test(s)||/[가-힣]/.test(s))return s;
-  var b=[];for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c<256)b.push(c);else if(CP1252[c]!=null)b.push(CP1252[c]);else return s}
-  var u=new Uint8Array(b);
-  try{return _tdU.decode(u)}catch(e){}
-  if(_tdK)try{return _tdK.decode(u)}catch(e){}
-  return s;
-}
-function mtextPlain(t){return String(t||'').replace(/\\[Pp]/g,'\n').replace(/\\[A-Za-z][^;\\{}]*;/g,'').replace(/\\[~]/g,' ').replace(/[{}]/g,'').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±')}
-/* 2D 아핀 변환 [a,b,c,d,e,f]: x'=a x + c y + e, y'=b x + d y + f */
-function amul(m,n){return [m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]]}
-function ap(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
-function cadParse(db,name){
-  var blocks={};(db.tables.BLOCK_RECORD&&db.tables.BLOCK_RECORD.entries||[]).forEach(function(b){blocks[b.name]=b});
-  var unit={1:25.4,2:304.8,4:1,5:10,6:1000}[db.header&&db.header.INSUNITS]||1;
-  var segs=[],texts=[],ins=[],cap=900000,over=false;
-  function seg(m,pts){if(segs.length>=cap){over=true;return}var q=[];for(var i=0;i<pts.length;i+=2){var r=ap(m,pts[i],pts[i+1]);q.push(r[0],r[1])}segs.push(q)}
-  function arc(m,cx,cy,r,a0,a1){/* 반시계 a0→a1, 90°마다 베지어 */
-    while(a1<=a0)a1+=2*Math.PI;var n=Math.max(1,Math.ceil((a1-a0)/(Math.PI/2)-1e-9)),da=(a1-a0)/n,k=4/3*Math.tan(da/4);
-    for(var i=0;i<n;i++){var s=a0+i*da,e=s+da,c0=Math.cos(s),s0=Math.sin(s),c1=Math.cos(e),s1=Math.sin(e);
-      seg(m,[cx+r*c0,cy+r*s0,cx+r*(c0-k*s0),cy+r*(s0+k*c0),cx+r*(c1+k*s1),cy+r*(s1-k*c1),cx+r*c1,cy+r*s1])}
-  }
-  function bulgeSeg(m,p,q){var b=p.bulge||0;if(Math.abs(b)<1e-9){seg(m,[p.x,p.y,q.x,q.y]);return}
-    var th=4*Math.atan(b),dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);if(L<1e-12)return;var r=L/(2*Math.sin(Math.abs(th)/2)),mx=(p.x+q.x)/2,my=(p.y+q.y)/2,h=Math.sqrt(Math.max(0,r*r-L*L/4))*(Math.abs(th)>Math.PI?-1:1),sg=b>0?1:-1;
-    var cx=mx-sg*h*dy/L,cy=my+sg*h*dx/L,a0=Math.atan2(p.y-cy,p.x-cx),a1=Math.atan2(q.y-cy,q.x-cx);
-    if(b>0)arc(m,cx,cy,r,a0,a1);else arc(m,cx,cy,r,a1,a0)}
-  function ocs(m,e){return e.extrusionDirection&&e.extrusionDirection.z<0?amul(m,[-1,0,0,1,0,0]):m}
-  function txt(m,s,x,y,h,rot){s=fixStr(String(s||''));if(!s.trim())return;var p=ap(m,x,y),sc=Math.hypot(m[0],m[1]),ang=rot+Math.atan2(m[1],m[0]);
-    s.split('\n').forEach(function(line,i){if(!line.trim())return;texts.push({s:line,X:p[0]+Math.sin(ang)*h*sc*1.6*i,Y:p[1]-Math.cos(ang)*h*sc*1.6*i,h:h*sc,a:ang})})}
-  function walk(ents,m,depth,top){
-    for(var i=0;i<ents.length;i++){var e=ents[i];if(e.isVisible===false)continue;var t=e.type,M=m;
-      try{
-      if(t==='LINE')seg(m,[e.startPoint.x,e.startPoint.y,e.endPoint.x,e.endPoint.y]);
-      else if(t==='LWPOLYLINE'||t==='POLYLINE2D'||t==='POLYLINE3D'){M=t==='LWPOLYLINE'?ocs(m,e):m;var v=e.vertices||[];for(var j=1;j<v.length;j++)bulgeSeg(M,v[j-1],v[j]);if((e.flag&1)&&v.length>2)bulgeSeg(M,v[v.length-1],v[0])}
-      else if(t==='CIRCLE'){M=ocs(m,e);arc(M,e.center.x,e.center.y,e.radius,0,2*Math.PI)}
-      else if(t==='ARC'){M=ocs(m,e);arc(M,e.center.x,e.center.y,e.radius,e.startAngle,e.endAngle)}
-      else if(t==='ELLIPSE'){var c=e.center,ma=e.majorAxisEndPoint,R=Math.hypot(ma.x,ma.y),rb=R*e.axisRatio,ro=Math.atan2(ma.y,ma.x),a0=e.startAngle,a1=e.endAngle;while(a1<=a0)a1+=2*Math.PI;var n=Math.max(8,Math.ceil((a1-a0)/(Math.PI/16))),pv=null;
-        for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n,px=c.x+R*Math.cos(a)*Math.cos(ro)-rb*Math.sin(a)*Math.sin(ro),py=c.y+R*Math.cos(a)*Math.sin(ro)+rb*Math.sin(a)*Math.cos(ro);if(pv)seg(m,[pv[0],pv[1],px,py]);pv=[px,py]}}
-      else if(t==='SPLINE'){var cp=(e.fitPoints&&e.fitPoints.length?e.fitPoints:e.controlPoints)||[];for(var j2=1;j2<cp.length;j2++)seg(m,[cp[j2-1].x,cp[j2-1].y,cp[j2].x,cp[j2].y])}
-      else if(t==='SOLID'||t==='3DFACE'){var cs=[e.corner1,e.corner2,e.corner4||e.corner3,e.corner3].filter(Boolean);for(var j3=0;j3<cs.length;j3++){var A=cs[j3],B=cs[(j3+1)%cs.length];seg(m,[A.x,A.y,B.x,B.y])}}
-      else if(t==='TEXT'){var al=(e.halign||e.valign)&&e.endPoint&&(e.endPoint.x||e.endPoint.y)?e.endPoint:e.startPoint;txt(ocs(m,e),e.text,al.x,al.y,e.textHeight||1,e.rotation||0)}
-      else if(t==='MTEXT'){var h=e.textHeight||1,rot=e.direction?Math.atan2(e.direction.y,e.direction.x):(e.rotation||0),ap1=e.attachmentPoint||1,ip=e.insertionPoint;txt(m,mtextPlain(e.text),ip.x,ip.y-(ap1<=3?h:ap1<=6?-h/2:0),h,rot)}
-      else if(t==='INSERT'){
-        var b=blocks[e.name],ip2=e.insertionPoint,r2=e.rotation||0,sx=e.xScale||1,sy=e.yScale||1,bp=b&&b.basePoint||{x:0,y:0};
-        var L=amul(amul(amul(ocs(m,e),[1,0,0,1,ip2.x,ip2.y]),[Math.cos(r2),Math.sin(r2),-Math.sin(r2),Math.cos(r2),0,0]),amul([sx,0,0,sy,0,0],[1,0,0,1,-bp.x,-bp.y]));
-        var at={};(e.attribs||[]).forEach(function(a){var tt=a.text||{},v=fixStr(tt.text||'');at[fixStr(a.tag||'')]=v;if(!(a.flags&1)&&tt.startPoint)txt(m,v,tt.startPoint.x,tt.startPoint.y,tt.textHeight||1,tt.rotation||0)});
-        var w=ap(L,bp.x,bp.y);
-        if(e.name&&e.name[0]!=='*')ins.push({n:fixStr(e.name),l:fixStr(e.layer||''),x:w[0],y:w[1],top:!!top,at:at,r:Math.atan2(L[1],L[0])});
-        if(b&&b.entities&&depth<6)walk(b.entities,L,depth+1,false);
-      }else if(t==='DIMENSION'&&e.name&&blocks[e.name]&&depth<6)walk(blocks[e.name].entities||[],m,depth+1,false);
-      }catch(err){}
-    }
-  }
-  walk(db.entities||[],[unit,0,0,unit,0,0],0,true);
-  /* 화면 좌표: 그림이 A1 정도(약 2400pt)에 들어가게 줄이고 위아래를 뒤집는다(CAD는 y가 위로) */
-  var xs=[],ys=[];for(var i=0;i<segs.length;i+=Math.max(1,segs.length/20000|0)){xs.push(segs[i][0]);ys.push(segs[i][1])}
-  xs.sort(function(a,b){return a-b});ys.sort(function(a,b){return a-b});
-  var q=function(a,p){return a.length?a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))]:0};
-  var x0=q(xs,0.005),x1=q(xs,0.995),y0=q(ys,0.005),y1=q(ys,0.995),W=Math.max(1,x1-x0),H=Math.max(1,y1-y0),pad=0.03*Math.max(W,H);
-  x0-=pad;y1+=pad;W+=2*pad;H+=2*pad;var f=2400/Math.max(W,H);
-  function tx(x){return (x-x0)*f}function ty(y){return (y1-y)*f}
-  var S2=segs.map(function(p){var o=[];for(var i=0;i<p.length;i+=2)o.push(tx(p[i]),ty(p[i+1]));return {p:o,lw:1,dk:true}});
-  var T2=texts.map(function(t){var z=t.h*f;return {s:t.s,x:tx(t.X),y:ty(t.Y),r:-t.a,z:z,w:t.s.length*z*0.85}});
-  var I2=ins.map(function(o){return {n:o.n,l:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at}});
-  return {name:name,segs:S2,texts:T2,ins:I2,f:f,pw:W*f,ph:H*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[db.header&&db.header.INSUNITS]||'mm(가정)',layers:(db.tables.LAYER&&db.tables.LAYER.entries||[]).map(function(l){return fixStr(l.name)})};
-}
+var CADW=null;
+function cadProg(step,pct){var o=$('cadProg');if(!o){o=document.createElement('div');o.id='cadProg';o.className='cadprog';o.innerHTML='<div class="cadprog-box"><b>📦 CAD 파일 여는 중</b><div class="mini" id="cadProgT"></div><div class="fl-pbar"><span id="cadProgB"></span></div><div class="mini">큰 파일도 화면은 멈추지 않아요. 폰에서 100MB가 넘으면 메모리가 모자라 실패할 수 있어요.</div><button type="button" id="cadProgX">취소</button></div>';document.body.appendChild(o);$('cadProgX').addEventListener('click',function(){if(CADW){CADW.terminate();CADW=null}cadProgEnd();setStatus('CAD 열기를 취소했어요.')})}
+  $('cadProgT').textContent=step;$('cadProgB').style.width=(pct||0)+'%'}
+function cadProgEnd(){var o=$('cadProg');if(o)o.remove()}
 async function openCad(file){
-  setStatus('CAD 파일을 읽는 중… (처음 한 번은 판독기(약 8MB)를 내려받아요)');
-  if(file.size>80e6)toast('파일이 커서('+Math.round(file.size/1e6)+'MB) 폰에서는 멈출 수 있어요. CAD에서 필요한 시트만 따로 저장(WBLOCK)해 여는 게 좋아요.',7000);
-  var L;try{L=await ldwgLib()}catch(e){setStatus('');toast('CAD 판독기를 불러오지 못했어요(인터넷 연결 필요): '+e.message,6000);return}
-  await sleep0();
-  var buf=new Uint8Array(await file.arrayBuffer()),isDxf=/\.dxf$/i.test(file.name),dwg=null;
-  try{dwg=L.lib.dwg_read_data(buf,isDxf?L.T.DXF:L.T.DWG)}catch(e){}
-  if(!dwg){setStatus('');toast('이 CAD 파일을 읽지 못했어요. AutoCAD에서 2018 이하 형식 DWG나 DXF로 다시 저장해 보세요.',7000);return}
-  var db;try{db=L.lib.convert(dwg)}finally{try{L.lib.dwg_free(dwg)}catch(e){}}
-  var C=cadParse(db,file.name);db=null;
+  var mb=file.size/1048576,mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  if(mb>(mobile?60:300)&&!confirm('파일이 '+Math.round(mb)+'MB예요. '+(mobile?'폰에서는 메모리가 모자라 실패할 가능성이 커요.':'열기에 몇 분 걸리고 메모리를 많이 써요.')+'\n\nCAD에서 필요한 시트만 따로 저장(WBLOCK)해 열면 빠르고 확실해요.\n그래도 열어 볼까요?'))return;
+  if(CADW){CADW.terminate();CADW=null}
+  cadProg('파일 불러오는 중…',2);
+  var buf;try{buf=await file.arrayBuffer()}catch(e){cadProgEnd();toast('파일을 읽지 못했어요(메모리 부족일 수 있어요).',6000);return}
+  try{CADW=new Worker('cad-worker.js',{type:'module'})}catch(e){cadProgEnd();toast('이 브라우저는 CAD 열기를 지원하지 않아요. 크롬·엣지·삼성인터넷 최신 버전을 써 주세요.',6000);return}
+  var w=CADW;
+  w.onerror=function(e){if(CADW!==w)return;CADW=null;w.terminate();cadProgEnd();toast('CAD 판독기를 불러오지 못했어요(인터넷 연결 필요).',6000)};
+  w.onmessage=function(ev){var m=ev.data;if(CADW!==w)return;
+    if(m.type==='step'){cadProg(m.step,m.pct);return}
+    CADW=null;w.terminate();cadProgEnd();
+    if(m.type==='err'){toast(m.msg==='READ'?'이 CAD 파일을 읽지 못했어요. AutoCAD에서 2018 이하 형식 DWG나 DXF로 다시 저장해 보세요.':m.msg==='MEM'?'파일이 너무 커서 메모리가 모자라요. CAD에서 필요한 시트만 따로 저장(WBLOCK)해 열어 주세요.':'CAD 파일을 여는 중 문제가 생겼어요: '+m.msg,8000);return}
+    var C=m.C,segs=new Array(m.lens.length),k=0;for(var i=0;i<m.lens.length;i++){var n=m.lens[i],p=new Array(n);for(var j=0;j<n;j++)p[j]=m.pts[k++];segs[i]={p:p,lw:1,dk:true}}C.segs=segs;
+    cadShow(C,file);
+  };
+  w.postMessage({buf:buf,name:file.name,isDxf:/\.dxf$/i.test(file.name)},[buf]);
+}
+function cadShow(C,file){
   S.cad=C;S.pdf=null;S.file=file;S.idx=null;S.rev=null;
   S.pageNum=1;S.pw=C.pw;S.ph=C.ph;S.segs=C.segs;S.fills=[];S.texts=C.texts;S.bg=null;
   buildDark();
@@ -1030,7 +967,7 @@ async function openCad(file){
   try{S.cadMap=JSON.parse(localStorage.getItem('ed-cadmap')||'{}')||{}}catch(e){S.cadMap={}}
   renderCadPanel();draw();setStatus('CAD 열기 완료 · '+file.name);
   if(C.over)toast('도형이 너무 많아 일부(90만 개 넘는 부분)는 그리지 않았어요. 블록 수량은 모두 셌어요.',6000);
-  setTimeout(function(){autoPage()},30);
+  if(C.segs.length<200000)setTimeout(function(){autoPage()},30);
 }
 /* ---------- 블록 집계 패널 ---------- */
 function cadInView(o){if(!S.cadView)return true;var r=stage.getBoundingClientRect(),v=S.view;return o.x>=v.x&&o.x<=v.x+r.width/v.z&&o.y>=v.y&&o.y<=v.y+r.height/v.z}
@@ -3877,7 +3814,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='1.12.0';
+var APP_VERSION='1.12.1';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -3930,7 +3867,7 @@ function checkLib(n){
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }
 checkLib(10);
-window.__app={qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadParse:cadParse,cadCounts:cadCounts,parseIES:parseIES,fixStr:fixStr,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
+window.__app={cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
 </body>
