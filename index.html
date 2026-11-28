@@ -6,9 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>전기설계 검토</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3552d6">
+<meta name="theme-color" content="#f5f6f8">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 /* 레이아웃: 위에 도구줄, 가운데 도면 캔버스, 아래(넓은 화면에서는 오른쪽)에 심벌 그룹 목록 */
@@ -316,6 +317,86 @@ button.fl-next{display:flex;flex-direction:column;align-items:flex-start;width:1
 .es-head{display:flex;gap:10px;align-items:flex-start;position:sticky;top:-14px;background:var(--panel,#fff);padding:4px 0 8px;z-index:1}.es-head>div{flex:1;min-width:0}.es-ic{font-size:30px}.es-head b{font-size:18px}
 .es-sec{border-top:1px solid var(--line);padding:10px 0}.es-sec h4{margin:0 0 6px;font-size:15px}.es-sec ul{margin:0;padding-left:18px;display:grid;gap:3px}
 .el-chip.dim{opacity:.55;border-style:dashed}
+/* ===== v2.1 디자인: 무채색 바탕 + 한 가지 강조색, 얇은 선, 이모지 대신 선 아이콘 ===== */
+:root{--bg:#f5f6f8;--panel:#ffffff;--ink:#101828;--muted:#667085;--line:#e4e7ec;--line2:#f0f2f5;--accent:#1f47c8;--accent-ink:#fff;--accent-soft:#eef2fc;
+  --ok:#067647;--warn:#b54708;--bad:#c01f1f;--okbg:#ecfdf3;--warnbg:#fffaeb;--badbg:#fef3f2;--infobg:#f2f4f7;--shadow:0 1px 2px rgba(16,24,40,.04);--canvas:#ffffff;--seg:#101828;--seg2:#c7cdd6;
+  --font:'Pretendard Variable',Pretendard,'IBM Plex Sans KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0d10;--panel:#13161a;--ink:#e6e8eb;--muted:#8d95a3;--line:#262b32;--line2:#1b1f24;--accent:#7f9cff;--accent-ink:#0a0f1f;--accent-soft:#1b2340;
+  --ok:#47cd89;--warn:#fdb022;--bad:#f97066;--okbg:#0c2a1c;--warnbg:#2c2108;--badbg:#2f1210;--infobg:#1b1f24;--shadow:none;--canvas:#0f1216;--seg:#dde2e8;--seg2:#3a414b}}
+body{font-family:var(--font);font-size:14px;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+.wrap{gap:12px}
+@media(min-width:1280px){.wrap{max-width:1560px}.main{grid-template-columns:minmax(0,1fr) 400px}}
+button,.btn{border-radius:8px;font-weight:500;box-shadow:none;transition:background .12s,border-color .12s,color .12s}
+button.primary,.btn.primary{font-weight:600}
+.panel,.stage,.group,.card{border-radius:10px;box-shadow:none!important;border:1px solid var(--line)}
+.card{background:var(--panel)}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 머리 */
+.top{padding:2px 0 12px;border-bottom:1px solid var(--line)}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--ink);color:var(--bg);box-shadow:none;font-size:0}
+.brand h1{font-size:16.5px;font-weight:700;letter-spacing:-.025em}
+.brand .sub{font-size:12.5px;color:var(--muted)}
+.ver{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.priv2{background:none;padding:0;border-radius:0;font-size:12px;color:var(--muted)}
+#status{font-size:12.5px;color:var(--muted)}
+/* 탭: 밑줄형 */
+.tabs2{gap:2px;border-bottom:1px solid var(--line);padding:0;margin-top:-4px}
+.tabs2 button{border:0;border-radius:0;background:transparent!important;box-shadow:none;padding:10px 14px 11px;min-height:44px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:600;font-size:14.5px}
+.tabs2 button:hover{color:var(--ink)}
+.tabs2 button[aria-pressed="true"]{color:var(--ink)!important;border-bottom-color:var(--ink)}
+.tabs2 .cnt2{border-radius:4px;padding:0 5px;font-size:11px;margin-left:4px}
+.tabs3{gap:4px;margin:0 0 8px}
+.tabs3 button{border-radius:6px;min-height:32px;padding:4px 11px;font-size:13px;color:var(--muted);background:transparent;border:1px solid transparent}
+.tabs3 button[aria-pressed="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
+/* 공통 */
+.chip{border-radius:6px;min-height:32px;font-size:12.5px;gap:6px}
+.mini{color:var(--muted)}
+h2{letter-spacing:-.02em}
+.big:empty,.sh-ic:empty,.sic:empty{display:none}
+.ecode{font-style:normal;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.02em;min-width:30px;height:22px;padding:0 5px;border-radius:4px;background:var(--accent-soft);color:var(--accent);display:inline-grid;place-items:center;flex:none}
+.el-chip{border-radius:8px;min-height:44px}.el-chip em{color:var(--ink);font-family:var(--mono);font-size:12.5px}
+.el-chip.dim{opacity:1;border-style:dashed;color:var(--muted)}.el-chip.dim .ecode{background:var(--line2);color:var(--muted)}
+.es-ic .ecode{min-width:40px;height:30px;font-size:12px}
+.pp-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:0}
+.pp-h3{margin:12px 0 6px;font-size:14px;font-weight:700}
+.es-box{border-radius:14px 14px 0 0}
+.home-stat button{border-radius:10px}
+.flow5 li::before{background:var(--ink)!important;color:var(--bg)!important;border-radius:6px!important}
+/* 분절 버튼 */
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);max-width:100%}
+.seg>button{border:0;border-right:1px solid var(--line);border-radius:0;min-height:36px;padding:6px 11px;font-size:13px;background:transparent;color:var(--ink);gap:5px}
+.seg>button:last-child{border-right:0}
+.seg>button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg>button:disabled{color:var(--muted);font-family:var(--mono);font-size:12px;cursor:default}
+.seg.full{display:flex;width:100%}.seg.full>button{flex:1 1 auto}
+.wrapseg{border:0;gap:4px;background:none;overflow:visible}.wrapseg>button{border:1px solid var(--line)!important;border-radius:6px;min-height:34px}
+.bar .tools{gap:6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.linkbtn{border:0;background:none;padding:2px 4px;min-height:0;color:var(--accent);font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
+/* 오른쪽 패널 머리 */
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ph h2{display:flex;align-items:center;gap:6px;font-size:15px;margin:0}
+/* 검토 표시 목록 */
+.mk-n{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;font-family:var(--mono);flex:none;padding:0 4px}
+.mk-list{display:grid;gap:4px;margin-top:8px;max-height:46vh;overflow:auto}
+.mk-row{display:flex;align-items:flex-start;gap:8px;text-align:left;justify-content:flex-start;padding:8px;min-height:44px;border-radius:8px}
+.mk-row.sel{border-color:var(--accent);background:var(--accent-soft)}
+.mk-row.done{opacity:.6}
+.mk-b{display:flex;flex-direction:column;min-width:0;gap:1px}.mk-b b{font-size:12px;color:var(--muted);font-weight:600}.mk-b span{overflow-wrap:anywhere}.mk-b em{font-style:normal;font-size:12px;color:var(--accent)}
+.mk-empty{margin-top:8px;line-height:1.55}
+.mk-act{margin-top:12px}
+.es-sec textarea,.es-sec input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.es-sec h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+/* 도면 체크리스트 */
+.pp-chk{display:grid;gap:4px;margin-top:8px}
+.ck{display:flex;align-items:flex-start;gap:8px;justify-content:flex-start;text-align:left;min-height:38px;padding:7px 9px;border-radius:8px;font-size:13px}
+.ck i{width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none;margin-top:1px}
+.ck.on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}.ck.on span{color:var(--muted);text-decoration:line-through}
+/* 겹쳐보기 */
+.ov-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.ov-row>span{width:46px;font-size:12.5px;color:var(--muted);flex:none}
+.ov-row input[type=range]{flex:1 1 140px;min-width:0;accent-color:var(--accent)}
+.stage{border-radius:10px}
+.stage.rv{border-color:#1f2a36}.stage.rv .hint{color:#8fa3b8;text-shadow:none}
 </style>
 <script>
 (function(){
@@ -328,11 +409,11 @@ button.fl-next{display:flex;flex-direction:column;align-items:flex-start;width:1
 <body style="margin:0">
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true">⚡</span><div><h1>전기설계 검토</h1><div class="sub">도면을 열면 표준 목차로 나누고, 도면마다 시공요소·내역·KS·근거를 보여 줘요</div></div></div>
-    <div class="hbtns"><button type="button" id="installBtn" hidden>📲 앱 설치</button><button type="button" id="verBtn" class="ver" title="업데이트 확인">v</button><span class="filebtn btn primary">📂 도면 열기(PDF·DWG)<input id="pdfFile" type="file" accept="application/pdf,.pdf,.dwg,.dxf" aria-label="PDF·CAD 파일 선택"></span></div>
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor"/></svg></span><div><h1>전기설계 검토</h1><div class="sub">도면을 열면 표준 목차로 나누고, 도면마다 시공요소·내역·KS·근거를 보여 줘요</div></div></div>
+    <div class="hbtns"><button type="button" id="installBtn" hidden>앱 설치</button><button type="button" id="verBtn" class="ver" title="업데이트 확인">v</button><span class="filebtn btn primary">도면 열기(PDF·DWG)<input id="pdfFile" type="file" accept="application/pdf,.pdf,.dwg,.dxf" aria-label="PDF·CAD 파일 선택"></span></div>
   </header>
-  <div class="updbar" id="updateBar" hidden>🔄 새 버전이 있습니다. <button id="updateBtn" type="button" class="primary">업데이트</button></div>
-  <div class="priv2">🔒 도면은 이 기기의 브라우저 안에서만 처리되고, 어디로도 전송되지 않습니다.</div>
+  <div class="updbar" id="updateBar" hidden>새 버전이 있습니다. <button id="updateBtn" type="button" class="primary">업데이트</button></div>
+  <div class="priv2">도면은 이 기기의 브라우저 안에서만 처리되고, 어디로도 전송되지 않습니다.</div>
   <div id="status" role="status">PDF 라이브러리 확인 중…</div>
   <div class="progress" hidden><i id="prog"></i></div>
   <nav class="tabs2" id="tabs2" aria-label="화면 선택"></nav>
@@ -356,13 +437,11 @@ button.fl-next{display:flex;flex-direction:column;align-items:flex-start;width:1
       <button id="goPage" class="primary" type="button">열기</button>
     </div>
     <span id="pageInfo" class="info grow"></span>
-    <div class="tools"><button id="modePan" type="button" aria-pressed="true">이동·확대</button>
-    <button id="modeSel" type="button" aria-pressed="false">심벌 지정</button>
-    <button id="modeFix" type="button" aria-pressed="false">보정</button>
-    <button id="modeMdl" type="button" aria-pressed="false">🧰 모델링</button>
-    <button id="zin" type="button" aria-label="확대">＋</button>
-    <button id="zout" type="button" aria-label="축소">－</button>
-    <button id="zfit" type="button">전체</button></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="작업"><button id="modePan" type="button" aria-pressed="true">이동</button><button id="modeMark" type="button" aria-pressed="false">검토 표시</button><button id="modeSel" type="button" aria-pressed="false">심벌 지정</button><button id="modeFix" type="button" aria-pressed="false">보정</button><button id="modeMdl" type="button" aria-pressed="false">모델링</button></div>
+      <div class="seg" role="group" aria-label="보기"><button id="rvBtn" type="button" aria-pressed="false">검토 화면</button><button id="ovBtn" type="button" aria-pressed="false">건축 겹쳐보기</button></div>
+      <div class="seg" role="group" aria-label="확대"><button id="zin" type="button" aria-label="확대">＋</button><button id="zout" type="button" aria-label="축소">－</button><button id="zfit" type="button">전체</button></div>
+    </div>
   </div>
 
   <div class="main">
@@ -371,6 +450,8 @@ button.fl-next{display:flex;flex-direction:column;align-items:flex-start;width:1
       <div class="hint" id="hint">PDF를 열면 여기에 도면이 표시됩니다.</div>
     </div>
     <div class="side">
+      <div class="panel autop" id="markPanel" hidden></div>
+      <div class="panel autop" id="ovPanel" hidden></div>
       <div class="panel autop pagep" id="pagePanel" hidden></div>
       <div class="panel autop" id="cadPanel" hidden></div>
       <div class="panel autop" id="mdlPanel" hidden></div>
@@ -740,15 +821,16 @@ function resize(){
 }
 function paint(){
   var W=cv.width,H=cv.height;
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=css('--canvas');ctx.fillRect(0,0,W,H);
+  var RC=rvColors();stage.classList.toggle('rv',!!S.rv);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=RC.cv;ctx.fillRect(0,0,W,H);
   var v=S.view,k=v.z*dpr;
   ctx.setTransform(k,0,0,k,-v.x*k,-v.y*k);
   /* 용지 */
-  ctx.strokeStyle=css('--seg2');ctx.lineWidth=1/k;ctx.strokeRect(0,0,S.pw,S.ph);
+  ctx.strokeStyle=RC.seg2;ctx.lineWidth=1/k;ctx.strokeRect(0,0,S.pw,S.ph);
   var x0=v.x,y0=v.y,x1=v.x+W/k,y1=v.y+H/k;
-  if(S.bg)ctx.drawImage(S.bg,0,0,S.pw,S.ph);
+  paintOv();
+  if(S.bg){if(S.rv)ctx.filter='invert(1) hue-rotate(180deg)';ctx.drawImage(S.bg,0,0,S.pw,S.ph);ctx.filter='none'}
   /* 선: 회색과 검정을 각각 한 번에 */
-  var seg=css('--seg'),seg2=css('--seg2'),minw=1/k;
+  var seg=RC.seg,seg2=RC.seg2,minw=1/k;
   [[false,seg2],[true,seg]].forEach(function(pass){
     ctx.beginPath();
     for(var i=0;i<S.segs.length;i++){
@@ -763,7 +845,7 @@ function paint(){
   });
   /* 글자 */
   if(!S.bg){
-    ctx.fillStyle=css('--muted');
+    ctx.fillStyle=RC.txt;
     for(var t=0;t<S.texts.length;t++){
       var T=S.texts[t];if(T.x<x0-80||T.x>x1+80||T.y<y0-80||T.y>y1+80)continue;
       if(T.z*v.z<2.5)continue;
@@ -788,6 +870,7 @@ function paint(){
     });
   });
   paintAuto(ctx,k);
+  paintMarks(k);
   /* 지정 중인 네모 */
   if(S.sel){
     var q=S.sel;ctx.setLineDash([4/k*3,3/k*3]);ctx.strokeStyle=css('--accent');ctx.lineWidth=Math.max(0.4,1.6/k);
@@ -932,8 +1015,8 @@ async function qaAddFiles(list){
 function renderQA(){
   var box=$('v-qa');if(!box)return;var F=S.qaFiles||[],R=S.qaRes,h='';
   var roleNm={san:'산출서',jip:'집계표',nae:'내역서',ilwi:'일위대가',dan:'단가대비표',fsan:'수량산출서',fjip:'수량산출집계'};
-  h+='<div class="card"><h2>🧾 내역 검토</h2><div class="mini">수량산출서·집계표·내역서(일위대가·단가대비표 포함) xlsx를 전기·통신·소방 구분 없이 한꺼번에 넣으세요. 숫자끼리 맞춰 보는 검토라 <b>도면 인식보다 훨씬 정확</b>해요. 파일은 이 기기 안에서만 읽어요.</div>'+
-    '<label class="btn primary" style="margin-top:10px;width:100%;box-sizing:border-box;cursor:pointer">📥 엑셀 파일 고르기(여러 개)<input type="file" id="qaIn" accept=".xlsx" multiple hidden></label>';
+  h+='<div class="card"><h2>내역 검토</h2><div class="mini">수량산출서·집계표·내역서(일위대가·단가대비표 포함) xlsx를 전기·통신·소방 구분 없이 한꺼번에 넣으세요. 숫자끼리 맞춰 보는 검토라 <b>도면 인식보다 훨씬 정확</b>해요. 파일은 이 기기 안에서만 읽어요.</div>'+
+    '<label class="btn primary" style="margin-top:10px;width:100%;box-sizing:border-box;cursor:pointer">엑셀 파일 고르기(여러 개)<input type="file" id="qaIn" accept=".xlsx" multiple hidden></label>';
   if(F.length)h+='<div class="qa-files">'+F.map(function(f){var rs={};f.parts.forEach(function(p){rs[roleNm[p.role]]=(rs[roleNm[p.role]]||0)+1});
     return '<div class="qa-file"><span class="qa-disc">'+esc(f.disc)+'</span><div><b>'+esc(f.name)+'</b><div class="mini">'+(Object.keys(rs).length?Object.keys(rs).map(function(k){return k+(rs[k]>1?' '+rs[k]:'')}).join(' · '):'<span style="color:#c92a2a">알아본 시트 없음</span>')+'</div></div><button type="button" data-qx="'+esc(f.name)+'" aria-label="빼기">✕</button></div>'}).join('')+'</div>';
   h+='</div>';
@@ -959,7 +1042,7 @@ function renderQA(){
 /* ===================== CAD 원본(DWG·DXF) 열기: libredwg-web(WebAssembly, GPL-3.0)으로 기기 안에서 읽는다 ===================== */
 /* 블록(등기구·콘센트 심벌)은 '세는' 게 아니라 '읽는다' — 블록 이름별 삽입 개수가 정확한 수량 */
 var CADW=null;
-function cadProg(step,pct){var o=$('cadProg');if(!o){o=document.createElement('div');o.id='cadProg';o.className='cadprog';o.innerHTML='<div class="cadprog-box"><b>📦 CAD 파일 여는 중</b><div class="mini" id="cadProgT"></div><div class="fl-pbar"><span id="cadProgB"></span></div><div class="mini">큰 파일도 화면은 멈추지 않아요. 폰에서 100MB가 넘으면 메모리가 모자라 실패할 수 있어요.</div><button type="button" id="cadProgX">취소</button></div>';document.body.appendChild(o);$('cadProgX').addEventListener('click',function(){if(CADW){CADW.terminate();CADW=null}cadProgEnd();setStatus('CAD 열기를 취소했어요.')})}
+function cadProg(step,pct){var o=$('cadProg');if(!o){o=document.createElement('div');o.id='cadProg';o.className='cadprog';o.innerHTML='<div class="cadprog-box"><b>CAD 파일 여는 중</b><div class="mini" id="cadProgT"></div><div class="fl-pbar"><span id="cadProgB"></span></div><div class="mini">큰 파일도 화면은 멈추지 않아요. 폰에서 100MB가 넘으면 메모리가 모자라 실패할 수 있어요.</div><button type="button" id="cadProgX">취소</button></div>';document.body.appendChild(o);$('cadProgX').addEventListener('click',function(){if(CADW){CADW.terminate();CADW=null}cadProgEnd();setStatus('CAD 열기를 취소했어요.')})}
   $('cadProgT').textContent=step;$('cadProgB').style.width=(pct||0)+'%'}
 function cadProgEnd(){var o=$('cadProg');if(o)o.remove()}
 async function openCad(file){
@@ -1004,7 +1087,7 @@ function renderCadPanel(){
   var box=$('cadPanel');if(!box)return;box.hidden=!S.cad;if(!S.cad)return;
   var C=S.cad,rows=cadCounts(),q=(S.cadQ||'').toLowerCase(),map=S.cadMap||{};
   if(q)rows=rows.filter(function(r){return (r.n+' '+Object.keys(r.ls).join(' ')).toLowerCase().indexOf(q)>=0});
-  var h='<h2>📦 CAD 블록 수량(원본에서 읽음)</h2><div class="mini">'+esc(C.name)+' · 단위 '+C.units+' · 블록 삽입 '+C.ins.length.toLocaleString()+'개 · 레이어 '+C.layers.length+'개. 도면을 세는 게 아니라 블록을 읽어서 정확해요.</div>';
+  var h='<h2>CAD 블록 수량(원본에서 읽음)</h2><div class="mini">'+esc(C.name)+' · 단위 '+C.units+' · 블록 삽입 '+C.ins.length.toLocaleString()+'개 · 레이어 '+C.layers.length+'개. 도면을 세는 게 아니라 블록을 읽어서 정확해요.</div>';
   h+='<div class="mini" style="margin:6px 0"><label><input type="checkbox" id="cadView"'+(S.cadView?' checked':'')+'> 지금 화면에 보이는 영역만 세기(층별 집계)</label> <label><input type="checkbox" id="cadNest"'+(S.cadNested?' checked':'')+'> 블록 안 블록도 세기</label></div>';
   h+='<input id="cadQ" type="search" placeholder="블록·레이어 이름 거르기 (예: LT, 전등, E-LIGHT)" value="'+esc(S.cadQ||'')+'" style="width:100%;box-sizing:border-box;min-height:38px">';
   h+='<div class="tablewrap" style="max-height:340px;overflow:auto;margin-top:6px"><table class="sum"><tr><th>블록</th><th class="n">수량</th><th>전등 타입</th><th></th></tr>'+rows.slice(0,300).map(function(r){
@@ -1269,13 +1352,13 @@ function mdlDragStart(pt){if(S.mTool!=='pick'||!S.mSel)return false;var o=mdlIte
 function mdlDragMove(pt){var d=S.mDrag;if(!d)return;d.o.x=pt.x+d.dx;d.o.y=pt.y+d.dy;draw()}
 function mdlDragEnd(){if(S.mDrag){S.mDrag=null;mdlSave();renderMdlPanel()}}
 /* ---------- 패널 ---------- */
-var MDL_TOOLS=[['pick','👆 선택·이동'],['cal','📏 축척 맞추기'],['dim','📐 거리 재기'],['room','⬛ 실 그리기'],['eq','🗄️ 장비 놓기'],['door','🚪 문'],['tray','〓 트레이'],['lum','💡 등기구']];
+var MDL_TOOLS=[['pick','선택·이동'],['cal','축척 맞추기'],['dim','거리 재기'],['room','⬛ 실 그리기'],['eq','장비 놓기'],['door','문'],['tray','〓 트레이'],['lum','등기구']];
 var MDL_HINT={pick:'모델을 눌러 고르고, 장비·등기구는 끌어서 옮겨요.',cal:'길이를 아는 두 점(문 폭, 기둥 간격 등)을 차례로 찍은 뒤 실제 길이를 넣어요.',dim:'두 점을 찍으면 실제 거리가 표시돼요.',room:'실 모서리를 차례로 찍고 첫 점을 다시 누르거나 ‘완료’를 눌러요. 벽으로 써서 이격을 재요.',eq:'장비 종류를 고르고 놓을 곳을 눌러요. 노란 선이 앞면이에요.',door:'경첩 쪽 점, 문짝 끝 점을 차례로 찍어요. 열리는 방향은 ‘방향 바꾸기’로.',tray:'트레이 중심선 꺾이는 점을 차례로 찍고 ‘완료’를 눌러요. 근처 도면 글자에서 규격을 읽어요.',lum:'등기구 위치를 눌러 놓아요. 실 안의 자동 집계 등기구는 실 속성에서 한 번에 가져올 수 있어요.'};
 function renderMdlPanel(){
   var box=$('mdlPanel');if(!box)return;
   box.hidden=S.mode!=='mdl';if(box.hidden)return;
   if(!S.mdl)mdlLoad();
-  var M=S.mdl,tool=S.mTool||'pick',h='<h2>🧰 검토 모델링</h2>';
+  var M=S.mdl,tool=S.mTool||'pick',h='<h2>검토 모델링</h2>';
   h+='<div class="mini">축척: '+(M.k?'<b>'+esc(M.ks||'')+'</b>':'<b style="color:#c92a2a">없음 — 축척 맞추기를 먼저</b>')+'</div>';
   h+='<div class="chips" style="margin:6px 0">'+MDL_TOOLS.map(function(t){return '<button type="button" class="chip" data-mt="'+t[0]+'" aria-pressed="'+(tool===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
   h+='<div class="mini">'+MDL_HINT[tool]+'</div>';
@@ -1294,7 +1377,7 @@ function renderMdlPanel(){
   if(M.k)rooms.forEach(function(rm){var R=roomLux(rm);h+='<div class="mini">'+esc(rm.nm)+': '+R.A.toFixed(1)+'㎡ · 등기구 '+R.N+'개'+(R.N?' · 평균 <b style="color:'+(R.Eavg>=LUX_STD?'#2b8a3e':'#c92a2a')+'">'+Math.round(R.Eavg)+' lx</b> · 최대/최소 '+(isFinite(R.uni)?R.uni.toFixed(1):'-')+(isFinite(R.uni)&&R.uni>3?' <b style="color:#c92a2a">(3 초과)</b>':''):'')+'</div>'});
   h+='<label class="mini" style="display:block;margin-top:6px"><input type="checkbox" id="mDrw"'+(M.useDrw?' checked':'')+'> 도면의 긴 선(벽)도 장애물로 보기</label>';
   h+='<label class="mini" style="display:block"><input type="checkbox" id="mLux"'+(M.showLux?' checked':'')+'> 조도 분포 색으로 보기(파랑 어두움 → 빨강 밝음)</label>';
-  h+='<div class="g3" style="margin-top:8px"><button type="button" id="m3d" class="primary">🧊 3D로 보기</button><button type="button" id="mCopy">결과 복사</button><button type="button" id="mClr">이 쪽 모델 지우기</button></div>';
+  h+='<div class="g3" style="margin-top:8px"><button type="button" id="m3d" class="primary">3D로 보기</button><button type="button" id="mCopy">결과 복사</button><button type="button" id="mClr">이 쪽 모델 지우기</button></div>';
   h+='<div class="chips" style="margin-top:6px">'+refChip('L:kds321011:4.1.5')+refChip('L:man:2.2.4 가')+refChip('L:sch:별표 2')+refChip('K:232.41')+'</div></div>';
   box.innerHTML=h;
   bindStudy(box);
@@ -1315,14 +1398,14 @@ function renderMdlPanel(){
     it[f]=v;mdlSave();renderMdlPanel();draw()})});
   box.querySelectorAll('[data-ma]').forEach(function(b){b.addEventListener('click',function(){var it=mdlItem(S.mSel);if(!it)return;var a=b.dataset.ma;
     if(a==='rot'){it.r=((it.r||0)+90)%360}else if(a==='flip'){it.s=-it.s}else if(a==='del'){S.mdl.items=S.mdl.items.filter(function(x){return x!==it});S.mSel=null}
-    else if(a==='imp'){mdlImportFix(it)}else if(a==='ies'){if(!S.mIes){toast('💡 등기구 도구에서 IES 파일을 먼저 불러오세요.');return}roomFix(it).forEach(function(f){f.ies=S.mIes;f.lm=S.mIes.lm})}else if(a==='lmall'){var v=parseFloat(prompt('이 실 등기구의 광속(lm)을 모두 같은 값으로',''));if(v>0)roomFix(it).forEach(function(f){f.lm=v})}
+    else if(a==='imp'){mdlImportFix(it)}else if(a==='ies'){if(!S.mIes){toast('등기구 도구에서 IES 파일을 먼저 불러오세요.');return}roomFix(it).forEach(function(f){f.ies=S.mIes;f.lm=S.mIes.lm})}else if(a==='lmall'){var v=parseFloat(prompt('이 실 등기구의 광속(lm)을 모두 같은 값으로',''));if(v>0)roomFix(it).forEach(function(f){f.lm=v})}
     mdlSave();renderMdlPanel();draw()})});
 }
 function numIn(f,v,lab,w){return '<label class="mini mp">'+lab+' <input data-mp="'+f+'" inputmode="decimal" value="'+(v==null?'':v)+'" style="width:'+(w||70)+'px"></label>'}
 function mdlProps(o){
   var h='';
   if(o.kind==='eq'){var T=eqT(o.t),cl=S.mdl.k?eqClear(o):[];
-    h+='<h3>🗄️ 장비</h3><select data-mp="t" style="width:100%;min-height:36px">'+EQ_TYPES.map(function(t){return '<option value="'+t[0]+'"'+(o.t===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>';
+    h+='<h3>장비</h3><select data-mp="t" style="width:100%;min-height:36px">'+EQ_TYPES.map(function(t){return '<option value="'+t[0]+'"'+(o.t===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>';
     h+='<div>'+'<label class="mini mp">이름 <input data-mp="nm" value="'+esc(o.nm||'')+'" style="width:90px"></label>'+numIn('w',o.w,'가로')+numIn('d',o.d,'깊이')+numIn('h',o.h,'높이')+'</div>';
     h+='<div class="mini">필요 이격(mm, 비우면 기준값): </div><div>'+numIn('cf',o.cf,'앞 '+T[5])+numIn('cb',o.cb,'뒤 '+T[6])+numIn('cs',o.cs,'옆 '+(T[7]||T[8]))+'</div>';
     h+='<table class="sum"><tr><th>면</th><th class="n">필요</th><th class="n">확보</th><th>판정</th></tr>'+cl.map(function(c){return '<tr><td>'+c.face+'</td><td class="n">'+(c.req||'-')+'</td><td class="n">'+(c.got==null?'막힘 없음':Math.round(c.got))+'</td><td style="color:'+(c.ok?'#2b8a3e':'#c92a2a')+'">'+(c.ok?'적합':'부족'+(c.what?' ('+c.what+')':''))+'</td></tr>'}).join('')+'</table>';
@@ -1332,17 +1415,17 @@ function mdlProps(o){
     h+='<h3>⬛ 실</h3><div><label class="mini mp">이름 <input data-mp="nm" value="'+esc(o.nm||'')+'" style="width:90px"></label>'+numIn('h',o.h,'천장고 m')+numIn('wp',o.wp,'작업면 m')+numIn('mf',o.mf,'보수율')+numIn('u',o.u,'조명률(비우면 근사)',60)+'</div>';
     h+='<label class="mini"><input type="checkbox" data-mp="wall"'+(o.wall!==false?' checked':'')+'> 이 실 경계를 벽(장애물)으로</label>';
     if(R)h+='<div class="mini" style="margin-top:4px">면적 '+R.A.toFixed(2)+'㎡ · 실지수 '+R.K.toFixed(2)+' · 조명률 '+R.U.toFixed(2)+(o.u?'':'(근사)')+' · 보수율 '+R.MF+' · 등기구 '+R.N+'개 합계 '+Math.round(R.F).toLocaleString()+' lm</div>'+
-      (R.N?'<div style="margin-top:4px"><b>평균 '+Math.round(R.Eavg)+' lx</b> · 최소 '+Math.round(R.min)+' · 최대 '+Math.round(R.max)+' · 최대/최소 '+(isFinite(R.uni)?R.uni.toFixed(2):'-')+'</div><div class="mini" style="color:'+(R.Eavg>=LUX_STD&&R.uni<=3?'#2b8a3e':'#c92a2a')+'">학교보건법 시행규칙 별표 2(교실): 책상면 300 lx 이상, 최대:최소 3:1 이하 → '+(R.Eavg>=LUX_STD?'평균 적합':'평균 부족')+' / '+(R.uni<=3?'균제 적합':'균제 부적합')+'</div><div class="mini">평균은 광속법(E=N·F·U·M/A), 분포는 점광원 계산(IES를 적용한 등기구는 실제 배광, 아니면 코사인 배광)을 평균에 맞춘 근사예요. 기구 배광(IES)·조명률표가 있으면 조명률을 직접 넣으세요.</div>':'<div class="mini">등기구가 없어요. ‘등기구 가져오기’나 💡 등기구 도구로 놓아 주세요.</div>');
+      (R.N?'<div style="margin-top:4px"><b>평균 '+Math.round(R.Eavg)+' lx</b> · 최소 '+Math.round(R.min)+' · 최대 '+Math.round(R.max)+' · 최대/최소 '+(isFinite(R.uni)?R.uni.toFixed(2):'-')+'</div><div class="mini" style="color:'+(R.Eavg>=LUX_STD&&R.uni<=3?'#2b8a3e':'#c92a2a')+'">학교보건법 시행규칙 별표 2(교실): 책상면 300 lx 이상, 최대:최소 3:1 이하 → '+(R.Eavg>=LUX_STD?'평균 적합':'평균 부족')+' / '+(R.uni<=3?'균제 적합':'균제 부적합')+'</div><div class="mini">평균은 광속법(E=N·F·U·M/A), 분포는 점광원 계산(IES를 적용한 등기구는 실제 배광, 아니면 코사인 배광)을 평균에 맞춘 근사예요. 기구 배광(IES)·조명률표가 있으면 조명률을 직접 넣으세요.</div>':'<div class="mini">등기구가 없어요. ‘등기구 가져오기’나 등기구 도구로 놓아 주세요.</div>');
     h+='<div class="g3" style="margin-top:6px"><button type="button" data-ma="imp">자동 집계 등기구 가져오기</button><button type="button" data-ma="lmall">광속 한 번에</button><button type="button" data-ma="ies">IES 배광 적용</button><button type="button" data-ma="del">지우기</button></div>';
   }else if(o.kind==='door'){var hs=doorHit(o);
-    h+='<h3>🚪 문</h3><div class="mini">문 폭 '+(S.mdl.k?Math.round(u2mm(Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1])))+' mm':'-')+' · '+(hs.length?'<b style="color:#c92a2a">회전반경 안에 '+esc(hs.join(', '))+'</b>':'<span style="color:#2b8a3e">회전반경 간섭 없음</span>')+'</div>';
+    h+='<h3>문</h3><div class="mini">문 폭 '+(S.mdl.k?Math.round(u2mm(Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1])))+' mm':'-')+' · '+(hs.length?'<b style="color:#c92a2a">회전반경 안에 '+esc(hs.join(', '))+'</b>':'<span style="color:#2b8a3e">회전반경 간섭 없음</span>')+'</div>';
     h+='<div class="mini">전기실 출입문은 갑종방화문으로 비상구 방향 개폐, 문턱 없이(매뉴얼 2.2.4 가). 장비 반입 폭도 함께 확인하세요.</div>';
     h+='<div class="g3" style="margin-top:6px"><button type="button" data-ma="flip">방향 바꾸기</button><button type="button" data-ma="del">지우기</button></div>';
   }else if(o.kind==='tray'){var Ln=0;for(var i=1;i<o.pts.length;i++)Ln+=Math.hypot(o.pts[i][0]-o.pts[i-1][0],o.pts[i][1]-o.pts[i-1][1]);
     h+='<h3>〓 케이블트레이</h3><div>'+numIn('w',o.w,'폭 mm')+numIn('ht',o.ht,'측판 높이 mm')+numIn('z',o.z,'설치 높이(바닥) mm',80)+'</div><div class="mini">길이 '+fmtmm(u2mm(Ln))+' · 3D에서 장비·다른 트레이와 높이 간섭을 봐요. 케이블 점유율은 간선표 탭의 트레이 검토(KEC 232.41)에서.</div>';
     h+='<div class="g3" style="margin-top:6px"><button type="button" data-ma="del">지우기</button></div>';
-  }else if(o.kind==='lum'){h+='<h3>💡 등기구</h3><div>'+numIn('lm',o.lm,'광속 lm')+'</div><div class="g3" style="margin-top:6px"><button type="button" data-ma="del">지우기</button></div>'}
-  else if(o.kind==='dim'){h+='<h3>📐 치수</h3><div class="mini">'+(S.mdl.k?fmtmm(u2mm(Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1]))):'')+'</div><div class="g3" style="margin-top:6px"><button type="button" data-ma="del">지우기</button></div>'}
+  }else if(o.kind==='lum'){h+='<h3>등기구</h3><div>'+numIn('lm',o.lm,'광속 lm')+'</div><div class="g3" style="margin-top:6px"><button type="button" data-ma="del">지우기</button></div>'}
+  else if(o.kind==='dim'){h+='<h3>치수</h3><div class="mini">'+(S.mdl.k?fmtmm(u2mm(Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1]))):'')+'</div><div class="g3" style="margin-top:6px"><button type="button" data-ma="del">지우기</button></div>'}
   return h;
 }
 function mdlImportFix(rm){
@@ -1383,7 +1466,7 @@ async function open3D(){
   if(!S.mdl.k){toast('먼저 축척을 맞춰 주세요.');return}
   if(!S.mdl.items.length){toast('먼저 실·장비·트레이를 그려 주세요.');return}
   try{await loadThree()}catch(e){toast(e.message,5000);return}
-  var ov=document.createElement('div');ov.className='m3d';ov.innerHTML='<div class="m3dbar"><b>🧊 3D 검토</b><span class="mini" id="m3dInfo"></span><button type="button" id="m3dClose">닫기</button></div><div id="m3dBox"></div><div class="mini m3dhelp">한 손가락 끌기: 돌리기 · 두 손가락/휠: 확대 · 빨간색: 높이 간섭</div>';
+  var ov=document.createElement('div');ov.className='m3d';ov.innerHTML='<div class="m3dbar"><b>3D 검토</b><span class="mini" id="m3dInfo"></span><button type="button" id="m3dClose">닫기</button></div><div id="m3dBox"></div><div class="mini m3dhelp">한 손가락 끌기: 돌리기 · 두 손가락/휠: 확대 · 빨간색: 높이 간섭</div>';
   document.body.appendChild(ov);
   var T=THREE,host=$('m3dBox'),W=host.clientWidth,H=host.clientHeight,k=S.mdl.k/1000;
   var R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,H);host.appendChild(R.domElement);
@@ -1426,15 +1509,18 @@ async function open3D(){
 /* ---------- 조작 ---------- */
 function setMode(m){
   S.mode=m;
-  [['pan','modePan'],['sel','modeSel'],['fix','modeFix'],['mdl','modeMdl']].forEach(function(a){$(a[1]).setAttribute('aria-pressed',a[0]===m?'true':'false')});
+  [['pan','modePan'],['mark','modeMark'],['sel','modeSel'],['fix','modeFix'],['mdl','modeMdl']].forEach(function(a){$(a[1]).setAttribute('aria-pressed',a[0]===m?'true':'false')});
   $('hint').textContent=modeHint();
   if(m==='mdl'&&!S.mdl&&S.segs.length)mdlLoad();
-  renderMdlPanel();draw();
+  if(m!=='align')S.al=null;
+  renderMdlPanel();renderMarkPanel();draw();
 }
 function modeHint(){
   if(!S.segs.length)return S.pdf?'쪽 번호를 입력하고 ‘열기’를 누르세요.':'PDF를 열면 여기에 도면이 표시됩니다.';
   return S.mode==='pan'?'한 손가락으로 이동, 두 손가락으로 확대·축소 (PC는 휠).':
     S.mode==='sel'?'확대한 뒤, 심벌 하나가 완전히 들어오게 네모로 드래그하세요.':
+    S.mode==='mark'?'이상한 곳을 누르면 검토 표시가 생겨요. 표시를 누르면 고칠 수 있어요. 끌면 화면 이동.':
+    S.mode==='align'?alHint():
     S.mode==='mdl'?'오른쪽(아래) 모델링 도구를 고르고 도면을 눌러요. 끌면 화면 이동.':
     '동그라미를 누르면 제외/복구, 빈 곳을 누르면 선택한 그룹에 직접 추가됩니다.';
 }
@@ -1472,6 +1558,9 @@ function endPtr(e){
   var d=drag;drag=null;
   if(d.m){mdlDragEnd();return}
   if(S.mode==='mdl'&&!d.moved&&S.segs.length){if(!S.mdl)mdlLoad();mdlTap(d.start);return}
+  if(S.mode==='mark'&&!d.moved&&S.segs.length){mkTap(d.start);return}
+  if(S.mode==='align'&&!d.moved&&S.segs.length){ovTap(d.start);return}
+  if((S.mode==='pan'||S.mode==='fix')&&!d.moved&&S.segs.length){var mh=mkHit(d.start);if(mh){mkForm(mh,false);return}}
   if(S.mode==='sel'&&S.sel){
     var q=S.sel;S.sel=null;
     if(Math.abs(q.x1-q.x0)*S.view.z>8&&Math.abs(q.y1-q.y0)*S.view.z>8){if(S.assign)assignFromBox(q.x0,q.y0,q.x1,q.y1);else addGroupFromBox(q.x0,q.y0,q.x1,q.y1)}
@@ -1955,7 +2044,7 @@ function normTitle(t){return String(t||'').replace(/[\s"“”'`]/g,'').replace(
 /* ---------- 검토 노트: 도면 종류별로 법규를 가공한 공부·검토·감독 자료 ----------
    ref: 'K:232.41'(KEC) · 'L:pv:제20조'(law-data.js 조문) · 'Q:낱말'(법규 검색)  /  a:1 = 앱이 자동 검토 */
 var STUDY=[
- {id:'light',pr:['5-25-3','5-23-나','5-26-7'],ic:'💡',t:'조명(전등) 설계',why:'학교는 교실 조도가 법으로 정해져 있고, 공공건축물은 에너지절약설계기준의 조명 의무사항을 지켜야 합니다.',
+ {id:'light',pr:['5-25-3','5-23-나','5-26-7'],ic:'',t:'조명(전등) 설계',why:'학교는 교실 조도가 법으로 정해져 있고, 공공건축물은 에너지절약설계기준의 조명 의무사항을 지켜야 합니다.',
   chk:[
    {t:'전등표 타입별 수량 = 도면 심벌 수',a:1,d:'앱이 전등표를 읽어 타입별로 셉니다. 차이가 나면 내역서 수량과 대조하세요.'},
    {t:'교실 조도: 책상면 300 lx 이상, 최대·최소 조도 비 3:1 이하, 눈부심 없게',d:'조도계산서(또는 설계설명서)에서 교실 평균조도·균제도를 확인합니다. 300 lx는 "이상"이므로 등기구 광속·개수·보수율로 계산된 값이 이를 넘는지 봅니다.',r:['L:sch:별표 2']},
@@ -1967,7 +2056,7 @@ var STUDY=[
    {t:'등기구 시설(시동전류·고조파·누설전류 고려)',d:'KEC 234.1은 등기구 선정 시 고려사항을 정합니다. 분기회로 차단기 용량과 함께 봅니다.',r:['K:234.1']}],
   site:['납품 등기구가 전등표 사양(W·광속·효율등급)과 같은지 승인서·KS/고효율 인증서 확인','천장 매입 등기구 지지(천장재에만 얹지 않았는지)','스위치 회로가 도면의 a·b·c 구분대로 결선됐는지 점등 시험'],
   ph:['LED 교실 조명 시공','천장 매입 등기구 지지 시공']},
- {id:'exit',ic:'🚪',t:'유도등·비상조명등',why:'소방 화재안전기술기준(NFTC)으로 위치·높이·간격이 정해져 있어 도면에서 바로 확인할 수 있습니다.',
+ {id:'exit',ic:'',t:'유도등·비상조명등',why:'소방 화재안전기술기준(NFTC)으로 위치·높이·간격이 정해져 있어 도면에서 바로 확인할 수 있습니다.',
   chk:[
    {t:'피난구유도등: 바닥에서 1.5 m 이상, 출입구에 인접',d:'옥외로 통하는 출입구, 직통계단(계단실) 출입구, 거기로 통하는 복도 출입구 등에 있는지 봅니다.',r:['L:f303:2.2']},
    {t:'출입구 인근 천장에 피난구유도등을 면과 수직으로 추가 설치 + 화살표 표시(2024.7.1 신설)',d:'입체형이면 제외. 최근 개정 사항이라 설계 누락이 잦습니다.',r:['L:f303:2.2']},
@@ -1977,14 +2066,14 @@ var STUDY=[
    {t:'비상조명등 예비전원 20분 이상(11층 이상 등은 60분), 점검스위치',d:'학교(11층 미만)는 보통 20분. 내장형이면 점검스위치·축전지 내장.',r:['L:f304:2.1']}],
   site:['유도등 설치 높이 실측(피난구 1.5 m 이상, 복도통로 1 m 이하)','예비전원 점등 시험(전원 차단 후 20분 유지)','천장 추가 피난구유도등의 화살표 방향이 실제 피난 방향과 맞는지'],
   ph:['피난구유도등 설치 높이','복도통로유도등 시공']},
- {id:'outlet',pr:['5-23-가'],ic:'🔌',t:'전열(콘센트)',why:'누전차단기 시설과 콘센트 시설 기준이 KEC에 있습니다.',
+ {id:'outlet',pr:['5-23-가'],ic:'',t:'전열(콘센트)',why:'누전차단기 시설과 콘센트 시설 기준이 KEC에 있습니다.',
   chk:[
    {t:'콘센트 회로 누전차단기',a:1,d:'분전반 결선도에서 전열 회로가 누전차단기(ELB·CBR·RCBO)인지 앱이 표시합니다.',r:['K:211.2.4']},
    {t:'콘센트의 시설(접지극 있는 것, 물기 있는 곳은 방적형 등)',r:['K:234.5']},
    {t:'회로당 콘센트 수·회로명이 분전반과 일치',d:'평면도 회로번호와 분전반 결선도 회로명을 대조합니다.'}],
   site:['콘센트 접지극 결선, 극성 확인','화장실·급식실 등 물기 있는 곳 방적형·누전차단기'],
   ph:['방적형 콘센트 설치']},
- {id:'panel',pr:['5-18','5-19','5-40'],ic:'🗄️',t:'분전반·차단기',why:'차단기 정격과 전선 허용전류의 협조는 화재 예방의 핵심입니다.',
+ {id:'panel',pr:['5-18','5-19','5-40'],ic:'',t:'분전반·차단기',why:'차단기 정격과 전선 허용전류의 협조는 화재 예방의 핵심입니다.',
   chk:[
    {t:'설계전류 ≤ 차단기 정격 ≤ 전선 허용전류 (IB ≤ In ≤ Iz)',a:1,d:'앱이 간선 목록·결선도에서 AT와 케이블 허용전류를 비교합니다. 산업용 MCCB는 이 식을 만족하면 I2 ≤ 1.45·Iz도 자동 충족.',r:['K:212.4.1']},
    {t:'인입 차단기 AF ≥ AT, 표준 정격, 누전차단기 회로',a:1,r:['K:211.2.4']},
@@ -1995,7 +2084,7 @@ var STUDY=[
    {t:'동력: 전기사용설비 역률 90% 이상(진상 금지), Y-△ 기동기~전동기 배선은 회로 배선 허용전류의 60% 이상 가능',d:'분기 보호장치는 기동전류·돌입전류에 동작하지 않고 단락전류에 견뎌야 합니다.',r:['L:kds322520:4.4.4','L:kds322520:4.4.2','L:kds322520:4.6.2']}],
   site:['차단기 명판(AF/AT, 정격차단용량 kA)이 결선도와 같은지','캐비닛 KS C 8326 난연 성적서','결선 토크·상 배열(L1·L2·L3 색), 회로명 표시'],
   ph:['분전반 내부 결선 정리','배선용차단기 명판']},
- {id:'feeder',pr:['5-11','5-10','5-1','5-4'],ic:'⚡',t:'간선(케이블)',why:'허용전류·보호도체·전압강하가 간선 검토의 3요소입니다.',
+ {id:'feeder',pr:['5-11','5-10','5-1','5-4'],ic:'',t:'간선(케이블)',why:'허용전류·보호도체·전압강하가 간선 검토의 3요소입니다.',
   chk:[
    {t:'허용전류 ≥ 차단기 AT',a:1,r:['K:212.4.1','K:232.5']},
    {t:'보호도체(PE) 굵기',a:1,r:['K:142.3.2']},
@@ -2004,7 +2093,7 @@ var STUDY=[
    {t:'간략식(300 A·300 m 이하): 3상3선 e=30.8·L·I/(1000·A), 단상2선 35.6, 3상4선 17.8',d:'L 길이(m), I 전류(A), A 단면적(㎟). 역률 1·리액턴스 무시, 구리 저항에 약 3% 여유.'}],
   site:['포설 케이블 규격·심수 표기(시스 인쇄)가 간선 목록과 같은지','단말 처리·압착, 상 식별 색','수직 샤프트 케이블 지지(안전율 4 이상)'],
   ph:['간선 케이블 단말처리','수직 케이블 지지 시공']},
- {id:'tray',pr:['5-8','5-8-2','5-8-1'],ic:'🪜',t:'케이블트레이',why:'트레이 폭·이격은 허용전류 저감과 화재 확산에 직결됩니다.',
+ {id:'tray',pr:['5-8','5-8-2','5-8-1'],ic:'',t:'케이블트레이',why:'트레이 폭·이격은 허용전류 저감과 화재 확산에 직결됩니다.',
   chk:[
    {t:'케이블 바깥지름 합계 ≤ 트레이 내측폭, 단층 포설',a:1,r:['K:232.41.1']},
    {t:'저압·고압 케이블 같은 트레이 금지(불연 격벽·금속외장이면 가능)',a:1,r:['K:232.41.1']},
@@ -2013,7 +2102,7 @@ var STUDY=[
    {t:'트레이·버스덕트·전선관 내진지지대(아래 ‘전기설비 내진’ 노트)',r:['L:kds321710:4.3']}],
   site:['트레이 접지·본딩 연속성','수직 트레이 케이블 타이 고정','관통부 내화충전재','트레이 위 기계배관 간섭(300 mm 확보)'],
   ph:['케이블트레이 포설 시공','케이블트레이 방화구획 관통부 처리']},
- {id:'sub',pr:['5-20','5-21','5-43','5-45'],ic:'🏭',t:'수변전설비',why:'변압기 효율, 배전반 유지보수 공간, 사용전검사 대상 여부를 확인합니다.',
+ {id:'sub',pr:['5-20','5-21','5-43','5-45'],ic:'',t:'수변전설비',why:'변압기 효율, 배전반 유지보수 공간, 사용전검사 대상 여부를 확인합니다.',
   chk:[
    {t:'변압기 신설·교체 시 고효율 제품, 수변전 기기는 고효율에너지기자재 인증품',r:['L:en:제10조','L:kds322010:4.7']},
    {t:'전기실 위치: 지하 다층이면 최하층 금지, 침수·상층 누수 없는 곳, 수방기준 검토',r:['L:kds321011:4.1.1','L:kds321011:4.1.2']},
@@ -2024,7 +2113,7 @@ var STUDY=[
    {t:'자가용 전기설비 공사계획 인가·신고 대상, 사용전검사',r:['L:es:별표 1','Q:사용전검사']}],
   site:['전기실 실측(배전반 앞·뒤 공간, 문 열림)','변압기 효율 인증','접지저항·절연저항 측정 성적'],
   ph:['수배전반 전면 유지보수 공간','큐비클 설치']},
- {id:'ltn',pr:['5-42-1','5-42-2','5-45-2'],ic:'🌩️',t:'피뢰·접지',why:'높이 20 m 이상 건축물은 건축법령에 따라 피뢰설비가 의무이고, KEC 150·140이 시설 방법을 정합니다.',
+ {id:'ltn',pr:['5-42-1','5-42-2','5-45-2'],ic:'',t:'피뢰·접지',why:'높이 20 m 이상 건축물은 건축법령에 따라 피뢰설비가 의무이고, KEC 150·140이 시설 방법을 정합니다.',
   chk:[
    {t:'대상: 높이 20 m 이상(또는 낙뢰 우려) 건축물·공작물',r:['L:pv:제20조']},
    {t:'돌침은 건축물 맨 윗부분에서 25 cm 이상 돌출',r:['L:pv:제20조']},
@@ -2040,7 +2129,7 @@ var STUDY=[
    {t:'외부·내부 피뢰시스템, 접지시스템 구분과 보호도체',r:['K:151','K:152','K:141','K:142.3.2']}],
   site:['인하도선 접속부(용접·압착) 상태','접지저항·연속성(0.2 Ω) 측정','SPD 설치 위치·접지선 길이'],
   ph:['피뢰침 돌침 설치','인하도선 시공','서지보호장치 SPD 분전반']},
- {id:'pv',ic:'☀️',t:'태양광',why:'공공기관 신축은 재생에너지 설치 의무가 있고, KEC 520이 시설 방법을 정합니다.',
+ {id:'pv',ic:'',t:'태양광',why:'공공기관 신축은 재생에너지 설치 의무가 있고, KEC 520이 시설 방법을 정합니다.',
   chk:[
    {t:'태양광설비의 시설(모듈·인버터·접속함·배선)',r:['K:521','K:522']},
    {t:'모듈은 그림자 없는 곳 정남향 원칙, 지지대 철재는 용융아연도금, 모듈 프레임과 지지물 전기적 접속',r:['L:kds322030:4.1.1','L:kds322030:4.1.2']},
@@ -2048,7 +2137,7 @@ var STUDY=[
    {t:'공공기관 재생에너지 공급의무 비율',r:['Q:공급의무']}],
   site:['모듈 구조물 고정·접지','인버터 효율·인증','직류 배선 극성·차단장치'],
   ph:['학교 옥상 태양광 시공']},
- {id:'seis',pr:['5-8-1','5-29-1','5-43'],ic:'🏚️',t:'전기설비 내진',why:'KDS 32 17 10은 배분전반·발전기·트레이·전선관의 내진 설계를 정합니다. 공공 학교는 대부분 대상입니다.',
+ {id:'seis',pr:['5-8-1','5-29-1','5-43'],ic:'',t:'전기설비 내진',why:'KDS 32 17 10은 배분전반·발전기·트레이·전선관의 내진 설계를 정합니다. 공공 학교는 대부분 대상입니다.',
   chk:[
    {t:'배분전반·발전기 앵커볼트는 내력벽·바닥·기둥 등 구조부재에, 장비 패드는 철근콘크리트',r:['L:kds321710:4.1']},
    {t:'트레이·버스덕트·전선관 행거는 리지드 또는 케이블식 내진지지대(한 구간에 혼용 금지)',r:['L:kds321710:4.2']},
@@ -2057,7 +2146,7 @@ var STUDY=[
    {t:'자가발전설비 내진스토퍼, 배터리 고정장치',r:['L:kds321710:4.7','L:kds321710:4.8']}],
   site:['내진지지대 설치 간격 실측(횡 12 m·종 24 m)','앵커볼트가 내력벽·슬래브에 박혔는지','발전기 스토퍼·방진 패드'],
   ph:['케이블트레이 내진지지대 시공','분전반 앵커 내진 고정']},
- {id:'gen',pr:['5-1','5-3','5-29-2'],ic:'📋',t:'전기공사 일반(감독)',why:'KCS 32 10 10 표준시방서는 모든 전기공사의 공통 시공·검사 기준입니다.',
+ {id:'gen',pr:['5-1','5-3','5-29-2'],ic:'',t:'전기공사 일반(감독)',why:'KCS 32 10 10 표준시방서는 모든 전기공사의 공통 시공·검사 기준입니다.',
   chk:[
    {t:'배선은 설치 완료 시 단락·지락 없이 완전할 것(절연저항 측정)',r:['L:kcs321010:3.1.2']},
    {t:'박스·캐비닛의 쓰지 않는 개구부 폐쇄, 버스바·단자 등 내부 부품 오염·손상 금지',r:['L:kcs321010:3.1.2']},
@@ -2065,7 +2154,7 @@ var STUDY=[
    {t:'다른 금속 전선의 접속은 단자·접속기 사용',r:['L:kcs321010:3.1.2']}],
   site:['자재 승인(KS·인증) 확인 후 반입 검수','절연저항·접지저항 측정 입회','은폐 전 배관·배선 검측 사진'],
   ph:['전기공사 절연저항 측정','배관 은폐 전 검측']},
- {id:'cost',pr:['5-2','5-1','5-8','5-18'],ic:'🧮',t:'내역서(표준품셈) 검토',why:'일상감사에서 내역서 공량이 표준품셈과 해설서(서울시 2023)에 맞는지 봅니다. 할증 중복, 이미 포함된 품의 별도 계상, 결선 품 중복이 자주 지적됩니다.',
+ {id:'cost',pr:['5-2','5-1','5-8','5-18'],ic:'',t:'내역서(표준품셈) 검토',why:'일상감사에서 내역서 공량이 표준품셈과 해설서(서울시 2023)에 맞는지 봅니다. 할증 중복, 이미 포함된 품의 별도 계상, 결선 품 중복이 자주 지적됩니다.',
   chk:[
    {t:'할증은 곱하지 않고 더한다: W = P × (1 + a1 + a2 + …)',d:'예: 천장 속 130%와 4층 할증을 곱해서 계상하면 과다입니다.',r:['L:pum:1-11-16']},
    {t:'공구손료는 직접노무비의 3%까지',r:['L:pum:1-21']},
@@ -2085,7 +2174,7 @@ var STUDY=[
    {t:'세부내역으로 나눌 수 있는 공종을 1식단가로 계상하면 안 됨(예정가격작성기준)',r:['Q:1식단가']}],
   site:['기성 검측 때 실제 시공 방법(노출·매입·천장 속)이 내역 할증과 같은지','설계변경 시 수량 변동분 정산','완제품 분전반을 조립품으로 계상하지 않았는지'],
   ph:[]},
- {id:'fire',pr:['5-52-라'],ic:'🚒',t:'비상콘센트·화재탐지·비상방송',why:'전기 도면에 소방 전원·배선이 함께 그려지는 경우가 많습니다.',
+ {id:'fire',pr:['5-52-라'],ic:'',t:'비상콘센트·화재탐지·비상방송',why:'전기 도면에 소방 전원·배선이 함께 그려지는 경우가 많습니다.',
   chk:[
    {t:'비상콘센트 대상·전원: 7층 이상이면서 연면적 2,000 ㎡ 이상 등은 비상전원',r:['L:f504:2.1']},
    {t:'비상콘센트 전원회로: 단상 220 V·1.5 kVA 이상, 각 층 2회로 이상, 전용회로당 10개 이하',r:['L:f504:2.1']},
@@ -2115,20 +2204,20 @@ function studyTopics(){
   return {title:title,list:STUDY.filter(function(s){return on[s.id]})};
 }
 function refChip(r){
-  if(r.indexOf('Q:')===0)return '<button type="button" class="chip" data-kq="'+esc(r.slice(2))+'">🔎 '+esc(r.slice(2))+'</button>';
+  if(r.indexOf('Q:')===0)return '<button type="button" class="chip" data-kq="'+esc(r.slice(2))+'">'+esc(r.slice(2))+'</button>';
   var id=r.indexOf('K:')===0?r.slice(2):r,lab;
-  if(id.indexOf('L:')===0){var p=id.split(':'),nm={pv:'건축물 설비기준 규칙',sch:'학교보건법 시행규칙',en:'에너지절약설계기준',es:'전기안전관리법 시행규칙',f303:'NFTC 303',f304:'NFTC 304',f504:'NFTC 504',f203:'NFTC 203',f202:'NFTC 202',re:'재생에너지법 시행령',re2:'재생에너지 설비 규정',chk:'검사·점검 고시',ew:'전기공사업법',ewd:'전기공사업법 시행령',ewr:'전기공사업법 시행규칙',pt:'전력기술관리법',ptd:'전력기술관리법 시행령',esl:'전기안전관리법',sup:'공사감리업무 수행지침',tech:'전기설비기술기준',man:'📘 학교건축 표준업무매뉴얼',rel:'📘 단계별 관계법령',bid:'📘 사업발주',pum:'표준품셈',pumhs:'품셈 해설서',pumrev:'품셈 개정',proc:'📷 공사 절차서'}[p[1]]||(/^k[dc]s\d{6}$/.test(p[1])?p[1].slice(0,3).toUpperCase()+' '+p[1].slice(3,5)+' '+p[1].slice(5,7)+' '+p[1].slice(7,9):p[1]);lab=nm+' '+p.slice(2).join(':')}
+  if(id.indexOf('L:')===0){var p=id.split(':'),nm={pv:'건축물 설비기준 규칙',sch:'학교보건법 시행규칙',en:'에너지절약설계기준',es:'전기안전관리법 시행규칙',f303:'NFTC 303',f304:'NFTC 304',f504:'NFTC 504',f203:'NFTC 203',f202:'NFTC 202',re:'재생에너지법 시행령',re2:'재생에너지 설비 규정',chk:'검사·점검 고시',ew:'전기공사업법',ewd:'전기공사업법 시행령',ewr:'전기공사업법 시행규칙',pt:'전력기술관리법',ptd:'전력기술관리법 시행령',esl:'전기안전관리법',sup:'공사감리업무 수행지침',tech:'전기설비기술기준',man:'학교건축 표준업무매뉴얼',rel:'단계별 관계법령',bid:'사업발주',pum:'표준품셈',pumhs:'품셈 해설서',pumrev:'품셈 개정',proc:'공사 절차서'}[p[1]]||(/^k[dc]s\d{6}$/.test(p[1])?p[1].slice(0,3).toUpperCase()+' '+p[1].slice(3,5)+' '+p[1].slice(5,7)+' '+p[1].slice(7,9):p[1]);lab=nm+' '+p.slice(2).join(':')}
   else lab='KEC '+id;
-  return '<button type="button" class="chip" data-kec="'+esc(id)+'">📖 '+esc(lab)+'</button>';
+  return '<button type="button" class="chip" data-kec="'+esc(id)+'">'+esc(lab)+'</button>';
 }
 function studyCard(s,open){
   var q=function(x){return encodeURIComponent(x)};
   return '<details class="study"'+(open?' open':'')+'><summary><span class="sic">'+s.ic+'</span><b>'+esc(s.t)+'</b><span class="mini"> · '+s.chk.length+'개 항목</span></summary>'+
    '<div class="mini sw2">'+esc(s.why)+'</div>'+
    '<ol class="schk">'+s.chk.map(function(c){return '<li><span class="tag '+(c.a?'auto':'man')+'">'+(c.a?'자동':'직접')+'</span><div><div>'+esc(c.t)+'</div>'+(c.d?'<div class="mini">'+esc(c.d)+'</div>':'')+(c.r?'<div class="chips">'+c.r.map(refChip).join('')+'</div>':'')+'</div></li>'}).join('')+'</ol>'+
-   '<div class="ssite"><b>🏗️ 공사감독 때 볼 것</b><ul>'+s.site.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
-   (STUDY_FLOW[s.id]?flowChips(STUDY_FLOW[s.id]):'')+(STUDY_EDU[s.id]?'<div class="chips"><span class="mini">📘 학교건축 표준업무매뉴얼:</span>'+STUDY_EDU[s.id].map(eduChip).join('')+'</div>':'')+(s.pr&&s.pr.length?'<div class="chips" style="margin-top:6px"><span class="mini">📷 작업 순서·사진(서울시 공사 절차서):</span>'+s.pr.map(function(n){return '<button type="button" class="chip" data-kec="L:proc:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>':'')+'</div>'+
-   (s.ph.length?'<div class="chips sph"><span class="mini">📷 시공 사진 찾아보기:</span>':'<div hidden>')+s.ph.map(function(x){return '<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+q(x)+'">'+esc(x)+'</a>'}).join('')+'</div></details>';
+   '<div class="ssite"><b>공사감독 때 볼 것</b><ul>'+s.site.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+   (STUDY_FLOW[s.id]?flowChips(STUDY_FLOW[s.id]):'')+(STUDY_EDU[s.id]?'<div class="chips"><span class="mini">학교건축 표준업무매뉴얼:</span>'+STUDY_EDU[s.id].map(eduChip).join('')+'</div>':'')+(s.pr&&s.pr.length?'<div class="chips" style="margin-top:6px"><span class="mini">작업 순서·사진(서울시 공사 절차서):</span>'+s.pr.map(function(n){return '<button type="button" class="chip" data-kec="L:proc:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>':'')+'</div>'+
+   (s.ph.length?'<div class="chips sph"><span class="mini">시공 사진 찾아보기:</span>':'<div hidden>')+s.ph.map(function(x){return '<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+q(x)+'">'+esc(x)+'</a>'}).join('')+'</div></details>';
 }
 function bindStudy(root){
   bindJumps(root);
@@ -2140,8 +2229,8 @@ function renderStudyPanel(){
   if(!S.segs.length){box.innerHTML='';box.hidden=true;return}
   var st=studyTopics();box.hidden=false;
   var amp=(S.auto&&(S.auto.mode==='panel'||S.auto.mode==='cable'))||st.list.some(function(x){return x.id==='panel'||x.id==='feeder'})?ampTableHtml(true):'';
-  if(!st.list.length){box.innerHTML=amp+'<h2>📚 이 도면 검토 노트</h2><div class="mini">도면 종류를 판단하지 못했습니다'+(st.title?' (“'+esc(st.title)+'”)':'')+'. ‘검토 가이드’ 탭에서 분야별 노트를 볼 수 있어요.</div>';return}
-  box.innerHTML=amp+'<h2>📚 이 도면 검토 노트</h2><div class="mini">'+(st.title?'“'+esc(st.title)+'” · ':'')+'근거 조항을 누르면 원문이 열립니다. 자동 = 앱이 계산, 직접 = 도면을 보고 확인.</div>'+st.list.map(function(s,i){return studyCard(s,i===0)}).join('');
+  if(!st.list.length){box.innerHTML=amp+'<h2>이 도면 검토 노트</h2><div class="mini">도면 종류를 판단하지 못했습니다'+(st.title?' (“'+esc(st.title)+'”)':'')+'. ‘검토 가이드’ 탭에서 분야별 노트를 볼 수 있어요.</div>';return}
+  box.innerHTML=amp+'<h2>이 도면 검토 노트</h2><div class="mini">'+(st.title?'“'+esc(st.title)+'” · ':'')+'근거 조항을 누르면 원문이 열립니다. 자동 = 앱이 계산, 직접 = 도면을 보고 확인.</div>'+st.list.map(function(s,i){return studyCard(s,i===0)}).join('');
   bindStudy(box);
 }
 
@@ -2184,7 +2273,7 @@ var FLOW=[
    {t:'내진설계(트레이·분전반·기기 고정)',r:['L:kds321710:1.1']}],
    site:[]},
   {id:'drw',t:'도면 검토(이 앱)',edu:['L:man:2.2.4 라','L:man:2.2.4 마','L:man:2.2.4 다'],why:'도면 PDF를 올리면 쪽마다 종류를 판단하고, 자동으로 셀 수 있는 것은 세고, 사람이 볼 것은 근거와 함께 보여 줍니다.',who:['설계자','감리원','공사감독'],steps:[
-   {t:'도면 열기 → 표준 도면 목차 확인',d:'도면명으로 범례·간선계통도·간선평면도·분전반 결선도·전등·전열 등 표준 틀에 나누고, 빠진 대표 도면을 알려 줍니다.',app:[{go:'home',l:'🏠 도면 목차'},{go:'qty',l:'📐 도면 열기'}]},
+   {t:'도면 열기 → 표준 도면 목차 확인',d:'도면명으로 범례·간선계통도·간선평면도·분전반 결선도·전등·전열 등 표준 틀에 나누고, 빠진 대표 도면을 알려 줍니다.',app:[{go:'home',l:'도면 목차'},{go:'qty',l:'도면 열기'}]},
    {t:'전등 평면도: 전등표 수량 = 도면 심벌 수',d:'‘보기’로 잘못 잡은 것을 확인·보정해 도면 수량을 확정합니다. 기호가 빠진 등기구(꺾임 표시·작은 점)도 따로 셉니다.',app:[{go:'qty'}]},
    {t:'전선 가닥수(배선 위 빗금)와 배관 규격',d:'빗금 개수 = 가닥수. 가닥수별 길이와 주기사항의 CD관 규격을 함께 봅니다.',app:[{go:'qty'}]},
    {t:'분전반·간선: 차단기 정격 vs 케이블 허용전류, 전압강하, 보호도체',r:['K:212.4.1','K:232.3.9','K:142.3.2'],app:[{go:'cab'},{go:'sum'}]},
@@ -2192,7 +2281,7 @@ var FLOW=[
    site:[]},
   {id:'boq',t:'수량산출·내역 검토',edu:['L:man:2.3.2','L:man:2.3.6','L:rel:27'],why:'도면 수량을 먼저 확정한 뒤 산출서와 비교해야 산출서에 끌려가지 않습니다.',who:['설계자','적산 담당','감리원'],steps:[
    {t:'수량 계산 기준·할증률 확인',r:['L:pum:1-5','L:pum:1-6']},
-   {t:'도면 수량 확정 → 산출서·집계표(xlsx)와 비교',d:'앱의 ‘산출서·내역 비교’에서 층·타입별로 도면 표 / 자동 집계 / 산출 수량을 나란히 봅니다. 도면 표 오타, 산출 누락, 규격(W) 차이를 찾습니다.',app:[{go:'qty',l:'📑 산출서 비교'}]},
+   {t:'도면 수량 확정 → 산출서·집계표(xlsx)와 비교',d:'앱의 ‘산출서·내역 비교’에서 층·타입별로 도면 표 / 자동 집계 / 산출 수량을 나란히 봅니다. 도면 표 오타, 산출 누락, 규격(W) 차이를 찾습니다.',app:[{go:'qty',l:'산출서 비교'}]},
    {t:'품 적용 확인(품셈·해설서)',d:'등기구·배관·배선 품이 해당 항목으로 들어갔는지, 할증(층수·소단위 등) 중복이 없는지 봅니다.',r:['L:pumhs:5-25-3','L:pumhs:5-1','L:pum:1-11-16']},
    {t:'관급자재·사급자재 구분, 규격·인증 일치',d:'전등표 규격(W)과 내역 규격이 다르면 발주 전에 설계자에게 확인합니다.'}],
    site:[]}]},
@@ -2310,63 +2399,63 @@ var FLOW=[
 /* ===================== v2 구조: 도면 세트(표준 목차) → 쪽별 시공요소 → 요소 카드(내역·시공·KS·근거) ===================== */
 /* 전기 도면은 보통 이 순서·이름으로 나온다. 도면명(표제란)으로 유형을 정하고, 유형마다 나오는 시공요소를 미리 알고 있다 */
 var SHEETS=[
- {k:'cover',ic:'📒',nm:'표지·도면목록',re:/표지|도면\s*목록|목\s*차|INDEX/i,what:'도면 세트의 목록. 목록표와 각 쪽 도면명이 같은지 봅니다.',look:['목록표와 쪽별 도면명·번호 일치','공종(전기·통신·소방) 구분'],el:[]},
- {k:'legend',ic:'🔣',nm:'범례·주기·특기시방',re:/범례|기호|주기|특기|시방|일반\s*사항|LEGEND|SYMBOL/i,what:'도면 기호의 뜻과 공통 시공 조건(배관·배선 기본 규격, 가닥수 표기 등)을 정한 도면.',look:['기호 범례와 평면도 기호 일치','"표기 없는 배관·배선은 ○○" 같은 기본 규격','시방 내용이 KEC·KCS와 맞는지'],el:['hfix','cd','box']},
- {k:'demo',ic:'🧹',nm:'철거',re:/철거/,what:'기존 설비 철거 범위. 고재 처리·재사용 자재 구분을 봅니다.',look:['철거 범위와 신설 범위 겹침','재사용 자재 표시','고재처리비 반영'],el:['fcv','elp']},
- {k:'sld',ic:'⚡',nm:'수변전 단선결선도',re:/단선\s*결선|수\s*변\s*전|수전\s*설비|변전\s*설비|SKELETON|SINGLE\s*LINE/i,what:'한전 인입부터 변압기·배전반까지 전력 흐름과 보호기기를 한 장에 그린 도면.',look:['수전 용량·변압기 용량과 부하 산정','보호계전·차단기 정격 협조','계량(MOF)·접지 방식'],el:['swgr','tr','mccb','fcv','spd','earth']},
- {k:'riser',ic:'🧭',nm:'전력간선 계통도',re:/간선\s*계통|전력\s*계통|계통도/,what:'배전반에서 각 분전반으로 가는 간선을 층·EPS 기준으로 그린 계통도.',look:['간선 규격(F-CV)과 차단기 정격 협조','전압강하(거리×전류)','보호도체(GV) 굵기'],el:['fcv','gv','mccb','panel','tray']},
- {k:'feeder',ic:'🛤️',nm:'전력간선 평면도(배치도)',re:/간선\s*(평면|배치)|전력\s*간선|간선도|트레이\s*(평면|배치)/,what:'간선 경로를 평면에 그린 도면. 트레이·배관 경로와 길이를 봅니다.',look:['간선 경로·길이(전압강하 계산 근거)','트레이 폭·점유율','방화구획 관통부 처리'],el:['tray','fcv','steel','box']},
- {k:'panel',ic:'🗄️',nm:'분전반 결선도·상세',re:/분전반|결선도|배전반|PANEL|판넬|MCC/i,what:'분전반마다 차단기 구성·회로·부하를 적은 도면(분전반 일람).',look:['분기 차단기 정격 vs 전선 굵기','누전차단기 대상 회로','예비 회로·부하 불평형'],el:['panel','mccb','elb','hfix','spd']},
- {k:'power',ic:'⚙️',nm:'동력설비',re:/동력|모터|MOTOR|제어반|펌프/i,what:'펌프·공조기 등 동력 부하의 전원·제어 배선.',look:['전동기 용량별 케이블·차단기','기동 방식','제어 배선'],el:['fcv','mccb','steel']},
- {k:'light',ic:'💡',nm:'전등설비 평면도',re:/전등|조명/,what:'등기구 배치와 점멸 회로, 배관·배선(가닥수 빗금)을 그린 평면도.',look:['전등표 수량 = 도면 기호 수 = 산출서','교실 조도 300 lx 이상','점멸 회로(창측 구분)'],el:['lum','led','dl','ceil','pend','wall','exit','sw','sensor','hfix','cd','flex','box']},
- {k:'outlet',ic:'🔌',nm:'전열설비 평면도',re:/전열|콘센트/,what:'콘센트 배치와 분기 회로를 그린 평면도.',look:['콘센트 회로 수·누전차단기','습기 장소 방수형','교실 콘센트 수량'],el:['outlet','elb','hfix','cd','box']},
- {k:'hvac',ic:'❄️',nm:'냉난방·환기 전원',re:/냉난방|난방|냉방|전열교환|공조|EHP|GHP|환기/i,what:'냉난방기·전열교환기 등 설비 전원 공급도.',look:['설비 용량별 전원 케이블·차단기','실외기 전원·접지'],el:['fcv','mccb','hfix','cd']},
+ {k:'cover',ic:'',nm:'표지·도면목록',re:/표지|도면\s*목록|목\s*차|INDEX/i,what:'도면 세트의 목록. 목록표와 각 쪽 도면명이 같은지 봅니다.',look:['목록표와 쪽별 도면명·번호 일치','공종(전기·통신·소방) 구분'],el:[]},
+ {k:'legend',ic:'',nm:'범례·주기·특기시방',re:/범례|기호|주기|특기|시방|일반\s*사항|LEGEND|SYMBOL/i,what:'도면 기호의 뜻과 공통 시공 조건(배관·배선 기본 규격, 가닥수 표기 등)을 정한 도면.',look:['기호 범례와 평면도 기호 일치','"표기 없는 배관·배선은 ○○" 같은 기본 규격','시방 내용이 KEC·KCS와 맞는지'],el:['hfix','cd','box']},
+ {k:'demo',ic:'',nm:'철거',re:/철거/,what:'기존 설비 철거 범위. 고재 처리·재사용 자재 구분을 봅니다.',look:['철거 범위와 신설 범위 겹침','재사용 자재 표시','고재처리비 반영'],el:['fcv','elp']},
+ {k:'sld',ic:'',nm:'수변전 단선결선도',re:/단선\s*결선|수\s*변\s*전|수전\s*설비|변전\s*설비|SKELETON|SINGLE\s*LINE/i,what:'한전 인입부터 변압기·배전반까지 전력 흐름과 보호기기를 한 장에 그린 도면.',look:['수전 용량·변압기 용량과 부하 산정','보호계전·차단기 정격 협조','계량(MOF)·접지 방식'],el:['swgr','tr','mccb','fcv','spd','earth']},
+ {k:'riser',ic:'',nm:'전력간선 계통도',re:/간선\s*계통|전력\s*계통|계통도/,what:'배전반에서 각 분전반으로 가는 간선을 층·EPS 기준으로 그린 계통도.',look:['간선 규격(F-CV)과 차단기 정격 협조','전압강하(거리×전류)','보호도체(GV) 굵기'],el:['fcv','gv','mccb','panel','tray']},
+ {k:'feeder',ic:'',nm:'전력간선 평면도(배치도)',re:/간선\s*(평면|배치)|전력\s*간선|간선도|트레이\s*(평면|배치)/,what:'간선 경로를 평면에 그린 도면. 트레이·배관 경로와 길이를 봅니다.',look:['간선 경로·길이(전압강하 계산 근거)','트레이 폭·점유율','방화구획 관통부 처리'],el:['tray','fcv','steel','box']},
+ {k:'panel',ic:'',nm:'분전반 결선도·상세',re:/분전반|결선도|배전반|PANEL|판넬|MCC/i,what:'분전반마다 차단기 구성·회로·부하를 적은 도면(분전반 일람).',look:['분기 차단기 정격 vs 전선 굵기','누전차단기 대상 회로','예비 회로·부하 불평형'],el:['panel','mccb','elb','hfix','spd']},
+ {k:'power',ic:'',nm:'동력설비',re:/동력|모터|MOTOR|제어반|펌프/i,what:'펌프·공조기 등 동력 부하의 전원·제어 배선.',look:['전동기 용량별 케이블·차단기','기동 방식','제어 배선'],el:['fcv','mccb','steel']},
+ {k:'light',ic:'',nm:'전등설비 평면도',re:/전등|조명/,what:'등기구 배치와 점멸 회로, 배관·배선(가닥수 빗금)을 그린 평면도.',look:['전등표 수량 = 도면 기호 수 = 산출서','교실 조도 300 lx 이상','점멸 회로(창측 구분)'],el:['lum','led','dl','ceil','pend','wall','exit','sw','sensor','hfix','cd','flex','box']},
+ {k:'outlet',ic:'',nm:'전열설비 평면도',re:/전열|콘센트/,what:'콘센트 배치와 분기 회로를 그린 평면도.',look:['콘센트 회로 수·누전차단기','습기 장소 방수형','교실 콘센트 수량'],el:['outlet','elb','hfix','cd','box']},
+ {k:'hvac',ic:'',nm:'냉난방·환기 전원',re:/냉난방|난방|냉방|전열교환|공조|EHP|GHP|환기/i,what:'냉난방기·전열교환기 등 설비 전원 공급도.',look:['설비 용량별 전원 케이블·차단기','실외기 전원·접지'],el:['fcv','mccb','hfix','cd']},
  {k:'earth',ic:'⏚',nm:'접지·피뢰',re:/접지|피뢰|등전위|돌침/,what:'접지극·접지선·피뢰설비(수뢰부·인하도선)를 그린 도면.',look:['접지 방식(공통·통합)','피뢰설비 대상(높이 20 m 이상)','SPD 설치'],el:['earth','lpz','spd','gv']},
- {k:'pv',ic:'☀️',nm:'태양광·신재생',re:/태양광|신재생|PV|연료전지|지열/i,what:'태양광 모듈 배치·인버터·계통연계 도면.',look:['설치 용량(공공 의무 비율)','모듈·인버터 인증','계통연계·접지'],el:['pvm','fcv','earth']},
- {k:'gen',ic:'🔋',nm:'비상발전·UPS',re:/발전기|UPS|축전지|예비\s*전원|비상\s*전원/i,what:'비상발전기·UPS 용량과 비상부하 회로.',look:['비상부하 범위','전환 개폐기','배기·연료'],el:['gen','ups','fcv']},
- {k:'site',ic:'🏞️',nm:'옥외·인입·보안등',re:/옥외|보안등|가로등|인입|맨홀|지중|외등/,what:'한전 인입·옥외 배관(지중)·보안등 도면.',look:['지중 매설 깊이·표시','맨홀·핸드홀','보안등 회로'],el:['elp','mh','flood','fcv']},
- {k:'detail',ic:'🔍',nm:'설치 상세도',re:/상세|DETAIL|설치도|단면/i,what:'기기 설치·지지·관통부 처리 같은 시공 상세.',look:['지지 간격·고정 방법','내진 버팀대','관통부 내화충전'],el:['tray','box','steel']},
- {k:'arch',ic:'🏢',nm:'건축 참고(개요·마감표)',re:/개요|마감표|건축|구조/,what:'전기 도면 세트에 같이 들어 있는 건축 참고 자료(설계개요·실내재료마감표 등).',look:['천장 마감(매입등 가능 여부)','실 용도별 조도·콘센트 기준'],el:[]},
- {k:'weak',ic:'📡',nm:'약전·소방전기',re:/통신|방송|CCTV|소방|화재|유도등|비상조명|자동화재/,what:'통신·방송·소방 전기 설비(다른 공종) 도면.',look:['소방 배선 내화·내열','유도등·비상조명 위치'],el:['exit']},
- {k:'etc',ic:'📄',nm:'기타',re:/./,what:'유형을 정하지 못한 도면.',look:[],el:[]}
+ {k:'pv',ic:'',nm:'태양광·신재생',re:/태양광|신재생|PV|연료전지|지열/i,what:'태양광 모듈 배치·인버터·계통연계 도면.',look:['설치 용량(공공 의무 비율)','모듈·인버터 인증','계통연계·접지'],el:['pvm','fcv','earth']},
+ {k:'gen',ic:'',nm:'비상발전·UPS',re:/발전기|UPS|축전지|예비\s*전원|비상\s*전원/i,what:'비상발전기·UPS 용량과 비상부하 회로.',look:['비상부하 범위','전환 개폐기','배기·연료'],el:['gen','ups','fcv']},
+ {k:'site',ic:'',nm:'옥외·인입·보안등',re:/옥외|보안등|가로등|인입|맨홀|지중|외등/,what:'한전 인입·옥외 배관(지중)·보안등 도면.',look:['지중 매설 깊이·표시','맨홀·핸드홀','보안등 회로'],el:['elp','mh','flood','fcv']},
+ {k:'detail',ic:'',nm:'설치 상세도',re:/상세|DETAIL|설치도|단면/i,what:'기기 설치·지지·관통부 처리 같은 시공 상세.',look:['지지 간격·고정 방법','내진 버팀대','관통부 내화충전'],el:['tray','box','steel']},
+ {k:'arch',ic:'',nm:'건축 참고(개요·마감표)',re:/개요|마감표|건축|구조/,what:'전기 도면 세트에 같이 들어 있는 건축 참고 자료(설계개요·실내재료마감표 등).',look:['천장 마감(매입등 가능 여부)','실 용도별 조도·콘센트 기준'],el:[]},
+ {k:'weak',ic:'',nm:'약전·소방전기',re:/통신|방송|CCTV|소방|화재|유도등|비상조명|자동화재/,what:'통신·방송·소방 전기 설비(다른 공종) 도면.',look:['소방 배선 내화·내열','유도등·비상조명 위치'],el:['exit']},
+ {k:'etc',ic:'',nm:'기타',re:/./,what:'유형을 정하지 못한 도면.',look:[],el:[]}
 ];
 function sheetType(title){title=String(title||'');var c=title.replace(/\s+/g,'');for(var i=0;i<SHEETS.length;i++){var s=SHEETS[i];if(s.k!=='etc'&&(s.re.test(title)||s.re.test(c)))return s}return SHEETS[SHEETS.length-1]}
 function sheetOf(k){return SHEETS.filter(function(s){return s.k===k})[0]}
 /* 시공요소 사전: 설명 · 내역 품목(1개소에 보통 들어가는 것 — 이 프로젝트 산출서 구성 참고) · 품셈 · 시공 절차(사진) · KS · 근거 · 검토 · 감독 */
 var KSU='https://www.google.com/search?q=';
 var ELEM=[
- {id:'lum',ic:'💡',nm:'등기구(전등표 타입)',al:/조명기구|등기구/,what:'전등표(조명기구 일람)에 타입(A·B·C…)별로 정한 등기구. 타입마다 모양·W가 다르고 내역 품목도 타입별로 들어가요.',boq:['조명기구 본체(타입별, 관급자재인지 확인)','설치 방식에 따라: 매입등·다운라이트·직부등·펜던트 카드의 부속 참고','HFIX·박스·가요전선관'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구 — 일반 요구사항 및 시험']],ref:['K:234.1','L:sch:별표 2','L:en:제10조'],chk:['전등표 수량 = 도면 기호 수 = 산출서(🧾 검토 > 내역 대조)','전등표 W·광속 = 내역 규격','교실 평균 조도 300 lx 이상'],site:['납품 등기구가 승인 제품(W·광속·인증)과 같은지','점등 시험'],ph:'LED 조명기구 설치'},
- {id:'led',ic:'💡',nm:'LED 매입등(평판)',al:/매입|평판|M-?BAR/i,what:'천장재에 묻어 다는 평판형 LED 등기구. 교실·복도 주 조명.',boq:['조명기구 본체(관급인지 확인)','아우트렛박스 8각 또는 중형4각 54㎜ + 커버(평)','1종 금속제 가요전선관 16㎜ 비방수 1.5 m/개','박스커넥터 2개/개','HFIX 2.5㎟ (1.5+0.2) m × 가닥수'],pum:['L:pum:5-25-3','L:pumhs:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구 — 일반 요구사항 및 시험']],ref:['K:234.1','L:kds323010:4.3','L:sch:별표 2','L:en:제10조'],chk:['전등표 W·광속이 내역 규격과 같은지','교실 평균 조도 300 lx 이상(학교보건법)','고효율·KS 인증 제품'],site:['천장재에만 얹지 말고 별도 지지','가요전선관 길이·박스 고정','점등 시험(회로별)'],ph:'LED 매입등 설치 시공'},
- {id:'dl',ic:'🔆',nm:'다운라이트',al:/D\/L|다운\s*라이트|DOWN\s*LIGHT/i,what:'천장에 구멍을 뚫어 묻는 원형 소형 등기구. 화장실·로비 등.',boq:['조명기구 본체','등기구 보강대(다운라이트용 1.0 m)','박스용 구멍따기','아우트렛박스 8각 + 커버','가요전선관 16㎜ 1.5 m·박스커넥터 2개','HFIX 2.5㎟ (1.5+0.2) m × 가닥수'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구 — 일반 요구사항 및 시험']],ref:['K:234.1'],chk:['기호가 생략된 도면이 있음(배선 끝 꺾임·작은 점으로만 표시)','습기 장소는 방습형'],site:['보강대 설치(천장재 처짐 방지)','타공 크기·위치'],ph:'다운라이트 보강대 시공'},
- {id:'ceil',ic:'⭕',nm:'직부등',al:/직부/,what:'천장·벽 면에 바로 붙이는 등기구. 창고·EPS·계단 등.',boq:['조명기구 본체','아웃렛박스 8각(또는 4각) + 커버','HFIX 2.5㎟ 0.2 m × 가닥수'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['박스 크기(8각·4각) 산출 일치'],site:['박스 고정·등기구 고정 나사'],ph:'직부등 설치'},
- {id:'pend',ic:'🛎️',nm:'펜던트등',al:/펜던트|PENDANT/i,what:'천장에서 줄·파이프로 매다는 등기구. 강당·다목적실 등.',boq:['조명기구 본체','달대·와이어(제품 포함 여부)','박스 + 커버','HFIX'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['매다는 높이·하중','내진 고정(흔들림)'],site:['달대 고정 상태','낙하 방지'],ph:'펜던트 조명 시공'},
- {id:'wall',ic:'🕯️',nm:'벽부등',al:/벽부|BRACKET|브라켓/i,what:'벽에 붙이는 등기구. 계단·외벽 등.',boq:['조명기구 본체','박스 + 커버','HFIX'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['외부는 방수형(IP 등급)'],site:['설치 높이 통일'],ph:'벽부등 설치'},
- {id:'flood',ic:'🔦',nm:'투광등·보안등',al:/투광|보안등|가로등|FLOOD/i,what:'운동장·외부를 비추는 투광등, 옥외 보안등.',boq:['등기구','폴·기초(보안등)','방수 접속함','F-CV 옥외 케이블·지중관'],pum:['L:pum:5-26-4','L:pum:5-26-3'],pr:['5-26-4','5-26-3','5-28'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['조준(에이밍) 방향·눈부심','누전차단기 내장 접속함'],site:['기초 크기·앵커볼트','접지'],ph:'LED 투광등 설치'},
- {id:'exit',ic:'🚪',nm:'유도등·비상조명등',al:/유도등|비상\s*조명|EXIT/i,what:'피난 방향을 알리는 유도등과 정전 시 켜지는 비상조명등(소방 설비).',boq:['유도등·비상조명등 본체(형식승인 제품)','박스 + 커버','내열 배선'],pum:[],pr:[],ks:[['KFI 형식승인','소방용품은 KS가 아니라 소방청 형식승인 대상']],ref:['L:f303:2.2','L:f304:2.1'],chk:['설치 위치·높이(NFTC 303·304)','상시 점등 회로'],site:['예비 전원 점검 스위치 작동','형식승인 표시'],ph:'피난구 유도등 설치'},
- {id:'sw',ic:'🎚️',nm:'스위치(점멸기)',al:/스위치|점멸|단로|3로|SW/i,what:'조명을 켜고 끄는 스위치. 도면 소문자(a·b·c)가 점멸 회로.',boq:['스위치(1구·2구·3로)','스위치박스 + 커버','HFIX'],pum:['L:pum:5-23'],pr:['5-23-나'],ks:[['KS C 8309','옥내용 소형 스위치류']],ref:['L:en:제10조'],chk:['창측 등 부분 점멸(에너지절약설계기준)','점멸 회로 a·b·c 대로 결선'],site:['설치 높이 통일','점등 구역 시험'],ph:'스위치 결선 시공'},
- {id:'sensor',ic:'👁️',nm:'센서스위치',al:/센서|감지\s*스위치/,what:'사람을 감지해 자동으로 켜는 스위치. 화장실·계단 등.',boq:['센서스위치','박스','HFIX'],pum:['L:pum:5-26-7'],pr:['5-26-7'],ks:[],ref:[],chk:['감지 범위와 설치 위치'],site:['감지 시간 설정'],ph:'조명 센서스위치 설치'},
- {id:'outlet',ic:'🔌',nm:'콘센트',al:/콘센트|RECEPT|C\.O|접지형/i,what:'전기 기기 전원을 꽂는 콘센트(일반·방수·바닥형).',boq:['콘센트(2구 접지형 등)','스위치박스(1개용) 또는 4각박스 + 커버','HFIX 2.5㎟(또는 4㎟)','CD관'],pum:['L:pum:5-23'],pr:['5-23-가'],ks:[['KS C 8305','배선용 꽂음 접속기']],ref:['K:234.5','K:211.2.4'],chk:['누전차단기 보호','습기 장소 방수형','한 회로 콘센트 수'],site:['극성·접지 시험','설치 높이'],ph:'콘센트 설치 시공'},
- {id:'panel',ic:'🗄️',nm:'분전반',al:/분전반|PANEL|L-?\d|LP-?\d/i,what:'간선을 받아 각 회로로 나누는 함(차단기 모음).',boq:['분전반 함(완제품 여부)','주차단기·분기차단기','부스바·단자','명판'],pum:['L:pum:5-18','L:pumhs:5-18'],pr:['5-18','5-19'],ks:[['KS C IEC 61439-1','저전압 개폐장치 및 제어장치 부속품']],ref:['K:212.4.1','L:kds321710:1.1','L:man:3.2.7 가'],chk:['결선도와 실제 회로·정격 일치','예비 회로·확장 공간','내진 고정'],site:['명판·회로 표시','접지 연결','전면 작업 공간'],ph:'분전반 결선 시공'},
- {id:'mccb',ic:'🔘',nm:'배선용 차단기(MCCB·MCB)',al:/MCCB|MCB|배선용\s*차단/i,what:'과전류·단락 시 회로를 끊는 차단기.',boq:['차단기(극수·AF·AT·차단용량)'],pum:['L:pum:5-19'],pr:['5-19'],ks:[['KS C 8321','배선용 차단기']],ref:['K:212.4.1','K:232.5'],chk:['정격(AT) ≤ 전선 허용전류','차단용량 ≥ 단락전류'],site:['명판 정격 확인','체결 토크'],ph:'배선용 차단기 설치'},
- {id:'elb',ic:'🛡️',nm:'누전차단기(ELB·RCBO)',al:/ELB|ELCB|RCBO|CBR|누전/i,what:'누설전류를 감지해 끊는 차단기(감전 보호).',boq:['누전차단기(정격감도전류 30 mA 등)'],pum:['L:pum:5-19'],pr:['5-19'],ks:[['KS C 4613','누전차단기']],ref:['K:211.2.4'],chk:['콘센트·습기 회로 설치 여부','정격감도전류'],site:['시험 버튼 작동'],ph:'누전차단기 분전반'},
- {id:'fcv',ic:'🟫',nm:'전력케이블(F-CV)',al:/F-?CV|CV\s*\d|케이블/i,what:'간선·동력에 쓰는 0.6/1 kV 가교폴리에틸렌 절연 케이블.',boq:['케이블(심수×굵기, 옥내·옥외 구분)','단말 처리(압착단자·러그)','케이블 표찰'],pum:['L:pum:5-11','L:pumhs:5-11'],pr:['5-11'],ks:[['KS C IEC 60502-1','정격전압 1~30 kV 압출 절연 전력케이블']],ref:['K:232.5','K:232.3.9','K:212.4.1'],chk:['허용전류 ≥ 차단기 정격','전압강하 기준','할증 옥내 5%·옥외 3%(품셈 1-6)'],site:['굴곡반경·피복 손상','케이블 표찰','단말 처리'],ph:'전력케이블 트레이 포설'},
+ {id:'lum',ic:'',nm:'등기구(전등표 타입)',al:/조명기구|등기구/,what:'전등표(조명기구 일람)에 타입(A·B·C…)별로 정한 등기구. 타입마다 모양·W가 다르고 내역 품목도 타입별로 들어가요.',boq:['조명기구 본체(타입별, 관급자재인지 확인)','설치 방식에 따라: 매입등·다운라이트·직부등·펜던트 카드의 부속 참고','HFIX·박스·가요전선관'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구 — 일반 요구사항 및 시험']],ref:['K:234.1','L:sch:별표 2','L:en:제10조'],chk:['전등표 수량 = 도면 기호 수 = 산출서(검토 > 내역 대조)','전등표 W·광속 = 내역 규격','교실 평균 조도 300 lx 이상'],site:['납품 등기구가 승인 제품(W·광속·인증)과 같은지','점등 시험'],ph:'LED 조명기구 설치'},
+ {id:'led',ic:'',nm:'LED 매입등(평판)',al:/매입|평판|M-?BAR/i,what:'천장재에 묻어 다는 평판형 LED 등기구. 교실·복도 주 조명.',boq:['조명기구 본체(관급인지 확인)','아우트렛박스 8각 또는 중형4각 54㎜ + 커버(평)','1종 금속제 가요전선관 16㎜ 비방수 1.5 m/개','박스커넥터 2개/개','HFIX 2.5㎟ (1.5+0.2) m × 가닥수'],pum:['L:pum:5-25-3','L:pumhs:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구 — 일반 요구사항 및 시험']],ref:['K:234.1','L:kds323010:4.3','L:sch:별표 2','L:en:제10조'],chk:['전등표 W·광속이 내역 규격과 같은지','교실 평균 조도 300 lx 이상(학교보건법)','고효율·KS 인증 제품'],site:['천장재에만 얹지 말고 별도 지지','가요전선관 길이·박스 고정','점등 시험(회로별)'],ph:'LED 매입등 설치 시공'},
+ {id:'dl',ic:'',nm:'다운라이트',al:/D\/L|다운\s*라이트|DOWN\s*LIGHT/i,what:'천장에 구멍을 뚫어 묻는 원형 소형 등기구. 화장실·로비 등.',boq:['조명기구 본체','등기구 보강대(다운라이트용 1.0 m)','박스용 구멍따기','아우트렛박스 8각 + 커버','가요전선관 16㎜ 1.5 m·박스커넥터 2개','HFIX 2.5㎟ (1.5+0.2) m × 가닥수'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구 — 일반 요구사항 및 시험']],ref:['K:234.1'],chk:['기호가 생략된 도면이 있음(배선 끝 꺾임·작은 점으로만 표시)','습기 장소는 방습형'],site:['보강대 설치(천장재 처짐 방지)','타공 크기·위치'],ph:'다운라이트 보강대 시공'},
+ {id:'ceil',ic:'',nm:'직부등',al:/직부/,what:'천장·벽 면에 바로 붙이는 등기구. 창고·EPS·계단 등.',boq:['조명기구 본체','아웃렛박스 8각(또는 4각) + 커버','HFIX 2.5㎟ 0.2 m × 가닥수'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['박스 크기(8각·4각) 산출 일치'],site:['박스 고정·등기구 고정 나사'],ph:'직부등 설치'},
+ {id:'pend',ic:'',nm:'펜던트등',al:/펜던트|PENDANT/i,what:'천장에서 줄·파이프로 매다는 등기구. 강당·다목적실 등.',boq:['조명기구 본체','달대·와이어(제품 포함 여부)','박스 + 커버','HFIX'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['매다는 높이·하중','내진 고정(흔들림)'],site:['달대 고정 상태','낙하 방지'],ph:'펜던트 조명 시공'},
+ {id:'wall',ic:'',nm:'벽부등',al:/벽부|BRACKET|브라켓/i,what:'벽에 붙이는 등기구. 계단·외벽 등.',boq:['조명기구 본체','박스 + 커버','HFIX'],pum:['L:pum:5-25-3'],pr:['5-25-3'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['외부는 방수형(IP 등급)'],site:['설치 높이 통일'],ph:'벽부등 설치'},
+ {id:'flood',ic:'',nm:'투광등·보안등',al:/투광|보안등|가로등|FLOOD/i,what:'운동장·외부를 비추는 투광등, 옥외 보안등.',boq:['등기구','폴·기초(보안등)','방수 접속함','F-CV 옥외 케이블·지중관'],pum:['L:pum:5-26-4','L:pum:5-26-3'],pr:['5-26-4','5-26-3','5-28'],ks:[['KS C IEC 60598-1','등기구']],ref:['K:234.1'],chk:['조준(에이밍) 방향·눈부심','누전차단기 내장 접속함'],site:['기초 크기·앵커볼트','접지'],ph:'LED 투광등 설치'},
+ {id:'exit',ic:'',nm:'유도등·비상조명등',al:/유도등|비상\s*조명|EXIT/i,what:'피난 방향을 알리는 유도등과 정전 시 켜지는 비상조명등(소방 설비).',boq:['유도등·비상조명등 본체(형식승인 제품)','박스 + 커버','내열 배선'],pum:[],pr:[],ks:[['KFI 형식승인','소방용품은 KS가 아니라 소방청 형식승인 대상']],ref:['L:f303:2.2','L:f304:2.1'],chk:['설치 위치·높이(NFTC 303·304)','상시 점등 회로'],site:['예비 전원 점검 스위치 작동','형식승인 표시'],ph:'피난구 유도등 설치'},
+ {id:'sw',ic:'',nm:'스위치(점멸기)',al:/스위치|점멸|단로|3로|SW/i,what:'조명을 켜고 끄는 스위치. 도면 소문자(a·b·c)가 점멸 회로.',boq:['스위치(1구·2구·3로)','스위치박스 + 커버','HFIX'],pum:['L:pum:5-23'],pr:['5-23-나'],ks:[['KS C 8309','옥내용 소형 스위치류']],ref:['L:en:제10조'],chk:['창측 등 부분 점멸(에너지절약설계기준)','점멸 회로 a·b·c 대로 결선'],site:['설치 높이 통일','점등 구역 시험'],ph:'스위치 결선 시공'},
+ {id:'sensor',ic:'',nm:'센서스위치',al:/센서|감지\s*스위치/,what:'사람을 감지해 자동으로 켜는 스위치. 화장실·계단 등.',boq:['센서스위치','박스','HFIX'],pum:['L:pum:5-26-7'],pr:['5-26-7'],ks:[],ref:[],chk:['감지 범위와 설치 위치'],site:['감지 시간 설정'],ph:'조명 센서스위치 설치'},
+ {id:'outlet',ic:'',nm:'콘센트',al:/콘센트|RECEPT|C\.O|접지형/i,what:'전기 기기 전원을 꽂는 콘센트(일반·방수·바닥형).',boq:['콘센트(2구 접지형 등)','스위치박스(1개용) 또는 4각박스 + 커버','HFIX 2.5㎟(또는 4㎟)','CD관'],pum:['L:pum:5-23'],pr:['5-23-가'],ks:[['KS C 8305','배선용 꽂음 접속기']],ref:['K:234.5','K:211.2.4'],chk:['누전차단기 보호','습기 장소 방수형','한 회로 콘센트 수'],site:['극성·접지 시험','설치 높이'],ph:'콘센트 설치 시공'},
+ {id:'panel',ic:'',nm:'분전반',al:/분전반|PANEL|L-?\d|LP-?\d/i,what:'간선을 받아 각 회로로 나누는 함(차단기 모음).',boq:['분전반 함(완제품 여부)','주차단기·분기차단기','부스바·단자','명판'],pum:['L:pum:5-18','L:pumhs:5-18'],pr:['5-18','5-19'],ks:[['KS C IEC 61439-1','저전압 개폐장치 및 제어장치 부속품']],ref:['K:212.4.1','L:kds321710:1.1','L:man:3.2.7 가'],chk:['결선도와 실제 회로·정격 일치','예비 회로·확장 공간','내진 고정'],site:['명판·회로 표시','접지 연결','전면 작업 공간'],ph:'분전반 결선 시공'},
+ {id:'mccb',ic:'',nm:'배선용 차단기(MCCB·MCB)',al:/MCCB|MCB|배선용\s*차단/i,what:'과전류·단락 시 회로를 끊는 차단기.',boq:['차단기(극수·AF·AT·차단용량)'],pum:['L:pum:5-19'],pr:['5-19'],ks:[['KS C 8321','배선용 차단기']],ref:['K:212.4.1','K:232.5'],chk:['정격(AT) ≤ 전선 허용전류','차단용량 ≥ 단락전류'],site:['명판 정격 확인','체결 토크'],ph:'배선용 차단기 설치'},
+ {id:'elb',ic:'',nm:'누전차단기(ELB·RCBO)',al:/ELB|ELCB|RCBO|CBR|누전/i,what:'누설전류를 감지해 끊는 차단기(감전 보호).',boq:['누전차단기(정격감도전류 30 mA 등)'],pum:['L:pum:5-19'],pr:['5-19'],ks:[['KS C 4613','누전차단기']],ref:['K:211.2.4'],chk:['콘센트·습기 회로 설치 여부','정격감도전류'],site:['시험 버튼 작동'],ph:'누전차단기 분전반'},
+ {id:'fcv',ic:'',nm:'전력케이블(F-CV)',al:/F-?CV|CV\s*\d|케이블/i,what:'간선·동력에 쓰는 0.6/1 kV 가교폴리에틸렌 절연 케이블.',boq:['케이블(심수×굵기, 옥내·옥외 구분)','단말 처리(압착단자·러그)','케이블 표찰'],pum:['L:pum:5-11','L:pumhs:5-11'],pr:['5-11'],ks:[['KS C IEC 60502-1','정격전압 1~30 kV 압출 절연 전력케이블']],ref:['K:232.5','K:232.3.9','K:212.4.1'],chk:['허용전류 ≥ 차단기 정격','전압강하 기준','할증 옥내 5%·옥외 3%(품셈 1-6)'],site:['굴곡반경·피복 손상','케이블 표찰','단말 처리'],ph:'전력케이블 트레이 포설'},
  {id:'hfix',ic:'〰️',nm:'절연전선(HFIX)',al:/HFIX|HIV|절연\s*전선/i,what:'배관 안에 넣는 450/750 V 저독성 난연 절연전선. 도면 빗금 개수가 가닥수.',boq:['HFIX(굵기×가닥수×길이)','할증 옥내 10%(품셈 1-6)'],pum:['L:pum:5-10'],pr:['5-10'],ks:[['KS C 3341','450/750 V 저독성 난연 폴리올레핀 절연전선(HFIX) — 번호 확인 권장']],ref:['K:232.5','K:121.2','K:123'],chk:['가닥수(빗금)와 산출 가닥수','전선 색 구분(L1·L2·L3·N·PE)'],site:['입선 후 절연저항','접속부 처리'],ph:'HFIX 입선 시공'},
- {id:'gv',ic:'🟩',nm:'접지선(F-GV)',al:/F-?GV|GV\s*\d|접지선/i,what:'기기·간선의 보호도체(녹색 접지선).',boq:['F-GV(굵기×길이)'],pum:['L:pum:5-10'],pr:['5-10'],ks:[],ref:['K:142.3.2','K:142'],chk:['보호도체 굵기(KEC 142.3.2)'],site:['접속·표시'],ph:'접지선 시공'},
- {id:'cd',ic:'🌀',nm:'합성수지제 가요전선관(CD관)',al:/CD\s*\d|CD관|합성수지제\s*가요|하이렉스/i,what:'콘크리트 매입·천장 배관에 쓰는 주름진 합성수지관.',boq:['CD관(굵기×길이)','커플링·박스커넥터','할증 옥내 10%'],pum:['L:pum:5-1','L:pum:5-2'],pr:['5-1','5-2'],ks:[['KS C 8454','합성수지제 가요전선관']],ref:['K:232.11'],chk:['굵기와 가닥수(점유율)','노출 배관 사용 제한'],site:['타설 전 배관 검측','관 끝 처리'],ph:'CD관 슬래브 매입 배관'},
- {id:'flex',ic:'➰',nm:'금속제 가요전선관',al:/가요\s*전선관|PLICA|플렉시블/i,what:'박스와 등기구·기기 사이를 잇는 금속 가요관.',boq:['가요전선관(굵기×길이)','박스커넥터(양 끝 2개)'],pum:['L:pum:5-1'],pr:['5-1'],ks:[['KS C 8422','금속제 가요전선관']],ref:['K:232.13'],chk:['길이(보통 1.5 m 이내)','방수형 구분'],site:['커넥터 체결'],ph:'금속제 가요전선관 시공'},
- {id:'steel',ic:'🔩',nm:'강제 전선관(후강·나사없는)',al:/후강|박강|나사\s*없는|EMT|금속관/i,what:'노출·기계실에 쓰는 강제 전선관.',boq:['전선관(굵기×길이)','커플링·새들·지지대','부속품률(품셈 5-2)'],pum:['L:pum:5-1','L:pum:5-2'],pr:['5-1','5-2'],ks:[['KS C 8401','강제 전선관']],ref:['K:232.12'],chk:['접지 연속성','지지 간격'],site:['관 끝 부싱·나사 처리'],ph:'노출 강제전선관 시공'},
- {id:'elp',ic:'🕳️',nm:'파상형 경질 PE관(ELP·지중)',al:/ELP|파상형|지중\s*관/i,what:'땅에 묻는 지중 전선관.',boq:['ELP관(굵기×길이)','터파기·되메우기','경고테이프','지중 표시'],pum:['L:pum:5-1'],pr:[],ks:[],ref:['L:man:2.2.4 다'],chk:['매설 깊이(600~1,200 mm)','할증 3%(품셈 1-6)'],site:['매설 깊이 사진','경고테이프'],ph:'지중 전선관 매설'},
+ {id:'gv',ic:'',nm:'접지선(F-GV)',al:/F-?GV|GV\s*\d|접지선/i,what:'기기·간선의 보호도체(녹색 접지선).',boq:['F-GV(굵기×길이)'],pum:['L:pum:5-10'],pr:['5-10'],ks:[],ref:['K:142.3.2','K:142'],chk:['보호도체 굵기(KEC 142.3.2)'],site:['접속·표시'],ph:'접지선 시공'},
+ {id:'cd',ic:'',nm:'합성수지제 가요전선관(CD관)',al:/CD\s*\d|CD관|합성수지제\s*가요|하이렉스/i,what:'콘크리트 매입·천장 배관에 쓰는 주름진 합성수지관.',boq:['CD관(굵기×길이)','커플링·박스커넥터','할증 옥내 10%'],pum:['L:pum:5-1','L:pum:5-2'],pr:['5-1','5-2'],ks:[['KS C 8454','합성수지제 가요전선관']],ref:['K:232.11'],chk:['굵기와 가닥수(점유율)','노출 배관 사용 제한'],site:['타설 전 배관 검측','관 끝 처리'],ph:'CD관 슬래브 매입 배관'},
+ {id:'flex',ic:'',nm:'금속제 가요전선관',al:/가요\s*전선관|PLICA|플렉시블/i,what:'박스와 등기구·기기 사이를 잇는 금속 가요관.',boq:['가요전선관(굵기×길이)','박스커넥터(양 끝 2개)'],pum:['L:pum:5-1'],pr:['5-1'],ks:[['KS C 8422','금속제 가요전선관']],ref:['K:232.13'],chk:['길이(보통 1.5 m 이내)','방수형 구분'],site:['커넥터 체결'],ph:'금속제 가요전선관 시공'},
+ {id:'steel',ic:'',nm:'강제 전선관(후강·나사없는)',al:/후강|박강|나사\s*없는|EMT|금속관/i,what:'노출·기계실에 쓰는 강제 전선관.',boq:['전선관(굵기×길이)','커플링·새들·지지대','부속품률(품셈 5-2)'],pum:['L:pum:5-1','L:pum:5-2'],pr:['5-1','5-2'],ks:[['KS C 8401','강제 전선관']],ref:['K:232.12'],chk:['접지 연속성','지지 간격'],site:['관 끝 부싱·나사 처리'],ph:'노출 강제전선관 시공'},
+ {id:'elp',ic:'',nm:'파상형 경질 PE관(ELP·지중)',al:/ELP|파상형|지중\s*관/i,what:'땅에 묻는 지중 전선관.',boq:['ELP관(굵기×길이)','터파기·되메우기','경고테이프','지중 표시'],pum:['L:pum:5-1'],pr:[],ks:[],ref:['L:man:2.2.4 다'],chk:['매설 깊이(600~1,200 mm)','할증 3%(품셈 1-6)'],site:['매설 깊이 사진','경고테이프'],ph:'지중 전선관 매설'},
  {id:'box',ic:'⬛',nm:'아웃렛·풀박스',al:/아웃렛|아우트렛|풀박스|PULL\s*BOX|P\.?B/i,what:'배관이 모이거나 기구를 다는 박스(8각·4각·스위치박스·풀박스).',boq:['박스(8각·중형4각·스위치·풀박스 크기)','커버(박스와 같은 수)'],pum:['L:pum:5-3','L:pum:5-4'],pr:['5-3','5-4','5-3-1'],ks:[],ref:[],chk:['박스 수 = 커버 수(내역 검토에서 자동 확인)','풀박스 간격'],site:['박스 고정·높이','경량벽 보강대'],ph:'아웃렛박스 설치'},
- {id:'tray',ic:'🪜',nm:'케이블트레이',al:/트레이|TRAY|랙/i,what:'케이블을 올려 놓는 사다리·펀칭형 받침.',boq:['트레이(폭×측판 높이)','커버·연결재','지지대·내진버팀대','본딩 점퍼','할증 5%'],pum:['L:pum:5-8','L:pum:5-8-1'],pr:['5-8','5-8-1','5-8-2'],ks:[],ref:['K:232.41','L:kds321710:1.1'],chk:['케이블 점유율·단수','내진버팀대','다른 설비와 간섭'],site:['지지 간격·접지 연결','방화구획 관통부'],ph:'케이블트레이 내진버팀대 시공'},
+ {id:'tray',ic:'',nm:'케이블트레이',al:/트레이|TRAY|랙/i,what:'케이블을 올려 놓는 사다리·펀칭형 받침.',boq:['트레이(폭×측판 높이)','커버·연결재','지지대·내진버팀대','본딩 점퍼','할증 5%'],pum:['L:pum:5-8','L:pum:5-8-1'],pr:['5-8','5-8-1','5-8-2'],ks:[],ref:['K:232.41','L:kds321710:1.1'],chk:['케이블 점유율·단수','내진버팀대','다른 설비와 간섭'],site:['지지 간격·접지 연결','방화구획 관통부'],ph:'케이블트레이 내진버팀대 시공'},
  {id:'earth',ic:'⏚',nm:'접지극·접지시스템',al:/접지|EARTH|봉\s*접지|메쉬/i,what:'대지와 연결하는 접지극과 접지 계통.',boq:['접지봉·접지판·나동선','접지 단자함','접지저항 측정'],pum:['L:pumhs:3-38'],pr:[],ks:[['KS C IEC 62561-2','피뢰시스템 구성품 — 도체 및 접지극']],ref:['K:142','K:142.6','L:kds324020:1.1'],chk:['공통·통합 접지 방식','접지저항 목표값'],site:['매설 깊이 사진(매설 후 확인 불가)','측정값 기록'],ph:'접지봉 매설 시공'},
- {id:'lpz',ic:'🌩️',nm:'피뢰설비(수뢰부·인하도선)',al:/피뢰|돌침|수평\s*도체|인하\s*도선/,what:'낙뢰를 받아 땅으로 흘리는 설비.',boq:['돌침·수평도체','인하도선','접지극'],pum:[],pr:['5-42-1','5-42-2'],ks:[['KS C IEC 62305','피뢰시스템']],ref:['L:pv:제20조','K:151','K:153'],chk:['높이 20 m 이상 대상','보호 범위'],site:['접속부 처리·고정'],ph:'피뢰 수평도체 시공'},
- {id:'spd',ic:'⚡',nm:'서지보호기(SPD)',al:/SPD|서지/i,what:'낙뢰·개폐 서지를 흡수하는 기기.',boq:['SPD(등급·정격)','접속선(짧게)'],pum:[],pr:['5-45-2'],ks:[['KS C IEC 61643-11','저압 서지보호장치']],ref:['K:153'],chk:['설치 위치(인입·분전반)','접속선 길이'],site:['표시창 상태'],ph:'SPD 분전반 설치'},
- {id:'tr',ic:'🔁',nm:'변압기',al:/변압기|MOLD|몰드|TR-?\d/i,what:'고압을 저압으로 바꾸는 기기(학교는 주로 몰드형).',boq:['변압기 본체','기초·방진','결선·접지'],pum:[],pr:[],ks:[['KS C IEC 60076-11','건식 변압기']],ref:['L:kds322010:1.1','K:142.5'],chk:['용량·임피던스','이격거리'],site:['진동 차단(가요 도체)','온도계'],ph:'몰드 변압기 설치'},
- {id:'swgr',ic:'🏭',nm:'수배전반',al:/수\s*배전반|VCB|ACB|LBS|COS|MOF|배전반/i,what:'수전·배전 차단기와 계기를 모은 큐비클.',boq:['고압반·저압반','베이스 형강','케이블 단말'],pum:[],pr:[],ks:[['KS C IEC 61439-1','저전압 개폐장치 및 제어장치 부속품']],ref:['L:kds321011:4.1.5','L:man:2.2.4 가','L:man:3.2.7 가'],chk:['앞 1,500·뒤 600 mm 등 이격(도면 모델링으로 확인)','천장 높이·반입 경로'],site:['수평 설치·볼트 고정','바닥 트렌치 정리'],ph:'수배전반 설치'},
- {id:'gen',ic:'🔋',nm:'비상발전기',al:/발전기|GEN/i,what:'정전 시 비상부하에 전원을 주는 발전기.',boq:['발전기','배기·연료 계통','전환 개폐기'],pum:[],pr:['5-43'],ks:[],ref:['L:kds322020:1.1'],chk:['비상부하 용량','소방 부하 포함'],site:['시운전·부하 시험'],ph:'비상발전기 설치'},
- {id:'ups',ic:'🔌',nm:'UPS·축전지',al:/UPS|축전지/i,what:'무정전 전원 장치.',boq:['UPS 본체·축전지'],pum:[],pr:['5-45','5-45-1'],ks:[],ref:['L:kds322020:1.1'],chk:['백업 시간·부하'],site:['환기·온도'],ph:'UPS 설치'},
- {id:'pvm',ic:'☀️',nm:'태양광 모듈·인버터',al:/태양광|모듈|인버터|PV/i,what:'태양광 발전 설비.',boq:['모듈·구조물','인버터','DC·AC 케이블','접속반'],pum:[],pr:[],ks:[['KS C IEC 61215','지상 설치용 태양광 모듈'],['KS C IEC 61730','태양광 모듈 안전']],ref:['K:522','L:re:제15조','L:re2:제1조'],chk:['설치 의무 비율','구조 안전'],site:['모듈 접지','케이블 정리'],ph:'학교 옥상 태양광 시공'},
- {id:'mh',ic:'🔲',nm:'맨홀·핸드홀',al:/맨홀|핸드홀|M\.?H|H\.?H/i,what:'지중 케이블을 당기고 접속하는 구덩이.',boq:['맨홀(크기)','뚜껑','배수'],pum:[],pr:[],ks:[],ref:['L:man:2.2.4 다'],chk:['위치·크기','배수'],site:['방수·뚜껑 표시'],ph:'전기 맨홀 시공'}
+ {id:'lpz',ic:'',nm:'피뢰설비(수뢰부·인하도선)',al:/피뢰|돌침|수평\s*도체|인하\s*도선/,what:'낙뢰를 받아 땅으로 흘리는 설비.',boq:['돌침·수평도체','인하도선','접지극'],pum:[],pr:['5-42-1','5-42-2'],ks:[['KS C IEC 62305','피뢰시스템']],ref:['L:pv:제20조','K:151','K:153'],chk:['높이 20 m 이상 대상','보호 범위'],site:['접속부 처리·고정'],ph:'피뢰 수평도체 시공'},
+ {id:'spd',ic:'',nm:'서지보호기(SPD)',al:/SPD|서지/i,what:'낙뢰·개폐 서지를 흡수하는 기기.',boq:['SPD(등급·정격)','접속선(짧게)'],pum:[],pr:['5-45-2'],ks:[['KS C IEC 61643-11','저압 서지보호장치']],ref:['K:153'],chk:['설치 위치(인입·분전반)','접속선 길이'],site:['표시창 상태'],ph:'SPD 분전반 설치'},
+ {id:'tr',ic:'',nm:'변압기',al:/변압기|MOLD|몰드|TR-?\d/i,what:'고압을 저압으로 바꾸는 기기(학교는 주로 몰드형).',boq:['변압기 본체','기초·방진','결선·접지'],pum:[],pr:[],ks:[['KS C IEC 60076-11','건식 변압기']],ref:['L:kds322010:1.1','K:142.5'],chk:['용량·임피던스','이격거리'],site:['진동 차단(가요 도체)','온도계'],ph:'몰드 변압기 설치'},
+ {id:'swgr',ic:'',nm:'수배전반',al:/수\s*배전반|VCB|ACB|LBS|COS|MOF|배전반/i,what:'수전·배전 차단기와 계기를 모은 큐비클.',boq:['고압반·저압반','베이스 형강','케이블 단말'],pum:[],pr:[],ks:[['KS C IEC 61439-1','저전압 개폐장치 및 제어장치 부속품']],ref:['L:kds321011:4.1.5','L:man:2.2.4 가','L:man:3.2.7 가'],chk:['앞 1,500·뒤 600 mm 등 이격(도면 모델링으로 확인)','천장 높이·반입 경로'],site:['수평 설치·볼트 고정','바닥 트렌치 정리'],ph:'수배전반 설치'},
+ {id:'gen',ic:'',nm:'비상발전기',al:/발전기|GEN/i,what:'정전 시 비상부하에 전원을 주는 발전기.',boq:['발전기','배기·연료 계통','전환 개폐기'],pum:[],pr:['5-43'],ks:[],ref:['L:kds322020:1.1'],chk:['비상부하 용량','소방 부하 포함'],site:['시운전·부하 시험'],ph:'비상발전기 설치'},
+ {id:'ups',ic:'',nm:'UPS·축전지',al:/UPS|축전지/i,what:'무정전 전원 장치.',boq:['UPS 본체·축전지'],pum:[],pr:['5-45','5-45-1'],ks:[],ref:['L:kds322020:1.1'],chk:['백업 시간·부하'],site:['환기·온도'],ph:'UPS 설치'},
+ {id:'pvm',ic:'',nm:'태양광 모듈·인버터',al:/태양광|모듈|인버터|PV/i,what:'태양광 발전 설비.',boq:['모듈·구조물','인버터','DC·AC 케이블','접속반'],pum:[],pr:[],ks:[['KS C IEC 61215','지상 설치용 태양광 모듈'],['KS C IEC 61730','태양광 모듈 안전']],ref:['K:522','L:re:제15조','L:re2:제1조'],chk:['설치 의무 비율','구조 안전'],site:['모듈 접지','케이블 정리'],ph:'학교 옥상 태양광 시공'},
+ {id:'mh',ic:'',nm:'맨홀·핸드홀',al:/맨홀|핸드홀|M\.?H|H\.?H/i,what:'지중 케이블을 당기고 접속하는 구덩이.',boq:['맨홀(크기)','뚜껑','배수'],pum:[],pr:[],ks:[],ref:['L:man:2.2.4 다'],chk:['위치·크기','배수'],site:['방수·뚜껑 표시'],ph:'전기 맨홀 시공'}
 ];
 function elemOf(id){return ELEM.filter(function(e){return e.id===id})[0]}
 /* 한 쪽(현재 도면)의 시공요소: 유형 기본 요소 + 도면 글자·자동 집계에서 찾은 것 */
@@ -2393,19 +2482,19 @@ function elemBoq(e){
   var m={};out.forEach(function(o){var k=o.d+'|'+o.role+'|'+o.nm+'|'+o.sp;(m[k]||(m[k]=Object.assign({},o,{q:0}))).q+=o.q});
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.q-a.q}).slice(0,12);
 }
-function ksLink(k){return '<a class="chip" target="_blank" rel="noopener" href="'+KSU+encodeURIComponent(k[0]+' '+k[1])+'">📏 '+esc(k[0])+' <span class="mini">'+esc(k[1])+'</span></a>'}
+function ksLink(k){return '<a class="chip" target="_blank" rel="noopener" href="'+KSU+encodeURIComponent(k[0]+' '+k[1])+'">'+esc(k[0])+' <span class="mini">'+esc(k[1])+'</span></a>'}
 function openElem(id,ctx){
   var e=elemOf(id);if(!e)return;closeSheet();
   var rn={jip:'집계표',nae:'내역서',fjip:'산출집계'},bq=elemBoq(e),h='';
-  h+='<div class="es-head"><span class="es-ic">'+e.ic+'</span><div><b>'+esc(e.nm)+'</b><div class="mini">'+esc(e.what)+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
-  if(ctx&&ctx.how&&ctx.how.length)h+='<div class="es-sec"><h4>📐 이 도면에서</h4><div class="mini">'+esc(ctx.how.join(' · '))+(ctx.n?' · <b>'+ctx.n+'개</b>':'')+'</div></div>';
-  h+='<div class="es-sec"><h4>📦 내역 품목 <span class="mini">(1개소에 보통 들어가는 것)</span></h4><ul>'+e.boq.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
-  h+=bq.length?'<div class="mini" style="margin-top:6px"><b>불러온 내역에서</b></div><table class="sum">'+bq.map(function(o){return '<tr><td><span class="mini">'+esc(o.d)+' '+rn[o.role]+'</span><br>'+esc(o.nm)+' <span class="mini">'+esc(o.sp)+'</span></td><td class="n">'+(+o.q.toFixed(2)).toLocaleString()+'</td></tr>'}).join('')+'</table>':'<div class="mini" style="margin-top:6px">🧾 검토 > 내역 대조에서 내역 엑셀을 넣으면 이 품목 수량을 여기서 바로 찾아 보여 줘요.</div>';
+  h+='<div class="es-head"><span class="es-ic">'+ecodeH(e.id)+'</span><div><b>'+esc(e.nm)+'</b><div class="mini">'+esc(e.what)+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
+  if(ctx&&ctx.how&&ctx.how.length)h+='<div class="es-sec"><h4>이 도면에서</h4><div class="mini">'+esc(ctx.how.join(' · '))+(ctx.n?' · <b>'+ctx.n+'개</b>':'')+'</div></div>';
+  h+='<div class="es-sec"><h4>내역 품목 <span class="mini">(1개소에 보통 들어가는 것)</span></h4><ul>'+e.boq.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  h+=bq.length?'<div class="mini" style="margin-top:6px"><b>불러온 내역에서</b></div><table class="sum">'+bq.map(function(o){return '<tr><td><span class="mini">'+esc(o.d)+' '+rn[o.role]+'</span><br>'+esc(o.nm)+' <span class="mini">'+esc(o.sp)+'</span></td><td class="n">'+(+o.q.toFixed(2)).toLocaleString()+'</td></tr>'}).join('')+'</table>':'<div class="mini" style="margin-top:6px">검토 > 내역 대조에서 내역 엑셀을 넣으면 이 품목 수량을 여기서 바로 찾아 보여 줘요.</div>';
   h+=e.pum.length?'<div class="chips">'+e.pum.map(refChip).join('')+'</div>':'';h+='</div>';
-  if(e.pr.length||e.ph)h+='<div class="es-sec"><h4>🛠️ 시공 방법·사진</h4><div class="chips">'+e.pr.map(function(n){return '<button type="button" class="chip" data-kec="L:proc:'+esc(n)+'">📷 절차서 '+esc(n)+' '+esc(procName(n))+'</button>'}).join('')+(e.ph?'<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e.ph)+'">🔎 시공 사진 찾기</a>':'')+'</div></div>';
-  if(e.ks.length)h+='<div class="es-sec"><h4>📏 KS·인증</h4><div class="chips">'+e.ks.map(ksLink).join('')+'</div><div class="mini">최신판·원문은 e-나라표준인증(standard.go.kr)에서 확인하세요.</div></div>';
-  h+='<div class="es-sec"><h4>🔍 검토 포인트</h4><ul>'+e.chk.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(e.ref.length?'<div class="chips">'+e.ref.map(refChip).join('')+'</div>':'')+'</div>';
-  if(e.site.length)h+='<div class="es-sec"><h4>🏗️ 공사감독 체크</h4><ul>'+e.site.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  if(e.pr.length||e.ph)h+='<div class="es-sec"><h4>시공 방법·사진</h4><div class="chips">'+e.pr.map(function(n){return '<button type="button" class="chip" data-kec="L:proc:'+esc(n)+'">절차서 '+esc(n)+' '+esc(procName(n))+'</button>'}).join('')+(e.ph?'<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e.ph)+'">시공 사진 찾기</a>':'')+'</div></div>';
+  if(e.ks.length)h+='<div class="es-sec"><h4>KS·인증</h4><div class="chips">'+e.ks.map(ksLink).join('')+'</div><div class="mini">최신판·원문은 e-나라표준인증(standard.go.kr)에서 확인하세요.</div></div>';
+  h+='<div class="es-sec"><h4>검토 포인트</h4><ul>'+e.chk.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(e.ref.length?'<div class="chips">'+e.ref.map(refChip).join('')+'</div>':'')+'</div>';
+  if(e.site.length)h+='<div class="es-sec"><h4>공사감독 체크</h4><ul>'+e.site.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
   var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="'+esc(e.nm)+'">'+h+'</div>';
   document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});
   $('esX').addEventListener('click',closeSheet);
@@ -2416,12 +2505,14 @@ function openElem(id,ctx){
 function closeSheet(){var o=document.querySelector('.esheet');if(o)o.remove();if(S.m3dClose===closeSheet)S.m3dClose=null}
 /* ---------- 도면 옆 '이 도면' 패널 ---------- */
 function renderPagePanel(){
+  renderMarkPanel();
   var box=$('pagePanel');if(!box)return;if(!S.segs.length){box.hidden=true;return}box.hidden=false;
-  var P=pageElems(),st=P.st,h='<div class="pp-head"><span class="pp-ic">'+st.ic+'</span><div><div class="mini">이 도면은</div><b>'+esc(st.nm)+'</b>'+(pageTitle()?'<div class="mini">'+esc(pageTitle())+'</div>':'')+'</div></div>';
+  var P=pageElems(),st=P.st,h='<div class="pp-head"><span class="pp-ic">'+ico('sheet')+'</span><div><div class="mini">이 도면은</div><b>'+esc(st.nm)+'</b>'+(pageTitle()?'<div class="mini">'+esc(pageTitle())+'</div>':'')+'</div></div>';
   h+='<div class="mini" style="margin:6px 0">'+esc(st.what)+'</div>';
-  if(st.look.length)h+='<div class="pp-look">'+st.look.map(function(x){return '<span>✓ '+esc(x)+'</span>'}).join('')+'</div>';
-  h+='<h3 style="margin:10px 0 4px;font-size:15px">🔎 시공요소 <span class="mini">눌러서 내역·시공·KS·근거 보기</span></h3><div class="el-grid">'+P.list.map(function(x){var e=elemOf(x.id);return '<button type="button" class="el-chip'+(x.found?'':' dim')+'" data-el="'+x.id+'"><span>'+e.ic+'</span><b>'+esc(e.nm)+'</b>'+(x.n?'<em>'+x.n+'</em>':'')+'</button>'}).join('')+'</div><div class="mini" style="margin-top:4px">진하게: 이 도면에서 찾음 · 흐리게: 이 유형 도면에 보통 있는 요소</div>';
+  if(st.look.length){var MC=mkLoad().chk,dn=st.look.filter(function(x,i){return MC[S.pageNum+'|'+i]}).length;h+='<div class="pp-chk"><div class="mini">이 도면 체크리스트 <b>'+dn+'/'+st.look.length+'</b></div>'+st.look.map(function(x,i){var on=MC[S.pageNum+'|'+i];return '<button type="button" class="ck'+(on?' on':'')+'" data-ck="'+i+'"><i>'+(on?'✓':'')+'</i><span>'+esc(x)+'</span></button>'}).join('')+'</div>'}
+  h+='<h3 class="pp-h3">시공요소 <span class="mini">눌러서 내역·시공·KS·근거 보기</span></h3><div class="el-grid">'+P.list.map(function(x){var e=elemOf(x.id);return '<button type="button" class="el-chip'+(x.found?'':' dim')+'" data-el="'+x.id+'">'+ecodeH(e.id)+'<b>'+esc(e.nm)+'</b>'+(x.n?'<em>'+x.n+'</em>':'')+'</button>'}).join('')+'</div><div class="mini" style="margin-top:4px">진하게: 이 도면에서 찾음 · 흐리게: 이 유형 도면에 보통 있는 요소</div>';
   box.innerHTML=h;
+  box.querySelectorAll('[data-ck]').forEach(function(b){b.addEventListener('click',function(){var M=mkLoad(),k=S.pageNum+'|'+b.dataset.ck;if(M.chk[k])delete M.chk[k];else M.chk[k]=1;mkSave();renderPagePanel()})});
   box.querySelectorAll('[data-el]').forEach(function(b){b.addEventListener('click',function(){var x=P.list.filter(function(y){return y.id===b.dataset.el})[0];openElem(b.dataset.el,x)})});
 }
 /* ---------- 홈: 프로젝트(도면 세트 목차) ---------- */
@@ -2433,24 +2524,24 @@ function setRows(){
 function renderHome(){
   var box=$('v-home');if(!box)return;var h='',R=setRows(),loading=S.pdf&&!S.rev;
   if(!S.pdf&&!S.cad){
-    h+='<div class="card hero2"><div class="big">⚡</div><h2>전기 도면, 이렇게 검토해요</h2>'+
+    h+='<div class="card hero2"><div class="big"></div><h2>전기 도면, 이렇게 검토해요</h2>'+
       '<ol class="flow5"><li><b>도면 열기</b><span>PDF·DWG를 열면 표준 도면 목차(간선계통도·분전반·전등…)로 나눠요</span></li><li><b>도면 훑기</b><span>쪽마다 어떤 도면인지, 안에 어떤 시공요소가 있는지 찾아요</span></li><li><b>요소 카드</b><span>요소마다 내역 품목·시공 방법·KS·KEC 근거·감독 포인트</span></li><li><b>수량·내역 대조</b><span>도면 수량 → 산출서 → 집계표 → 내역서를 맞춰 봐요</span></li><li><b>검토 결과</b><span>문제 목록을 복사해 의견서로</span></li></ol>'+
-      '<div class="g3 home-btns"><button type="button" class="primary" id="hOpen">📂 도면 열기 (PDF·DWG)</button><button type="button" id="hQa">🧾 내역 엑셀 넣기</button><button type="button" id="hRef">📚 자료만 보기</button></div>'+
-      '<div class="mini" style="margin-top:8px">🔒 도면·내역 파일은 이 기기 안에서만 처리하고 어디로도 보내지 않아요.</div></div>';
+      '<div class="g3 home-btns"><button type="button" class="primary" id="hOpen">도면 열기 (PDF·DWG)</button><button type="button" id="hQa">내역 엑셀 넣기</button><button type="button" id="hRef">자료만 보기</button></div>'+
+      '<div class="mini" style="margin-top:8px">도면·내역 파일은 이 기기 안에서만 처리하고 어디로도 보내지 않아요.</div></div>';
   }else{
     var nm=S.file?S.file.name:'',c=counts(),qa=S.qaRes?S.qaRes.reduce(function(a,x){return a+(x.lv.trim()==='bad'?x.items.length:0)},0):null;
     h+='<div class="card"><div class="home-top"><div><div class="mini">지금 검토 중</div><b>'+esc(nm)+'</b><div class="mini">'+(S.cad?'CAD 원본':(S.pdf?S.pdf.numPages+'쪽':''))+(loading?' · 읽는 중…':'')+'</div></div><button type="button" id="hOpen">다른 도면</button></div>'+
-      '<div class="home-stat"><button type="button" data-go="qty"><b>📐</b><span>도면 보기</span></button><button type="button" data-go="cab"><b style="color:'+(c.bad?'#c92a2a':'#2b8a3e')+'">'+(S.rev?c.bad:'–')+'</b><span>간선·분전반 문제</span></button><button type="button" data-go="qa"><b style="color:'+(qa?'#c92a2a':'#868e96')+'">'+(qa==null?'+':qa)+'</b><span>'+(qa==null?'내역 넣기':'내역 불일치')+'</span></button></div></div>';
+      '<div class="home-stat"><button type="button" data-go="qty"><b style="color:'+(mkLoad().list.filter(function(m){return m.st!=='done'}).length?'var(--warn)':'var(--muted)')+'">'+mkLoad().list.filter(function(m){return m.st!=='done'}).length+'</b><span>미해결 검토 표시</span></button><button type="button" data-go="cab"><b style="color:'+(c.bad?'var(--bad)':'var(--ok)')+'">'+(S.rev?c.bad:'–')+'</b><span>간선·분전반 문제</span></button><button type="button" data-go="qa"><b style="color:'+(qa?'var(--bad)':'var(--muted)')+'">'+(qa==null?'+':qa)+'</b><span>'+(qa==null?'내역 넣기':'내역 불일치')+'</span></button></div></div>';
     /* 표준 목차 */
     var by={};R.forEach(function(r){(by[r.st.k]||(by[r.st.k]=[])).push(r)});
     var core=['legend','sld','riser','feeder','panel','light','outlet','earth'];
     if(R.length){var miss=core.filter(function(k){return !by[k]}).map(function(k){return sheetOf(k).nm});if(miss.length)h+='<div class="banner warn" style="margin-bottom:8px">이 세트에서 못 찾은 대표 도면: '+esc(miss.join(', '))+' — 일부만 올렸거나 다른 이름이면 괜찮아요.</div>'}
-    h+='<div class="card"><h2>🗂️ 도면 목차 <span class="mini">표준 전기 도면 틀로 나눔 · 도면명 기준</span></h2>';
+    h+='<div class="card"><h2>도면 목차 <span class="mini">표준 전기 도면 틀로 나눔 · 도면명 기준</span></h2>';
     if(!R.length)h+='<div class="mini">'+(loading?'도면명을 읽는 중이에요…':'도면명을 읽지 못했어요.')+'</div>';
     SHEETS.forEach(function(s){var rs=by[s.k]||[];if(!rs.length&&core.indexOf(s.k)<0)return;if(!rs.length&&!R.length)return;
       h+='<details class="sh-cat'+(rs.length?'':' miss')+'"'+(rs.length&&rs.length<=6?' open':'')+'><summary><span class="sh-ic">'+s.ic+'</span><b>'+esc(s.nm)+'</b><span class="mini">'+(rs.length?rs.length+'장':'이 세트에서 못 찾음')+'</span></summary>'+
         '<div class="mini sh-what">'+esc(s.what)+(rs.length?'':' — 다른 도면에 함께 그렸거나 다른 이름일 수 있어요.')+'</div>'+
-        (s.el.length?'<div class="chips">'+s.el.map(function(id){var e=elemOf(id);return '<button type="button" class="chip" data-el="'+id+'">'+e.ic+' '+esc(e.nm)+'</button>'}).join('')+'</div>':'')+
+        (s.el.length?'<div class="chips">'+s.el.map(function(id){var e=elemOf(id);return '<button type="button" class="chip" data-el="'+id+'">'+ecodeH(e.id)+esc(e.nm)+'</button>'}).join('')+'</div>':'')+
         (rs.length?'<div class="sh-list">'+rs.slice(0,60).map(function(r){return '<button type="button" class="sh-row" data-pg="'+r.page+'"><span>'+(r.no?esc(shNo(r.no)):'–')+'</span><span>'+esc(r.title||'(도면명 없음)')+'</span><span class="mini">'+(S.cad?'열기':r.page+'쪽')+'</span></button>'}).join('')+(rs.length>60?'<div class="mini">… 외 '+(rs.length-60)+'장</div>':'')+'</div>':'')+'</details>'});
     h+='</div>';
   }
@@ -2465,27 +2556,177 @@ function renderHome(){
 /* ---------- 자료 > 시공요소 사전 ---------- */
 function renderElemDict(){
   var box=$('v-elem');if(!box)return;var q=(S.elQ||'').trim(),h='';
-  h+='<div class="card"><h2>🧱 시공요소 사전</h2><div class="mini">전기 도면에 나오는 시공요소마다 내역 품목·표준품셈·시공 절차(사진)·KS·KEC 근거·검토·감독 포인트를 모았어요. 도면 유형별로 묶었습니다.</div><input type="search" id="elQ" class="fl-q" placeholder="🔎 요소 찾기 (예: 차단기, CD관, 다운라이트)" value="'+esc(q)+'" style="margin-top:8px"></div>';
+  h+='<div class="card"><h2>시공요소 사전</h2><div class="mini">전기 도면에 나오는 시공요소마다 내역 품목·표준품셈·시공 절차(사진)·KS·KEC 근거·검토·감독 포인트를 모았어요. 도면 유형별로 묶었습니다.</div><input type="search" id="elQ" class="fl-q" placeholder="요소 찾기 (예: 차단기, CD관, 다운라이트)" value="'+esc(q)+'" style="margin-top:8px"></div>';
   var shown={};
   SHEETS.forEach(function(s){var ids=s.el.filter(function(id){var e=elemOf(id);return !q||(e.nm+' '+e.what+' '+e.boq.join(' ')).indexOf(q)>=0});if(!ids.length)return;
-    h+='<div class="card"><h3 style="margin:0 0 6px">'+s.ic+' '+esc(s.nm)+'</h3><div class="el-grid">'+ids.map(function(id){var e=elemOf(id);shown[id]=1;return '<button type="button" class="el-chip" data-el="'+id+'"><span>'+e.ic+'</span><b>'+esc(e.nm)+'</b></button>'}).join('')+'</div></div>'});
+    h+='<div class="card"><h3 style="margin:0 0 6px">'+s.ic+' '+esc(s.nm)+'</h3><div class="el-grid">'+ids.map(function(id){var e=elemOf(id);shown[id]=1;return '<button type="button" class="el-chip" data-el="'+id+'">'+ecodeH(e.id)+'<b>'+esc(e.nm)+'</b></button>'}).join('')+'</div></div>'});
   var rest=ELEM.filter(function(e){return !shown[e.id]&&(!q||(e.nm+' '+e.what).indexOf(q)>=0)});
-  if(rest.length)h+='<div class="card"><h3 style="margin:0 0 6px">기타</h3><div class="el-grid">'+rest.map(function(e){return '<button type="button" class="el-chip" data-el="'+e.id+'"><span>'+e.ic+'</span><b>'+esc(e.nm)+'</b></button>'}).join('')+'</div></div>';
+  if(rest.length)h+='<div class="card"><h3 style="margin:0 0 6px">기타</h3><div class="el-grid">'+rest.map(function(e){return '<button type="button" class="el-chip" data-el="'+e.id+'">'+ecodeH(e.id)+'<b>'+esc(e.nm)+'</b></button>'}).join('')+'</div></div>';
   box.innerHTML=h;
   var qi=$('elQ');qi.addEventListener('input',function(){S.elQ=qi.value;var p=qi.selectionStart;renderElemDict();var n=$('elQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});
   box.querySelectorAll('[data-el]').forEach(function(b){b.addEventListener('click',function(){openElem(b.dataset.el)})});
   if(!KEC&&!S.elKL){S.elKL=1;loadKEC().catch(function(){})}
 }
 /* ---------- 4개 큰 탭 + 작은 탭 ---------- */
-var TAB_G=[['home','🏠 홈',['home']],['qty','📐 도면',['qty']],['rev','🧾 검토',['sum','cab','qa']],['ref','📚 자료',['elem','kec','gd','flow']]];
-var TAB_SUB={sum:'📊 종합 결과',cab:'🔌 간선·분전반',qa:'🧾 내역 대조',elem:'🧱 시공요소 사전',kec:'📖 법규 검색',gd:'📋 검토 노트',flow:'🗺️ 업무 흐름지도'};
+var TAB_G=[['home','홈',['home']],['qty','도면',['qty']],['rev','검토',['sum','cab','qa']],['ref','자료',['elem','kec','gd','flow']]];
+var TAB_SUB={sum:'종합 결과',cab:'간선·분전반',qa:'내역 대조',elem:'시공요소 사전',kec:'법규 검색',gd:'검토 노트',flow:'업무 흐름지도'};
 var TAB_LAST={};
 function tabGroup(t){for(var i=0;i<TAB_G.length;i++)if(TAB_G[i][2].indexOf(t)>=0)return TAB_G[i];return TAB_G[0]}
+
+/* ===================== v2.1 검토 작업대: 검토 표시(마크업)·검토 화면·건축도 겹쳐보기 ===================== */
+var ICON={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/>',sheet:'<rect x="4.5" y="3" width="15" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',review:'<rect x="4.5" y="3" width="15" height="18" rx="1.5"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/>',book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',pin:'<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/>',layers:'<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/>',open:'<path d="M3.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9.5A1.5 1.5 0 0 0 19 8h-7l-2-2.5H5A1.5 1.5 0 0 0 3.5 7z"/>',table:'<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>'};
+function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICON[n]||'')+'</svg>'}
+var ECODE={lum:'LT',led:'LED',dl:'DL',ceil:'CL',pend:'PD',wall:'BR',flood:'FL',exit:'EX',sw:'SW',sensor:'SN',outlet:'OL',panel:'PB',mccb:'MC',elb:'EL',fcv:'CV',hfix:'HF',gv:'GV',cd:'CD',flex:'FX',steel:'ST',elp:'EP',box:'BX',tray:'CT',earth:'E',lpz:'LP',spd:'SPD',tr:'TR',swgr:'SG',gen:'G',ups:'UPS',pvm:'PV',mh:'MH'};
+function ecodeH(id){return '<i class="ecode">'+(ECODE[id]||String(id).slice(0,3).toUpperCase())+'</i>'}
+
+/* ---------- 검토 표시(도면 위 마크업) ---------- */
+var MK_CAT=['전등','전열','동력','간선','분전반','접지·피뢰','약전·통신','소방','건축 간섭','수량·내역','표기 오류','기타'];
+var MK_LV=[['chk','확인 요청','#2563eb'],['fix','수정 필요','#d97706'],['crit','중대','#dc2626']];
+function mkId(){return scanKey()||('cad|'+(S.pageName||''))}
+function mkLoad(){var id=mkId();if(S.mkFor===id&&S.mk)return S.mk;S.mkFor=id;S.mk=null;try{S.mk=JSON.parse(localStorage.getItem('ed-mk-'+id)||'null')}catch(e){}if(!S.mk||!S.mk.list)S.mk={list:[],chk:{},n:0};if(!S.mk.chk)S.mk.chk={};return S.mk}
+function mkSave(){try{localStorage.setItem('ed-mk-'+mkId(),JSON.stringify(S.mk))}catch(e){toast('저장 공간이 부족해 검토 표시를 저장하지 못했어요.')}}
+function mkHere(){return mkLoad().list.filter(function(m){return m.pg===S.pageNum})}
+function mkLv(l){for(var i=0;i<MK_LV.length;i++)if(MK_LV[i][0]===l)return MK_LV[i];return MK_LV[0]}
+function mkHit(pt){var b=null,bd=16/S.view.z;mkHere().forEach(function(m){var d=Math.hypot(m.x-pt.x,m.y-pt.y);if(d<bd){bd=d;b=m}});return b}
+function mkGuess(){var k=(pageElems().st||{}).k;return {light:'전등',outlet:'전열',power:'동력',hvac:'동력',feeder:'간선',riser:'간선',sld:'간선',panel:'분전반',earth:'접지·피뢰',weak:'약전·통신',arch:'건축 간섭'}[k]||'기타'}
+function mkDocNo(pg){var r=S.idx&&S.idx.filter(function(x){return x.page===pg})[0];return r?{no:r.no||'',t:r.title||''}:{no:'',t:pg===S.pageNum?pageTitle():''}}
+function paintMarks(k){
+  if(!S.segs.length)return;var L=mkHere();
+  if(S.mode==='align'&&S.al)S.al.forEach(function(p,i){var r=9*dpr/k;ctx.strokeStyle=i%2?'#16a34a':'#ea580c';ctx.lineWidth=2*dpr/k;ctx.beginPath();ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x+r,p.y);ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x,p.y+r);ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,r*.6,0,7);ctx.stroke()});
+  if(!L.length)return;
+  var u=dpr/k;
+  L.forEach(function(m){
+    var r=11*u,c=m.st==='done'?'#6b7280':mkLv(m.lv)[2],sel=S.mkSel===m.id;
+    ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-r*.55,m.y-r*1.2);ctx.lineTo(m.x+r*.55,m.y-r*1.2);ctx.closePath();ctx.fillStyle=c;ctx.fill();
+    ctx.beginPath();ctx.arc(m.x,m.y-r*1.9,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=(sel?3:1.6)*u;ctx.strokeStyle=sel?'#facc15':'#fff';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='700 '+(m.id>99?9:11)*u+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.st==='done'?'✓':String(m.id),m.x,m.y-r*1.9+.5*u);
+  });
+  ctx.textAlign='start';ctx.textBaseline='alphabetic';
+}
+function mkTap(pt){var h=mkHit(pt);mkForm(h||{pg:S.pageNum,x:pt.x,y:pt.y,cat:mkGuess(),lv:'fix',txt:'',ref:'',st:'open'},!h)}
+function mkRefs(){var o={},a=[];try{pageElems().list.filter(function(x){return x.found}).forEach(function(x){(elemOf(x.id).ref||[]).forEach(function(r){if(!o[r]&&a.length<10){o[r]=1;a.push(r)}})})}catch(e){}return a}
+function mkForm(m,isNew){
+  closeSheet();var refs=mkRefs();
+  var h='<div class="es-head"><span class="mk-n" style="background:'+mkLv(m.lv)[2]+'">'+(isNew?'+':m.id)+'</span><div><b>'+(isNew?'검토 표시 추가':'검토 표시 '+m.id+'번')+'</b><div class="mini">'+esc((mkDocNo(m.pg).no?mkDocNo(m.pg).no+' · ':'')+(mkDocNo(m.pg).t||m.pg+'쪽'))+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
+  h+='<div class="es-sec"><h4>분류</h4><div class="seg wrapseg" id="mkCat">'+MK_CAT.map(function(c){return '<button type="button" aria-pressed="'+(m.cat===c)+'" data-v="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div></div>';
+  h+='<div class="es-sec"><h4>등급</h4><div class="seg" id="mkLv">'+MK_LV.map(function(l){return '<button type="button" aria-pressed="'+(m.lv===l[0])+'" data-v="'+l[0]+'"><i class="dot" style="background:'+l[2]+'"></i>'+l[1]+'</button>'}).join('')+'</div></div>';
+  h+='<div class="es-sec"><h4>내용</h4><textarea id="mkTxt" rows="3" placeholder="예: 화장실 조명 스위치 회로 표기 없음 / 분전반 앞 작업공간 부족">'+esc(m.txt||'')+'</textarea></div>';
+  h+='<div class="es-sec"><h4>근거 <span class="mini">(선택)</span></h4><input type="text" id="mkRef" value="'+esc(m.ref||'')+'" placeholder="예: KEC 232.3.9">'+(refs.length?'<div class="chips" style="margin-top:6px">'+refs.map(function(r){return '<button type="button" class="chip" data-r="'+esc(r)+'">'+esc(String(r).replace(/^K:/,'KEC ').replace(/^L:[a-z]+:/,''))+'</button>'}).join('')+'</div>':'')+'</div>';
+  h+='<div class="g3 mk-act">'+(isNew?'':'<button type="button" id="mkDel">삭제</button><button type="button" id="mkDone">'+(m.st==='done'?'다시 열기':'해결로 표시')+'</button>')+'<button type="button" class="primary" id="mkOk">저장</button></div>';
+  var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="검토 표시">'+h+'</div>';
+  document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});S.m3dClose=closeSheet;
+  function seg(id,key){ov.querySelectorAll('#'+id+' button').forEach(function(b){b.addEventListener('click',function(){m[key]=b.dataset.v;ov.querySelectorAll('#'+id+' button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});if(key==='lv')ov.querySelector('.mk-n').style.background=mkLv(m.lv)[2]})})}
+  seg('mkCat','cat');seg('mkLv','lv');
+  ov.querySelectorAll('[data-r]').forEach(function(b){b.addEventListener('click',function(){var i=$('mkRef'),v=b.textContent;i.value=i.value?(i.value.indexOf(v)<0?i.value+', '+v:i.value):v})});
+  $('esX').addEventListener('click',closeSheet);
+  $('mkOk').addEventListener('click',function(){
+    m.txt=$('mkTxt').value.trim();m.ref=$('mkRef').value.trim();
+    if(!m.txt){toast('내용을 적어 주세요.');$('mkTxt').focus();return}
+    var M=mkLoad();if(isNew){m.id=++M.n;m.ts=Date.now();M.list.push(m)}mkSave();S.mkSel=m.id;closeSheet();renderMarkPanel();draw();
+  });
+  if(!isNew){
+    $('mkDel').addEventListener('click',function(){if(!confirm(m.id+'번 검토 표시를 지울까요?'))return;var M=mkLoad();M.list=M.list.filter(function(x){return x!==m});mkSave();closeSheet();renderMarkPanel();draw()});
+    $('mkDone').addEventListener('click',function(){m.st=m.st==='done'?'open':'done';mkSave();closeSheet();renderMarkPanel();draw()});
+  }
+  if(isNew)setTimeout(function(){var t=$('mkTxt');if(t)t.focus()},60);
+}
+function mkRows(){var M=mkLoad();return M.list.slice().sort(function(a,b){return a.pg-b.pg||a.id-b.id}).map(function(m){var d=mkDocNo(m.pg);return [m.id,d.no,d.t||(m.pg+'쪽'),m.cat,mkLv(m.lv)[1],m.txt,m.ref||'',m.st==='done'?'해결':'미해결']})}
+var MK_HEAD=['번호','도면번호','도면명','분류','등급','검토 의견','근거','상태'];
+function mkCopy(){var R=mkRows();if(!R.length){toast('검토 표시가 아직 없어요.');return}var t=[MK_HEAD].concat(R).map(function(r){return r.map(function(c){return String(c).replace(/[\t\n]+/g,' ')}).join('\t')}).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('검토 의견 '+R.length+'건을 복사했어요. 엑셀·한글 표에 붙여 넣으세요.')},function(){prompt('복사해서 쓰세요',t)})}
+function mkCsv(){var R=mkRows();if(!R.length){toast('검토 표시가 아직 없어요.');return}var t='\ufeff'+[MK_HEAD].concat(R).map(function(r){return r.map(function(c){c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='검토의견_'+((S.file&&S.file.name)||'도면').replace(/\.[^.]+$/,'')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function renderMarkPanel(){
+  var box=$('markPanel');if(!box)return;if(!S.segs.length){box.hidden=true;return}box.hidden=false;
+  var M=mkLoad(),here=mkHere(),open=M.list.filter(function(m){return m.st!=='done'}).length,h='';
+  h+='<div class="ph"><h2>'+ico('pin')+'검토 표시</h2><span class="mini">이 도면 '+here.length+' · 전체 '+M.list.length+' · 미해결 '+open+'</span></div>';
+  h+='<div class="seg full"><button type="button" id="mkMode" aria-pressed="'+(S.mode==='mark')+'">'+(S.mode==='mark'?'표시 중 — 도면을 누르세요':'도면에 표시하기')+'</button><button type="button" id="mkCopy">의견서 복사</button><button type="button" id="mkCsv">CSV</button></div>';
+  if(here.length)h+='<div class="mk-list">'+here.slice().sort(function(a,b){return a.id-b.id}).map(function(m){return '<button type="button" class="mk-row'+(m.st==='done'?' done':'')+(S.mkSel===m.id?' sel':'')+'" data-mk="'+m.id+'"><span class="mk-n" style="background:'+(m.st==='done'?'#6b7280':mkLv(m.lv)[2])+'">'+m.id+'</span><span class="mk-b"><b>'+esc(m.cat)+' · '+esc(mkLv(m.lv)[1])+(m.st==='done'?' · 해결':'')+'</b><span>'+esc(m.txt)+'</span>'+(m.ref?'<em>'+esc(m.ref)+'</em>':'')+'</span></button>'}).join('')+'</div>';
+  else h+='<div class="mini mk-empty">이상한 곳을 발견하면 ‘도면에 표시하기’를 누르고 그 자리를 누르세요. 분류·등급·근거와 함께 저장되고, 모아서 검토의견서로 내보낼 수 있어요.</div>';
+  var other={};M.list.forEach(function(m){if(m.pg!==S.pageNum)other[m.pg]=(other[m.pg]||0)+1});var ok=Object.keys(other);
+  if(ok.length)h+='<div class="mini" style="margin-top:8px">다른 도면: '+ok.map(function(p){var d=mkDocNo(+p);return '<button type="button" class="linkbtn" data-pgo="'+p+'">'+esc(d.no||p+'쪽')+' ('+other[p]+')</button>'}).join(' ')+'</div>';
+  box.innerHTML=h;
+  $('mkMode').addEventListener('click',function(){setMode(S.mode==='mark'?'pan':'mark')});
+  $('mkCopy').addEventListener('click',mkCopy);$('mkCsv').addEventListener('click',mkCsv);
+  box.querySelectorAll('[data-mk]').forEach(function(b){b.addEventListener('click',function(){var m=mkLoad().list.filter(function(x){return x.id===+b.dataset.mk})[0];if(!m)return;
+    if(S.mkSel===m.id){mkForm(m,false);return}S.mkSel=m.id;S.view.z=Math.max(S.view.z,S.fitZ*3);centerOn(m.x,m.y-20/S.view.z);renderMarkPanel()})});
+  box.querySelectorAll('[data-pgo]').forEach(function(b){b.addEventListener('click',function(){$('pageNo').value=b.dataset.pgo;loadPage(+b.dataset.pgo)})});
+}
+
+/* ---------- 검토 화면(어두운 배경, 눈 피로 줄이기) ---------- */
+try{S.rv=localStorage.getItem('ed-rv')==='1'}catch(e){}
+function rvColors(){return S.rv?{cv:'#0e141b',seg:'#e3e9f0',seg2:'rgba(126,146,170,.38)',txt:'#8fa3b8'}:{cv:css('--canvas'),seg:css('--seg'),seg2:css('--seg2'),txt:css('--muted')}}
+
+/* ---------- 건축도 겹쳐보기 ---------- */
+var OV_COL=[['#f97316','주황'],['#06b6d4','청록'],['#d946ef','자주']];
+function paintOv(){var o=S.ov;if(!o||!o.on||!o.c)return;ctx.save();ctx.globalAlpha=o.a;ctx.drawImage(o.c,o.dx,o.dy,o.W*o.s,o.H*o.s);ctx.restore()}
+async function ovOpen(f){
+  var L=lib();if(!L){toast('PDF 라이브러리를 아직 못 불러왔어요.');return}
+  try{var d=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    S.ov={pdf:d,name:f.name,pg:1,n:d.numPages,a:.6,col:(S.ov&&S.ov.col)||OV_COL[0][0],dx:0,dy:0,s:1,on:true};await ovPage(1);toast('건축도를 겹쳤어요. 어긋나면 ‘2점 맞추기’로 맞추세요.')}
+  catch(e){toast('건축 PDF를 열 수 없어요: '+(e&&e.message||e),5000)}
+}
+async function ovPage(n){
+  var o=S.ov;if(!o)return;n=Math.max(1,Math.min(o.n,n));o.pg=n;$('ovInfo')&&($('ovInfo').textContent='그리는 중…');
+  var p=await o.pdf.getPage(n),v1=p.getViewport({scale:1}),sc=Math.min(4,Math.sqrt(1.2e7/(v1.width*v1.height))),vp=p.getViewport({scale:sc});
+  var c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  await p.render({canvasContext:g,viewport:vp}).promise;
+  var im=g.getImageData(0,0,c.width,c.height),a=im.data,col=o.col,R=parseInt(col.substr(1,2),16),G=parseInt(col.substr(3,2),16),B=parseInt(col.substr(5,2),16);
+  for(var i=0;i<a.length;i+=4){var l=(a[i]+a[i+1]+a[i+2])/3,al=255-l;a[i]=R;a[i+1]=G;a[i+2]=B;a[i+3]=al<18?0:Math.min(255,al*1.4)}
+  g.putImageData(im,0,0);
+  if(o.pg!==n)return;o.c=c;o.W=S.pw;o.H=S.pw*v1.height/v1.width;o.raw=null;
+  try{var tc=await p.getTextContent();o.title=ovTitle(tc.items.map(function(t){return t.str}).join(' '))}catch(e){o.title=''}
+  renderOvPanel();draw();
+}
+function ovTitle(s){var m=s.match(/[^\s]{0,8}\s?(?:지하|지상)?\s?\d{0,2}\s?층[^\n]{0,14}?(?:평면도|천장도|입면도|단면도|배치도)/);return m?m[0].trim():''}
+function ovTap(pt){
+  S.al=S.al||[];S.al.push(pt);var n=S.al.length;
+  if(n<4){$('hint').textContent=alHint();draw();return}
+  var o=S.ov,A=S.al;S.al=null;
+  var U1={x:(A[0].x-o.dx)/o.s,y:(A[0].y-o.dy)/o.s},U2={x:(A[2].x-o.dx)/o.s,y:(A[2].y-o.dy)/o.s},du=Math.hypot(U2.x-U1.x,U2.y-U1.y),de=Math.hypot(A[3].x-A[1].x,A[3].y-A[1].y);
+  if(du<1||de<1){toast('두 점이 너무 가까워요. 멀리 떨어진 두 점으로 다시 해 주세요.');setMode('pan');return}
+  var s=de/du;o.s=s;o.dx=A[1].x-s*U1.x;o.dy=A[1].y-s*U1.y;toast('맞췄어요. 크기 '+(s*100).toFixed(1)+'%');setMode('pan');renderOvPanel();
+}
+function alHint(){var n=(S.al||[]).length;return ['① 건축도(색 선)의 기준점 — 기둥·벽 모서리처럼 분명한 점을 누르세요.','② 전기도에서 같은 점을 누르세요.','③ 건축도에서 멀리 떨어진 두 번째 점을 누르세요.','④ 전기도에서 같은 점을 누르세요.'][n]||''}
+function renderOvPanel(){
+  var box=$('ovPanel');if(!box)return;if(!S.ovOpen){box.hidden=true;return}box.hidden=false;var o=S.ov,h='';
+  h+='<div class="ph"><h2>'+ico('layers')+'건축도 겹쳐보기</h2><button type="button" class="linkbtn" id="ovX">닫기</button></div>';
+  h+='<div class="mini">같은 층 건축 평면도 PDF를 겹쳐서 기둥·보·문·천장과 전기 기구가 부딪히는지 봐요. 건축 PDF도 이 기기 안에서만 열어요.</div>';
+  h+='<span class="filebtn btn'+(o?'':' primary')+'" style="margin-top:8px;width:100%">'+ico('open')+(o?esc(o.name)+' (바꾸기)':'건축 PDF 고르기')+'<input id="ovFile" type="file" accept="application/pdf,.pdf"></span>';
+  if(o){
+    h+='<div class="ov-row"><span>쪽</span><div class="seg"><button type="button" id="ovPrev">◀</button><button type="button" disabled id="ovInfo">'+o.pg+' / '+o.n+'</button><button type="button" id="ovNext">▶</button></div><button type="button" id="ovOn" aria-pressed="'+o.on+'">'+(o.on?'보이기':'숨김')+'</button></div>';
+    if(o.title)h+='<div class="mini">이 쪽: '+esc(o.title)+'</div>';
+    h+='<div class="ov-row"><span>진하기</span><input type="range" id="ovA" min="10" max="100" value="'+Math.round(o.a*100)+'"></div>';
+    h+='<div class="ov-row"><span>색</span><div class="seg">'+OV_COL.map(function(c){return '<button type="button" data-oc="'+c[0]+'" aria-pressed="'+(o.col===c[0])+'"><i class="dot" style="background:'+c[0]+'"></i>'+c[1]+'</button>'}).join('')+'</div></div>';
+    h+='<div class="ov-row"><span>맞추기</span><button type="button" class="primary" id="ovAl">2점 맞추기</button><div class="seg"><button type="button" data-mv="-1,0" aria-label="왼쪽">←</button><button type="button" data-mv="1,0" aria-label="오른쪽">→</button><button type="button" data-mv="0,-1" aria-label="위">↑</button><button type="button" data-mv="0,1" aria-label="아래">↓</button><button type="button" data-sz="0.998" aria-label="작게">－</button><button type="button" data-sz="1.002" aria-label="크게">＋</button></div></div>';
+    h+='<div class="mini">위치 '+o.dx.toFixed(1)+', '+o.dy.toFixed(1)+' · 크기 '+(o.s*100).toFixed(1)+'% <button type="button" class="linkbtn" id="ovRs">처음대로</button></div>';
+  }
+  box.innerHTML=h;
+  $('ovX').addEventListener('click',function(){S.ovOpen=false;renderOvPanel();syncViewBtns()});
+  $('ovFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)ovOpen(f)});
+  if(!o)return;
+  $('ovPrev').addEventListener('click',function(){ovPage(o.pg-1)});$('ovNext').addEventListener('click',function(){ovPage(o.pg+1)});
+  $('ovOn').addEventListener('click',function(){o.on=!o.on;renderOvPanel();draw()});
+  $('ovA').addEventListener('input',function(e){o.a=e.target.value/100;draw()});
+  box.querySelectorAll('[data-oc]').forEach(function(b){b.addEventListener('click',function(){o.col=b.dataset.oc;ovPage(o.pg)})});
+  $('ovAl').addEventListener('click',function(){if(!o.on){o.on=true}S.al=[];setMode('align');stage.scrollIntoView({block:'center'});toast(alHint(),5000)});
+  box.querySelectorAll('[data-mv]').forEach(function(b){b.addEventListener('click',function(){var d=b.dataset.mv.split(','),st=3/S.view.z;o.dx+=d[0]*st;o.dy+=d[1]*st;renderOvPanel();draw()})});
+  box.querySelectorAll('[data-sz]').forEach(function(b){b.addEventListener('click',function(){var f=+b.dataset.sz,cx=S.pw/2,cy=S.ph/2;o.dx=cx-(cx-o.dx)*f;o.dy=cy-(cy-o.dy)*f;o.s*=f;renderOvPanel();draw()})});
+  $('ovRs').addEventListener('click',function(){o.dx=0;o.dy=0;o.s=1;renderOvPanel();draw()});
+}
+function syncViewBtns(){var r=$('rvBtn'),o=$('ovBtn');if(r)r.setAttribute('aria-pressed',S.rv?'true':'false');if(o)o.setAttribute('aria-pressed',S.ovOpen?'true':'false')}
+(function(){
+  var r=$('rvBtn'),o=$('ovBtn'),m=$('modeMark');
+  if(r)r.addEventListener('click',function(){S.rv=!S.rv;try{localStorage.setItem('ed-rv',S.rv?'1':'0')}catch(e){}syncViewBtns();draw()});
+  if(o)o.addEventListener('click',function(){S.ovOpen=!S.ovOpen;renderOvPanel();syncViewBtns();if(S.ovOpen){var p=$('ovPanel');if(p&&window.innerWidth<980)p.scrollIntoView({behavior:'smooth',block:'nearest'})}});
+  if(m)m.addEventListener('click',function(){setMode(S.mode==='mark'?'pan':'mark')});
+  syncViewBtns();
+})();
 
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
 function flowGo(a,t){navPush();S.flowSel=t?{a:a,t:t}:null;S.tab='flow';renderTabs();window.scrollTo(0,0)}
-function flowAppBtn(x){var lab={home:'🏠 홈(도면 목차)',qty:'📐 도면 보기',cls:'🗂️ 도면 목록',sum:'📊 전체 검토',cab:'🔌 간선·분전반 표',gd:'📋 검토 가이드',kec:'📖 법규 검색'}[x.go]||x.go;return '<button type="button" class="chip fl-app" data-fgo="'+x.go+'">'+(x.l||lab)+'</button>'}
+function flowAppBtn(x){var lab={home:'홈(도면 목차)',qty:'도면 보기',cls:'도면 목록',sum:'전체 검토',cab:'간선·분전반 표',gd:'검토 가이드',kec:'법규 검색'}[x.go]||x.go;return '<button type="button" class="chip fl-app" data-fgo="'+x.go+'">'+(x.l||lab)+'</button>'}
 function flowRefs(r){return r&&r.length?'<div class="chips">'+r.map(refChip).join('')+'</div>':''}
 function renderFlow(){
   var box=$('v-flow');if(!box)return;var h='';
@@ -2497,19 +2738,19 @@ function renderFlow(){
     h+='<div class="card fl-detail" style="--c:'+A.c+'"><button type="button" class="fl-back" id="flBack">← 흐름지도</button>';
     h+='<div class="fl-lab">STEP '+A.no+' · '+esc(A.t)+'</div><h2 class="fl-h">'+esc(T.t)+'</h2>';
     if(T.why)h+='<div class="mini fl-why">'+esc(T.why)+'</div>';
-    if(T.who)h+='<div class="chips" style="margin:6px 0">'+T.who.map(function(w){return '<span class="chip fl-who">👤 '+esc(w)+'</span>'}).join('')+'</div>';
+    if(T.who)h+='<div class="chips" style="margin:6px 0">'+T.who.map(function(w){return '<span class="chip fl-who">'+esc(w)+'</span>'}).join('')+'</div>';
     var ck=flowStore('chk'),pg=flowProg(A,T);
     h+='<div class="fl-pbar"><span style="width:'+(pg.m?Math.round(100*pg.n/pg.m):0)+'%"></span></div><div class="mini">✔ '+pg.n+' / '+pg.m+' 확인 · 현장: <b>'+esc(flowProj())+'</b> (체크하면 날짜가 남아요)</div>';
-    h+='<ol class="fl-steps">'+T.steps.map(function(s,i){return '<li><span class="fl-n">'+(i+1)+'</span><div><div class="fl-st"><b>'+esc(s.t)+'</b>'+ckBox(A.id+'/'+T.id+'/s'+i,ck)+'</div>'+(s.d?'<div class="mini">'+esc(s.d)+'</div>':'')+(s.doc?'<div class="mini fl-doc">📄 '+esc(s.doc)+'</div>':'')+flowRefs(s.r)+(s.app?'<div class="chips">'+s.app.map(flowAppBtn).join('')+'</div>':'')+'</div></li>'}).join('')+'</ol>';
+    h+='<ol class="fl-steps">'+T.steps.map(function(s,i){return '<li><span class="fl-n">'+(i+1)+'</span><div><div class="fl-st"><b>'+esc(s.t)+'</b>'+ckBox(A.id+'/'+T.id+'/s'+i,ck)+'</div>'+(s.d?'<div class="mini">'+esc(s.d)+'</div>':'')+(s.doc?'<div class="mini fl-doc">'+esc(s.doc)+'</div>':'')+flowRefs(s.r)+(s.app?'<div class="chips">'+s.app.map(flowAppBtn).join('')+'</div>':'')+'</div></li>'}).join('')+'</ol>';
     var FE={'build/pipe':['cd','flex','steel','elp','box','tray'],'build/wire':['hfix','fcv','gv'],'build/panel':['panel','mccb','elb','spd'],'build/light':['lum','led','dl','sw','sensor','outlet','exit'],'build/earth':['earth','lpz','spd'],'build/power':['swgr','tr','gen','ups'],'build/weak':['exit'],'design/sys':['swgr','tr','fcv','panel','lum','earth','pvm'],'start/mat':['lum','mccb','elb','fcv','hfix','cd']}[A.id+'/'+T.id];
-    if(FE)h+='<div class="fl-tool"><h3>🧱 시공요소 카드</h3><div class="mini">요소마다 내역 품목·시공 사진·KS·근거</div><div class="chips">'+FE.map(function(id){var e=elemOf(id);return '<button type="button" class="chip" data-elx="'+id+'">'+e.ic+' '+esc(e.nm)+'</button>'}).join('')+'</div></div>';
-    if(T.edu&&T.edu.length)h+='<div class="fl-tool"><h3>📘 학교시설사업 자료</h3><div class="mini">학교건축 표준업무매뉴얼(2025)·단계별 관계법령(2023)에서 이 업무에 해당하는 부분</div><div class="chips">'+T.edu.map(eduChip).join('')+'</div></div>';
-    if(T.site&&T.site.length)h+='<div class="ssite"><b>🏗️ 감독 체크</b><div class="fl-sitel">'+T.site.map(function(x,i){return '<div class="fl-st"><span>'+esc(x)+'</span>'+ckBox(A.id+'/'+T.id+'/c'+i,ck)+'</div>'}).join('')+'</div></div>';
+    if(FE)h+='<div class="fl-tool"><h3>시공요소 카드</h3><div class="mini">요소마다 내역 품목·시공 사진·KS·근거</div><div class="chips">'+FE.map(function(id){var e=elemOf(id);return '<button type="button" class="chip" data-elx="'+id+'">'+ecodeH(e.id)+esc(e.nm)+'</button>'}).join('')+'</div></div>';
+    if(T.edu&&T.edu.length)h+='<div class="fl-tool"><h3>학교시설사업 자료</h3><div class="mini">학교건축 표준업무매뉴얼(2025)·단계별 관계법령(2023)에서 이 업무에 해당하는 부분</div><div class="chips">'+T.edu.map(eduChip).join('')+'</div></div>';
+    if(T.site&&T.site.length)h+='<div class="ssite"><b>감독 체크</b><div class="fl-sitel">'+T.site.map(function(x,i){return '<div class="fl-st"><span>'+esc(x)+'</span>'+ckBox(A.id+'/'+T.id+'/c'+i,ck)+'</div>'}).join('')+'</div></div>';
     if(T.tool)T.tool.forEach(function(k){h+=measHtml(k)});
     var memo=flowStore('memo')[A.id+'/'+T.id]||'';
-    h+='<div class="fl-tool"><h3>📝 현장 메모</h3><textarea id="flMemo" rows="3" placeholder="지적 사항, 조치 결과, 확인한 날짜 등">'+esc(memo)+'</textarea><div class="g3" style="margin-top:6px"><button type="button" id="flCopy">이 업무 기록 복사</button><button type="button" id="flClr">체크 지우기</button></div></div>';
-    if(T.pr&&T.pr.length)h+='<div class="chips" style="margin-top:8px"><span class="mini">📷 작업 순서·사진(서울시 공사 절차서):</span>'+T.pr.map(function(n){return '<button type="button" class="chip" data-kec="L:proc:'+esc(n)+'">'+esc(n)+' '+esc(procName(n))+'</button>'}).join('')+'</div>';
-    if(T.ph&&T.ph.length)h+='<div class="chips sph"><span class="mini">🔎 시공 사진 찾아보기:</span>'+T.ph.map(function(x){return '<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(x)+'">'+esc(x)+'</a>'}).join('')+'</div>';
+    h+='<div class="fl-tool"><h3>현장 메모</h3><textarea id="flMemo" rows="3" placeholder="지적 사항, 조치 결과, 확인한 날짜 등">'+esc(memo)+'</textarea><div class="g3" style="margin-top:6px"><button type="button" id="flCopy">이 업무 기록 복사</button><button type="button" id="flClr">체크 지우기</button></div></div>';
+    if(T.pr&&T.pr.length)h+='<div class="chips" style="margin-top:8px"><span class="mini">작업 순서·사진(서울시 공사 절차서):</span>'+T.pr.map(function(n){return '<button type="button" class="chip" data-kec="L:proc:'+esc(n)+'">'+esc(n)+' '+esc(procName(n))+'</button>'}).join('')+'</div>';
+    if(T.ph&&T.ph.length)h+='<div class="chips sph"><span class="mini">시공 사진 찾아보기:</span>'+T.ph.map(function(x){return '<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(x)+'">'+esc(x)+'</a>'}).join('')+'</div>';
     if(nx)h+='<button type="button" class="fl-next" data-fa="'+nx.a+'" data-ft="'+nx.t+'"><span class="mini">다음 업무</span><b>'+esc(nx.n)+' →</b></button>';
     h+='</div>';
     box.innerHTML=h;
@@ -2525,7 +2766,7 @@ function renderFlow(){
     h+='<div class="card fl-top"><h2 class="fl-title"><span>전기공사 업무 흐름지도</span></h2><div class="mini">학교시설사업 기획부터 설계·발주·착공·시공 감독·준공·유지관리까지, 단계별로 할 일과 근거(KEC·법령·KDS/KCS·공사 절차서 사진)를 찾아보세요. 업무 카드를 누르면 세부 흐름으로 이동합니다.</div>'+
       '<div class="fl-stats"><span>'+FLOW.length+'개 단계</span><span>'+nT+'개 업무</span><span>'+nS+'개 세부 흐름</span></div>'+
       (function(){var tn=0,tm=0;FLOW.forEach(function(A){A.tasks.forEach(function(T){var g=flowProg(A,T);tn+=g.n;tm+=g.m})});var ps=flowProjs();if(ps.indexOf(flowProj())<0)ps.unshift(flowProj());return '<div class="fl-proj"><label class="mini">현장(공사)</label><select id="flProj">'+ps.map(function(x){return '<option'+(x===flowProj()?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'<option value="__new">+ 새 현장 추가</option></select><span class="mini">체크 '+tn+' / '+tm+'</span></div><div class="fl-pbar"><span style="width:'+(tm?Math.round(100*tn/tm):0)+'%"></span></div>'})()+
-      '<input type="search" id="flQ" class="fl-q" placeholder="🔎 업무·단계 검색 (예: 사용전검사, 접지, 시공계획서)" value="'+esc(q)+'"></div>';
+      '<input type="search" id="flQ" class="fl-q" placeholder="업무·단계 검색 (예: 사용전검사, 접지, 시공계획서)" value="'+esc(q)+'"></div>';
     if(q){
       var ql=q.toLowerCase(),res=[];
       FLOW.forEach(function(A){A.tasks.forEach(function(T){var hit=(T.t+' '+(T.why||'')).toLowerCase().indexOf(ql)>=0;var st=T.steps.filter(function(s){return (s.t+' '+(s.d||'')+' '+(s.doc||'')).toLowerCase().indexOf(ql)>=0});if(hit||st.length)res.push({A:A,T:T,st:st})})});
@@ -2533,7 +2774,7 @@ function renderFlow(){
     }else{
       h+='<div class="fl-road">'+FLOW.map(function(A,i){return '<a href="#fl-'+A.id+'" style="--c:'+A.c+'">'+A.no+' '+esc(A.short||A.t)+'</a>'}).join('<span>›</span>')+'</div>';
       h+=FLOW.map(function(A){return '<section class="fl-area" id="fl-'+A.id+'" style="--c:'+A.c+'"><div class="fl-ah"><div><div class="fl-lab">STEP '+A.no+'</div><h3>'+esc(A.t)+'</h3></div><span class="fl-badge">'+A.tasks.length+'개 업무</span></div><div class="mini fl-ad">'+esc(A.d)+'</div>'+
-        A.tasks.map(function(T){var pg=flowProg(A,T);return '<button type="button" class="fl-task" data-fa="'+A.id+'" data-ft="'+T.id+'"><div><b>'+esc(T.t)+'</b><div class="mini">'+T.steps.length+'개 세부 흐름'+(T.pr&&T.pr.length?' · 📷 사진 '+T.pr.length:'')+(T.tool?' · 📏 측정 기록':'')+(pg.n?' · <span class="fl-done">✔ '+pg.n+'/'+pg.m+'</span>':'')+'</div></div><span class="fl-arr">→</span></button>'}).join('')+'</section>'}).join('');
+        A.tasks.map(function(T){var pg=flowProg(A,T);return '<button type="button" class="fl-task" data-fa="'+A.id+'" data-ft="'+T.id+'"><div><b>'+esc(T.t)+'</b><div class="mini">'+T.steps.length+'개 세부 흐름'+(T.pr&&T.pr.length?' · 사진 '+T.pr.length:'')+(T.tool?' · 측정 기록':'')+(pg.n?' · <span class="fl-done">✔ '+pg.n+'/'+pg.m+'</span>':'')+'</div></div><span class="fl-arr">→</span></button>'}).join('')+'</section>'}).join('');
       h+='<div class="mini" style="margin:10px 4px">근거: 학교건축 표준업무매뉴얼(2025)·교육시설 사업 단계별 관계법령(2023), KEC(2026.1.5 시행), 전기공사업법·전력기술관리법·전기안전관리법, 전력시설물 공사감리업무 수행지침, KDS·KCS 32, 서울시 (전기) 공사 절차서(2026.9), 2026 전기부문 표준품셈. 실제 업무는 발주기관 지침과 계약 문서를 우선합니다.</div>';
     }
     box.innerHTML=h;
@@ -2547,9 +2788,9 @@ function renderFlow(){
   if(!KEC&&!S.flowKL){S.flowKL=1;loadKEC().then(function(){if(S.tab==='flow')renderFlow()}).catch(function(){})}
 }
 /* ---------- 흐름지도 ↔ 앱 기능 연결, 공사감독 체크리스트, 측정 기록 ---------- */
-function eduChip(r){var nm={man:'매뉴얼',rel:'관계법령',bid:'발주'},p=r.split(':'),i=KEC&&KEC.idx?KEC.idx[r]:null,t=i!=null?KEC.c[i].t.replace(/^.* — /,''):'';return '<button type="button" class="chip" data-kec="'+esc(r)+'">📘 '+esc((nm[p[1]]||p[1])+' '+p.slice(2).join(':')+(t?' '+t:''))+'</button>'}
+function eduChip(r){var nm={man:'매뉴얼',rel:'관계법령',bid:'발주'},p=r.split(':'),i=KEC&&KEC.idx?KEC.idx[r]:null,t=i!=null?KEC.c[i].t.replace(/^.* — /,''):'';return '<button type="button" class="chip" data-kec="'+esc(r)+'">'+esc((nm[p[1]]||p[1])+' '+p.slice(2).join(':')+(t?' '+t:''))+'</button>'}
 var STUDY_EDU={light:['L:man:2.2.4 라','L:man:3.2.7 다'],outlet:['L:man:2.2.4 마'],panel:['L:man:2.2.4 다','L:man:3.2.7 가'],feeder:['L:man:2.2.4 다','L:man:3.2.7 나'],tray:['L:man:3.2.7 나'],sub:['L:man:2.2.4 가','L:man:3.2.7 가'],ltn:['L:man:3.2.7 사','L:man:3.2.7 아','L:rel:18'],pv:['L:man:2.2.4 바','L:rel:25'],gen:['L:man:3.2.7 마'],fire:['L:man:2.2.6','L:man:3.2.8 나'],exit:['L:man:3.2.8 나'],seis:['L:man:3.2.7 가'],cost:['L:man:2.3.2','L:rel:27']};
-function flowChips(list){return '<div class="chips fl-links"><span class="mini">🗺️ 업무 흐름지도:</span>'+list.map(function(x){var f=flowFind(x[0],x[1]);return f.T?'<button type="button" class="chip" data-flowgo="'+x[0]+'/'+x[1]+'">'+esc(x[2]||f.T.t)+'</button>':''}).join('')+'</div>'}
+function flowChips(list){return '<div class="chips fl-links"><span class="mini">업무 흐름지도:</span>'+list.map(function(x){var f=flowFind(x[0],x[1]);return f.T?'<button type="button" class="chip" data-flowgo="'+x[0]+'/'+x[1]+'">'+esc(x[2]||f.T.t)+'</button>':''}).join('')+'</div>'}
 var STUDY_FLOW={light:[['build','light'],['design','drw']],exit:[['build','weak']],outlet:[['build','light']],panel:[['build','panel']],feeder:[['design','sys'],['build','wire']],tray:[['build','pipe']],sub:[['build','power']],ltn:[['build','earth']],pv:[['design','sys']],seis:[['build','misc']],gen:[['build','power']],cost:[['design','boq']],fire:[['build','weak']]};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-flowgo]');if(!b)return;e.preventDefault();var p=b.dataset.flowgo.split('/');flowGo(p[0],p[1])});
 /* 현장(공사)별로 체크·메모·측정 기록을 따로 저장 */
@@ -2567,7 +2808,7 @@ function insJudge(r){var st=INS_STD.filter(function(x){return x[0]===r.v})[0]||I
 function gndJudge(r){var v=parseFloat(r.m),s=parseFloat(r.s);if(isNaN(v)||isNaN(s))return {t:'',c:''};return v<=s?{t:'적합 (≤'+s+' Ω)',c:'ok'}:{t:'초과 (>'+s+' Ω)',c:'bad'}}
 function measHtml(kind){
   var M=flowStore('meas'),rows=M[kind]||[],ins=kind==='ins';
-  var h='<div class="fl-tool"><h3>'+(ins?'📏 절연저항 측정 기록':'📏 접지저항 측정 기록')+'</h3>';
+  var h='<div class="fl-tool"><h3>'+(ins?'절연저항 측정 기록':'접지저항 측정 기록')+'</h3>';
   h+=ins?'<div class="mini">저압 전로 기준(전기설비기술기준 제52조, KEC 132): 개폐기·차단기로 구분되는 전로마다 SELV·PELV는 DC 250 V로 0.5 MΩ 이상, FELV·500 V 이하는 DC 500 V로 1.0 MΩ 이상, 500 V 초과는 DC 1000 V로 1.0 MΩ 이상. SPD 등을 분리하기 어려우면 DC 250 V로 낮춰 측정하되 1 MΩ 이상. 정전이 어려우면 누설전류 1 mA 이하로 갈음(KEC 132).</div><div class="chips">'+refChip('L:tech:제52조')+refChip('K:132')+'</div>'
          :'<div class="mini">기준값은 설계도서(접지 계산서·시방서)의 목표 저항값을 넣으세요. 변압기 중성점 접지는 KEC 142.5 식(150·300·600 ÷ 1선 지락전류)으로 정합니다.</div>';
   h+='<table class="sum fl-mt"><tr><th>'+(ins?'회로·분전반':'접지 위치')+'</th><th>'+(ins?'구분':'기준 Ω')+'</th><th class="n">'+(ins?'MΩ':'측정 Ω')+'</th><th>판정</th><th></th></tr>';
@@ -2645,7 +2886,7 @@ var GUIDE_SITE=[
   '표 원문은 아직 확인하지 못함 — 설계 의견에 쓰기 전 핸드북 원문 표와 대조']}
 ];
 var TAGS={auto:['자동','auto'],qty:['수량 탭','qty'],man:['직접 확인','man'],soon:['준비 중','soon']};
-var SEV_L={ok:'정상',info:'참고',warn:'주의',bad:'오류'},SEV_I={bad:'❌',warn:'⚠️',info:'ℹ️',ok:'✅'};
+var SEV_L={ok:'정상',info:'참고',warn:'주의',bad:'오류'},SEV_I={bad:'',warn:'',info:'ℹ️',ok:''};
 
 /* ---------- 설정 저장 ---------- */
 var LS_SET='ed-set-v1';
@@ -2775,7 +3016,7 @@ function renderTabs(){
   var c=counts(),g=tabGroup(S.tab),box=$('tabs2');box.innerHTML='';TAB_LAST[g[0]]=S.tab;
   TAB_G.forEach(function(a){
     var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',g[0]===a[0]?'true':'false');
-    b.innerHTML=a[1]+(a[0]==='rev'&&c.bad?'<span class="cnt2">'+c.bad+'</span>':'');
+    b.innerHTML=ico({home:'home',qty:'sheet',rev:'review',ref:'book'}[a[0]])+'<span>'+a[1]+'</span>'+(a[0]==='rev'&&c.bad?'<span class="cnt2">'+c.bad+'</span>':'');
     b.addEventListener('click',function(){setTab(a[0])});box.appendChild(b);
   });
   var sb=$('tabs3');sb.innerHTML='';sb.hidden=g[2].length<2;
@@ -2802,14 +3043,14 @@ function lk(s){return esc(s).replace(/KEC\s*(\d{3}(?:\.\d+)*)/g,'<a href="#" cla
 function renderSum(){
   var box=$('v-sum'),h='';
   if(!S.pdf){
-    box.innerHTML='<div class="card hero"><div class="big">📐</div><h2>전기 도면 PDF를 열어 보세요</h2><div class="mini">177쪽짜리 도면도 한 번에 읽어서 분류하고 검토합니다.</div>'+
+    box.innerHTML='<div class="card hero"><div class="big"></div><h2>전기 도면 PDF를 열어 보세요</h2><div class="mini">177쪽짜리 도면도 한 번에 읽어서 분류하고 검토합니다.</div>'+
       '<div class="steps"><div class="step"><b>① PDF 열기</b><span>오른쪽 위 버튼으로 도면을 고르세요.</span></div><div class="step"><b>② 자동 분석</b><span>도면번호·분전반·간선 목록을 글자로 읽어요.</span></div><div class="step"><b>③ 결과 확인</b><span>문제가 있는 곳부터 알려 드려요. 거리·전류만 직접 넣으면 전압강하도 계산해요.</span></div></div></div>';
     return;
   }
-  if(!S.rev){box.innerHTML='<div class="card hero"><div class="big">⏳</div><h2>도면을 읽는 중입니다…</h2><div class="mini">쪽 수가 많으면 1~2분 걸릴 수 있어요. 이 화면을 닫지 마세요.</div></div>';return}
+  if(!S.rev){box.innerHTML='<div class="card hero"><div class="big"></div><h2>도면을 읽는 중입니다…</h2><div class="mini">쪽 수가 많으면 1~2분 걸릴 수 있어요. 이 화면을 닫지 마세요.</div></div>';return}
   var an=S.an,c=counts();
   if(an.textPages<an.pages*0.3){
-    h+='<div class="banner warn">⚠️ 이 PDF는 글자가 거의 없는 <b>스캔본(그림)</b>입니다. 도면번호·분전반·간선을 자동으로 읽을 수 없어요. 글자가 살아 있는 원본(CAD에서 낸 PDF)을 올려 주세요. 수량 검토도 선이 없는 스캔본은 어렵습니다.</div>';
+    h+='<div class="banner warn">이 PDF는 글자가 거의 없는 <b>스캔본(그림)</b>입니다. 도면번호·분전반·간선을 자동으로 읽을 수 없어요. 글자가 살아 있는 원본(CAD에서 낸 PDF)을 올려 주세요. 수량 검토도 선이 없는 스캔본은 어렵습니다.</div>';
   }
   var noC=S.idx?S.idx.filter(function(r){return r.no}).length:0;
   h+='<div class="stats">'+
@@ -2817,13 +3058,13 @@ function renderSum(){
     '<div class="stat"><div class="n">'+noC+'</div><div class="l">도면번호 인식</div></div>'+
     '<div class="stat"><div class="n">'+an.panels.length+'</div><div class="l">분전반 결선도</div></div>'+
     '<div class="stat"><div class="n">'+an.sched.length+'</div><div class="l">간선 목록 줄</div></div>'+
-    '<div class="stat bad"><div class="n">'+c.bad+'</div><div class="l">❌ 오류</div></div>'+
-    '<div class="stat warn"><div class="n">'+c.warn+'</div><div class="l">⚠️ 주의</div></div>'+
+    '<div class="stat bad"><div class="n">'+c.bad+'</div><div class="l">오류</div></div>'+
+    '<div class="stat warn"><div class="n">'+c.warn+'</div><div class="l">주의</div></div>'+
     '<div class="stat info"><div class="n">'+c.info+'</div><div class="l">ℹ️ 참고</div></div>'+
-    '<div class="stat ok"><div class="n">'+c.ok+'</div><div class="l">✅ 정상</div></div></div>';
+    '<div class="stat ok"><div class="n">'+c.ok+'</div><div class="l">정상</div></div></div>';
   /* 수전 */
   var sp=an.supply,limit=S.set.limits[S.set.recv];
-  h+='<div class="card"><h2>⚡ 수전 방식과 전압강하 기준</h2>';
+  h+='<div class="card"><h2>수전 방식과 전압강하 기준</h2>';
   if(sp&&sp.kv){h+='<div>수변전 도면에서 <b>'+sp.kv+'kV 수전</b>'+(sp.kva?', 변압기 <b>'+sp.kva+'kVA</b>':'')+'을(를) 읽었습니다. </div>'}
   else h+='<div>수변전 도면에서 수전 전압을 읽지 못했습니다. 아래 기준을 직접 고르세요.</div>';
   h+='<div class="mini" style="margin-top:6px">현재 기준: <b>'+(S.set.recv==='high'?'고압 이상 수전 · 자가 변압기':'저압 수전')+'</b> → 조명 '+limit['조명']+'% / 기타 '+limit['기타']+'% ('+lk('KEC 232.3.9')+')'+(S.set.distAllow?' · 100m 초과분 0.005%/m 가산(최대 0.5%)':'')+'</div>'+
@@ -2837,8 +3078,8 @@ function renderSum(){
   (S.rev.trays||[]).forEach(function(o){o.findings.forEach(function(f){if(f.sev!=='info')iss.push({sev:f.sev,t:f.t,w:'트레이 '+(o.name||''),pg:0})})});
   if(S.idx)S.idx.forEach(function(r){if(r.diff)iss.push({sev:'warn',t:shNo(r.no)+' 쪽의 도면명 “'+r.title+'”가 도면목록표 “'+r.listTitle+'”와 다릅니다.',w:'도면목록표 대조',pg:r.page})});
   iss.sort(function(a,b){return sevRank(b.sev)-sevRank(a.sev)});
-  h+='<div class="card"><h2>👀 먼저 확인할 것 <span class="mini">('+iss.length+'건)</span></h2>';
-  if(!iss.length)h+='<div class="empty2">자동으로 찾은 오류·주의 항목이 없습니다. 👍<br><span class="mini">거리·전류를 입력하면 전압강하도 검토합니다.</span></div>';
+  h+='<div class="card"><h2>먼저 확인할 것 <span class="mini">('+iss.length+'건)</span></h2>';
+  if(!iss.length)h+='<div class="empty2">자동으로 찾은 오류·주의 항목이 없습니다. <br><span class="mini">거리·전류를 입력하면 전압강하도 검토합니다.</span></div>';
   iss.slice(0,15).forEach(function(x){h+='<div class="issue"><div class="ic">'+SEV_I[x.sev]+'</div><div class="tx">'+lk(x.t)+'<small>'+esc(x.w)+'</small></div>'+jumpBtn(x.pg)+'</div>'});
   if(iss.length>15)h+='<div class="mini" style="padding-top:8px">…외 '+(iss.length-15)+'건은 각 탭에서 확인하세요.</div>';
   h+='</div>';
@@ -2853,7 +3094,7 @@ function renderCls(){
   if(!S.idx){$('clsInfo').textContent=S.pdf?'도면을 읽는 중…':'PDF를 열면 자동으로 분류됩니다.';return}
   $('clsInfo').textContent=S.idx.length+'쪽 · '+S.idx.filter(function(r){return r.no}).length+'개 도면번호';
   var mism=S.idx.filter(function(r){return r.diff}).length;
-  $('clsNote').textContent=(mism?'⚠️ 쪽의 도면명이 도면목록표와 다른 도면 '+mism+'개는 주황색으로 표시했습니다. ':'')+'번호·도면명은 각 쪽 표제란에서 읽었습니다.';
+  $('clsNote').textContent=(mism?'쪽의 도면명이 도면목록표와 다른 도면 '+mism+'개는 주황색으로 표시했습니다. ':'')+'번호·도면명은 각 쪽 표제란에서 읽었습니다.';
   CELLS.forEach(function(c){
     var rows=S.idx.filter(function(r){return cellKey(r.no,r.page)===c.k});
     if(!rows.length)return;
@@ -2894,15 +3135,15 @@ function ampTableHtml(open){
   var cf=(tf!==1||gf!==1);
   var rows=ks.map(function(k){var e=E[k],f=F[k];
     return '<tr><td>'+k+'</td><td>'+(e!=null?e:'-')+'</td><td>'+(f!=null?f:'-')+'</td>'+(cf?'<td>'+(e!=null?Math.round(e*tf*gf):'-')+'</td><td>'+(f!=null?Math.round(f*tf*gf):'-')+'</td>':'')+'</tr>'}).join('');
-  return '<details class="card amptbl"'+(open?' open':'')+'><summary>📏 케이블 허용전류표 <span class="mini">(지금 검토에 쓰는 값, A)</span></summary>'+
+  return '<details class="card amptbl"'+(open?' open':'')+'><summary>케이블 허용전류표 <span class="mini">(지금 검토에 쓰는 값, A)</span></summary>'+
     '<div class="tblwrap"><table><thead><tr><th>㎟</th><th>다심(E)</th><th>단심(F)</th>'+(cf?'<th>다심×보정</th><th>단심×보정</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<div class="mini" style="margin-top:6px">구리·XLPE(90℃) 기본값 — '+lk('KEC 232.5')+'는 KS C IEC 60364-5-52 부속서 B 표를 따르게 하고 그 표는 KEC 본문에 없어서, 설계도서·시방서 값과 다르면 ‘⚙️ 검토 기준 설정’에서 고쳐 쓰세요. 보정계수: 온도 '+tf+' · 집합 '+gf+'. 판정: 허용전류(보정 후) ≥ 차단기 AT ('+lk('KEC 212.4.1')+')</div></details>';
+    '<div class="mini" style="margin-top:6px">구리·XLPE(90℃) 기본값 — '+lk('KEC 232.5')+'는 KS C IEC 60364-5-52 부속서 B 표를 따르게 하고 그 표는 KEC 본문에 없어서, 설계도서·시방서 값과 다르면 ‘검토 기준 설정’에서 고쳐 쓰세요. 보정계수: 온도 '+tf+' · 집합 '+gf+'. 판정: 허용전류(보정 후) ≥ 차단기 AT ('+lk('KEC 212.4.1')+')</div></details>';
 }
 function settingsHtml(open){
   var s=S.set,lm=s.limits;
   var ampE=Object.keys(s.amp.E).sort(function(a,b){return a-b}),ampF=Object.keys(s.amp.F).sort(function(a,b){return a-b});
   function ampIn(t,k){return '<label>'+k+'㎟<input type="number" data-amp="'+t+':'+k+'" value="'+s.amp[t][k]+'" min="1"></label>'}
-  return '<details class="set card" id="setBox"'+(open?' open':'')+'><summary>⚙️ 검토 기준 설정 <span class="mini">(직접 정하는 값 — 바꾸면 바로 다시 계산)</span></summary>'+
+  return '<details class="set card" id="setBox"'+(open?' open':'')+'><summary>검토 기준 설정 <span class="mini">(직접 정하는 값 — 바꾸면 바로 다시 계산)</span></summary>'+
    '<div class="setgrid">'+
    '<label>수전 방식<select id="sRecv"><option value="high"'+(s.recv==='high'?' selected':'')+'>고압 이상 수전(자가 변압기)</option><option value="low"'+(s.recv==='low'?' selected':'')+'>저압 수전</option></select></label>'+
    '<label>기본 부하 구분<select id="sKind"><option value="기타"'+(s.kind==='기타'?' selected':'')+'>기타(전열·동력 등)</option><option value="조명"'+(s.kind==='조명'?' selected':'')+'>조명</option></select></label>'+
@@ -2942,7 +3183,7 @@ function bindSettings(){
 }
 function renderChips(){
   var bar=$('chipbar');if(!bar)return;
-  var items=[['all','전체'],['bad','❌ 오류'],['warn','⚠️ 주의'],['info','ℹ️ 참고'],['ok','✅ 정상']];
+  var items=[['all','전체'],['bad','오류'],['warn','주의'],['info','ℹ️ 참고'],['ok','정상']];
   var mode=S.cabMode||'cab';
   bar.innerHTML='<button type="button" class="chip" data-m="cab" aria-pressed="'+(mode==='cab')+'">간선 케이블 '+S.rev.cables.length+'</button><button type="button" class="chip" data-m="pnl" aria-pressed="'+(mode==='pnl')+'">분전반 '+S.rev.panels.length+'</button><button type="button" class="chip" data-m="wire" aria-pressed="'+(mode==='wire')+'">평면도 배선표 '+(S.rev.wires||[]).length+'</button><button type="button" class="chip" data-m="tray" aria-pressed="'+(mode==='tray')+'">케이블트레이 '+(S.set.trays||[]).length+'</button><span style="width:8px"></span>'+
     items.map(function(a){return '<button type="button" class="chip" data-f="'+a[0]+'" aria-pressed="'+(S.filter===a[0])+'">'+a[1]+'</button>'}).join('')+
@@ -3027,9 +3268,9 @@ function copyCab(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){m.textContent='복사했습니다. 엑셀에 붙여넣으세요.'},fb);else fb();
 }
 function renderGuide(){
-  var box=$('v-gd'),h='<div class="card"><h2>📚 분야별 검토 노트</h2><div class="mini">도면 쪽을 열면 그 도면에 맞는 노트가 도면 옆에 자동으로 뜹니다. 여기서는 전체를 볼 수 있어요.</div>'+STUDY.map(function(s){return studyCard(s,false)}).join('')+'</div><div class="card"><h2>📋 도면 종류별 검토 가이드</h2><div class="mini">무엇을 봐야 하는지, 그중 앱이 대신 해 주는 것과 직접 확인할 것을 나눴어요. <span class="tag auto">자동</span> <span class="tag qty">수량 탭</span> <span class="tag man">직접 확인</span> <span class="tag soon">준비 중</span></div></div><div class="gd">';
+  var box=$('v-gd'),h='<div class="card"><h2>분야별 검토 노트</h2><div class="mini">도면 쪽을 열면 그 도면에 맞는 노트가 도면 옆에 자동으로 뜹니다. 여기서는 전체를 볼 수 있어요.</div>'+STUDY.map(function(s){return studyCard(s,false)}).join('')+'</div><div class="card"><h2>도면 종류별 검토 가이드</h2><div class="mini">무엇을 봐야 하는지, 그중 앱이 대신 해 주는 것과 직접 확인할 것을 나눴어요. <span class="tag auto">자동</span> <span class="tag qty">수량 탭</span> <span class="tag man">직접 확인</span> <span class="tag soon">준비 중</span></div></div><div class="gd">';
   GUIDE.forEach(function(g){h+='<div class="card"><h2>'+esc(g.t)+'</h2><ul>'+g.i.map(function(i){var t=TAGS[i[1]];return '<li><span class="tag '+t[1]+'">'+t[0]+'</span><span>'+lk(i[0])+'</span></li>'}).join('')+'</ul></div>'});
-  h+='</div><div class="card"><h2>🏗️ 공사감독 현장 체크</h2><div class="mini">『KEC 시공 가이드북 2025』(한국전기공사협회)에서 해당 쪽을 읽고 정리했습니다. 가이드북은 해설서이고 KEC 고시 본문이 아닙니다. 아직 반영하지 않은 장: 전선 종류·접속, 접지시스템, 피뢰, 배관·덕트·애자·버스덕트·조명 시공, 허용전류 표, 고압·특고압.</div></div><div class="gd">';
+  h+='</div><div class="card"><h2>공사감독 현장 체크</h2><div class="mini">『KEC 시공 가이드북 2025』(한국전기공사협회)에서 해당 쪽을 읽고 정리했습니다. 가이드북은 해설서이고 KEC 고시 본문이 아닙니다. 아직 반영하지 않은 장: 전선 종류·접속, 접지시스템, 피뢰, 배관·덕트·애자·버스덕트·조명 시공, 허용전류 표, 고압·특고압.</div></div><div class="gd">';
   GUIDE_SITE.forEach(function(g){h+='<div class="card"><h2>'+esc(g.t)+'</h2><div class="mini">출처: '+esc(g.src)+'</div><ul>'+g.i.map(function(x){return '<li><span class="tag man">현장 확인</span><span>'+lk(x)+'</span></li>'}).join('')+'</ul></div>'});
   h+='</div><div class="card"><h2>알아 두세요</h2><div class="mini">· 전압강하 한계(KEC 232.3.9)와 보호도체 기준(KEC 142.3.2)은 KEC 원문(2026.1.5 시행)과 대조해 넣었습니다. 허용전류 표는 KEC가 KS C IEC 60364-5-52 부속서 B를 따르도록 해서 기본값으로 넣었으니 KS 표로 확인하세요.<br>· 전압강하는 간이식(리액턴스 무시) <b>e = K·L·I / (1000·A)</b>, 3상4선 K=17.8, 단상2선 K=35.6, 기준전압 220V로 계산합니다.<br>· 거리는 도면에서 직접 재어 넣으세요(트레이 길이는 평면도 스케일로 측정).<br>· 인터넷이 없는 PC에서는 pdf.min.js와 pdf.worker.min.js를 이 파일과 같은 폴더에 두면 그 파일을 먼저 씁니다.</div></div>';
   box.innerHTML=h;bindStudy(box);
@@ -3080,7 +3321,7 @@ function hl(text,terms){
 function renderKEC(){
   var box=$('v-kec');
   if(!$('kecQ')){
-    box.innerHTML='<div class="card"><h2>📖 KEC·전기 관련 법규 검색</h2><div class="mini" id="kecVer">원문을 여는 중…</div>'+
+    box.innerHTML='<div class="card"><h2>KEC·전기 관련 법규 검색</h2><div class="mini" id="kecVer">원문을 여는 중…</div>'+
       '<div class="cls-top" style="margin-top:10px"><input id="kecQ" type="text" placeholder="조항번호(232.3.9) 또는 낱말(전압강하, 피뢰, 유도등, 조도)" aria-label="KEC 검색"></div>'+
       '<div class="chips" id="kecSrc" style="margin-top:8px"><button type="button" class="chip" data-src="all">전체</button><button type="button" class="chip" data-src="kec">KEC만</button><button type="button" class="chip" data-src="law">법령·기준만</button></div>'+
       '<div class="chips" id="kecQuick" style="margin-top:8px"></div></div><div id="kecOut"></div>';
@@ -3168,7 +3409,7 @@ function wireCard(o){
 }
 function trayHtml(){
   var T=S.set.trays||[],R=S.rev.trays||[],sizes=Object.keys(S.an.trays||{});
-  var h='<div class="card"><h2>🧺 케이블트레이 적정성 '+lk('(KEC 232.41.1)')+'</h2><div class="mini">트레이 구간을 만들고, 그 구간을 지나가는 간선을 체크하세요. 케이블 바깥지름 합계가 트레이 내측폭 이하(단층 포설)인지, 저압·고압이 섞였는지 봅니다. 어떤 간선이 어느 트레이로 가는지는 도면 글자만으로 알 수 없어 직접 고릅니다.</div>'+
+  var h='<div class="card"><h2>케이블트레이 적정성 '+lk('(KEC 232.41.1)')+'</h2><div class="mini">트레이 구간을 만들고, 그 구간을 지나가는 간선을 체크하세요. 케이블 바깥지름 합계가 트레이 내측폭 이하(단층 포설)인지, 저압·고압이 섞였는지 봅니다. 어떤 간선이 어느 트레이로 가는지는 도면 글자만으로 알 수 없어 직접 고릅니다.</div>'+
     (sizes.length?'<div class="mini" style="margin-top:8px">도면에서 찾은 트레이 규격: '+sizes.map(function(k){return '<b>'+k+'</b> ('+S.an.trays[k].slice(0,4).map(function(p){return p+'쪽'}).join(', ')+(S.an.trays[k].length>4?' 외':'')+')'}).join(' · ')+'</div>':'')+
     '<div class="chips" style="margin-top:10px">'+(sizes.length?sizes.map(function(k){return '<button type="button" class="chip" data-addtray="'+k+'">+ '+k+' 구간 추가</button>'}).join(''):'')+'<button type="button" class="chip" data-addtray="">+ 직접 입력 구간</button></div></div>';
   T.forEach(function(t,i){
@@ -3693,7 +3934,7 @@ function wireAnalyze(){
 function wireHtml(){
   var A=S.wire;if(!A)return '';
   var ns=Object.keys(A.by).map(Number).sort(function(a,b){return a-b});
-  var h='<div style="margin-top:14px;border-top:1px solid var(--line,#ddd);padding-top:10px"><h2 style="margin:0 0 6px">🧵 전선 가닥수(배선 위 빗금)</h2>';
+  var h='<div style="margin-top:14px;border-top:1px solid var(--line,#ddd);padding-top:10px"><h2 style="margin:0 0 6px">전선 가닥수(배선 위 빗금)</h2>';
   h+='<div class="mini">빗금 개수 = 가닥수, 빗금 없는 배선 = 2가닥. 빗금이 있는 구간은 꺾인 곳까지 같은 가닥수로 이어 봄. '+(A.scale?'축척 1/'+A.scale+' 기준 길이(대략).':'축척을 못 읽어 길이는 도면 단위.')+'</div>';
   h+='<table class="sum"><tr><th>가닥</th><th class="n">빗금</th><th class="n">배관 m</th><th class="n">전선 m</th><th>규격(주기사항)</th><th></th></tr>';
   var tp=0,tw=0;
@@ -3878,7 +4119,7 @@ function boqTable(rows){
     return '<tr><td><b>'+esc(r.type)+'</b></td><td class="n">'+(r.qty==null?'-':r.qty)+'</td><td class="n">'+(r.n==null?'-':r.n)+'</td><td class="n">'+(r.boq==null?'-':r.boq)+'</td><td>'+r.j.map(function(j){return '<span class="mini" style="color:'+c[j[1]]+'">'+esc(j[0])+'</span>'}).join('<br>')+'</td></tr>'}).join('')+'</table>';
 }
 function boqHtml(){
-  var h='<div style="margin-top:14px;border-top:1px solid var(--line,#ddd);padding-top:10px"><h2 style="margin:0 0 6px">📑 산출서·내역 비교</h2>';
+  var h='<div style="margin-top:14px;border-top:1px solid var(--line,#ddd);padding-top:10px"><h2 style="margin:0 0 6px">산출서·내역 비교</h2>';
   var f=pageFloor();
   if(!BOQ){
     h+='<div class="mini">공종별 집계표나 수량산출서(xlsx)를 불러오면 이 층의 <b>도면 표 · 자동 집계 · 산출 수량</b>을 타입별로 나란히 비교합니다. 파일은 이 기기 안에서만 읽고 어디로도 보내지 않아요.</div>';
@@ -3930,7 +4171,7 @@ function renderAutoPanel(){
   if(!S.segs.length){box.innerHTML='<h2>자동 분석</h2><div class="empty">위에서 도면을 고르면, 그 도면 종류에 맞게 자동으로 분석합니다.<br>· 전등·전열 평면도 → 전등표를 읽어 타입별 개수<br>· 분전반 결선도 → 차단기 종류·용량별 수량<br>· 간선 평면도 → 케이블 번호를 규격별 색으로</div>';return}
   if(!A||!A.mode){box.innerHTML='<h2>자동 분석</h2><div class="empty">이 도면에서는 전등표·차단기·간선 번호를 찾지 못했습니다. 아래 ‘심벌 지정’으로 직접 세거나 다른 도면을 고르세요.</div>';return}
   if(A.mode==='legend'){
-    h='<h2>💡 전등표 자동 집계 '+(A.busy?'<span class="mini">(계산 중…)</span>':'')+'</h2>';
+    h='<h2>전등표 자동 집계 '+(A.busy?'<span class="mini">(계산 중…)</span>':'')+'</h2>';
     h+='<div class="atbl">';
     A.items.forEach(function(g){
       var n=count(g),act=S.active===g.id;
@@ -3953,7 +4194,7 @@ function renderAutoPanel(){
   if(A.mode==='panel'){
     var T=brkTable(A.brk),cats={};A.brk.forEach(function(b){cats[b.cat]=(cats[b.cat]||0)+1});
     var pnls=(S.an&&S.an.panels||[]).filter(function(p){return p.page===S.pageNum});
-    h='<h2>🔌 이 쪽의 분전반·차단기</h2>';
+    h='<h2>이 쪽의 분전반·차단기</h2>';
     if(pnls.length)h+='<div class="mini">'+pnls.map(function(p){return '<b>'+esc(p.name)+'</b> '+esc(p.loc||'')+(p.main?' · 인입 '+(p.main.type||'')+' '+p.main.af+'/'+p.main.at+'A':'')+' · 분기 '+p.br.length+' (예비 '+p.sp+')'}).join('<br>')+'</div>';
     h+='<div class="chips" style="margin:8px 0">'+Object.keys(cats).map(function(c){return '<span class="chip" style="border-color:'+BRK_CAT[c][1]+';color:'+BRK_CAT[c][1]+'">■ '+BRK_CAT[c][0]+' '+cats[c]+'</span>'}).join('')+'</div>';
     h+='<table class="sum"><tr><th>차단기</th><th class="n">수량</th></tr>'+T.map(function(r){return '<tr class="pk'+(A.sel===r.key?' act':'')+'" data-k="'+esc(r.key)+'"><td><span class="sw" style="display:inline-block;background:'+BRK_CAT[r.cat][1]+'"></span> '+esc(r.key)+'</td><td class="n">'+r.n+'</td></tr>'}).join('')+'<tr><td><b>합계</b></td><td class="n"><b>'+A.brk.length+'</b></td></tr></table>';
@@ -3969,7 +4210,7 @@ function renderAutoPanel(){
     var g={};A.tags.forEach(function(t){(g[t.no]||(g[t.no]={row:t.row,n:0,color:t.color})).n++});
     var nos=Object.keys(g).map(Number).sort(function(a,b){return a-b});
     var sizes={};nos.forEach(function(n){var c=g[n].row.cable;if(c&&c.size)sizes[c.size]=1});
-    h='<h2>🧵 이 쪽의 간선 케이블</h2><div class="chips" style="margin-bottom:8px">'+Object.keys(sizes).map(Number).sort(function(a,b){return b-a}).map(function(s){return '<span class="chip" style="border-color:'+sizeColor(s)+';color:'+sizeColor(s)+'">● '+s+'㎟</span>'}).join('')+'<span class="chip" style="border-color:#7048e8;color:#7048e8">▭ 트레이 표기 '+A.trays.length+'</span></div>';
+    h='<h2>이 쪽의 간선 케이블</h2><div class="chips" style="margin-bottom:8px">'+Object.keys(sizes).map(Number).sort(function(a,b){return b-a}).map(function(s){return '<span class="chip" style="border-color:'+sizeColor(s)+';color:'+sizeColor(s)+'">● '+s+'㎟</span>'}).join('')+'<span class="chip" style="border-color:#7048e8;color:#7048e8">▭ 트레이 표기 '+A.trays.length+'</span></div>';
     h+='<div class="atbl">'+nos.map(function(n){var r=g[n].row,rv=S.rev&&S.rev.cables.filter(function(c){return c.no===n})[0];
       return '<div class="arow'+(A.sel===n?' act':'')+'" data-c="'+n+'"><span class="sw" style="background:'+g[n].color+'"></span><div class="an"><b>#'+n+'</b> '+esc((r.to||'')+' ← '+(r.from||''))+'<div class="mini">'+esc(r.cableTxt||'')+'</div></div><div class="aq"><b>'+g[n].n+'</b><span class="mini">곳</span></div>'+(rv?badge(rv.sev):'')+'</div>'}).join('')+'</div>';
     h+='<div class="g3" style="margin-top:8px"><button type="button" id="cAll">모두 보기</button></div><div class="mini" style="margin-top:6px">줄을 누르면 그 케이블 번호와 FROM·TO 분전반이 도면에 표시됩니다. 판정 내용은 ‘간선·분전반 표’ 탭에 있어요.</div>';
@@ -4021,7 +4262,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='2.0.0';
+var APP_VERSION='2.1.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -4058,9 +4299,9 @@ var APP_VERSION='2.0.0';
   });
   function showInstallHelp(sam){
     var d=document.createElement('div');d.className='ihelp';
-    d.innerHTML='<div class="ibox"><h2>📲 앱으로 설치하기</h2>'+(sam?
-      '<p><b>삼성 인터넷</b>에서는 아래 순서로 설치하세요.</p><ol><li>아래쪽 메뉴(≡) 누르기</li><li><b>현재 페이지 추가</b> → <b>홈 화면</b></li><li>홈 화면의 ⚡ 전기검토 아이콘으로 열기</li></ol><p class="mini">“앱을 열 수 없음”이 뜨면 <b>크롬</b>으로 이 주소를 열어 설치하는 게 가장 확실합니다.</p>':
-      '<p><b>크롬</b>에서는 아래 순서로 설치하세요.</p><ol><li>오른쪽 위 메뉴(⋮) 누르기</li><li><b>앱 설치</b>(또는 홈 화면에 추가 → 설치)</li><li>홈 화면의 ⚡ 전기검토 아이콘으로 열기</li></ol><p class="mini">PC 크롬은 주소창 오른쪽의 설치 아이콘(⊕)을 눌러도 됩니다.</p>')+
+    d.innerHTML='<div class="ibox"><h2>앱으로 설치하기</h2>'+(sam?
+      '<p><b>삼성 인터넷</b>에서는 아래 순서로 설치하세요.</p><ol><li>아래쪽 메뉴(≡) 누르기</li><li><b>현재 페이지 추가</b> → <b>홈 화면</b></li><li>홈 화면의 전기검토 아이콘으로 열기</li></ol><p class="mini">“앱을 열 수 없음”이 뜨면 <b>크롬</b>으로 이 주소를 열어 설치하는 게 가장 확실합니다.</p>':
+      '<p><b>크롬</b>에서는 아래 순서로 설치하세요.</p><ol><li>오른쪽 위 메뉴(⋮) 누르기</li><li><b>앱 설치</b>(또는 홈 화면에 추가 → 설치)</li><li>홈 화면의 전기검토 아이콘으로 열기</li></ol><p class="mini">PC 크롬은 주소창 오른쪽의 설치 아이콘(⊕)을 눌러도 됩니다.</p>')+
       '<p class="mini">주소: '+location.href.split('#')[0]+'</p><button type="button" class="primary" id="ihClose">확인</button></div>';
     document.body.appendChild(d);d.querySelector('#ihClose').onclick=function(){d.remove()};d.onclick=function(e){if(e.target===d)d.remove()};
   }
