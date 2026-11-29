@@ -453,6 +453,7 @@ h2{letter-spacing:-.02em}
 .spec summary{cursor:pointer}.spec-list{display:grid;gap:2px;margin-top:6px}.spec-row{display:grid;grid-template-columns:58px 1fr auto;gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid var(--line2);font-size:13px}.spec-s{min-width:0;overflow-wrap:anywhere}.spec-b{display:flex;gap:2px}
 .role{margin-top:10px}.role ol{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px}.role li{display:flex;gap:4px}.role li>button:first-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:40px;padding:6px 10px}.role li>button:first-child span{font-size:11.5px;color:var(--muted)}.role .rk{width:40px;flex:none;font-weight:700}.role li.on>button:first-child{border-color:var(--ok)}.role li.on .rk{background:var(--ok);color:#fff;border-color:var(--ok)}
 .spec-ed{margin-top:8px;font-size:12px;color:var(--muted);background:var(--line2);border-radius:6px;padding:7px 9px}.spec-ed b{color:var(--ink);margin-right:4px}
+.dbt{margin:6px 0 0;padding-left:18px;font-size:12.5px;display:grid;gap:3px}
 </style>
 <script>
 (function(){
@@ -3088,7 +3089,7 @@ function bindAi(){
   var v=$('aiView');if(v)v.addEventListener('click',async function(){var p=$('aiPre');p.hidden=!p.hidden;if(!p.hidden){p.textContent='만드는 중…';p.textContent=await aiPackFull()}});
   var sx=$('spxGo');if(sx)sx.addEventListener('click',async function(){sx.disabled=true;sx.textContent='읽는 중…';S.spx=await specCross();renderQA()});
 }
-var _renderQA0=renderQA;renderQA=function(){_renderQA0.apply(this,arguments);var box=$('v-qa');if(!box)return;var d=document.createElement('div');d.innerHTML=aiCardHtml();var first=box.querySelector('.card');var ai=d.firstChild;if(first)first.after(ai);else box.appendChild(ai);var d2=document.createElement('div');d2.innerHTML=specCrossCard();ai.after(d2.firstChild);bindAi()};
+var _renderQA0=renderQA;renderQA=function(){_renderQA0.apply(this,arguments);var box=$('v-qa');if(!box)return;var d=document.createElement('div');d.innerHTML=aiCardHtml();var first=box.querySelector('.card');var ai=d.firstChild;if(first)first.after(ai);else box.appendChild(ai);var d2=document.createElement('div');d2.innerHTML=specCrossCard();var sc=d2.firstChild;ai.after(sc);var d3=document.createElement('div');d3.innerHTML=doubtCardHtml();sc.after(d3.firstChild);bindAi();bindDoubt()};
 
 /* ===================== v2.4 프로젝트·차수(초안·1차·2차…) 보관과 차수 비교 — 모두 이 기기 안(IndexedDB) ===================== */
 var PDB={
@@ -3345,7 +3346,7 @@ async function specRun(){
   S.spec={busy:false,res:out};renderSpec();
 }
 function renderSpec(){
-  var box=$('v-spec');if(!box)return;var Sp=S.spec,h='<div class="card"><h2>시방·주기 법규 점검</h2><div class="mini">도면 안의 글자(주기·시방·범례)를 모두 읽어, 없어진 기준(종별 접지·판단기준·NFSC)이나 꼭 확인할 기준값(전압강하·누전차단기·접지저항)을 찾아요. 찾은 문장을 KEC·법령 원문과 바로 대조할 수 있어요.</div><div class="spec-ed"><b>앱의 기준 판본</b> KEC 2026.1.5 시행(기후에너지환경부공고 제2025-227호, 직전 2025.12.30 공고 제2025-198호: 아크차단기·접지도체 선정·화재확산 방지 배선) · 전기공사업법·전기안전관리법 2026.9.18 · 전력기술관리법 2025.10.1 · 건축물 설비기준 규칙 2026.8.24 — 2026.11.29 국가법령정보센터 현행본과 대조함</div>';
+  var box=$('v-spec');if(!box)return;var Sp=S.spec,h='<div class="card"><h2>시방·주기 법규 점검</h2><div class="mini">도면 안의 글자(주기·시방·범례)를 모두 읽어, 없어진 기준(종별 접지·판단기준·NFSC)이나 꼭 확인할 기준값(전압강하·누전차단기·접지저항)을 찾아요. 찾은 문장을 KEC·법령 원문과 바로 대조할 수 있어요.</div><div class="spec-ed"><b>앱의 기준 판본</b> KEC 2026.1.5 시행(기후에너지환경부공고 제2025-227호, 직전 2025.12.30 공고 제2025-198호: 아크차단기·접지도체 선정·화재확산 방지 배선) · 전기공사업법·전기안전관리법 2026.9.18 · 전력기술관리법 2025.10.1 · 건축물 설비기준 규칙 2026.8.24 · 에너지절약설계기준 2026.7.8 · 전기설비기술기준 2025.10.1 · 공사감리업무 수행지침 2025.12.18 · NFTC 203 2026.3.1·303 2024.7.1·304 2022.12.1·504 2024.1.1·202 2023.2.10 — 2026.11.29 국가법령정보센터 현행본과 모두 같음</div>';
   if(!S.pdf){box.innerHTML=h+'<div class="mini" style="margin-top:8px">먼저 도면을 여세요.</div></div>';return}
   h+='<button type="button" class="primary" id="specGo" style="margin-top:8px"'+(Sp&&Sp.busy?' disabled':'')+'>'+(Sp&&Sp.busy?'읽는 중… <span id="specProg"></span>':Sp?'다시 점검':'점검 시작')+'</button></div>';
   if(Sp&&!Sp.busy){
@@ -3393,6 +3394,7 @@ async function aiPackFull(){var t=aiPack().split('\n'),i=t.findIndex(function(l)
   if(S.spec&&S.spec.res&&S.spec.res.length){add.push('');add.push('## 시방·주기 법규 점검에서 찾은 문장');S.spec.res.slice(0,60).forEach(function(o){add.push('- ['+o.R.t+'] '+(o.no!=null?shNo(o.no):o.page+'쪽')+': '+o.s)})}
   t.splice(i<0?t.length:i,0,...add);
   var j=t.findIndex(function(l){return /^3\) 내역에는/.test(l)});if(j>0)t.splice(j,0,'   분전반은 분전반 면수와 차단기 규격별 합계를 내역의 분전반·차단기 품목(관급 여부 포함)과 맞춰 봐. 전선·관 규격은 도면에 나온 규격이 내역에 모두 있는지, 내역에만 있는 규격이 없는지 봐.','   시방·주기 문장은 현행 KEC·NFTC와 어긋나는지 판단해 줘.');
+  var D=doubtList();if(D.length){t.push('');t.push('## 앱이 확신하지 못한 부분 — 네가 직접 확인해 줘');D.slice(0,80).forEach(function(d){t.push('- '+d.t)});t.push('');t.push('위 항목 중 숫자만으로 판단하기 어려운 것은 "○쪽 그림을 올려 달라"고 쪽 번호를 콕 집어 요청해 줘. 내가 앱에서 그 쪽만 그림으로 저장해 올릴게. 그림을 보면 기호 수·표기·규격을 직접 읽어서 앱 숫자가 맞는지 판정해 줘.')}
   return t.join('\n')}
 /* ---------- 규격 대조 카드(내역 대조 탭) ---------- */
 function specCrossCard(){return '<div class="card"><div class="ph"><h2>규격 대조 (도면 표기 ↔ 내역)</h2><button type="button" id="spxGo">'+(S.spx?'다시 보기':'보기')+'</button></div><div class="mini">도면 글자에서 전선·케이블·전선관 규격(HFIX 2.5㎟, F-CV 6㎟, CD 16C…)을 모두 찾아, 내역서에 같은 규격이 있는지 맞춰 봐요.</div>'+(S.spx?'<div class="tablewrap" style="margin-top:8px"><table class="sum"><tr><th>규격</th><th>도면</th><th>내역 수량</th></tr>'+S.spx.map(function(x){var bad=!x.inD||!x.inB;return '<tr'+(bad?' style="background:var(--warnbg)"':'')+'><td>'+esc(x.k)+'</td><td>'+(x.inD?x.pages.length+'장':'<b style="color:var(--bad)">없음</b>')+'</td><td>'+(x.inB?fmtQ(x.q):'<b style="color:var(--bad)">없음</b>')+'</td></tr>'}).join('')+'</table></div><div class="mini">노란 줄: 도면에만 있거나 내역에만 있는 규격이에요. 내역을 먼저 넣어야 내역 수량이 나와요.</div>':'')+'</div>'}
@@ -3403,6 +3405,27 @@ function roleHtml(){var r=curRev();if(!r)return '';var st=roleState(r);return '<
 function bindRole(box){var p=curProj(),r=curRev();if(!r)return;
   box.querySelectorAll('[data-rg]').forEach(function(b){b.addEventListener('click',function(){var g=b.dataset.rg;if(g==='spec'&&!S.spec){setTab('spec');specRun();return}if(g==='qty'&&b.dataset.rk==='send'){setTab('qty');setInsp('mark');return}setTab(g)})});
   box.querySelectorAll('[data-rck]').forEach(function(b){b.addEventListener('click',function(){var L=S.projs.slice(),P=L.filter(function(x){return x.id===p.id})[0],R=P.revs.filter(function(x){return x.id===r.id})[0];R.steps=R.steps||{};R.steps[b.dataset.rck]=!R.steps[b.dataset.rck];PDB.save(L).then(renderHome)})})}
+
+/* ===================== v2.7 Claude 최종 확인: 앱이 확신하지 못한 부분 묶기 + 그 쪽 그림 저장 ===================== */
+function doubtList(){
+  var D=[],pg={};
+  aiLegPages().forEach(function(p){var r=LEGRES[p];aiItems(r).forEach(function(it){if(it.qty!=null&&it.n!==it.qty){D.push({page:+p,t:(r.pn||p+'쪽')+' '+it.type+'형('+(it.desc||'')+'): 전등표 '+it.qty+' / 앱이 센 수 '+it.n+(it.bare?' (기호 없는 기구 추정)':'')});pg[p]=1}})});
+  (S.idx||[]).forEach(function(r){if(!r.no||!r.title){D.push({page:r.page,t:r.page+'쪽: 도면번호·도면명을 못 읽음(분류·짝짓기에서 빠졌을 수 있음)'})}});
+  ((S.rev&&S.rev.panels)||[]).forEach(function(p){if(p.sev&&p.sev!=='ok'&&p.findings&&p.findings.length){D.push({page:p.page,t:'분전반 '+p.name+': '+p.findings.slice(0,2).map(function(f){return typeof f==='string'?f:(f.t||f.msg||'')}).join(' / ')})}});
+  (S.spx||[]).forEach(function(x){if(x.inD&&!x.inB)D.push({page:x.pages[0],t:'규격 '+x.k+': 도면('+x.pages.join(',')+'쪽)에는 있는데 내역에서 못 찾음'});else if(!x.inD&&x.inB)D.push({page:null,t:'규격 '+x.k+': 내역('+fmtQ(x.q)+')에만 있고 도면 글자에서 못 찾음'})});
+  return D;
+}
+function doubtPages(){var o=[];doubtList().forEach(function(d){if(d.page&&o.indexOf(d.page)<0)o.push(d.page)});return o.slice(0,8)}
+async function savePagePng(n){
+  if(!S.pdf)return;var p=await S.pdf.getPage(n),v1=p.getViewport({scale:1}),sc=Math.min(4,3000/Math.max(v1.width,v1.height)),vp=p.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  await p.render({canvasContext:g,viewport:vp}).promise;var row=(S.idx||[]).filter(function(r){return r.page===n})[0]||{};
+  await new Promise(function(res){c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n+'쪽'+(row.no!=null?'_'+shNo(row.no):'')+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();res()},400)},'image/png')});
+}
+function doubtCardHtml(){var D=doubtList(),P=doubtPages();return '<div class="card ai-card"><div class="ph"><h2>Claude 최종 확인</h2><span class="ibadge">'+D.length+'건</span></div><div class="mini">앱이 확신하지 못한 부분(수량 불일치·기호 없는 기구 추정·못 읽은 도면명·규격 불일치)은 대조 자료 끝에 따로 묶여 Claude에게 가요. Claude가 그림을 봐야 한다고 하면, 아래에서 그 쪽만 그림으로 저장해 대화에 올려 주세요.</div>'+
+  (D.length?'<details style="margin-top:6px"><summary class="mini">확인 필요 목록 보기</summary><ul class="dbt">'+D.slice(0,40).map(function(d){return '<li>'+esc(d.t)+'</li>'}).join('')+'</ul></details>':'')+
+  '<div class="g3" style="margin-top:8px">'+(P.length?'<button type="button" id="dbtSave">확인 필요 쪽 그림 저장('+P.length+'장)</button>':'')+'<input type="text" id="dbtPg" placeholder="쪽 번호(예: 16,17)" style="flex:1;min-width:0"><button type="button" id="dbtSave2">그 쪽 저장</button></div><div class="mini">그림 저장은 회원님 기기에 파일로만 저장돼요. Claude에게 올릴지는 직접 고르세요.</div></div>'}
+function bindDoubt(){var a=$('dbtSave');if(a)a.addEventListener('click',async function(){a.disabled=true;var P=doubtPages();for(var i=0;i<P.length;i++){a.textContent='저장 중 '+(i+1)+'/'+P.length;await savePagePng(P[i])}a.disabled=false;a.textContent='다시 저장';toast(P.length+'장을 저장했어요.')});
+  var b=$('dbtSave2');if(b)b.addEventListener('click',async function(){var L=($('dbtPg').value||'').split(/[^\d]+/).map(Number).filter(function(n){return n>=1&&S.pdf&&n<=S.pdf.numPages}).slice(0,10);if(!L.length){toast('쪽 번호를 적어 주세요.');return}for(var i=0;i<L.length;i++)await savePagePng(L[i]);toast(L.length+'장을 저장했어요.')})}
 
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
@@ -4945,7 +4968,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='2.6.1';
+var APP_VERSION='2.7.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
