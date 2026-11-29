@@ -53,56 +53,60 @@ export function status(b, now = new Date()) {
 }
 export async function run(fetchImpl = fetch, now = new Date()) {
   if (!KEY) { console.log('DATA_GO_KR_KEY 없음 — 건너뜀'); return null; }
-  const found = new Map();
-  // 조달청이 받아 주는 조회 기간·한 번에 받는 건수를 먼저 찾는다(오류 07 '입력범위값 초과' 대비)
-  let WIN = 30, ROWS = 100, ok = false;
-  for (const [w, n, ep] of [[30, 100, 'PPSSrch'], [7, 100, 'PPSSrch'], [1, 100, 'PPSSrch'], [7, 10, 'PPSSrch'], [7, 100, ''], [1, 10, '']]) {
-    const e1 = new Date(now), b1 = new Date(now - w * 864e5 + 60000);
-    try { const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfoCnstwk${ep}`, { inqryDiv: 1, inqryBgnDt: ymdhm(b1), inqryEndDt: ymdhm(e1), bidNtceNm: ep ? '전기' : undefined, pageNo: 1, numOfRows: n }, fetchImpl);
-      console.log(`시험: ${w}일·${n}건·${ep || '기본'} → 성공(${r.total}건)`); WIN = w; ROWS = n; ok = true; if (!ep) ENDP = ''; break; }
-    catch (e) { console.log(`시험: ${w}일·${n}건·${ep || '기본'} → ${e.message}`); if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; }
+  // 매일 조금씩: 지난 결과를 이어받아 최근 며칠은 다시 받고(정정공고), 더 옛날은 하루 몇 날씩 거슬러 채운다. 개찰결과는 남은 호출 안에서 최근 것부터.
+  const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { bids: [] };
+  const oldest = new Date(now - days * 864e5), found = new Map();
+  for (const b of prev.bids || []) if (b.ntceDt && new Date(b.ntceDt.replace(' ', 'T')) >= new Date(oldest - 30 * 864e5)) found.set(b.no, b);
+  let WIN = 1, ROWS = 100, ok = false;
+  for (const [w, ep] of [[7, 'PPSSrch'], [1, 'PPSSrch'], [1, '']]) {
+    try { const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfoCnstwk${ep}`, { inqryDiv: 1, inqryBgnDt: ymdhm(new Date(now - w * 864e5 + 60000)), inqryEndDt: ymdhm(now), bidNtceNm: ep ? '전기' : undefined, pageNo: 1, numOfRows: ROWS }, fetchImpl);
+      console.log(`조회 단위 ${w}일·${ep || '기본'} 사용(시험 ${r.total}건)`); WIN = w; ok = true; if (!ep) ENDP = ''; break; }
+    catch (e) { console.log(`시험 ${w}일·${ep || '기본'} → ${e.message}`); if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; }
   }
-  if (!ok) throw new Error('조달청 API가 어떤 조회 조건도 받지 않았어요. 위 시험 결과를 확인하세요.');
-  for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) {
-    for (let end = new Date(now); end > new Date(now - days * 864e5); end = new Date(end - WIN * 864e5)) {
-      const bgn = new Date(Math.max(end - WIN * 864e5 + 60000, now - days * 864e5));
-      const terms = kws.length && ENDP ? kws : [undefined];
-      for (const kw of terms) {
-        for (let page = 1; page <= 40; page++) {
-          let r;
-          try { r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw && ENDP ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: ENDP ? kw : undefined, pageNo: page, numOfRows: ROWS }, fetchImpl); }
-          catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`건너뜀(${kind[1]} ${kw || ''} ${page}쪽): ${e.message}`); break; }
-          r.items.filter(hit).forEach((b) => { const x = toBid(b, kind[1]), k = x.no; const old = found.get(k); if (!old || x.ord > old.ord) found.set(k, x); });
-          if (page * ROWS >= r.total) break;
-          await sleep(300);
-        }
-      }
+  if (!ok) throw new Error('조달청 API가 어떤 조회 조건도 받지 않았어요.');
+  const LIST_BUDGET = 450;
+  async function grab(bgn, end) {
+    for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) for (const kw of (kws.length && ENDP ? kws : [undefined])) for (let page = 1; page <= 40; page++) {
+      if (NCALL > LIST_BUDGET) return false;
+      let r;
+      try { r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw && ENDP ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: ENDP ? kw : undefined, pageNo: page, numOfRows: ROWS }, fetchImpl); }
+      catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`건너뜀(${kind[1]} ${kw || ''}): ${e.message}`); break; }
+      r.items.filter(hit).forEach((b) => { const x = toBid(b, kind[1]), o = found.get(x.no); if (!o || x.ord >= o.ord) { if (o && o.ord === x.ord && o.top) { x.top = o.top; x.nBid = o.nBid; } found.set(x.no, x); } });
+      if (page * ROWS >= r.total) break;
+      await sleep(250);
     }
+    return true;
   }
-  for (const no of extra) if (![...found.keys()].includes(no)) {
+  // 1) 최근 3일
+  for (let end = new Date(now); end > new Date(now - 3 * 864e5); end = new Date(end - WIN * 864e5)) if (!(await grab(new Date(end - WIN * 864e5 + 60000), end))) break;
+  // 2) 거슬러 채우기
+  let back = prev.back ? new Date(prev.back) : new Date(now - 3 * 864e5);
+  while (back > oldest && NCALL <= LIST_BUDGET) { const bgn = new Date(back - WIN * 864e5 + 60000); if (!(await grab(bgn, back))) break; back = new Date(back - WIN * 864e5); }
+  console.log(`공고 목록 호출 ${NCALL}회 · 채운 범위 ~${back.toISOString().slice(0, 10)}`);
+  for (const no of extra) if (!found.has(no)) {
     for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) {
       const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}`, { inqryDiv: 2, bidNtceNo: no, pageNo: 1, numOfRows: 10 }, fetchImpl).catch(() => ({ items: [] }));
       if (r.items.length) { const x = toBid(r.items[r.items.length - 1], kind[1]); found.set(no, x); break; }
     }
   }
-  const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { bids: [] };
-  let calls = 0;
-  for (const b of found.values()) {
-    const op = b.opengDt ? new Date(b.opengDt.replace(' ', 'T')) : null;
-    const old = (prev.bids || []).find((x) => x.no === b.no && x.ord === b.ord);
-    if (old && old.top && old.top.length) { b.top = old.top; b.nBid = old.nBid; }
-    else if (op && now >= op && calls++ < 500) { // 하루 호출 한도 보호 — 남은 건은 다음 날
-      try {
-        const r = await api('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt', { bidNtceNo: b.no, bidNtceOrd: b.ord, pageNo: 1, numOfRows: 100 }, fetchImpl);
-        const L = r.items.sort((a, c) => (+a.opengRank || 999) - (+c.opengRank || 999));
-        b.nBid = L.length; b.top = L.slice(0, 5).map((x) => ({ rank: +x.opengRank || null, name: x.prcbdrNm, amt: +x.bidprcAmt || 0, rate: x.bidprcrt || '', note: x.rmrk || x.opengRsltDivNm || '' }));
-      } catch (e) { b.err = e.message; }
-      await sleep(300);
-    }
-    b.status = status(b, now);
+  // 3) 개찰결과 — 개찰이 지났고 아직 없는 것, 최근 개찰부터
+  const t = (s) => (s ? new Date(String(s).replace(' ', 'T')) : null);
+  const need = [...found.values()].filter((b) => !(b.top && b.top.length) && t(b.opengDt) && now >= t(b.opengDt)).sort((a, c) => (c.opengDt || '').localeCompare(a.opengDt || ''));
+  let got = 0;
+  for (const b of need) {
+    if (NCALL >= 880) break;
+    try {
+      const r = await api('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt', { bidNtceNo: b.no, bidNtceOrd: b.ord, pageNo: 1, numOfRows: 100 }, fetchImpl);
+      const L = r.items.sort((a, c) => (+a.opengRank || 999) - (+c.opengRank || 999));
+      if (L.length) { b.nBid = L.length; b.top = L.slice(0, 5).map((x) => ({ rank: +x.opengRank || null, name: x.prcbdrNm, amt: +x.bidprcAmt || 0, rate: x.bidprcrt || '', note: x.rmrk || x.opengRsltDivNm || '' })); got++; }
+      delete b.err;
+    } catch (e) { b.err = e.message; if (/LIMITED|한도/.test(e.message)) break; }
+    await sleep(200);
   }
-  const out = { updated: now.toISOString(), watch: { insts, keywords: kws, days }, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
-  fs.writeFileSync(OUT, JSON.stringify(out));
+  console.log(`개찰결과 ${got}건 새로 받음 · 남은 대기 ${need.length - got}건`);
+  for (const b of found.values()) b.status = status(b, now);
+  const out = { updated: now.toISOString(), back: back.toISOString(), watch: { insts, keywords: kws, days }, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
+  fs.writeFileSync(OUT, JSON.stringify(out, (k, v) => (v === '' || (v === 0 && k !== 'rank') ? undefined : v)));
   console.log('나라장터 ' + out.bids.length + '건 저장 · API 호출 ' + NCALL + '회');
   return out;
 }
