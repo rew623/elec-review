@@ -3330,7 +3330,7 @@ var SPEC_RULES=[
  {id:'nae',re:/내선\s*규정/,lv:'chk',t:'내선규정 인용',d:'내선규정은 민간 단체 규정이라 법적 기준이 아니에요. 같은 내용을 KEC 조항으로 근거를 바꾸는지 확인하세요.',r:[]},
  {id:'nfsc',re:/NFSC|화재안전\s*기준\s*\(?\s*NFSC/i,lv:'fix',t:'NFSC(화재안전기준) 표기',d:'2022.12부터 화재안전기준은 NFPC(성능기준)·NFTC(기술기준)로 나뉘었어요. 인용 번호를 새 기준으로 고쳐야 해요.',r:['L:f303:2.1']},
  {id:'vd',re:/전압\s*강하/,lv:'chk',t:'전압강하 기준값',d:'KEC 232.3.9: 저압 수전 조명 3%·기타 5%, 고압 이상 수전 조명 6%·기타 8%(100 m 넘는 부분은 1 m마다 0.005% 더해 최대 0.5%). 시방·계산서의 값이 이와 맞는지, 옛 내선규정 값(간선 2%·분기 2% 등)이 아닌지 확인하세요.',r:['K:232.3.9']},
- {id:'elb',re:/누전\s*차단기|ELB|RCD|RCBO/i,lv:'chk',t:'누전차단기 시설 대상·정격감도전류',d:'물기 있는 곳·콘센트 회로 등 시설 대상과 정격감도전류(예: 30 mA 이하 인체감전보호용)가 KEC 211.2.4에 맞는지 확인하세요.',r:['K:211.2.4']},
+ {id:'elb',re:/누전\s*차단기[^\n]*[가-힣]{2,}[^\n]*[가-힣]{2,}/,lv:'chk',t:'누전차단기 시설 대상·정격감도전류',d:'물기 있는 곳·콘센트 회로 등 시설 대상과 정격감도전류(예: 30 mA 이하 인체감전보호용)가 KEC 211.2.4에 맞는지 확인하세요.',r:['K:211.2.4']},
  {id:'iv',re:/(^|[^A-Z0-9])H?IV\s*\d|(^|[^A-Z0-9-])CV\s*\d|(^|[^A-Z])VV\s*\d/,lv:'chk',t:'옛 전선 규격 표기(IV·HIV·CV·VV)',d:'학교 등 공공시설은 저독성 난연 전선(HFIX, F-CV 등)을 주로 써요. 도면 표기·시방·내역 규격이 서로 같은지 확인하세요.',r:[]},
  {id:'kecy',re:/(KEC|한국전기설비규정)\s*\(?\s*20(1\d|2[0-5])/,lv:'chk',t:'예전 KEC 판본 표기',d:'현재 KEC는 2026.1.5 시행본이에요. 개정된 조항이 설계에 반영됐는지 확인하세요.',r:[]},
  {id:'pum',re:/표준\s*품셈\s*\(?\s*20(1\d|2[0-5])/,lv:'chk',t:'예전 표준품셈 연도 표기',d:'2026 전기부문 표준품셈 적용 여부를 내역과 함께 확인하세요.',r:[]},
@@ -3338,7 +3338,7 @@ var SPEC_RULES=[
 ];
 async function specRun(){
   S.spec={busy:true,res:[]};renderSpec();var P=await allText(),out=[];
-  P.forEach(function(pg){var row=(S.idx||[]).filter(function(r){return r.page===pg.page})[0]||{};lines(pg.items).forEach(function(l){SPEC_RULES.forEach(function(R){if(R.re.test(l.s))out.push({R:R,page:pg.page,no:row.no,title:row.title||'',s:l.s.slice(0,120),x:l.x,y:l.y})})})});
+  P.forEach(function(pg){var row=(S.idx||[]).filter(function(r){return r.page===pg.page})[0]||{};lines(pg.items).forEach(function(l){SPEC_RULES.forEach(function(R){if(R.re.test(l.s)&&!(R.id==='elb'&&l.s.length<14))out.push({R:R,page:pg.page,no:row.no,title:row.title||'',s:l.s.slice(0,120),x:l.x,y:l.y})})})});
   var seen={};out=out.filter(function(o){var k=o.R.id+'|'+o.page+'|'+o.s;if(seen[k])return false;seen[k]=1;return true});
   S.spec={busy:false,res:out};renderSpec();
 }
