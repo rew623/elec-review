@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "전기설계 검토",
-  "short_name": "전기검토",
-  "description": "전기 도면 PDF를 기기 안에서 자동 분류·집계·검토하는 도구 (KEC 검색 포함)",
+  "name": "VOLT · 발주처 전기사업 관리",
+  "short_name": "VOLT",
+  "description": "발주처 전기사업을 기획·설계발주·도면검토·공사감독·준공까지 한곳에서 관리 (KEC·법령 검색, 도면은 기기 안에서만 처리)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F2F5FB",
-  "theme_color": "#3552D6",
+  "background_color": "#F5F6F8",
+  "theme_color": "#F5F6F8",
   "icons": [
     {
       "src": "icons/icon-192.png",

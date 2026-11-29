@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>전기설계 검토</title>
+<title>VOLT · 발주처 전기사업 관리</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f5f6f8">
 <link rel="icon" href="icons/icon.svg">
@@ -531,6 +531,29 @@ h2{letter-spacing:-.02em}
 .cs-r{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;padding:6px 4px;font-size:14.5px;color:var(--ink);cursor:pointer}.cs-r b{font-weight:500;color:var(--muted);font-size:13.5px}.cs-r input{width:22px;height:22px;accent-color:var(--ink)}
 .ph-vid{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none}
 .cam-ic .ico{width:20px;height:20px}
+.dash-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:4px 2px}.dash-hero h2{font-size:24px;margin:2px 0 0;letter-spacing:-.03em}.dash-hero select{width:auto}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kpi>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;gap:2px}.kpi b{font-size:22px;letter-spacing:-.02em;font-feature-settings:"tnum"}.kpi span{font-size:12px;color:var(--muted)}
+@media(max-width:480px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.pipe{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:thin}.pipe-col{background:var(--line2);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;min-height:120px}
+.pipe-h{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}.pipe-h b{flex:1;font-size:13.5px}.pipe-h em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted)}.pipe-n{width:20px;height:20px;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:700}
+.pcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--panel);border-radius:10px;padding:10px;min-height:0;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:transform .15s var(--ease)}.pcard:active{transform:scale(.98)}.pcard b{font-size:13.5px}.pcard span{font-size:12px;color:var(--muted)}.pcard i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--accent);margin-top:2px}.pcard i.warn{color:var(--warn)}.pcard i.bad{color:var(--bad)}.pipe-e{font-size:12px;color:var(--muted);text-align:center;padding:14px 0}
+.gantt{--gn:30%;position:relative;display:grid;gap:4px;margin-top:4px}.g-m{display:grid;grid-template-columns:repeat(12,1fr);margin-left:var(--gn);font-size:10.5px;color:var(--muted);text-align:center;border-bottom:1px solid var(--line2);padding-bottom:3px}
+.g-r{display:grid;grid-template-columns:var(--gn) 1fr;align-items:center;border:0;background:none;padding:0;min-height:30px;border-radius:6px;text-align:left}.g-r:hover{background:var(--line2)}.g-n{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}.g-t{position:relative;height:18px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),var(--line2) calc(100%/12 - 1px),var(--line2) calc(100%/12))}
+.g-d,.g-b{position:absolute;top:3px;height:12px;border-radius:6px}.g-d{background:var(--accent);opacity:.85}.g-b{background:var(--ink)}.g-today{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);border-radius:1px;pointer-events:none}
+.dash2{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:900px){.dash2{grid-template-columns:1fr 1fr}}
+.ev{display:flex;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;padding:8px 2px;text-align:left;justify-content:flex-start}.ev:last-child{border-bottom:0}.ev-d{display:flex;flex-direction:column;align-items:center;min-width:48px}.ev-d b{font-size:15px;font-family:var(--mono)}.ev-d em{font-style:normal;font-size:11px;color:var(--accent);font-weight:600}.ev-d em.bad{color:var(--bad)}.ev>span:last-child{display:flex;flex-direction:column;min-width:0}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.quick>button,.quick>label{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:12.5px;cursor:pointer;min-height:0}.quick .ico{width:22px;height:22px}
+.hub{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.life{list-style:none;padding:0;margin:12px 0 2px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;position:relative}
+.life li button{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;border:0;background:none;padding:2px;min-height:0;text-align:center}.life i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;background:var(--line2);color:var(--muted);border:2px solid var(--line)}.life b{font-size:11.5px;line-height:1.2}.life span{font-size:10.5px;color:var(--muted);line-height:1.2}
+.life li.done i{background:var(--ink);color:var(--bg);border-color:var(--ink)}.life li.now i{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}.life li.now b{color:var(--accent)}
+@media(max-width:480px){.life b{font-size:10.5px}.life span{display:none}}
+.biz-r{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line2)}.biz-r span{display:flex;flex-direction:column}.biz-r em{font-style:normal;font-size:12px;color:var(--muted)}.biz-r input{width:20px;height:20px;margin-top:2px}
+.open-doc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;justify-content:flex-start;padding:12px 14px}.open-doc>span{display:flex;flex-direction:column}
+.hd-open{gap:6px}.hd-open .ico{width:18px;height:18px}
+@media(max-width:480px){.top{flex-wrap:nowrap}.brand .sub{font-size:11.5px}.hbtns{flex-wrap:nowrap;gap:6px}.hbtns .ver{display:none}#installBtn{padding:6px 8px;font-size:12px}.hd-open span{display:none}.hd-open{width:44px;padding:0}}
+.hub-open{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#status:empty{display:none}
+.dash-hero select{flex:none!important;width:auto!important;max-width:150px}
 </style>
 <script>
 (function(){
@@ -543,11 +566,11 @@ h2{letter-spacing:-.02em}
 <body style="margin:0">
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor"/></svg></span><div><h1>전기설계 검토</h1><div class="sub">도면을 열면 표준 목차로 나누고, 도면마다 시공요소·내역·KS·근거를 보여 줘요</div></div></div>
-    <div class="hbtns"><button type="button" id="installBtn" hidden>앱 설치</button><button type="button" id="verBtn" class="ver" title="업데이트 확인">v</button><span class="filebtn btn primary">도면 열기(PDF·DWG)<input id="pdfFile" type="file" accept="application/pdf,.pdf,.dwg,.dxf" aria-label="PDF·CAD 파일 선택"></span></div>
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor"/></svg></span><div><h1>VOLT</h1><div class="sub">발주처 전기사업 관리 · 기획부터 준공까지</div></div></div>
+    <div class="hbtns"><button type="button" id="installBtn" hidden>앱 설치</button><button type="button" id="verBtn" class="ver" title="업데이트 확인">v</button><span class="filebtn btn primary hd-open"><svg class="ico" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>도면 열기</span><input id="pdfFile" type="file" accept="application/pdf,.pdf,.dwg,.dxf" aria-label="PDF·CAD 파일 선택"></span></div>
   </header>
   <div class="updbar" id="updateBar" hidden>새 버전이 있습니다. <button id="updateBtn" type="button" class="primary">업데이트</button></div>
-  <div class="priv2">도면은 이 기기의 브라우저 안에서만 처리되고, 어디로도 전송되지 않습니다.</div>
+  <div class="priv2" id="privNote" hidden>도면은 이 기기의 브라우저 안에서만 처리되고, 어디로도 전송되지 않습니다.</div>
   <div id="status" role="status">PDF 라이브러리 확인 중…</div>
   <div class="progress" hidden><i id="prog"></i></div>
   <nav class="tabs2" id="tabs2" aria-label="화면 선택"></nav>
@@ -3192,6 +3215,7 @@ function revLabel(n){return n===0?'초안':n+'차 수정본'}
 async function projLoad(){try{S.projs=await PDB.list()}catch(e){S.projs=[]}}
 async function fileOf(f){var b=await PDB.get(f.fid);return b?new File([b],f.name,{type:f.type||'',lastModified:f.mod||0}):null}
 async function revOpen(p,r){
+  S.homeView='proj';
   S.cur={p:p.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}
   if(r.pdf){var f=await fileOf(r.pdf);if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
   S.qaFiles=[];S.qaRes=null;S.qaRaw=[];
@@ -3224,20 +3248,20 @@ function revForm(p,useCur){
 async function revDel(p,r){if(!confirm(p.name+' · '+r.label+'을(를) 지울까요? 이 기기에 보관한 파일도 지워져요.'))return;var ids=[].concat(r.pdf?[r.pdf.fid]:[],(r.xlsx||[]).map(function(x){return x.fid}));for(var i=0;i<ids.length;i++)await PDB.del(ids[i]);var L=S.projs.slice(),P=L.filter(function(x){return x.id===p.id})[0];P.revs=P.revs.filter(function(x){return x.id!==r.id});await PDB.save(L);renderHome()}
 async function projDel(p){if(!confirm(p.name+' 프로젝트와 모든 차수를 지울까요?'))return;for(var i=0;i<p.revs.length;i++){var r=p.revs[i];var ids=[].concat(r.pdf?[r.pdf.fid]:[],(r.xlsx||[]).map(function(x){return x.fid}));for(var j=0;j<ids.length;j++)await PDB.del(ids[j])}await PDB.save(S.projs.filter(function(x){return x.id!==p.id}));if(S.cur&&S.cur.p===p.id)S.cur=null;renderHome()}
 function projCardHtml(){
-  var L=S.projs||[],p=curProj(),h='<div class="card proj"><div class="ph"><h2>'+ico('layers')+'프로젝트</h2><button type="button" class="linkbtn" id="pjNew">+ 새 프로젝트</button></div>';
+  var L=S.projs||[],p=curProj(),h='<div class="card proj"><div class="ph"><h2>'+ico('layers')+'도면검토 · 차수</h2><button type="button" class="linkbtn" id="pjNew">+ 새 프로젝트</button></div>';
   if(!L.length)return h+'<div class="mini">발주처로 도면 수정본을 계속 받는다면, 프로젝트를 만들고 초안·1차·2차 수정본을 차수별로 보관하세요. 차수끼리 도면(바뀐 자리)·내역(수량 변화)·지적사항 반영 여부를 비교할 수 있어요. 파일은 이 기기 안에만 보관돼요.</div>'+(S.file?'<button type="button" class="primary" id="pjFromCur" style="margin-top:8px">지금 연 도면으로 프로젝트 만들기</button>':'')+'</div>';
   h+='<select id="pjSel" class="ovsel" style="width:100%">'+L.map(function(x){return '<option value="'+x.id+'"'+(p&&p.id===x.id?' selected':'')+'>'+esc(x.name)+' ('+x.revs.length+'차수)</option>'}).join('')+(p?'':'<option selected value="">프로젝트를 고르세요</option>')+'</select>';
   if(p){
     h+='<div class="rv-line">'+p.revs.map(function(r,i){var on=S.cur&&S.cur.r===r.id;return (i?'<span class="rv-arr">›</span>':'')+'<button type="button" class="rv-chip'+(on?' on':'')+'" data-rv="'+r.id+'"><b>'+esc(r.label)+'</b><span>'+esc(r.date||'')+'</span><em>'+(r.pdf?'도면':'')+(r.pdf&&r.xlsx.length?'·':'')+(r.xlsx.length?'내역 '+r.xlsx.length:'')+'</em></button>'}).join('')+'<button type="button" class="rv-chip add" id="rvAdd"><b>+ 새 차수</b><span>받은 도면·내역</span></button></div>';
     h+=roleHtml();
     var cr=curRev();if(cr&&cr.memo)h+='<div class="mini">'+esc(cr.label)+' 메모: '+esc(cr.memo)+'</div>';
-    h+='<div class="g3" style="margin-top:8px">'+(p.revs.length>=2?'<button type="button" class="primary" id="pjCmp">차수 비교</button>':'')+(S.file&&!(cr&&cr.pdf&&cr.pdf.name===S.file.name)?'<button type="button" id="pjCur">지금 연 도면을 새 차수로</button>':'')+(cr?'<button type="button" id="rvDel">이 차수 지우기</button>':'')+'<button type="button" id="pjDel">프로젝트 지우기</button></div>';
+    h+='<div class="g3" style="margin-top:8px">'+(p.revs.length>=2?'<button type="button" class="primary" id="pjCmp">차수 비교</button>':'')+(S.file&&!(cr&&cr.pdf&&cr.pdf.name===S.file.name)?'<button type="button" id="pjCur">지금 연 도면을 새 차수로</button>':'')+(cr?'<button type="button" id="rvDel">이 차수 지우기</button>':'')+'<button type="button" id="pjDel">사업 지우기</button></div>';
   }
   return h+'</div>';
 }
 function bindProj(box){
   var g=function(id){return box.querySelector('#'+id)};
-  if(g('pjNew'))g('pjNew').addEventListener('click',projNew);
+  if(g('pjNew'))g('pjNew').addEventListener('click',function(){projForm()});
   if(g('pjFromCur'))g('pjFromCur').addEventListener('click',function(){var n=prompt('프로젝트 이름',(S.file.name||'').replace(/\.[^.]+$/,''));if(!n)return;var p={id:pid(),name:n.trim(),ts:Date.now(),revs:[]};PDB.save([p].concat(S.projs||[])).then(function(){S.cur={p:p.id,r:null};revForm(p,true)})});
   if(g('pjSel'))g('pjSel').addEventListener('change',function(e){S.cur={p:e.target.value,r:null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(x){}renderHome()});
   var p=curProj();if(!p)return;
@@ -3249,7 +3273,7 @@ function bindProj(box){
   if(g('pjCmp'))g('pjCmp').addEventListener('click',function(){setTab('cmp')});
   bindRole(box);
 }
-var _renderHome0=renderHome;renderHome=function(){_renderHome0.apply(this,arguments);var box=$('v-home');if(!box)return;var d=document.createElement('div');d.innerHTML=projCardHtml();var c=d.firstChild;box.insertBefore(c,box.firstChild);bindProj(c)};
+var _renderHome0=renderHome;renderHome=function(){var box=$('v-home');if(!box)return;var p=curProj();if(S.homeView!=='proj'){renderDash(box);return}_renderHome0.apply(this,arguments);var hr=box.querySelector('.hero2');if(hr&&p){hr.outerHTML='<div class="card hub-open"><b>도면검토</b><span class="mini">이 사업의 설계 도면 PDF·DWG를 열면 표준 목차로 나누고 검토를 시작해요. 차수로 보관하면 수정본끼리 비교돼요.</span><button type="button" class="primary" id="hOpen2">도면 열기</button></div>';var ho=$('hOpen2');if(ho)ho.addEventListener('click',function(){$('pdfFile').click()})}if(!p){var bk=document.createElement('div');bk.innerHTML='<div class="hub"><button type="button" class="linkbtn" id="hubBack">← 사업 현황</button><div class="mini">이 도면은 아직 어느 사업에도 넣지 않았어요. 사업 허브의 ‘도면검토 · 차수’에서 넣을 수 있어요.</div></div>';box.insertBefore(bk.firstChild,box.firstChild);$('hubBack').addEventListener('click',function(){S.homeView='dash';renderHome()});return}var d=document.createElement('div');d.innerHTML=hubHead(p)+projCardHtml();var hub=d.children[0],c=d.children[1];var ps=c.querySelector('#pjSel');if(ps)ps.style.display='none';var pn2=c.querySelector('#pjNew');if(pn2)pn2.remove();box.insertBefore(c,box.firstChild);box.insertBefore(hub,box.firstChild);bindHub(box,p);bindProj(c)};
 var _qaAdd0=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list);S.qaRaw=(S.qaRaw||[]).filter(function(f){return !a.some(function(x){return x.name===f.name})}).concat(a.filter(function(f){return /\.xlsx$/i.test(f.name)}));return _qaAdd0(list)};
 
 /* ---------- 차수 비교 ---------- */
@@ -3947,6 +3971,85 @@ function emptyState(ic,t,d,btn,go){return '<div class="card empty-st">'+ico(ic)+
 function bindEmpty(box){box.querySelectorAll('[data-ego]').forEach(function(b){b.addEventListener('click',function(){var g=b.dataset.ego;if(g==='camera')openCamera();else setTab(g)})})}
 (function(){var f=document.createElement('button');f.type='button';f.id='fab';f.className='fab';f.hidden=true;f.setAttribute('aria-label','보드판 사진 찍기');f.innerHTML=ico('camera');document.body.appendChild(f);f.addEventListener('click',function(){openCamera()})})();
 
+/* ===================== v4.0 VOLT — 발주처 전기사업 통합 관리: 사업 현황 대시보드·사업 허브·사업 목록 가져오기 ===================== */
+var LIFE=[['plan','기획','사업계획·예산'],['order','설계발주','과업·용역비 산출'],['design','설계·도면검토','차수별 검토'],['build','공사','착공~준공'],['done','준공·정산','준공검사·정산'],['om','유지관리','하자·점검']];
+var BIZ_CATS=['증개축','신축','환경개선','LED 교체','태양광','수변전 교체','냉난방','전기 안전','기타'];
+function planOf(p){if(!p.plan)p.plan={};return p.plan}
+function stageOf(p){var pl=p.plan||{};if(pl.stage&&pl.stage!=='auto')return pl.stage;if(p.sup&&p.sup.chk&&(p.sup.chk['done:2']||p.sup.chk['done:5']))return 'done';if(p.sup)return 'build';if(p.revs&&p.revs.length)return 'design';if(pl.orderDate||pl.fee)return 'order';return 'plan'}
+function stIdx(k){for(var i=0;i<LIFE.length;i++)if(LIFE[i][0]===k)return i;return 0}
+function won(v){v=+v||0;if(v>=1e8)return (Math.round(v/1e7)/10)+'억';if(v>=1e4)return Math.round(v/1e4).toLocaleString()+'만';return v.toLocaleString()}
+function dStr(d){if(!d)return '';var t=new Date(d);return isNaN(t)?'':(t.getMonth()+1)+'.'+t.getDate()}
+function projDates(p){var pl=p.plan||{},I=(p.sup&&p.sup.info)||{};return {ds:pl.designStart,de:pl.designEnd,bs:pl.buildStart||I.start,be:pl.buildEnd||I.end}}
+function events(){var E=[],now=new Date();(S.projs||[]).forEach(function(p){var D=projDates(p);[['ds','설계 시작'],['de','설계 완료'],['bs','착공'],['be','준공 예정']].forEach(function(k){if(D[k[0]])E.push({p:p,d:new Date(D[k[0]]),t:k[1]})});((p.sup&&p.sup.logs)||[]).forEach(function(l){if(l.st!=='ok'&&l.date)E.push({p:p,d:new Date(l.date),t:l.kind+' '+(l.st==='back'?'보완 요청':'검토 중'),log:1})})});
+  return E.filter(function(e){return !isNaN(e.d)}).sort(function(a,b){return a.d-b.d})}
+function renderDash(box){
+  var L=(S.projs||[]),yr=S.dashYear||new Date().getFullYear(),now=new Date(),YL=L.filter(function(p){var y=(p.plan&&p.plan.year)||new Date(p.ts||Date.now()).getFullYear();return +y===+yr||S.dashYear==='all'});
+  var by={};LIFE.forEach(function(s){by[s[0]]=[]});YL.forEach(function(p){by[stageOf(p)].push(p)});
+  var bud=YL.reduce(function(a,p){return a+(+(p.plan&&p.plan.budget)||0)},0),act=YL.filter(function(p){return ['order','design','build'].indexOf(stageOf(p))>=0}).length;
+  var E=events(),up=E.filter(function(e){return e.d>=new Date(now.toDateString())&&e.d-now<45*864e5}),late=E.filter(function(e){return e.log&&now-e.d>7*864e5});
+  var wk=['일','월','화','수','목','금','토'],h='';
+  h+='<div class="dash-hero"><div><div class="mini">'+now.getFullYear()+'년 '+(now.getMonth()+1)+'월 '+now.getDate()+'일 ('+wk[now.getDay()]+')</div><h2>'+yr+'년 전기사업</h2></div><select id="dYear" class="ovsel">'+[yr-1,yr,yr+1].concat(['all']).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(y){return '<option value="'+y+'"'+(String(y)===String(S.dashYear||yr)?' selected':'')+'>'+(y==='all'?'전체 연도':y+'년')+'</option>'}).join('')+'</select></div>';
+  h+='<div class="kpi"><div><b>'+YL.length+'</b><span>사업</span></div><div><b>'+act+'</b><span>진행 중</span></div><div><b>'+by.build.length+'</b><span>공사 중</span></div><div><b>'+(bud?won(bud):'–')+'</b><span>사업비 합계</span></div></div>';
+  if(!YL.length){h+=emptyState('layers','아직 '+(S.dashYear==='all'?'':yr+'년 ')+'사업이 없어요','올해 할 사업 목록(엑셀)을 넣거나 사업을 하나씩 추가하세요. 사업마다 기획 → 설계발주 → 도면검토 → 공사 → 준공까지 이 앱에서 이어져요.','사업 추가','__new')+'<div class="card"><label class="btn" style="width:100%">'+ico('table')+' 사업 목록 엑셀로 한 번에 넣기<input type="file" id="bizIn" accept=".xlsx" hidden></label></div>';box.innerHTML=h;bindDash(box);return}
+  /* 파이프라인 */
+  h+='<div class="pipe">'+LIFE.map(function(s,i){var A=by[s[0]];return '<div class="pipe-col"><div class="pipe-h"><span class="pipe-n">'+(i+1)+'</span><b>'+s[1]+'</b><em>'+A.length+'</em></div>'+(A.length?A.map(function(p){var D=projDates(p),dd=D.be?Math.ceil((new Date(D.be)-now)/864e5):null;return '<button type="button" class="pcard" data-pj="'+p.id+'"><b>'+esc(p.name)+'</b><span>'+esc([(p.plan&&p.plan.cat)||'',p.plan&&p.plan.budget?won(p.plan.budget)+'원':''].filter(Boolean).join(' · '))+'</span>'+(dd!=null&&s[0]==='build'?'<i class="'+(dd<0?'bad':dd<30?'warn':'')+'">'+(dd<0?'준공 +'+(-dd)+'일':'준공 D-'+dd)+'</i>':'')+'</button>'}).join(''):'<div class="pipe-e">없음</div>')+'</div>'}).join('')+'</div>';
+  /* 연간 일정(간트) */
+  var y0=new Date(yr==='all'?now.getFullYear():yr,0,1),y1=new Date(y0.getFullYear()+1,0,1),span=y1-y0,pos=function(d){return Math.max(0,Math.min(100,(new Date(d)-y0)/span*100))};
+  var G=YL.filter(function(p){var D=projDates(p);return D.ds||D.bs});
+  h+='<div class="card"><div class="ph"><h2>'+ico('sheet')+y0.getFullYear()+'년 일정</h2><span class="mini"><i class="dot" style="background:var(--accent)"></i> 설계 <i class="dot" style="background:var(--ink)"></i> 공사</span></div>'+(G.length?'<div class="gantt"><div class="g-m">'+'123456789'.split('').concat(['10','11','12']).map(function(m){return '<span>'+m+'</span>'}).join('')+'</div>'+G.map(function(p){var D=projDates(p);return '<button type="button" class="g-r" data-pj="'+p.id+'"><span class="g-n">'+esc(p.name)+'</span><span class="g-t">'+(D.ds&&D.de?'<i class="g-d" style="left:'+pos(D.ds)+'%;width:'+Math.max(1,pos(D.de)-pos(D.ds))+'%"></i>':'')+(D.bs&&D.be?'<i class="g-b" style="left:'+pos(D.bs)+'%;width:'+Math.max(1,pos(D.be)-pos(D.bs))+'%"></i>':'')+'</span></button>'}).join('')+(now>=y0&&now<y1?'<i class="g-today" style="left:calc(var(--gn) + (100% - var(--gn)) * '+(pos(now)/100)+')"></i>':'')+'</div>':'<div class="mini">사업마다 설계·공사 기간을 넣으면 여기에 한 해 일정이 그려져요.</div>')+'</div>';
+  /* 다가오는 일정·늦어진 일 */
+  h+='<div class="dash2"><div class="card"><div class="ph"><h2>다가오는 일정</h2><span class="mini">45일 안</span></div>'+(up.length?up.slice(0,10).map(function(e){var dd=Math.ceil((e.d-now)/864e5);return '<button type="button" class="ev" data-pj="'+e.p.id+'"><span class="ev-d"><b>'+(e.d.getMonth()+1)+'.'+e.d.getDate()+'</b><em>'+(dd<=0?'오늘':'D-'+dd)+'</em></span><span><b>'+esc(e.t)+'</b><span class="mini">'+esc(e.p.name)+'</span></span></button>'}).join(''):'<div class="mini">다가오는 일정이 없어요.</div>')+'</div>'+
+   '<div class="card"><div class="ph"><h2>처리할 문서</h2><span class="mini">접수·검토 중</span></div>'+(function(){var T=[];YL.forEach(function(p){((p.sup&&p.sup.logs)||[]).forEach(function(l){if(l.st!=='ok')T.push({p:p,l:l})})});return T.length?T.slice(0,8).map(function(x){var old=x.l.date&&now-new Date(x.l.date)>7*864e5;return '<button type="button" class="ev" data-pj="'+x.p.id+'" data-go2="slog"><span class="ev-d"><b>'+esc(dStr(x.l.date))+'</b><em class="'+(old?'bad':'')+'">'+(old?'7일 넘음':(LOG_ST.filter(function(s){return s[0]===x.l.st})[0]||[])[1])+'</em></span><span><b>'+esc(x.l.kind+' · '+x.l.title)+'</b><span class="mini">'+esc(x.p.name)+'</span></span></button>'}).join(''):'<div class="mini">처리할 문서가 없어요.</div>'})()+'</div></div>';
+  h+='<div class="quick"><button type="button" data-q="new">'+ico('layers')+'<span>사업 추가</span></button><label>'+ico('table')+'<span>사업 목록 엑셀</span><input type="file" id="bizIn" accept=".xlsx" hidden></label><button type="button" data-q="pdf">'+ico('sheet')+'<span>도면 열기</span></button><button type="button" data-q="cam">'+ico('camera')+'<span>현장 사진</span></button></div>';
+  if(S.pdf||S.cad)h='<button type="button" class="card open-doc" id="dOpen">'+ico('sheet')+'<span><b>열려 있는 도면</b><span class="mini">'+esc((S.file&&S.file.name)||S.pageName||'')+(S.idx?' · '+S.idx.length+'장':'')+' — 목차 보기</span></span></button>'+h;
+  box.innerHTML=h;bindDash(box);var od=$('dOpen');if(od)od.addEventListener('click',function(){S.homeView='proj';renderHome()});
+}
+function bindDash(box){
+  var y=$('dYear');if(y)y.addEventListener('change',function(){S.dashYear=y.value==='all'?'all':+y.value;renderHome()});
+  box.querySelectorAll('[data-pj]').forEach(function(b){b.addEventListener('click',function(){openProj(b.dataset.pj,b.dataset.go2)})});
+  box.querySelectorAll('[data-ego="__new"],[data-q="new"]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();projForm()},true)});
+  var q;if((q=box.querySelector('[data-q="pdf"]')))q.addEventListener('click',function(){$('pdfFile').click()});if((q=box.querySelector('[data-q="cam"]')))q.addEventListener('click',function(){openCamera()});
+  var bi=$('bizIn');if(bi)bi.addEventListener('change',function(e){var f=e.target.files[0];if(f)bizImport(f)});
+}
+function openProj(id,go){var p=(S.projs||[]).filter(function(x){return x.id===id})[0];if(!p)return;S.cur={p:p.id,r:(p.revs[p.revs.length-1]||{}).id||null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}if(go){setTab(go);return}S.homeView='proj';renderHome();window.scrollTo({top:0})}
+/* ---------- 사업 추가·고치기 ---------- */
+function projForm(p){
+  closeSheet();var isNew=!p,pl=p?planOf(p):{year:new Date().getFullYear(),stage:'auto'},nm=p?p.name:'',I=function(k){return esc(pl[k]==null?'':pl[k])};
+  var h='<div class="es-head"><div><b>'+(isNew?'사업 추가':'사업 정보')+'</b><div class="mini">나중에 고칠 수 있어요. 기간을 넣으면 홈 일정에 그려져요.</div></div><button type="button" id="esX">✕</button></div>'+
+   '<div class="es-sec"><h4>사업명</h4><input type="text" id="pfN" value="'+esc(nm)+'" placeholder="예: ○○초 증개축 전기공사"></div>'+
+   '<div class="g3"><div class="es-sec"><h4>학교·기관</h4><input type="text" id="pfS" value="'+I('school')+'"></div><div class="es-sec"><h4>연도</h4><input type="number" id="pfY" value="'+I('year')+'"></div></div>'+
+   '<div class="es-sec"><h4>사업 구분</h4><div class="seg wrapseg" id="pfC">'+BIZ_CATS.map(function(c){return '<button type="button" data-v="'+c+'" aria-pressed="'+(pl.cat===c)+'">'+c+'</button>'}).join('')+'</div></div>'+
+   '<div class="g3"><div class="es-sec"><h4>사업비(원)</h4><input type="number" id="pfB" value="'+I('budget')+'" placeholder="예: 350000000"></div><div class="es-sec"><h4>설계 용역비(원)</h4><input type="number" id="pfF" value="'+I('fee')+'"></div></div>'+
+   '<div class="g3"><div class="es-sec"><h4>설계 시작</h4><input type="date" id="pfDs" value="'+I('designStart')+'"></div><div class="es-sec"><h4>설계 완료</h4><input type="date" id="pfDe" value="'+I('designEnd')+'"></div></div>'+
+   '<div class="g3"><div class="es-sec"><h4>착공</h4><input type="date" id="pfBs" value="'+I('buildStart')+'"></div><div class="es-sec"><h4>준공 예정</h4><input type="date" id="pfBe" value="'+I('buildEnd')+'"></div></div>'+
+   '<div class="es-sec"><h4>단계</h4><select id="pfSt" class="ovsel" style="width:100%"><option value="auto">자동(진행 상황으로 판단)</option>'+LIFE.map(function(s){return '<option value="'+s[0]+'"'+(pl.stage===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="es-sec"><h4>메모</h4><input type="text" id="pfM" value="'+I('memo')+'"></div>'+
+   '<div class="g3 mk-act">'+(isNew?'':'<button type="button" id="pfDel">사업 지우기</button>')+'<button type="button" class="primary" id="pfOk">저장</button></div>';
+  var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box">'+h+'</div>';document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});S.m3dClose=closeSheet;$('esX').addEventListener('click',closeSheet);
+  var cat=pl.cat||'';ov.querySelectorAll('#pfC button').forEach(function(b){b.addEventListener('click',function(){cat=b.dataset.v;ov.querySelectorAll('#pfC button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
+  $('pfOk').addEventListener('click',function(){var n=$('pfN').value.trim();if(!n){toast('사업명을 넣어 주세요.');return}var L=(S.projs||[]).slice(),P=p?L.filter(function(x){return x.id===p.id})[0]:{id:pid(),name:n,ts:Date.now(),revs:[]};P.name=n;var Q=planOf(P);
+    Q.school=$('pfS').value.trim();Q.year=+$('pfY').value||new Date().getFullYear();Q.cat=cat;Q.budget=+$('pfB').value||0;Q.fee=+$('pfF').value||0;Q.designStart=$('pfDs').value;Q.designEnd=$('pfDe').value;Q.buildStart=$('pfBs').value;Q.buildEnd=$('pfBe').value;Q.stage=$('pfSt').value;Q.memo=$('pfM').value.trim();
+    if(!p)L.unshift(P);PDB.save(L).then(function(){closeSheet();if(isNew){S.cur={p:P.id,r:null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}}renderHome();toast(isNew?'사업을 추가했어요.':'저장했어요.')})});
+  if(!isNew)$('pfDel').addEventListener('click',function(){closeSheet();projDel(p).then(function(){S.homeView='dash';renderHome()})});
+}
+/* ---------- 사업 목록 엑셀 가져오기 ---------- */
+async function bizImport(f){
+  var sh;try{sh=await readXlsx(await f.arrayBuffer())}catch(e){toast('엑셀을 읽지 못했어요.');return}
+  var best=null;sh.forEach(function(s){s.rows.slice(0,15).forEach(function(r,i){var t=(r||[]).map(function(c){return String(c==null?'':c).replace(/\s/g,'')});if(!best&&t.some(function(c){return /사업명|공사명|사업내용|학교명/.test(c)}))best={s:s,h:i,t:t}})});
+  if(!best){toast('머리줄(사업명·학교명 등)을 찾지 못했어요.',5000);return}
+  var col=function(re){return best.t.findIndex(function(c){return re.test(c)})},cN=col(/사업명|공사명|사업내용/),cS=col(/학교|기관|대상/),cC=col(/구분|유형|분야/),cB=col(/사업비|예산|총사업비|공사비/),cY=col(/연도|년도/),cM=col(/비고|내용|메모/);
+  var rows=best.s.rows.slice(best.h+1).map(function(r){r=r||[];var g=function(c){return c<0?'':String(r[c]==null?'':r[c]).trim()};var n=g(cN)||g(cS);return n?{name:(g(cS)&&g(cN)&&g(cN).indexOf(g(cS))<0?g(cS)+' ':'')+g(cN),school:g(cS),cat:g(cC),budget:+String(g(cB)).replace(/[^\d.]/g,'')||0,year:+g(cY)||new Date().getFullYear(),memo:cM!==cN?g(cM):''}:null}).filter(function(x){return x&&!/합계|소계|계$/.test(x.name)});
+  closeSheet();var h='<div class="es-head"><div><b>사업 '+rows.length+'건 가져오기</b><div class="mini">‘'+esc(best.s.name)+'’ 시트에서 읽었어요. 넣을 것만 고르세요.</div></div><button type="button" id="esX">✕</button></div><div class="doc-in">'+rows.map(function(r,i){return '<label class="biz-r"><input type="checkbox" data-bz="'+i+'" checked><span><b>'+esc(r.name)+'</b><em>'+esc([r.cat,r.budget?won(r.budget)+'원':'',r.year+'년'].filter(Boolean).join(' · '))+'</em></span></label>'}).join('')+'</div><div class="g3 mk-act"><button type="button" class="primary" id="bzOk">선택한 사업 추가</button></div>';
+  var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box">'+h+'</div>';document.body.appendChild(ov);S.m3dClose=closeSheet;$('esX').addEventListener('click',closeSheet);
+  $('bzOk').addEventListener('click',function(){var L=(S.projs||[]).slice(),n=0;ov.querySelectorAll('[data-bz]').forEach(function(c){if(!c.checked)return;var r=rows[+c.dataset.bz];L.push({id:pid(),name:r.name,ts:Date.now(),revs:[],plan:{school:r.school,cat:r.cat,budget:r.budget,year:r.year,memo:r.memo,stage:'auto'}});n++});PDB.save(L).then(function(){closeSheet();S.homeView='dash';renderHome();toast(n+'개 사업을 추가했어요.')})});
+}
+/* ---------- 사업 허브(한 사업의 처음부터 끝까지) ---------- */
+function hubHead(p){var si=stIdx(stageOf(p)),pl=p.plan||{},D=projDates(p);
+  return '<div class="hub"><button type="button" class="linkbtn" id="hubBack">← 사업 현황</button><div class="ph"><h2 style="font-size:19px">'+esc(p.name)+'</h2><button type="button" class="linkbtn" id="hubEdit">사업 정보</button></div><div class="mini">'+esc([pl.school,pl.cat,pl.budget?'사업비 '+won(pl.budget)+'원':'',pl.fee?'설계비 '+won(pl.fee)+'원':''].filter(Boolean).join(' · '))+'</div>'+
+   '<ol class="life">'+LIFE.map(function(s,i){return '<li class="'+(i<si?'done':i===si?'now':'')+'"><button type="button" data-lf="'+s[0]+'"><i>'+(i<si?'✓':i+1)+'</i><b>'+s[1]+'</b><span>'+esc(i===1&&pl.fee?won(pl.fee)+'원':i===2&&p.revs.length?p.revs.length+'차수':i===3&&D.bs?dStr(D.bs)+'~'+dStr(D.be):s[2])+'</span></button></li>'}).join('')+'</ol></div>'}
+function bindHub(box,p){var b=$('hubBack');if(b)b.addEventListener('click',function(){S.homeView='dash';renderHome()});var e=$('hubEdit');if(e)e.addEventListener('click',function(){projForm(p)});
+  box.querySelectorAll('[data-lf]').forEach(function(x){x.addEventListener('click',function(){var k=x.dataset.lf;if(k==='plan'||k==='order'){projForm(p);if(k==='order')toast('설계용역 발주(과업·용역비 산출)는 기초자료를 받아 다음 단계에서 만들어요.',5000)}else if(k==='design'){var c=document.querySelector('.proj');if(c)c.scrollIntoView({behavior:'smooth'})}else if(k==='build'||k==='done'){setTab('site')}else setTab('slog')})})}
+
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
 function flowGo(a,t){navPush();S.flowSel=t?{a:a,t:t}:null;S.tab='flow';renderTabs();window.scrollTo(0,0)}
@@ -4256,6 +4359,8 @@ function renderTabs(){
   if(S.tab==='photo')renderPhoto();
   if(S.tab==='slog')renderSlog();
   if(S.tab==='docs')renderDocs();
+  var pn=$('privNote');if(pn)pn.hidden=S.tab!=='qty';
+  var stx=$('status');if(stx)stx.hidden=S.tab!=='qty'&&!(S.pdf&&!S.rev)&&!stx.classList.contains('bad');
   var fb=$('fab');if(fb)fb.hidden=!/^(site|photo|slog)$/.test(S.tab);
   if(S.tab==='kec')renderKEC();
   if(S.tab==='flow')renderFlow();
@@ -5494,7 +5599,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='3.2.0';
+var APP_VERSION='4.0.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
