@@ -3692,8 +3692,8 @@ function boardGet(tpl){var st={};try{st=JSON.parse(localStorage.getItem('ed-boar
   return {tpl:T[0],fields:T[1].slice(),v:v,on:st.on!==false,size:st.size||1,pos:st.pos||'bl'}}
 function boardSet(b){var st={};try{st=JSON.parse(localStorage.getItem('ed-board2')||'{}')}catch(e){}st.tpl=b.tpl;st.on=b.on;st.size=b.size;st.pos=b.pos;st.v=st.v||{};st.v[b.tpl]=b.v;try{localStorage.setItem('ed-board2',JSON.stringify(st))}catch(e){}}
 function boardRows(b,date){return b.fields.map(function(f){return [f,DATE_F.test(f)?date:(b.v[f]||'')]})}
-function drawBoard(g,W,H,b,date){
-  var rows=boardRows(b,date),s=Math.max(W,H)/1500*(b.size||1),fs=Math.round(15*s),rh=Math.round(fs*1.75);g.font='600 '+fs+'px Pretendard,sans-serif';var c1=Math.round(Math.max.apply(0,rows.map(function(r){return g.measureText(r[0]).width}))+fs*1.2);g.font=fs+'px Pretendard,sans-serif';
+function drawBoard(g,W,H,b,date,base){
+  var rows=boardRows(b,date),s=(base||Math.max(W,H))/1500*(b.size||1),fs=Math.round(15*s),rh=Math.round(fs*1.75);g.font='600 '+fs+'px Pretendard,sans-serif';var c1=Math.round(Math.max.apply(0,rows.map(function(r){return g.measureText(r[0]).width}))+fs*1.2);g.font=fs+'px Pretendard,sans-serif';
   var c2=Math.round(Math.min(W*0.42,Math.max(fs*7,Math.max.apply(0,rows.map(function(r){return g.measureText(r[1]||'').width}))+fs*1.2))),x=Math.round(W*0.012),y=H-rows.length*rh-Math.round(H*0.015);if(/r/.test(b.pos||''))x=W-(c1+c2)-Math.round(W*0.012);if(/^t/.test(b.pos||''))y=Math.round(H*0.015);
   g.fillStyle='#fff';g.fillRect(x,y,c1+c2,rh*rows.length);g.strokeStyle='#111';g.lineWidth=Math.max(1,s*1.4);g.textBaseline='middle';
   rows.forEach(function(r,i){var yy=y+i*rh;g.strokeRect(x,yy,c1,rh);g.strokeRect(x+c1,yy,c2,rh);g.fillStyle='#111';g.font='600 '+fs+'px Pretendard,sans-serif';g.textAlign='center';g.fillText(r[0],x+c1/2,yy+rh/2);g.textAlign='left';g.font=fs+'px Pretendard,sans-serif';var t=String(r[1]||'');while(t&&g.measureText(t).width>c2-fs*0.8)t=t.slice(0,-1);g.fillText(t,x+c1+fs*0.4,yy+rh/2)});
@@ -3732,7 +3732,7 @@ function camSave(c){try{localStorage.setItem('ed-cam',JSON.stringify(c))}catch(e
 var CAM_RES=[['max','최대 해상도',0,0],['12','12MP · 4:3',4000,3000],['8','8MP · 4:3',3264,2448],['4k','8.3MP · 16:9',3840,2160],['3','3MP · 4:3 (용량 작게)',2048,1536],['fhd','1080p · 16:9',1920,1080]];
 var shutterCtx=null;
 function shutterSound(){try{shutterCtx=shutterCtx||new (window.AudioContext||window.webkitAudioContext)();var c=shutterCtx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(300,t+0.06);g.gain.setValueAtTime(0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.08);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.09)}catch(e){}}
-function stampDraw(g,W,H,cfg,when,geo){var s=Math.max(W,H)/1500,fs=Math.round(16*s);g.save();g.font='600 '+fs+'px Pretendard,sans-serif';g.textBaseline='bottom';g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=4*s;g.fillStyle='#ffd24a';
+function stampDraw(g,W,H,cfg,when,geo,base){var s=(base||Math.max(W,H))/1500,fs=Math.round(16*s);g.save();g.font='600 '+fs+'px Pretendard,sans-serif';g.textBaseline='bottom';g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=4*s;g.fillStyle='#ffd24a';
   var lines=[];if(cfg.stamp){var d=when||new Date();lines.push(ymd(d).replace(/-/g,'.')+' '+d.toTimeString().slice(0,5))}if(cfg.stamp&&geo)lines.push(geo.lat.toFixed(5)+', '+geo.lng.toFixed(5));
   lines.reverse().forEach(function(t,i){g.textAlign='right';g.fillText(t,W-fs*0.8,H-fs*0.6-i*fs*1.3)});
   if(cfg.wm){g.font='700 '+Math.round(fs*2.2)+'px Pretendard,sans-serif';g.globalAlpha=0.28;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(cfg.wm,W/2,H/2)}g.restore()}
@@ -3749,8 +3749,10 @@ async function openCamera(stage){
   function close(){if(rec&&rec.state==='recording')rec.stop();if(stream)stream.getTracks().forEach(function(t){t.stop()});window.removeEventListener('resize',overlay);ov.remove();S.m3dClose=null;if(S.tab==='photo')renderPhoto()}
   S.m3dClose=close;$('camX').addEventListener('click',close);
   function rect(){var r=V.getBoundingClientRect(),vw=V.videoWidth||r.width,vh=V.videoHeight||r.height,k=cfg.full?Math.max(r.width/vw,r.height/vh):Math.min(r.width/vw,r.height/vh);return {r:r,dw:vw*k,dh:vh*k}}
-  function overlay(){var R=rect(),r=R.r;O.width=r.width;O.height=r.height;var g=O.getContext('2d');g.clearRect(0,0,O.width,O.height);g.save();g.beginPath();g.rect(0,0,r.width,r.height);g.clip();g.translate((r.width-R.dw)/2,(r.height-R.dh)/2);
-    if(b.on&&mode==='photo')drawBoard(g,R.dw,R.dh,b,ymd().replace(/-/g,'.'));stampDraw(g,R.dw,R.dh,cfg,null,geo);g.restore();
+  /* 화면에 실제로 보이는 사진 영역(0~1) — 풀 프레임(cover)이면 위아래나 양옆이 잘려 보이므로 보드판을 그 안에 둔다 */
+  function vis(){var R=rect(),r=R.r;if(!cfg.full)return {x:0,y:0,w:1,h:1};var vw=Math.min(r.width,R.dw)/R.dw,vh=Math.min(r.height,R.dh)/R.dh;return {x:(1-vw)/2,y:(1-vh)/2,w:vw,h:vh}}
+  function overlay(){var R=rect(),r=R.r,F=vis();O.width=r.width;O.height=r.height;var g=O.getContext('2d');g.clearRect(0,0,O.width,O.height);g.save();g.beginPath();g.rect(0,0,r.width,r.height);g.clip();g.translate((r.width-R.dw)/2+F.x*R.dw,(r.height-R.dh)/2+F.y*R.dh);
+    var base=Math.max(R.dw,R.dh);if(b.on&&mode==='photo')drawBoard(g,F.w*R.dw,F.h*R.dh,b,ymd().replace(/-/g,'.'),base);stampDraw(g,F.w*R.dw,F.h*R.dh,cfg,null,geo,base);g.restore();
     V.style.objectFit=cfg.full?'cover':'contain';$('camGrid').hidden=!cfg.grid;$('camBdN').textContent=b.on?b.tpl:'끔';
     var FB='<path d="M13 3 6 13h5l-1 8 7-10h-5z"/>';$('camFl').innerHTML='<svg class="ico" viewBox="0 0 24 24">'+({off:FB+'<path d="M4 4l16 16"/>',auto:FB+'<path d="M17 21l2-5 2 5M17.7 19.5h2.6"/>',on:FB,torch:'<path d="M8 3h8l-1 5H9zM9 8h6v13H9zM12 12v3"/>'}[cfg.flash]||FB)+'</svg>';$('camFl').setAttribute('aria-label','플래시: '+{off:'끔',auto:'자동',on:'켬',torch:'손전등'}[cfg.flash])}
   async function start(){
@@ -3779,13 +3781,13 @@ async function openCamera(stage){
   $('camBox').addEventListener('pointermove',function(e){if(!P[e.pointerId])return;P[e.pointerId].x=e.clientX;P[e.pointerId].y=e.clientY;var k=Object.keys(P);if(k.length===2&&pd){var a=P[k[0]],c=P[k[1]];setZoom(pd.z*Math.hypot(a.x-c.x,a.y-c.y)/pd.d)}});
   $('camBox').addEventListener('pointerup',function(e){var p=P[e.pointerId];delete P[e.pointerId];if(Object.keys(P).length<2)pd=null;if(!p||pd||Date.now()-p.t>400)return;var r=$('camBox').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,f=$('camFoc');f.style.left=(x*100)+'%';f.style.top=(y*100)+'%';f.hidden=false;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(function(){f.hidden=true},900);
     if(track&&tcaps.focusMode)track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:(tcaps.focusMode.indexOf('single-shot')>=0?'single-shot':'continuous')}]}).catch(function(){})});
-  async function finish(img,w,h,when){var o=document.createElement('canvas');o.width=w;o.height=h;var og=o.getContext('2d');og.drawImage(img,0,0,w,h);stampDraw(og,w,h,cfg,when,geo);var c=o;if(b.on){c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(o,0,0);drawBoard(g,w,h,b,ymd(when).replace(/-/g,'.'))}var m=await photoSave(c,b.on?o:null,b,tags.slice());if(geo){m.geo=geo}if(when&&when.getTime){m.date=ymd(when);m.ts=when.getTime()}await PHDB.meta(m);return m}
+  async function finish(img,w,h,when,F){F=F||{x:0,y:0,w:1,h:1};var base=Math.max(w,h),o=document.createElement('canvas');o.width=w;o.height=h;var og=o.getContext('2d');og.drawImage(img,0,0,w,h);og.save();og.translate(F.x*w,F.y*h);stampDraw(og,F.w*w,F.h*h,cfg,when,geo,base);og.restore();var c=o;if(b.on){c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(o,0,0);g.save();g.translate(F.x*w,F.y*h);drawBoard(g,F.w*w,F.h*h,b,ymd(when).replace(/-/g,'.'),base);g.restore()}var m=await photoSave(c,b.on?o:null,b,tags.slice());if(geo){m.geo=geo}if(when&&when.getTime){m.date=ymd(when);m.ts=when.getTime()}await PHDB.meta(m);return m}
   async function snap(){var res=CAM_RES.filter(function(x){return x[0]===cfg.res})[0]||CAM_RES[0],bmp=null;
     if(cfg.mode==='focus'&&cap&&cap.takePhoto){try{var ps={};if(pcaps&&pcaps.fillLightMode&&cfg.flash!=='torch'&&pcaps.fillLightMode.indexOf(cfg.flash)>=0)ps.fillLightMode=cfg.flash;if(pcaps&&pcaps.imageWidth){var mw=pcaps.imageWidth.max;ps.imageWidth=res[2]?Math.min(res[2],mw):mw;if(res[3]&&pcaps.imageHeight)ps.imageHeight=Math.min(res[3],pcaps.imageHeight.max)}bmp=await createImageBitmap(await cap.takePhoto(ps))}catch(e){bmp=null}}
     if(!bmp)bmp=V;var w=bmp.videoWidth||bmp.width,h=bmp.videoHeight||bmp.height;
     if(res[2]&&Math.max(w,h)>Math.max(res[2],res[3])*1.05){var k=Math.max(res[2],res[3])/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
     if(cfg.sound)shutterSound();ov.classList.add('flash');setTimeout(function(){ov.classList.remove('flash')},120);
-    var m=await finish(bmp,w,h,new Date());msg('저장했어요 · '+m.w+'×'+m.h+' · 오늘 '+(S.photos||[]).filter(function(x){return x.date===ymd()}).length+'장'+(syncOn()?' · 올리는 중':''))}
+    var m=await finish(bmp,w,h,new Date(),vis());msg('저장했어요 · '+m.w+'×'+m.h+' · 오늘 '+(S.photos||[]).filter(function(x){return x.date===ymd()}).length+'장'+(syncOn()?' · 올리는 중':''))}
   async function countdown(n){var c=$('camCnt');c.hidden=false;for(var i=n;i>0;i--){c.textContent=i;await new Promise(function(r){setTimeout(r,1000)})}c.hidden=true}
   async function recToggle(){if(rec&&rec.state==='recording'){rec.stop();return}if(!window.MediaRecorder){toast('이 브라우저는 동영상 녹화를 지원하지 않아요.');return}
     var mt=['video/mp4','video/webm;codecs=vp9','video/webm'].filter(function(t){return MediaRecorder.isTypeSupported(t)})[0]||'';recChunks=[];rec=new MediaRecorder(stream,mt?{mimeType:mt}:{});rec.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data)};
@@ -5810,7 +5812,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='4.4.1';
+var APP_VERSION='4.4.2';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
