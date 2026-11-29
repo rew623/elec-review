@@ -11,7 +11,9 @@ const W = fs.existsSync(WATCH) ? JSON.parse(fs.readFileSync(WATCH, 'utf8')) : {}
 const insts = (W.insts || []).filter(Boolean), kws = (W.keywords || []).filter(Boolean), days = Math.min(+W.days || 120, 365), extra = (W.bids || []).filter(Boolean);
 let ENDP = 'PPSSrch';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let NCALL = 0;
 export async function api(path, params, fetchImpl = fetch) {
+  if (++NCALL > 900) throw new Error('하루 호출 한도 보호(900회) — 나머지는 다음 실행에');
   const k = KEY.includes('%') ? KEY : encodeURIComponent(KEY);
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')).toString();
   const url = `${BASE}${path}?serviceKey=${k}&type=json&${q}`;
@@ -101,7 +103,7 @@ export async function run(fetchImpl = fetch, now = new Date()) {
   }
   const out = { updated: now.toISOString(), watch: { insts, keywords: kws, days }, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
   fs.writeFileSync(OUT, JSON.stringify(out));
-  console.log('나라장터 ' + out.bids.length + '건 저장');
+  console.log('나라장터 ' + out.bids.length + '건 저장 · API 호출 ' + NCALL + '회');
   return out;
 }
 if (import.meta.url === `file://${process.argv[1]}`) run().catch((e) => { console.error(e.message); process.exit(1); });

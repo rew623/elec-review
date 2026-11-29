@@ -4019,14 +4019,14 @@ var G2B=null;
 async function g2bLoad(force){if(G2B&&!force)return G2B;try{var r=await fetch('data/g2b.json?t='+Date.now(),{cache:'no-store'});G2B=r.ok?await r.json():{bids:[]}}catch(e){G2B={bids:[]}}var loc=null;try{loc=JSON.parse(localStorage.getItem('ed-g2b-local')||'null')}catch(e){}if(loc&&loc.updated&&(!G2B.updated||loc.updated>G2B.updated))G2B=g2bMerge(G2B,loc);return G2B}
 function g2bMerge(a,b){var M={};(a.bids||[]).forEach(function(x){M[x.no]=x});(b.bids||[]).forEach(function(x){var o=M[x.no];if(o&&o.top&&o.top.length&&!(x.top&&x.top.length)){x.top=o.top;x.nBid=o.nBid;x.status='개찰 완료'}M[x.no]=x});return {updated:b.updated>(a.updated||'')?b.updated:a.updated,bids:Object.keys(M).map(function(k){return M[k]}).sort(function(x,y){return (y.ntceDt||'').localeCompare(x.ntceDt||'')})}}
 /* 앱에서 바로 새로 받기 — 공공데이터포털 키(이 기기 localStorage ed-g2b-key)로 직접 부름. 막히면(CORS) 매일 자동 수집만 씀 */
-var G2B_KW=['전기','조명','LED','수변전','태양광','통신','방송','CCTV','소방','화재'];
+var G2B_KW=['전기','조명','LED','통신','방송','CCTV','소방','태양광'];
 function g2bYmd(d){var z=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())}
 async function g2bApi(path,q){var k=localStorage.getItem('ed-g2b-key')||'';k=k.indexOf('%')>=0?k:encodeURIComponent(k);var qs=Object.keys(q).filter(function(x){return q[x]!==undefined&&q[x]!==''}).map(function(x){return x+'='+encodeURIComponent(q[x])}).join('&');
   var r=await fetch('https://apis.data.go.kr/1230000'+path+'?serviceKey='+k+'&type=json&'+qs);var t=await r.text();if(t.trim().charAt(0)==='<'){var m=t.match(/<returnAuthMsg>([^<]*)/)||t.match(/<resultMsg>([^<]*)/);throw new Error(m?m[1]:'응답 오류')}var j=JSON.parse(t);if(!j.response){var k0=Object.keys(j)[0],e0=j[k0]||{},h0=e0.header||e0;throw new Error('조달청 API 오류 '+(h0.resultCode||'')+' '+(h0.resultMsg||''))}var h=j.response.header;if(h&&h.resultCode!=='00')throw new Error(h.resultMsg||h.resultCode);var it=j.response.body.items;return {items:!it?[]:Array.isArray(it)?it:Array.isArray(it.item)?it.item:it.item?[it.item]:[],total:+(j.response.body.totalCount||0)}}
 function g2bToBid(b,kind){return {no:b.bidNtceNo,ord:String(b.bidNtceOrd||'000').padStart(3,'0'),name:b.bidNtceNm,kind:kind,inst:b.ntceInsttNm||'',dinst:b.dminsttNm||'',ntceDt:b.bidNtceDt||'',clseDt:b.bidClseDt||'',opengDt:b.opengDt||'',presmpt:+b.presmptPrce||0,budget:+b.asignBdgtAmt||0,method:b.cntrctCnclsMthdNm||b.bidMethdNm||'',state:b.bidNtceSttusNm||'',url:b.bidNtceDtlUrl||''}}
 function g2bStatus(b,now){var t=function(x){return x?new Date(String(x).replace(' ','T')):null},c=t(b.clseDt),o=t(b.opengDt);if(b.top&&b.top.length)return '개찰 완료';if(o&&now>=o)return '개찰 결과 대기';if(c&&now>=c)return '개찰 대기';return '입찰 중'}
-async function g2bRefresh(onp){if(!g2bInsts().length)throw new Error('우리 기관을 먼저 넣으세요.');if(!localStorage.getItem('ed-g2b-key'))throw new Error('공공데이터포털 키가 없어요.');var now=new Date(),F={},n=0,tot=2*G2B_KW.length*3;
-  for(var ki=0;ki<2;ki++){var kind=[['Servc','용역'],['Cnstwk','공사']][ki];for(var w=0;w<3;w++){var end=new Date(now-w*30*864e5),bgn=new Date(end-30*864e5+60000);for(var x=0;x<G2B_KW.length;x++){var r;
+async function g2bRefresh(onp){if(!g2bInsts().length)throw new Error('우리 기관을 먼저 넣으세요.');if(!localStorage.getItem('ed-g2b-key'))throw new Error('공공데이터포털 키가 없어요.');var now=new Date(),F={},n=0,tot=2*G2B_KW.length*4;
+  for(var ki=0;ki<2;ki++){var kind=[['Servc','용역'],['Cnstwk','공사']][ki];for(var w=0;w<4;w++){var end=new Date(now-w*7*864e5),bgn=new Date(end-7*864e5+60000);for(var x=0;x<G2B_KW.length;x++){var r;
     for(var pg=1;pg<=20;pg++){try{r=await g2bApi('/ad/BidPublicInfoService/getBidPblancListInfo'+kind[0]+'PPSSrch',{inqryDiv:1,inqryBgnDt:g2bYmd(bgn),inqryEndDt:g2bYmd(end),bidNtceNm:G2B_KW[x],pageNo:pg,numOfRows:100})}catch(e){if(e instanceof TypeError)throw new Error('이 브라우저에서 조달청 API를 바로 부를 수 없어요(보안 제한). 매일 자동 수집 자료를 써 주세요.');if(/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message))throw e;break}
     r.items.forEach(function(b){var o=g2bToBid(b,kind[1]);if(!g2bMine(o))return;var p=F[o.no];if(!p||o.ord>p.ord)F[o.no]=o});if(pg*100>=r.total)break}if(onp)onp(++n/tot)}}}
   var L=Object.keys(F).map(function(k){return F[k]}),old={};((G2B&&G2B.bids)||[]).forEach(function(b){old[b.no]=b});
@@ -5748,7 +5748,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='4.3.0';
+var APP_VERSION='4.3.1';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
