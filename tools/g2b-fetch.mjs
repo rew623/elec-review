@@ -9,6 +9,7 @@ const OUT = 'data/g2b.json', WATCH = 'data/g2b-watch.json';
 const BASE = 'https://apis.data.go.kr/1230000';
 const W = fs.existsSync(WATCH) ? JSON.parse(fs.readFileSync(WATCH, 'utf8')) : {};
 const insts = (W.insts || []).filter(Boolean), kws = (W.keywords || []).filter(Boolean), days = Math.min(+W.days || 120, 365), extra = (W.bids || []).filter(Boolean);
+let ENDP = 'PPSSrch';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function api(path, params, fetchImpl = fetch) {
   const k = KEY.includes('%') ? KEY : encodeURIComponent(KEY);
@@ -26,7 +27,7 @@ export async function api(path, params, fetchImpl = fetch) {
       const it = j.response && j.response.body && j.response.body.items;
       const items = !it ? [] : Array.isArray(it) ? it : Array.isArray(it.item) ? it.item : it.item ? [it.item] : [];
       return { items, total: +(j.response.body.totalCount || 0) };
-    } catch (e) { if (t === 2 || /SERVICE_KEY|SERVICE KEY|인증|등록되지|NOT_REGISTERED|ACCESS DENIED|LIMITED/i.test(e.message)) throw e; await sleep(1500 * (t + 1)); }
+    } catch (e) { if (t === 2 || /오류 0[0-9] |SERVICE_KEY|SERVICE KEY|인증|등록되지|NOT_REGISTERED|ACCESS DENIED|LIMITED/i.test(e.message)) throw e; await sleep(1500 * (t + 1)); }
   }
 }
 const ymdhm = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
@@ -51,17 +52,26 @@ export function status(b, now = new Date()) {
 export async function run(fetchImpl = fetch, now = new Date()) {
   if (!KEY) { console.log('DATA_GO_KR_KEY 없음 — 건너뜀'); return null; }
   const found = new Map();
+  // 조달청이 받아 주는 조회 기간·한 번에 받는 건수를 먼저 찾는다(오류 07 '입력범위값 초과' 대비)
+  let WIN = 30, ROWS = 100, ok = false;
+  for (const [w, n, ep] of [[30, 100, 'PPSSrch'], [7, 100, 'PPSSrch'], [1, 100, 'PPSSrch'], [7, 10, 'PPSSrch'], [7, 100, ''], [1, 10, '']]) {
+    const e1 = new Date(now), b1 = new Date(now - w * 864e5 + 60000);
+    try { const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfoCnstwk${ep}`, { inqryDiv: 1, inqryBgnDt: ymdhm(b1), inqryEndDt: ymdhm(e1), bidNtceNm: ep ? '전기' : undefined, pageNo: 1, numOfRows: n }, fetchImpl);
+      console.log(`시험: ${w}일·${n}건·${ep || '기본'} → 성공(${r.total}건)`); WIN = w; ROWS = n; ok = true; if (!ep) ENDP = ''; break; }
+    catch (e) { console.log(`시험: ${w}일·${n}건·${ep || '기본'} → ${e.message}`); if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; }
+  }
+  if (!ok) throw new Error('조달청 API가 어떤 조회 조건도 받지 않았어요. 위 시험 결과를 확인하세요.');
   for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) {
-    for (let end = new Date(now); end > new Date(now - days * 864e5); end = new Date(end - 30 * 864e5)) {
-      const bgn = new Date(Math.max(end - 30 * 864e5 + 60000, now - days * 864e5));
-      const terms = kws.length ? kws : [undefined];
+    for (let end = new Date(now); end > new Date(now - days * 864e5); end = new Date(end - WIN * 864e5)) {
+      const bgn = new Date(Math.max(end - WIN * 864e5 + 60000, now - days * 864e5));
+      const terms = kws.length && ENDP ? kws : [undefined];
       for (const kw of terms) {
         for (let page = 1; page <= 40; page++) {
           let r;
-          try { r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: kw, pageNo: page, numOfRows: 100 }, fetchImpl); }
+          try { r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw && ENDP ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: ENDP ? kw : undefined, pageNo: page, numOfRows: ROWS }, fetchImpl); }
           catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`건너뜀(${kind[1]} ${kw || ''} ${page}쪽): ${e.message}`); break; }
           r.items.filter(hit).forEach((b) => { const x = toBid(b, kind[1]), k = x.no; const old = found.get(k); if (!old || x.ord > old.ord) found.set(k, x); });
-          if (page * 100 >= r.total) break;
+          if (page * ROWS >= r.total) break;
           await sleep(300);
         }
       }
