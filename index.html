@@ -5748,18 +5748,19 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='4.3.1';
+var APP_VERSION='4.3.2';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
   var reg=null;
   function showUpdate(w){var bar=$('updateBar');if(!bar)return;bar.hidden=false;$('updateBtn').onclick=function(){w.postMessage({type:'SKIP_WAITING'});$('updateBtn').textContent='업데이트 중…'}}
   if(web){
-    navigator.serviceWorker.register('sw.js').then(function(r){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
       reg=r;
       if(r.waiting&&navigator.serviceWorker.controller)showUpdate(r.waiting);
       r.addEventListener('updatefound',function(){var w=r.installing;if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(w)})});
       setInterval(function(){r.update().catch(function(){})},30*60*1000);
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update().catch(function(){})});
     }).catch(function(){});
     var reloading=false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;reloading=true;location.reload()});
