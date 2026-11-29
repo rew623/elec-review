@@ -1,27 +1,35 @@
 {
   "id": "./",
-  "name": "VOLT · 발주처 전기사업 관리",
+  "name": "VOLT 전기사업 관리",
   "short_name": "VOLT",
   "description": "발주처 전기사업을 기획·설계발주·도면검토·공사감독·준공까지 한곳에서 관리 (KEC·법령 검색, 도면은 기기 안에서만 처리)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F5F6F8",
+  "background_color": "#0F1626",
   "theme_color": "#F5F6F8",
   "icons": [
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -29,7 +37,8 @@
     {
       "src": "icons/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
