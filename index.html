@@ -3054,6 +3054,7 @@ function aiPack(){
   L.push('할 일:');
   L.push('1) 도면 수량(전등표 타입별 설명·수량, 앱이 도면에서 센 수)과 내역서·집계표 품목을 품명·규격·W수로 짝지어 표로 만들어 줘: 타입 | 도면 수량 | 내역 품목·규격 | 내역 수량 | 차이 | 판단.');
   L.push('2) 차이가 나면 이유 후보를 적어 줘(확대평면도 누락, 기호 없는 기구, 타입 오기, 할증 포함 여부 등). 등기구는 할증 없이 개수로 맞아야 해. 전선·관은 표준품셈 1-6 할증(옥내 전선 10%, 케이블 옥내 5%, 전선관 옥내 10% 등)을 감안해.');
+  L.push('   콘센트·스위치는 심벌별 합계를 내역의 콘센트·스위치 품목(그리고 스위치박스·콘센트박스 수)과 맞춰 봐.');
   L.push('3) 내역에는 있는데 도면 쪽 자료에 없는 품목, 도면에는 있는데 내역에 없는 품목을 따로 적어 줘.');
   L.push('4) 마지막에 검토의견서에 바로 넣을 문장으로 지적사항을 번호 매겨 정리해 줘. 확실하지 않은 건 "확인 필요"로 표시해.');
   L.push('');L.push('## 도서: '+fn+(S.idx?' (총 '+S.idx.length+'장)':''));
@@ -3062,6 +3063,7 @@ function aiPack(){
   pg.forEach(function(p){var r=LEGRES[p];aiItems(r).forEach(function(it){L.push([p,r.floor||'',r.pn||'',it.type,it.desc,it.qty==null?'':it.qty,it.n+(it.bare?'(기호 없는 기구 추정)':'')].join(' | '))})});
   var tot={};pg.forEach(function(p){aiItems(LEGRES[p]).forEach(function(it){var k=it.type+' '+(it.bare?'(기호 없는 기구)':it.desc);tot[k]=tot[k]||{q:0,n:0};tot[k].q+=it.qty||0;tot[k].n+=it.n||0})});
   if(pg.length){L.push('');L.push('## 타입별 합계 (타입 설명 | 전등표 합 | 센 수 합)');Object.keys(tot).forEach(function(k){L.push(k+' | '+tot[k].q+' | '+tot[k].n)})}
+  symPackLines().forEach(function(x){L.push(x)});
   var B=boqLines(700);L.push('');L.push('## 내역 (분야 | 문서 | 품명 | 규격 | 수량)');if(!B.length)L.push('(내역 파일 없음)');B.forEach(function(r){L.push(r.join(' | '))});
   if(S.qaRes){L.push('');L.push('## 앱이 이미 찾은 내역 내부 문제(참고)');S.qaRes.forEach(function(c){if(c.items.length)L.push('- '+c.t+': '+c.items.length+'건')})}
   return L.join('\n');
@@ -3070,11 +3072,13 @@ function aiCardHtml(){
   var pg=aiLegPages(),lp=lightPages(),B=(S.qaFiles||[]).length;
   return '<div class="card ai-card"><div class="ph"><h2>도면 ↔ 내역 대조 (Claude)</h2><span class="ibadge">숫자만 보냄</span></div>'+
    '<ol class="ai-steps"><li class="'+(pg.length?'ok':'')+'"><b>도면 수량 모으기</b><span>'+(pg.length?'센 도면 '+pg.length+'장':'아직 없음')+(lp.length?' · 전등 도면 '+lp.length+'장':'')+'</span>'+(lp.length?'<button type="button" id="aiCount"'+(S.aiBusy?' disabled':'')+'>'+(S.aiBusy?'세는 중… <span id="aiProg"></span>':'전등 도면 전부 세기')+'</button>':'')+'</li>'+
-   '<li class="'+(B?'ok':'')+'"><b>내역 넣기</b><span>'+(B?'파일 '+B+'개':'위에서 엑셀을 넣으세요')+'</span></li>'+
+   symStepHtml()+'<li class="'+(B?'ok':'')+'"><b>내역 넣기</b><span>'+(B?'파일 '+B+'개':'위에서 엑셀을 넣으세요')+'</span></li>'+
    '<li><b>Claude에게 맡기기</b><span>자료를 복사해 Claude 앱에 붙여 넣으면, 품명 짝짓기·차이 원인·의견서 문장을 만들어 줘요.</span><div class="g3"><button type="button" class="primary" id="aiCopy">대조 자료 복사</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a><button type="button" id="aiView">미리 보기</button></div></li></ol>'+
    '<div class="mini">보내는 것: 도면명·타입·수량 숫자와 내역 품목 표뿐이에요. 도면 그림과 PDF 파일은 이 기기 밖으로 나가지 않아요. 복사·붙여넣기는 직접 하시는 거라 무엇이 가는지 미리 보기로 확인할 수 있어요.</div><pre class="ai-pre" id="aiPre" hidden></pre></div>';
 }
+function symStepHtml(){var G=symGroups(),R=grpLoad(),n=Object.keys(R).length,P=symPages();return '<li class="'+(n?'ok':'')+'"><b>콘센트·스위치 세기</b><span>'+(G.length?'지정한 심벌 '+G.length+'종'+(n?' · 센 도면 '+n+'장':''):'심벌을 한 번 지정하면 모든 도면에서 같은 모양을 찾아 세요')+(P.length?' · 전열·전등 도면 '+P.length+'장':'')+'</span><div class="g3"><button type="button" id="symPick">심벌 지정'+(G.length?'·추가':'')+'</button>'+(G.length&&P.length?'<button type="button" id="symCount"'+(S.symBusy?' disabled':'')+'>'+(S.symBusy?'세는 중… <span id="symProg"></span>':'전부 세기')+'</button>':'')+'</div></li>'}
 function bindAi(){
+  var sp=$('symPick');if(sp)sp.addEventListener('click',symStart);var sc=$('symCount');if(sc)sc.addEventListener('click',function(){if(!S.symBusy)countAllSym()});
   var c=$('aiCount');if(c)c.addEventListener('click',function(){if(!S.aiBusy)countAllLight()});
   var cp=$('aiCopy');if(cp)cp.addEventListener('click',function(){var t=aiPack();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('대조 자료를 복사했어요('+t.length.toLocaleString()+'자). Claude 앱에 붙여 넣으세요.',5000)},function(){var p=$('aiPre');p.hidden=false;p.textContent=t;toast('자동 복사가 안 돼요. 아래 글을 길게 눌러 복사하세요.')})});
   var v=$('aiView');if(v)v.addEventListener('click',function(){var p=$('aiPre');p.hidden=!p.hidden;if(!p.hidden)p.textContent=aiPack()});
@@ -3266,6 +3270,40 @@ async function cmpView(s,mark){
   box.addEventListener('wheel',function(e){e.preventDefault();var r=box.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,nz=Math.max(fit*0.5,Math.min(4,T.z*(e.deltaY<0?1.25:0.8)));T.x=mx-(mx-T.x)*nz/T.z;T.y=my-(my-T.y)*nz/T.z;T.z=nz;ap()},{passive:false});
 }
 projLoad().then(function(){if(S.tab==='home')renderHome()});
+
+/* ===================== v2.5 콘센트·스위치 수량: 심벌 한 번 지정 → 전열·전등 도면 전부 세기 → 대조 자료에 ===================== */
+var SYM_KINDS=['콘센트(일반)','콘센트(접지·2구)','콘센트(방수 WP)','콘센트(바닥)','콘센트(전용)','스위치(1구)','스위치(2구)','스위치(3구)','3로 스위치','센서 스위치'];
+function grpKey(){return 'ed-grp-'+scanKey()}
+function grpLoad(){try{return JSON.parse(localStorage.getItem(grpKey())||'{}')||{}}catch(e){return {}}}
+function symGroups(){return S.groups.filter(function(g){return !g.auto&&g.tmpl&&g.tmpl.length})}
+function symPages(){var o=[];(S.idx||[]).forEach(function(r){var t=sheetType(r.title||'');if(t&&(t.k==='outlet'||t.k==='light'))o.push({page:r.page,k:t.k})});return o}
+function symStart(){
+  closeSheet();var outl=symPages().filter(function(x){return x.k==='outlet'})[0]||symPages()[0];
+  var h='<div class="es-head"><span class="es-ic">'+ico('pin')+'</span><div><b>콘센트·스위치 심벌 지정</b><div class="mini">종류를 고른 뒤, 도면에서 그 심벌 하나를 네모로 감싸세요. 한 번 지정하면 모든 도면에서 같은 모양을 찾아요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
+  h+='<div class="es-sec"><div class="seg wrapseg">'+SYM_KINDS.map(function(k){return '<button type="button" data-sk="'+esc(k)+'">'+esc(k)+'</button>'}).join('')+'</div></div>';
+  var G=symGroups();if(G.length)h+='<div class="es-sec"><h4>지정한 심벌</h4>'+G.map(function(g){return '<div class="mini"><i class="dot" style="background:'+g.color+'"></i> '+esc(g.name)+'</div>'}).join('')+'</div>';
+  var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog">'+h+'</div>';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});S.m3dClose=closeSheet;$('esX').addEventListener('click',closeSheet);
+  ov.querySelectorAll('[data-sk]').forEach(function(b){b.addEventListener('click',async function(){S.symPend=b.dataset.sk;closeSheet();setTab('qty');var ck=(sheetType(pageTitle())||{}).k;if(outl&&ck!=='outlet'&&ck!=='light')await loadPage(outl.page);
+    setMode('sel');stage.scrollIntoView({block:'center'});toast('「'+S.symPend+'」 심벌 하나를 확대해서 네모로 감싸세요.',5000)})});
+}
+async function countAllSym(){
+  var P=symPages(),G=symGroups();if(!G.length){toast('먼저 콘센트·스위치 심벌을 지정해 주세요.');return}if(!P.length){toast('전열·전등 평면도로 보이는 쪽을 찾지 못했어요.');return}
+  var R=grpLoad(),cur=S.pageNum;S.symBusy=true;renderQA();
+  for(var i=0;i<P.length&&S.symBusy;i++){var p=P[i].page;setStatus('콘센트·스위치 세는 중 '+(i+1)+'/'+P.length+' ('+p+'쪽)');var e=$('symProg');if(e)e.textContent=(i+1)+' / '+P.length;
+    try{await loadPage(p);var t0=Date.now();while(Date.now()-t0<60000){await new Promise(function(r){setTimeout(r,250)});if(S.pageNum===p&&!S.pageLoading&&S.segs.length)break}
+      R[p]={floor:pageFloor(),pn:S.pageName||'',k:P[i].k,items:symGroups().map(function(g){return {name:g.name,n:count(g)}})}}catch(er){}}
+  try{localStorage.setItem(grpKey(),JSON.stringify(R))}catch(er){}
+  S.symBusy=false;setStatus('콘센트·스위치를 '+P.length+'장에서 셌어요.');if(cur&&cur!==S.pageNum)loadPage(cur);setTab('qa');
+}
+function symPackLines(){
+  var R=grpLoad(),pg=Object.keys(R).map(Number).sort(function(a,b){return a-b}),L=[],tot={};
+  if(!pg.length)return L;
+  L.push('');L.push('## 콘센트·스위치 수량 (쪽 | 층 | 도면명 | 심벌 | 앱이 센 수)');
+  pg.forEach(function(p){var r=R[p];(r.items||[]).forEach(function(it){if(!it.n)return;L.push([p,r.floor||'',r.pn||'',it.name,it.n].join(' | '));tot[it.name]=(tot[it.name]||0)+it.n})});
+  L.push('');L.push('## 콘센트·스위치 합계 (심벌 | 합계)');Object.keys(tot).forEach(function(k){L.push(k+' | '+tot[k])});
+  return L;
+}
+var _aiAddFn=addGroupFromBox;addGroupFromBox=function(x0,y0,x1,y1,name){var r=_aiAddFn.call(this,x0,y0,x1,y1,S.symPend||name);if(S.symPend){var g=S.groups[S.groups.length-1];if(g&&!g.auto){g.name=S.symPend;saveGroups();renderGroups()}toast('「'+S.symPend+'」 '+(g?count(g):0)+'개를 이 도면에서 찾았어요. 내역 대조 탭에서 ‘전부 세기’를 누르세요.',5000);S.symPend=null;setMode('pan')}return r};
 
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
@@ -4807,7 +4845,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='2.4.0';
+var APP_VERSION='2.5.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -4860,7 +4898,7 @@ function checkLib(n){
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }
 checkLib(10);
-window.__app={setInsp:setInsp,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
+window.__app={symStart:symStart,setInsp:setInsp,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
 </body>
