@@ -1,0 +1,91 @@
+// 나라장터(조달청 공공데이터) 발주·개찰 정보를 모아 data/g2b.json으로 저장한다.
+// GitHub Actions(.github/workflows/g2b.yml)가 매일 실행. 서비스키는 저장소 비밀값 DATA_GO_KR_KEY(공공데이터포털 '일반 인증키(Decoding)').
+// 필요한 활용신청: 조달청_나라장터 입찰공고정보서비스, 조달청_나라장터 낙찰정보서비스.
+// 지켜볼 대상은 data/g2b-watch.json: { "insts": ["○○교육지원청"], "keywords": ["전기", "LED"], "days": 120, "bids": ["R26BK0000000"] }
+import fs from 'node:fs';
+const KEY = process.env.DATA_GO_KR_KEY || '';
+const OUT = 'data/g2b.json', WATCH = 'data/g2b-watch.json';
+const BASE = 'https://apis.data.go.kr/1230000';
+const W = fs.existsSync(WATCH) ? JSON.parse(fs.readFileSync(WATCH, 'utf8')) : {};
+const insts = (W.insts || []).filter(Boolean), kws = (W.keywords || []).filter(Boolean), days = Math.min(+W.days || 120, 365), extra = (W.bids || []).filter(Boolean);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function api(path, params, fetchImpl = fetch) {
+  const k = KEY.includes('%') ? KEY : encodeURIComponent(KEY);
+  const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')).toString();
+  const url = `${BASE}${path}?serviceKey=${k}&type=json&${q}`;
+  for (let t = 0; t < 3; t++) {
+    try {
+      const res = await fetchImpl(url);
+      const txt = await res.text();
+      if (txt.trim().startsWith('<')) { const m = txt.match(/<returnAuthMsg>([^<]*)/) || txt.match(/<resultMsg>([^<]*)/); throw new Error('API 오류: ' + (m ? m[1] : txt.slice(0, 120))); }
+      const j = JSON.parse(txt), h = j.response && j.response.header;
+      if (h && h.resultCode !== '00') throw new Error('API 오류 ' + h.resultCode + ' ' + h.resultMsg);
+      const it = j.response && j.response.body && j.response.body.items;
+      const items = !it ? [] : Array.isArray(it) ? it : Array.isArray(it.item) ? it.item : it.item ? [it.item] : [];
+      return { items, total: +(j.response.body.totalCount || 0) };
+    } catch (e) { if (t === 2 || /SERVICE_KEY|인증|등록되지/.test(e.message)) throw e; await sleep(1500 * (t + 1)); }
+  }
+}
+const ymdhm = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+const hit = (b) => {
+  const s = [b.ntceInsttNm, b.dminsttNm].join(' ');
+  const okInst = !insts.length || insts.some((i) => s.includes(i));
+  const okKw = !kws.length || kws.some((k) => (b.bidNtceNm || '').includes(k));
+  return okInst && okKw;
+};
+export function toBid(b, kind) {
+  return { no: b.bidNtceNo, ord: String(b.bidNtceOrd || '000').padStart(3, '0'), name: b.bidNtceNm, kind, inst: b.ntceInsttNm || '', dinst: b.dminsttNm || '',
+    ntceDt: b.bidNtceDt || '', clseDt: b.bidClseDt || '', opengDt: b.opengDt || '', presmpt: +b.presmptPrce || 0, budget: +b.asignBdgtAmt || 0,
+    method: b.cntrctCnclsMthdNm || b.bidMethdNm || '', state: b.bidNtceSttusNm || b.ntceKindNm || '', url: b.bidNtceDtlUrl || '' };
+}
+export function status(b, now = new Date()) {
+  const t = (s) => (s ? new Date(String(s).replace(' ', 'T')) : null), clse = t(b.clseDt), op = t(b.opengDt);
+  if (b.top && b.top.length) return '개찰 완료';
+  if (op && now >= op) return '개찰 결과 대기';
+  if (clse && now >= clse) return '개찰 대기';
+  return '입찰 중';
+}
+export async function run(fetchImpl = fetch, now = new Date()) {
+  if (!KEY) { console.log('DATA_GO_KR_KEY 없음 — 건너뜀'); return null; }
+  const found = new Map();
+  for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) {
+    for (let end = new Date(now); end > new Date(now - days * 864e5); end = new Date(end - 30 * 864e5)) {
+      const bgn = new Date(Math.max(end - 30 * 864e5 + 60000, now - days * 864e5));
+      const terms = kws.length ? kws : [undefined];
+      for (const kw of terms) {
+        for (let page = 1; page <= 20; page++) {
+          const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: kw, pageNo: page, numOfRows: 999 }, fetchImpl);
+          r.items.filter(hit).forEach((b) => { const x = toBid(b, kind[1]), k = x.no; const old = found.get(k); if (!old || x.ord > old.ord) found.set(k, x); });
+          if (page * 999 >= r.total) break;
+          await sleep(300);
+        }
+      }
+    }
+  }
+  for (const no of extra) if (![...found.keys()].includes(no)) {
+    for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) {
+      const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}`, { inqryDiv: 2, bidNtceNo: no, pageNo: 1, numOfRows: 10 }, fetchImpl).catch(() => ({ items: [] }));
+      if (r.items.length) { const x = toBid(r.items[r.items.length - 1], kind[1]); found.set(no, x); break; }
+    }
+  }
+  const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { bids: [] };
+  for (const b of found.values()) {
+    const op = b.opengDt ? new Date(b.opengDt.replace(' ', 'T')) : null;
+    const old = (prev.bids || []).find((x) => x.no === b.no && x.ord === b.ord);
+    if (old && old.top && old.top.length) { b.top = old.top; b.nBid = old.nBid; }
+    else if (op && now >= op) {
+      try {
+        const r = await api('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt', { bidNtceNo: b.no, bidNtceOrd: b.ord, pageNo: 1, numOfRows: 300 }, fetchImpl);
+        const L = r.items.sort((a, c) => (+a.opengRank || 999) - (+c.opengRank || 999));
+        b.nBid = L.length; b.top = L.slice(0, 5).map((x) => ({ rank: +x.opengRank || null, name: x.prcbdrNm, amt: +x.bidprcAmt || 0, rate: x.bidprcrt || '', note: x.rmrk || x.opengRsltDivNm || '' }));
+      } catch (e) { b.err = e.message; }
+      await sleep(300);
+    }
+    b.status = status(b, now);
+  }
+  const out = { updated: now.toISOString(), watch: { insts, keywords: kws, days }, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
+  fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+  console.log('나라장터 ' + out.bids.length + '건 저장');
+  return out;
+}
+if (import.meta.url === `file://${process.argv[1]}`) run().catch((e) => { console.error(e.message); process.exit(1); });

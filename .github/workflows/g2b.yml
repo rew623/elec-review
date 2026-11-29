@@ -1,0 +1,26 @@
+name: 나라장터 발주·개찰 정보 갱신
+on:
+  schedule:
+    - cron: '17 22 * * *'   # 매일 07:17(한국시각)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: g2b
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 나라장터 정보 받기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: node tools/g2b-fetch.mjs
+      - name: 바뀌었으면 저장
+        run: |
+          git config user.name "g2b-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/g2b.json
+          git diff --cached --quiet || (git commit -m "나라장터 발주·개찰 정보 갱신" && git push)
