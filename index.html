@@ -3249,7 +3249,7 @@ async function cmpView(s,mark){
   $('cvX').addEventListener('click',close);
   var box=$('cvBox'),cvs=$('cvC');$('cvZ').innerHTML='<span class="mini">그리는 중…</span>';
   var W=Math.min(3600,Math.round(2600*(window.devicePixelRatio>1?1.2:1))),gb=await pgGray(C.pb,s.b.page,W),ga=await pgGray(C.pa,s.a.page,W),D=pxDiff(ga,gb,true);
-  cvs.width=D.w;cvs.height=D.h;cvs.getContext('2d').putImageData(new ImageData(D.img,D.w,D.h),0,0);
+  cvs.width=D.w;cvs.height=D.h;cvs.style.width=D.w+'px';cvs.style.height=D.h+'px';cvs.getContext('2d').putImageData(new ImageData(D.img,D.w,D.h),0,0);
   var sc=gb.sc,T={z:Math.min(box.clientWidth/D.w,box.clientHeight/D.h),x:0,y:0},fit=T.z;
   function ap(){cvs.style.transform='translate('+T.x+'px,'+T.y+'px) scale('+T.z+')'}
   function go(x0,y0,x1,y1){var bw=box.clientWidth,bh=box.clientHeight,w=(x1-x0)*sc+80,h=(y1-y0)*sc+80;T.z=Math.min(bw/w,bh/h,2.5);T.x=bw/2-((x0+x1)/2*sc)*T.z;T.y=bh/2-((y0+y1)/2*sc)*T.z;ap()}
