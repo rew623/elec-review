@@ -19,12 +19,14 @@ export async function api(path, params, fetchImpl = fetch) {
       const res = await fetchImpl(url);
       const txt = await res.text();
       if (txt.trim().startsWith('<')) { const m = txt.match(/<returnAuthMsg>([^<]*)/) || txt.match(/<resultMsg>([^<]*)/); throw new Error('API 오류: ' + (m ? m[1] : txt.slice(0, 120))); }
-      const j = JSON.parse(txt), h = j.response && j.response.header;
+      let j; try { j = JSON.parse(txt); } catch { throw new Error('응답을 읽지 못함: ' + txt.slice(0, 200)); }
+      if (!j.response) { const k0 = Object.keys(j)[0], e0 = j[k0] || {}, h0 = e0.header || e0; throw new Error('API 오류 ' + (h0.resultCode || '') + ' ' + (h0.resultMsg || JSON.stringify(j).slice(0, 200))); }
+      const h = j.response.header;
       if (h && h.resultCode !== '00') throw new Error('API 오류 ' + h.resultCode + ' ' + h.resultMsg);
       const it = j.response && j.response.body && j.response.body.items;
       const items = !it ? [] : Array.isArray(it) ? it : Array.isArray(it.item) ? it.item : it.item ? [it.item] : [];
       return { items, total: +(j.response.body.totalCount || 0) };
-    } catch (e) { if (t === 2 || /SERVICE_KEY|인증|등록되지/.test(e.message)) throw e; await sleep(1500 * (t + 1)); }
+    } catch (e) { if (t === 2 || /SERVICE_KEY|SERVICE KEY|인증|등록되지|NOT_REGISTERED|ACCESS DENIED|LIMITED/i.test(e.message)) throw e; await sleep(1500 * (t + 1)); }
   }
 }
 const ymdhm = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
