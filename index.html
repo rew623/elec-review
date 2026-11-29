@@ -454,6 +454,11 @@ h2{letter-spacing:-.02em}
 .role{margin-top:10px}.role ol{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px}.role li{display:flex;gap:4px}.role li>button:first-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:40px;padding:6px 10px}.role li>button:first-child span{font-size:11.5px;color:var(--muted)}.role .rk{width:40px;flex:none;font-weight:700}.role li.on>button:first-child{border-color:var(--ok)}.role li.on .rk{background:var(--ok);color:#fff;border-color:var(--ok)}
 .spec-ed{margin-top:8px;font-size:12px;color:var(--muted);background:var(--line2);border-radius:6px;padding:7px 9px}.spec-ed b{color:var(--ink);margin-right:4px}
 .dbt{margin:6px 0 0;padding-left:18px;font-size:12.5px;display:grid;gap:3px}
+.cl-set{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}.cl-set label{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.cl-set input{width:100%}.cl-set select{flex:1 1 160px}
+.cl-sum{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 6px;font-size:13px}.cl-sum b{font-family:var(--mono)}
+.cl-items{display:grid;gap:6px;margin:8px 0}.cl-it{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:3px;font-size:13.5px}.cl-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cl-it .linkbtn{justify-self:start}
+.cl-need{background:var(--warnbg);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cl-md{font-size:13.5px;line-height:1.6;margin-top:6px;overflow-wrap:anywhere}.cl-md h3{font-size:15px;margin:10px 0 4px}.cl-md h4{font-size:14px;margin:8px 0 2px}.cl-li{padding-left:4px}
 </style>
 <script>
 (function(){
@@ -546,6 +551,7 @@ h2{letter-spacing:-.02em}
   <section class="view" id="v-qa" hidden></section>
   <section class="view" id="v-cmp" hidden></section>
   <section class="view" id="v-spec" hidden></section>
+  <section class="view" id="v-claude" hidden></section>
 </div>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -2634,8 +2640,8 @@ function renderElemDict(){
   if(!KEC&&!S.elKL){S.elKL=1;loadKEC().catch(function(){})}
 }
 /* ---------- 4개 큰 탭 + 작은 탭 ---------- */
-var TAB_G=[['home','홈',['home']],['qty','도면',['qty']],['rev','검토',['sum','spec','cab','qa','cmp']],['ref','자료',['elem','kec','gd','flow']]];
-var TAB_SUB={sum:'종합 결과',cab:'간선·분전반',qa:'내역 대조',cmp:'차수 비교',spec:'시방·법규',elem:'시공요소 사전',kec:'법규 검색',gd:'검토 노트',flow:'업무 흐름지도'};
+var TAB_G=[['home','홈',['home']],['qty','도면',['qty']],['rev','검토',['sum','spec','cab','qa','claude','cmp']],['ref','자료',['elem','kec','gd','flow']]];
+var TAB_SUB={sum:'종합 결과',cab:'간선·분전반',qa:'내역 대조',cmp:'차수 비교',spec:'시방·법규',claude:'Claude 2차 검토',elem:'시공요소 사전',kec:'법규 검색',gd:'검토 노트',flow:'업무 흐름지도'};
 var TAB_LAST={};
 function tabGroup(t){for(var i=0;i<TAB_G.length;i++)if(TAB_G[i][2].indexOf(t)>=0)return TAB_G[i];return TAB_G[0]}
 
@@ -2706,14 +2712,14 @@ function renderMarkPanel(){
   var box=$('markPanel');if(!box)return;if(!S.segs.length){box.hidden=true;return}box.hidden=false;
   var M=mkLoad(),here=mkHere(),open=M.list.filter(function(m){return m.st!=='done'}).length,h='';
   h+='<div class="ph"><h2>'+ico('pin')+'검토 표시</h2><span class="mini">이 도면 '+here.length+' · 전체 '+M.list.length+' · 미해결 '+open+'</span></div>';
-  h+='<div class="seg full"><button type="button" id="mkMode" aria-pressed="'+(S.mode==='mark')+'">'+(S.mode==='mark'?'표시 중 — 도면을 누르세요':'도면에 표시하기')+'</button></div><div class="seg full" style="margin-top:6px"><button type="button" id="mkRep">검토의견서</button><button type="button" id="mkXls">엑셀</button><button type="button" id="mkCopy">복사</button><button type="button" id="mkCsv">CSV</button></div>';
+  h+='<div class="seg full"><button type="button" id="mkMode" aria-pressed="'+(S.mode==='mark')+'">'+(S.mode==='mark'?'표시 중 — 도면을 누르세요':'도면에 표시하기')+'</button></div><div class="seg full" style="margin-top:6px"><button type="button" id="mkRep">검토의견서</button><button type="button" id="mkPdf">표시 PDF</button><button type="button" id="mkXls">엑셀</button><button type="button" id="mkCopy">복사</button><button type="button" id="mkCsv">CSV</button></div>';
   if(here.length)h+='<div class="mk-list">'+here.slice().sort(function(a,b){return a.id-b.id}).map(function(m){return '<button type="button" class="mk-row'+(m.st==='done'?' done':'')+(S.mkSel===m.id?' sel':'')+'" data-mk="'+m.id+'"><span class="mk-n" style="background:'+(m.st==='done'?'#6b7280':mkLv(m.lv)[2])+'">'+m.id+'</span>'+(m.img?'<img class="mk-img" src="'+m.img+'" alt="">':'')+'<span class="mk-b"><b>'+esc(m.cat)+' · '+esc(mkLv(m.lv)[1])+(m.st==='done'?' · 해결':'')+'</b><span>'+esc(m.txt)+'</span>'+(m.ref?'<em>'+esc(m.ref)+'</em>':'')+'</span></button>'}).join('')+'</div>';
   else h+='<div class="mini mk-empty">이상한 곳을 발견하면 ‘도면에 표시하기’를 누르고 그 자리를 누르세요. 분류·등급·근거와 함께 저장되고, 모아서 검토의견서로 내보낼 수 있어요.</div>';
   var other={};M.list.forEach(function(m){if(m.pg!==S.pageNum)other[m.pg]=(other[m.pg]||0)+1});var ok=Object.keys(other);
   if(ok.length)h+='<div class="mini" style="margin-top:8px">다른 도면: '+ok.map(function(p){var d=mkDocNo(+p);return '<button type="button" class="linkbtn" data-pgo="'+p+'">'+esc(d.no||p+'쪽')+' ('+other[p]+')</button>'}).join(' ')+'</div>';
   box.innerHTML=h;
   $('mkMode').addEventListener('click',function(){setMode(S.mode==='mark'?'pan':'mark')});
-  $('mkCopy').addEventListener('click',mkCopy);$('mkRep').addEventListener('click',mkReport);$('mkXls').addEventListener('click',mkXls);$('mkCsv').addEventListener('click',mkCsv);
+  $('mkCopy').addEventListener('click',mkCopy);$('mkRep').addEventListener('click',mkReport);$('mkPdf').addEventListener('click',exportMarkedPdf);$('mkXls').addEventListener('click',mkXls);$('mkCsv').addEventListener('click',mkCsv);
   box.querySelectorAll('[data-mk]').forEach(function(b){b.addEventListener('click',function(){var m=mkLoad().list.filter(function(x){return x.id===+b.dataset.mk})[0];if(!m)return;
     if(S.mkSel===m.id){mkForm(m,false);return}S.mkSel=m.id;S.view.z=Math.max(S.view.z,S.fitZ*3);centerOn(m.x,m.y-20/S.view.z);renderMarkPanel()})});
   box.querySelectorAll('[data-pgo]').forEach(function(b){b.addEventListener('click',function(){$('pageNo').value=b.dataset.pgo;loadPage(+b.dataset.pgo)})});
@@ -3399,8 +3405,8 @@ async function aiPackFull(){var t=aiPack().split('\n'),i=t.findIndex(function(l)
 /* ---------- 규격 대조 카드(내역 대조 탭) ---------- */
 function specCrossCard(){return '<div class="card"><div class="ph"><h2>규격 대조 (도면 표기 ↔ 내역)</h2><button type="button" id="spxGo">'+(S.spx?'다시 보기':'보기')+'</button></div><div class="mini">도면 글자에서 전선·케이블·전선관 규격(HFIX 2.5㎟, F-CV 6㎟, CD 16C…)을 모두 찾아, 내역서에 같은 규격이 있는지 맞춰 봐요.</div>'+(S.spx?'<div class="tablewrap" style="margin-top:8px"><table class="sum"><tr><th>규격</th><th>도면</th><th>내역 수량</th></tr>'+S.spx.map(function(x){var bad=!x.inD||!x.inB;return '<tr'+(bad?' style="background:var(--warnbg)"':'')+'><td>'+esc(x.k)+'</td><td>'+(x.inD?x.pages.length+'장':'<b style="color:var(--bad)">없음</b>')+'</td><td>'+(x.inB?fmtQ(x.q):'<b style="color:var(--bad)">없음</b>')+'</td></tr>'}).join('')+'</table></div><div class="mini">노란 줄: 도면에만 있거나 내역에만 있는 규격이에요. 내역을 먼저 넣어야 내역 수량이 나와요.</div>':'')+'</div>'}
 /* ---------- 발주처 검토 단계(홈 프로젝트 카드) ---------- */
-var ROLE=[['recv','도면·내역 접수','차수로 보관','home'],['spec','시방·법규 점검','없어진 기준·기준값','spec'],['mark','도면 검토 표시','이상한 곳 핀 남기기','qty'],['qty','수량·규격 대조','도면↔내역·분전반','qa'],['send','검토의견서 보내기','인쇄·엑셀','qty'],['fix','수정본 반영 확인','차수 비교','cmp'],['done','납품 승인','최종본 확정','home']];
-function roleState(r){var st=(r&&r.steps)||{},a={recv:!!r,spec:!!(S.spec&&S.spec.res&&!S.spec.busy),mark:!!(S.mk&&S.mk.list&&S.mk.list.length),qty:!!S.aiCopied,fix:!!(S.cmp&&S.cmp.b===r&&!S.cmp.busy)};return ROLE.map(function(x){return {k:x[0],on:!!(st[x[0]]||a[x[0]])}})}
+var ROLE=[['recv','도면·내역 접수','차수로 보관','home'],['spec','시방·법규 점검','없어진 기준·기준값','spec'],['mark','도면 검토 표시','이상한 곳 핀 남기기','qty'],['qty','수량·규격 대조','도면↔내역·분전반 맞추기','qa'],['claude','Claude 2차 검토','앱에서 보내고 의견 반영','claude'],['send','최종 수정·의견서 보내기','인쇄·엑셀','qty'],['fix','수정본 반영 확인','차수 비교','cmp'],['done','납품 승인','최종본 확정','home']];
+function roleState(r){var st=(r&&r.steps)||{},a={recv:!!r,spec:!!(S.spec&&S.spec.res&&!S.spec.busy),mark:!!(S.mk&&S.mk.list&&S.mk.list.length),qty:!!S.aiCopied,claude:!!clLoad(),fix:!!(S.cmp&&S.cmp.b===r&&!S.cmp.busy)};return ROLE.map(function(x){return {k:x[0],on:!!(st[x[0]]||a[x[0]])}})}
 function roleHtml(){var r=curRev();if(!r)return '';var st=roleState(r);return '<div class="role"><div class="mini">'+esc(r.label)+' 검토 단계</div><ol>'+ROLE.map(function(x,i){return '<li class="'+(st[i].on?'on':'')+'"><button type="button" data-rg="'+x[3]+'" data-rk="'+x[0]+'"><b>'+(i+1)+'. '+esc(x[1])+'</b><span>'+esc(x[2])+'</span></button><button type="button" class="rk" data-rck="'+x[0]+'" aria-label="완료 표시">'+(st[i].on?'✓':'')+'</button></li>'}).join('')+'</ol></div>'}
 function bindRole(box){var p=curProj(),r=curRev();if(!r)return;
   box.querySelectorAll('[data-rg]').forEach(function(b){b.addEventListener('click',function(){var g=b.dataset.rg;if(g==='spec'&&!S.spec){setTab('spec');specRun();return}if(g==='qty'&&b.dataset.rk==='send'){setTab('qty');setInsp('mark');return}setTab(g)})});
@@ -3426,6 +3432,109 @@ function doubtCardHtml(){var D=doubtList(),P=doubtPages();return '<div class="ca
   '<div class="g3" style="margin-top:8px">'+(P.length?'<button type="button" id="dbtSave">확인 필요 쪽 그림 저장('+P.length+'장)</button>':'')+'<input type="text" id="dbtPg" placeholder="쪽 번호(예: 16,17)" style="flex:1;min-width:0"><button type="button" id="dbtSave2">그 쪽 저장</button></div><div class="mini">그림 저장은 회원님 기기에 파일로만 저장돼요. Claude에게 올릴지는 직접 고르세요.</div></div>'}
 function bindDoubt(){var a=$('dbtSave');if(a)a.addEventListener('click',async function(){a.disabled=true;var P=doubtPages();for(var i=0;i<P.length;i++){a.textContent='저장 중 '+(i+1)+'/'+P.length;await savePagePng(P[i])}a.disabled=false;a.textContent='다시 저장';toast(P.length+'장을 저장했어요.')});
   var b=$('dbtSave2');if(b)b.addEventListener('click',async function(){var L=($('dbtPg').value||'').split(/[^\d]+/).map(Number).filter(function(n){return n>=1&&S.pdf&&n<=S.pdf.numPages}).slice(0,10);if(!L.length){toast('쪽 번호를 적어 주세요.');return}for(var i=0;i<L.length;i++)await savePagePng(L[i]);toast(L.length+'장을 저장했어요.')})}
+
+/* ===================== v2.8 Claude 2차 검토: 내 검토(표시·대조·시방)를 앱에서 바로 Claude에게 — 사용자 본인 API 키, 이 기기에서 Anthropic으로 직접 ===================== */
+var CL_SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.8.0/+esm';
+var CL_MODELS=[['claude-opus-5-5','Claude Opus 5.5 (기본·정확)'],['claude-sonnet-5-5','Claude Sonnet 5.5 (절반 가격)']];
+function clKey(){try{return localStorage.getItem('ed-ak')||''}catch(e){return ''}}
+function clModel(){try{return localStorage.getItem('ed-am')||CL_MODELS[0][0]}catch(e){return CL_MODELS[0][0]}}
+function clStoreKey(){return 'ed-cl-'+(scanKey()||'none')}
+function clLoad(){try{return JSON.parse(localStorage.getItem(clStoreKey())||'null')}catch(e){return null}}
+var CL_SYS='너는 학교시설 전기설계를 발주처 입장에서 검토하는 전기 기술자(감독관 보조)야. 사용자는 업체가 낸 설계도서(도면·시방·내역)를 검토해 수정 요청하고 최종 납품까지 관리해. 판단 근거는 현행 한국전기설비규정(KEC, 2026.1.5 시행 기후에너지환경부공고 제2025-227호), 전기설비기술기준, 관련 법령, NFTC, 2026 표준품셈이야. 내선규정·판단기준 같은 옛 기준은 근거로 쓰지 마.\n'+
+ '할 일: (1) 사용자의 검토 의견마다 동의/보완/이견을 근거 조항과 함께 짧게 판단 (2) 숫자 자료(도면 수량·분전반·규격 대조·내역)에서 놓친 지적을 찾아 추가 (3) "앱이 확신하지 못한 부분"을 판정하고, 그림이 필요하면 쪽 번호를 콕 집어 요청 (4) 의견서에 바로 쓸 수 있게 문장을 다듬기. 확실하지 않으면 "확인 필요"라고 써. 조항 번호를 지어내지 마.\n'+
+ '출력: 먼저 한국어 검토 보고(제목 ## 사용, 짧게). 맨 끝에 ```json 코드 블록 하나로 {"items":[{"kind":"new|revise|agree","mark":내 표시 번호 또는 null,"page":쪽 번호 또는 null,"sheet":"도면번호","cat":"전등|전열|동력|간선|분전반|접지·피뢰|약전·통신|소방|건축 간섭|수량·내역|표기 오류|기타","lv":"chk|fix|crit","txt":"의견서 문장","ref":"근거"}],"need_pages":[쪽 번호]} 형식.';
+function clUserText(){
+  var M=mkLoad(),L=M.list.slice().sort(function(a,b){return a.pg-b.pg||a.id-b.id}),t=['# 내 검토 의견(검토 표시) '+L.length+'건','(번호 | 쪽 | 도면 | 분류 | 등급 | 상태 | 내용 | 근거)'];
+  L.forEach(function(m){var d=mkDocNo(m.pg);t.push([m.id,m.pg,d.no?shNo(d.no):'',m.cat,mkLv(m.lv)[1],m.st==='done'?'해결':'미해결',m.txt,m.ref||''].join(' | '))});
+  var r=curRev(),p=curProj();if(p)t.unshift('# 프로젝트: '+p.name+(r?' · '+r.label+(r.memo?' ('+r.memo+')':''):''));
+  return t.join('\n');
+}
+async function clImages(pages){var out=[];for(var i=0;i<pages.length&&i<5;i++){var n=pages[i],p=await S.pdf.getPage(n),v1=p.getViewport({scale:1}),sc=1800/Math.max(v1.width,v1.height),vp=p.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await p.render({canvasContext:g,viewport:vp}).promise;
+  out.push({type:'text',text:n+'쪽 그림'});out.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:c.toDataURL('image/jpeg',0.82).split(',')[1]}})}return out}
+async function clRun(withImg,extraPages){
+  var key=clKey();if(!key){toast('먼저 API 키를 넣어 주세요.');return}
+  S.clBusy=true;S.clErr='';renderClaude();
+  try{
+    var mod=await import(CL_SDK),Anthropic=mod.default||mod.Anthropic,client=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});
+    var pack=await aiPackFull(),content=[{type:'text',text:clUserText()+'\n\n'+pack}];
+    var pg=(extraPages&&extraPages.length?extraPages:(withImg?doubtPages():[]));if(pg.length&&S.pdf){setStatus('그림 준비 중…');content=content.concat(await clImages(pg))}
+    setStatus('Claude가 검토 중이에요… (1~3분)');
+    var model=clModel(),msg=await clSend(client,model,content);
+    if(msg.stop_reason==='refusal'){throw new Error('Claude가 이 요청을 거절했어요'+(msg.stop_details&&msg.stop_details.explanation?': '+msg.stop_details.explanation:''))}
+    var srcs=[];msg.content.forEach(function(b){if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(function(x){if(x.url&&srcs.indexOf(x.url)<0)srcs.push(x.url)})});var text=msg.content.filter(function(b){return b.type==='text'}).map(function(b){return b.text}).join('\n'),js=null,m=text.match(/```json\s*([\s\S]*?)```/);
+    if(m){try{js=JSON.parse(m[1])}catch(e){}}
+    var R={ts:Date.now(),model:msg.model||model,text:m?text.replace(m[0],'').trim():text,items:(js&&js.items)||[],need:(js&&js.need_pages)||[],imgs:pg,usage:msg.usage,srcs:srcs,trunc:msg.stop_reason==='max_tokens'};
+    try{localStorage.setItem(clStoreKey(),JSON.stringify(R))}catch(e){}
+    S.clDone=true;setStatus('Claude 검토가 끝났어요.');
+  }catch(e){S.clErr=(e&&e.status===401)?'API 키가 맞지 않아요. 키를 다시 확인해 주세요.':(e&&e.status===429)?'요청이 많아 잠시 막혔어요. 1분 뒤 다시 해 주세요.':(e&&e.message)||String(e);setStatus('')}
+  S.clBusy=false;renderClaude();
+}
+function mdLite(s){return esc(s).replace(/^### (.*)$/gm,'<h4>$1</h4>').replace(/^## (.*)$/gm,'<h3>$1</h3>').replace(/^# (.*)$/gm,'<h3>$1</h3>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^[-*] (.*)$/gm,'<div class="cl-li">• $1</div>').replace(/\n{2,}/g,'<br>').replace(/\n/g,'<br>')}
+function renderClaude(){
+  var box=$('v-claude');if(!box)return;var R=clLoad(),k=clKey(),h='';
+  h+='<div class="card"><div class="ph"><h2>Claude 2차 검토</h2><span class="ibadge">앱에서 바로</span></div><div class="mini">회원님이 맞춘 수량·대조 결과와 검토 표시(의견)를 Claude에게 보내 한 번 더 봐 달라고 해요. 보내는 것: 검토 의견 글, 숫자 표(도면 수량·분전반·규격·내역·시방 문장). 도면 그림은 아래에서 고를 때만 가요. 회원님 API 키로 이 기기에서 Anthropic에 바로 보내고, 다른 곳을 거치지 않아요.</div>';
+  h+='<div class="cl-set"><label class="exp">API 키 <input type="password" id="clKey" placeholder="sk-ant-…" value="'+(k?'••••••••'+esc(k.slice(-4)):'')+'" autocomplete="off"></label><select id="clModel" class="ovsel">'+CL_MODELS.map(function(x){return '<option value="'+x[0]+'"'+(clModel()===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'+(k?'<button type="button" class="linkbtn" id="clKeyDel">키 지우기</button>':'')+'</div><div class="mini">키는 이 기기 브라우저에만 저장돼요. 키는 console.anthropic.com에서 만들어요(사용량만큼 요금). 공용 PC에서는 쓰고 나서 ‘키 지우기’를 누르세요. Claude는 검토 중 공식 사이트(국가법령정보센터·대한전기협회 KEC·소방청 등)만 검색해 현행 법령을 확인해요.</div><details class="mini" style="margin-top:6px"><summary>고급: 법령 MCP 연결(선택)</summary><div>법제처 Open API를 쓰는 법령 MCP 서버 주소(https…)를 넣으면 Claude가 조문 원문을 직접 조회해요. 예: chrisryugj/korean-law-mcp 원격 주소(본인 법제처 OC 값 포함). 주소를 넣으면 Claude의 법령 조회 질의가 그 서버로 가요.</div><input type="text" id="clMcp" value="'+esc(clMcp())+'" placeholder="https://…/mcp?oc=…" style="width:100%;margin-top:4px"></details>';
+  var M=mkLoad(),dp=doubtPages();
+  h+='<div class="cl-sum"><span>검토 의견 <b>'+M.list.length+'</b>건</span><span>확인 필요 <b>'+doubtList().length+'</b>건</span><span>그림 후보 <b>'+dp.length+'</b>쪽</span></div>';
+  h+='<label class="exp"><input type="checkbox" id="clImg"> 확인 필요 쪽 그림도 함께 보내기('+Math.min(5,dp.length)+'장, 도면이 이 기기 밖으로 나가요)</label>';
+  h+='<button type="button" class="primary" id="clGo" style="width:100%;margin-top:8px"'+(S.clBusy||!k?' disabled':'')+'>'+(S.clBusy?'Claude가 검토 중…':R?'다시 검토 요청':'Claude에게 검토 요청')+'</button>'+(S.clBusy?'<pre class="ai-pre" id="clLive"></pre>':'')+(S.clErr?'<div class="mini" style="color:var(--bad);margin-top:6px">'+esc(S.clErr)+'</div>':'')+'</div>';
+  if(R){
+    var d=new Date(R.ts);h+='<div class="card"><div class="ph"><h2>검토 결과</h2><span class="mini">'+esc(R.model)+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+(R.imgs&&R.imgs.length?' · 그림 '+R.imgs.length+'장':'')+'</span></div>'+(R.trunc?'<div class="mini" style="color:var(--warn)">답이 길어 중간에 끊겼어요. 다시 요청해 주세요.</div>':'');
+    if(R.items.length){h+='<div class="cl-items">'+R.items.map(function(it,i){var lv=mkLv(it.lv||'chk'),kn={new:'새 지적',revise:'내 의견 보완',agree:'동의'}[it.kind]||it.kind;return '<div class="cl-it"><div class="cl-h"><span class="shb '+(it.kind==='agree'?'ok':it.kind==='new'?'bad':'')+'">'+esc(kn)+'</span>'+(it.mark?'<span class="mk-n" style="background:'+lv[2]+'">'+it.mark+'</span>':'')+'<b>'+esc((it.sheet||'')+(it.page?' ('+it.page+'쪽)':''))+'</b><span class="mini">'+esc(it.cat||'')+' · '+lv[1]+'</span></div><div>'+esc(it.txt||'')+'</div>'+(it.ref?'<div class="mini">근거: '+esc(it.ref)+'</div>':'')+
+      (it.kind==='new'?'<button type="button" class="linkbtn" data-cla="'+i+'">도면에 표시로 추가</button>':it.kind==='revise'&&it.mark?'<button type="button" class="linkbtn" data-clr="'+i+'">내 '+it.mark+'번 의견을 이 문장으로</button>':'')+'</div>'}).join('')+'</div>'}
+    if(R.need&&R.need.length)h+='<div class="cl-need">Claude가 그림을 보고 싶어 해요: <b>'+R.need.join(', ')+'쪽</b> <button type="button" id="clNeed"'+(S.clBusy?' disabled':'')+'>그 쪽 그림 보내서 다시 검토</button></div>';
+    h+='<details class="cl-text" open><summary><b>보고 전문</b></summary><div class="cl-md">'+mdLite(R.text)+'</div></details>'+(R.srcs&&R.srcs.length?'<details class="cl-text"><summary><b>Claude가 확인한 출처 '+R.srcs.length+'곳</b></summary>'+R.srcs.map(function(u){return '<div class="mini"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a></div>'}).join('')+'</details>':'')+'<div class="mini">반영할 것은 반영하고, 검토 표시 탭에서 최종 수정한 뒤 검토의견서·표시 넣은 PDF로 내보내세요.</div><button type="button" id="clPdf" style="margin-top:6px">표시 넣은 PDF 내보내기(업체용)</button></div>';
+  }
+  box.innerHTML=h;
+  var ki=$('clKey');ki.addEventListener('change',function(){var v=ki.value.trim();if(!v||/^•/.test(v))return;try{localStorage.setItem('ed-ak',v)}catch(e){}toast('API 키를 이 기기에 저장했어요.');setTimeout(renderClaude,0)});
+  $('clModel').addEventListener('change',function(e){try{localStorage.setItem('ed-am',e.target.value)}catch(x){}});
+  var cp=$('clPdf');if(cp)cp.addEventListener('click',exportMarkedPdf);
+  var mc=$('clMcp');if(mc)mc.addEventListener('change',function(){var v=mc.value.trim();try{if(v)localStorage.setItem('ed-amcp',v);else localStorage.removeItem('ed-amcp')}catch(e){}toast(v?'법령 MCP 주소를 저장했어요.':'법령 MCP를 껐어요.')});
+  var kd=$('clKeyDel');if(kd)kd.addEventListener('click',function(){try{localStorage.removeItem('ed-ak')}catch(e){}renderClaude()});
+  $('clGo').addEventListener('click',function(){if(!S.clBusy)clRun($('clImg').checked)});
+  var nd=$('clNeed');if(nd)nd.addEventListener('click',function(){if(confirm(R.need.join(', ')+'쪽 그림을 Claude에게 보낼까요? 도면 그림이 이 기기 밖(Anthropic)으로 나가요.'))clRun(true,R.need.map(Number).filter(Boolean))});
+  box.querySelectorAll('[data-cla]').forEach(function(b){b.addEventListener('click',async function(){var it=R.items[+b.dataset.cla];S.mkPend={txt:it.txt,cat:MK_CAT.indexOf(it.cat)>=0?it.cat:'기타',ref:it.ref||''};setTab('qty');if(it.page&&it.page!==S.pageNum)await loadPage(+it.page);setMode('mark');setInsp('mark');toast('도면에서 그 위치를 누르세요.',4000)})});
+  box.querySelectorAll('[data-clr]').forEach(function(b){b.addEventListener('click',function(){var it=R.items[+b.dataset.clr],M2=mkLoad(),m=M2.list.filter(function(x){return x.id===+it.mark})[0];if(!m){toast('그 번호의 표시를 찾지 못했어요.');return}m.txt=it.txt;if(it.ref)m.ref=it.ref;if(it.lv)m.lv=it.lv;mkSave();b.textContent='반영했어요 ✓';b.disabled=true})});
+}
+
+/* ===================== v2.9 Claude가 현행 법령을 직접 확인(웹 검색·법령 MCP) + 표시 넣은 PDF 내보내기(pdf-lib) ===================== */
+var CL_DOMAINS=['law.go.kr','kea.kr','nfsc.go.kr','nifds.go.kr','nfa.go.kr','standard.go.kr','kesco.or.kr','mcee.go.kr','motir.go.kr','kcsc.re.kr'];
+function clMcp(){try{return localStorage.getItem('ed-amcp')||''}catch(e){return ''}}
+function clTools(){var T=[{type:'web_search_20260209',name:'web_search',max_uses:6,allowed_domains:CL_DOMAINS}],srv=[];var u=clMcp();if(/^https:\/\//.test(u)){srv.push({type:'url',url:u,name:'korean-law'});T.push({type:'mcp_toolset',mcp_server_name:'korean-law'})}return {tools:T,mcp:srv}}
+async function clSend(client,model,content){
+  var X=clTools(),betas=['server-side-fallback-2026-07-01'];if(X.mcp.length)betas.push('mcp-client-2025-11-20');
+  var msgs=[{role:'user',content:content}],acc='',msg=null;
+  for(var turn=0;turn<5;turn++){
+    var req={model:model,max_tokens:32000,thinking:{type:'adaptive'},output_config:{effort:'high'},betas:betas,fallbacks:'default',system:CL_SYS+'\n법령·기준이 최신인지 의심되면 web_search(공식 사이트만 허용됨)'+(X.mcp.length?'나 korean-law 도구':'')+'로 현행본을 확인하고, 확인한 출처를 보고에 적어.',tools:X.tools,messages:msgs};
+    if(X.mcp.length)req.mcp_servers=X.mcp;
+    var stream=client.beta.messages.stream(req);stream.on('text',function(d){acc+=d;var e=$('clLive');if(e)e.textContent=acc.slice(-600)});
+    msg=await stream.finalMessage();
+    if(msg.stop_reason!=='pause_turn')break;
+    msgs=[{role:'user',content:content},{role:'assistant',content:msg.content}];
+  }
+  return msg;
+}
+/* ---------- 표시 넣은 PDF(업체에 보낼 검토본) ---------- */
+var PDFLIB_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+function loadPdfLib(){return window.PDFLib?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=PDFLIB_URL;s.onload=ok;s.onerror=function(){no(new Error('PDF 편집 라이브러리를 불러오지 못했어요(인터넷 연결 필요).'))};document.head.appendChild(s)})}
+async function exportMarkedPdf(){
+  var M=mkLoad();if(!M.list.length){toast('검토 표시가 아직 없어요.');return}if(!S.file||!S.pdf){toast('도면 PDF를 먼저 여세요.');return}
+  try{await loadPdfLib()}catch(e){toast(e.message,5000);return}
+  toast('표시 넣은 PDF를 만드는 중…');
+  var P=window.PDFLib,doc=await P.PDFDocument.load(await S.file.arrayBuffer(),{ignoreEncryption:true}),font=await doc.embedFont(P.StandardFonts.HelveticaBold),pages=doc.getPages();
+  var col={chk:[.15,.39,.92],fix:[.85,.47,.02],crit:[.86,.15,.15]},byPg={};M.list.forEach(function(m){(byPg[m.pg]||(byPg[m.pg]=[])).push(m)});
+  for(var pg in byPg){var page=pages[+pg-1];if(!page)continue;var vp=(await S.pdf.getPage(+pg)).getViewport({scale:1}),ctx=doc.context,annots=page.node.lookup(P.PDFName.of('Annots'))||ctx.obj([]);
+    byPg[pg].forEach(function(m){var q=vp.convertToPdfPoint(m.x,m.y-10),c=m.st==='done'?[.42,.45,.5]:(col[m.lv]||col.fix),r=Math.max(7,Math.min(vp.width,vp.height)/120);
+      page.drawCircle({x:q[0],y:q[1],size:r,color:P.rgb(c[0],c[1],c[2]),borderColor:P.rgb(1,1,1),borderWidth:1});
+      var s=String(m.id),fs=r*1.05;page.drawText(s,{x:q[0]-font.widthOfTextAtSize(s,fs)/2,y:q[1]-fs*0.36,size:fs,font:font,color:P.rgb(1,1,1)});
+      var d=mkDocNo(m.pg),body='['+m.id+'] '+m.cat+' · '+mkLv(m.lv)[1]+(m.st==='done'?' · 해결':'')+'\n'+m.txt+(m.ref?'\n근거: '+m.ref:'');
+      var a=ctx.obj({Type:'Annot',Subtype:'Text',Rect:[q[0]+r,q[1]-r,q[0]+r+18,q[1]+r],Contents:P.PDFHexString.fromText(body),T:P.PDFHexString.fromText('발주처 검토 '+(d.no?shNo(d.no):'')),Name:'Comment',C:c,F:4,Open:false});
+      annots.push(ctx.register(a))});
+    page.node.set(P.PDFName.of('Annots'),annots)}
+  var bytes=await doc.save(),r0=curRev(),nm=(S.file.name||'도면').replace(/\.pdf$/i,'')+'_검토표시'+(r0?'_'+r0.label:'')+'.pdf';
+  var a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a2.download=nm;document.body.appendChild(a2);a2.click();setTimeout(function(){URL.revokeObjectURL(a2.href);a2.remove()},800);
+  toast('“'+nm+'”을 저장했어요. 번호 동그라미 옆 메모 아이콘을 누르면 의견이 보여요.',6000);
+}
 
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
@@ -3725,12 +3834,13 @@ function renderTabs(){
   });
   var sb=$('tabs3');sb.innerHTML='';sb.hidden=g[2].length<2;
   if(g[2].length>1)g[2].forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',S.tab===t?'true':'false');b.textContent=TAB_SUB[t];b.addEventListener('click',function(){setTab(t)});sb.appendChild(b)});
-  ['home','elem','sum','cls','cab','qty','kec','gd','flow','qa','cmp','spec'].forEach(function(k){var el=$('v-'+k);if(el)el.hidden=S.tab!==k});
+  ['home','elem','sum','cls','cab','qty','kec','gd','flow','qa','cmp','spec','claude'].forEach(function(k){var el=$('v-'+k);if(el)el.hidden=S.tab!==k});
   if(S.tab==='home')renderHome();
   if(S.tab==='elem')renderElemDict();
   if(S.tab==='qa')renderQA();
   if(S.tab==='cmp')renderCmp();
   if(S.tab==='spec')renderSpec();
+  if(S.tab==='claude')renderClaude();
   if(S.tab==='kec')renderKEC();
   if(S.tab==='flow')renderFlow();
 }
@@ -4968,7 +5078,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='2.7.0';
+var APP_VERSION='2.9.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -5021,7 +5131,7 @@ function checkLib(n){
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }
 checkLib(10);
-window.__app={specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,setInsp:setInsp,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
+window.__app={setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,setInsp:setInsp,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,readXlsx:readXlsx,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
 </body>
