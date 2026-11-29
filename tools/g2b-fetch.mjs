@@ -1,7 +1,8 @@
 // 나라장터(조달청 공공데이터) 발주·개찰 정보를 모아 data/g2b.json으로 저장한다.
 // GitHub Actions(.github/workflows/g2b.yml)가 매일 실행. 서비스키는 저장소 비밀값 DATA_GO_KR_KEY(공공데이터포털 '일반 인증키(Decoding)').
 // 필요한 활용신청: 조달청_나라장터 입찰공고정보서비스, 조달청_나라장터 낙찰정보서비스.
-// 지켜볼 대상은 data/g2b-watch.json: { "insts": ["○○교육지원청"], "keywords": ["전기", "LED"], "days": 120, "bids": ["R26BK0000000"] }
+// 지켜볼 대상은 data/g2b-watch.json: 전국 교육청·학교의 전기 관련 공고를 넓게 모으고, 어느 기관 것을 볼지는 앱(우리 기관 설정)에서 고른다.
+// { "insts": ["교육청","학교"], "keywords": ["전기","LED"], "days": 90, "bids": ["R26BK0000000"] }
 import fs from 'node:fs';
 const KEY = process.env.DATA_GO_KR_KEY || '';
 const OUT = 'data/g2b.json', WATCH = 'data/g2b-watch.json';
@@ -69,11 +70,12 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     }
   }
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { bids: [] };
+  let calls = 0;
   for (const b of found.values()) {
     const op = b.opengDt ? new Date(b.opengDt.replace(' ', 'T')) : null;
     const old = (prev.bids || []).find((x) => x.no === b.no && x.ord === b.ord);
     if (old && old.top && old.top.length) { b.top = old.top; b.nBid = old.nBid; }
-    else if (op && now >= op) {
+    else if (op && now >= op && calls++ < 500) { // 하루 호출 한도 보호 — 남은 건은 다음 날
       try {
         const r = await api('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt', { bidNtceNo: b.no, bidNtceOrd: b.ord, pageNo: 1, numOfRows: 300 }, fetchImpl);
         const L = r.items.sort((a, c) => (+a.opengRank || 999) - (+c.opengRank || 999));
@@ -84,7 +86,7 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     b.status = status(b, now);
   }
   const out = { updated: now.toISOString(), watch: { insts, keywords: kws, days }, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
-  fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+  fs.writeFileSync(OUT, JSON.stringify(out));
   console.log('나라장터 ' + out.bids.length + '건 저장');
   return out;
 }
