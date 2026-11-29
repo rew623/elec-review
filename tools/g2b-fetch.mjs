@@ -56,10 +56,12 @@ export async function run(fetchImpl = fetch, now = new Date()) {
       const bgn = new Date(Math.max(end - 30 * 864e5 + 60000, now - days * 864e5));
       const terms = kws.length ? kws : [undefined];
       for (const kw of terms) {
-        for (let page = 1; page <= 20; page++) {
-          const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: kw, pageNo: page, numOfRows: 999 }, fetchImpl);
+        for (let page = 1; page <= 40; page++) {
+          let r;
+          try { r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: kw, pageNo: page, numOfRows: 100 }, fetchImpl); }
+          catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`건너뜀(${kind[1]} ${kw || ''} ${page}쪽): ${e.message}`); break; }
           r.items.filter(hit).forEach((b) => { const x = toBid(b, kind[1]), k = x.no; const old = found.get(k); if (!old || x.ord > old.ord) found.set(k, x); });
-          if (page * 999 >= r.total) break;
+          if (page * 100 >= r.total) break;
           await sleep(300);
         }
       }
@@ -79,7 +81,7 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     if (old && old.top && old.top.length) { b.top = old.top; b.nBid = old.nBid; }
     else if (op && now >= op && calls++ < 500) { // 하루 호출 한도 보호 — 남은 건은 다음 날
       try {
-        const r = await api('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt', { bidNtceNo: b.no, bidNtceOrd: b.ord, pageNo: 1, numOfRows: 300 }, fetchImpl);
+        const r = await api('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt', { bidNtceNo: b.no, bidNtceOrd: b.ord, pageNo: 1, numOfRows: 100 }, fetchImpl);
         const L = r.items.sort((a, c) => (+a.opengRank || 999) - (+c.opengRank || 999));
         b.nBid = L.length; b.top = L.slice(0, 5).map((x) => ({ rank: +x.opengRank || null, name: x.prcbdrNm, amt: +x.bidprcAmt || 0, rate: x.bidprcrt || '', note: x.rmrk || x.opengRsltDivNm || '' }));
       } catch (e) { b.err = e.message; }
