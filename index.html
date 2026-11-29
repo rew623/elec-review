@@ -452,6 +452,7 @@ h2{letter-spacing:-.02em}
 .cmpv-z{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line);max-height:34vh;overflow:auto;background:var(--panel)}.cv-txt{flex-basis:100%;font-size:12.5px}.cv-txt summary{cursor:pointer;font-weight:600}
 .spec summary{cursor:pointer}.spec-list{display:grid;gap:2px;margin-top:6px}.spec-row{display:grid;grid-template-columns:58px 1fr auto;gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid var(--line2);font-size:13px}.spec-s{min-width:0;overflow-wrap:anywhere}.spec-b{display:flex;gap:2px}
 .role{margin-top:10px}.role ol{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px}.role li{display:flex;gap:4px}.role li>button:first-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:40px;padding:6px 10px}.role li>button:first-child span{font-size:11.5px;color:var(--muted)}.role .rk{width:40px;flex:none;font-weight:700}.role li.on>button:first-child{border-color:var(--ok)}.role li.on .rk{background:var(--ok);color:#fff;border-color:var(--ok)}
+.spec-ed{margin-top:8px;font-size:12px;color:var(--muted);background:var(--line2);border-radius:6px;padding:7px 9px}.spec-ed b{color:var(--ink);margin-right:4px}
 </style>
 <script>
 (function(){
@@ -2807,7 +2808,7 @@ function renderInsp(){
 
 /* ---------- 자주 나오는 지적(도면 종류별) ---------- */
 var COMMON={
- light:[['전등표 수량·평면도 기호 수·내역 수량이 서로 다름','수량·내역'],['기호 없이 그린 기구(화장실 다운라이트 등)·확대평면도 기구 누락','전등'],['창측 조명이 별도 점멸회로로 나뉘지 않음','전등','L:en:제10조'],['비상조명등·유도등 위치가 소방도면과 다름','소방'],['한 분기회로에 기구가 너무 많음(차단기 정격 대비 부하)','분전반','K:212.4.1'],['보·몰딩·덕트 위치와 등기구가 겹침(반사천장도 대조)','건축 간섭']],
+ light:[['전등표 수량·평면도 기호 수·내역 수량이 서로 다름','수량·내역'],['기호 없이 그린 기구(화장실 다운라이트 등)·확대평면도 기구 누락','전등'],['창측 조명이 별도 점멸회로로 나뉘지 않음','전등','L:en:제10조'],['비상조명등·유도등 위치가 소방도면과 다름','소방'],['한 분기회로에 기구가 너무 많음(차단기 정격 대비 부하)','분전반','K:212.4.1'],['보·몰딩·덕트 위치와 등기구가 겹침(반사천장도 대조)','건축 간섭'],['천장 배관을 CD관(합성수지관)으로 표기 — 이중천장 속이면 시설 불가, 슬래브 매입인지 확인','전등','K:232.11.1']],
  exit:[['피난구유도등이 출입구 위치와 맞지 않음','소방'],['복도통로유도등 간격 초과·구부러진 곳 누락','소방'],['전기도면과 소방도면에 같은 기구가 중복 또는 누락','소방']],
  outlet:[['물 쓰는 곳(화장실·조리실·실습실) 콘센트 누전차단기·방수형 표기 누락','전열'],['교실 전자칠판·TV·냉난방기 전용 회로 누락','전열'],['평면도 콘센트 회로번호가 분전반 결선도와 다름','표기 오류'],['보호도체(접지선) 가닥 누락·굵기 미달','전열','K:142.3.2'],['바닥·벽 콘센트가 가구·칠판 위치와 겹침','건축 간섭']],
  panel:[['차단기 정격이 전선 허용전류보다 큼(과부하 보호 협조)','분전반','K:212.4.1'],['예비 회로·여유 공간 부족','분전반'],['분전반 앞 작업공간·문 열림 공간 부족(EPS)','건축 간섭'],['상별 부하 불균형','분전반'],['결선도 회로 수와 평면도 회로 표기 불일치','표기 오류']],
@@ -3326,8 +3327,9 @@ function lines(items){var L=[];items.slice().sort(function(a,b){return a.y-b.y||
 /* ---------- 시방·주기 법규 점검 규칙 ---------- */
 var SPEC_RULES=[
  {id:'grd',re:/(특별\s*)?제\s*[123]\s*종\s*접지|[123]\s*종\s*접지|종별\s*접지/,lv:'fix',t:'종별 접지 표기(제1·2·3종·특별 제3종)',d:'2021년 KEC 시행으로 종별 접지는 없어졌어요. 계통접지 방식(TN·TT·IT), 보호도체·접지도체 굵기, 접지극 기준으로 고쳐 써야 해요.',r:['K:141','K:203.1','K:142.3.2']},
- {id:'jud',re:/판단\s*기준/,lv:'fix',t:'「전기설비기술기준의 판단기준」 인용',d:'판단기준은 2021년 KEC(한국전기설비규정)로 바뀌었어요. 근거를 KEC 조항으로 고쳐야 해요.',r:['L:tech:제1조']},
- {id:'nae',re:/내선\s*규정/,lv:'chk',t:'내선규정 인용',d:'내선규정은 민간 단체 규정이라 법적 기준이 아니에요. 같은 내용을 KEC 조항으로 근거를 바꾸는지 확인하세요.',r:[]},
+ {id:'jud',re:/판단\s*기준/,lv:'fix',t:'「전기설비기술기준의 판단기준」 인용',d:'판단기준은 KEC(한국전기설비규정) 시행으로 대체돼 현행 법령·행정규칙에 없어요(국가법령정보센터 확인). 근거를 KEC 조항으로 고쳐야 해요.',r:['L:tech:제1조']},
+ {id:'nae',re:/내선\s*규정|내외선\s*공사|기술\s*준령/,lv:'fix',t:'내선규정 등 옛 기준 인용',d:'현행 법적 기준 체계는 전기사업법·전기안전관리법 → 전기설비기술기준(고시) → 한국전기설비규정(KEC, 2026.1.5 시행 기후에너지환경부공고 제2025-227호)이에요. 내선규정·한전 내외선 공사요령은 법적 근거가 아니므로, 시방의 근거 문구를 「전기설비기술기준 및 한국전기설비규정(KEC)」으로 고치고 세부 조항은 KEC 번호로 적도록 요청하세요.',r:['K:101','L:tech:제1조']},
+ {id:'cdc',re:/((천장|천정|반자)[^\n]{0,24}(CD|합성수지))|((CD|합성수지)[^\n]{0,24}(천장|천정|반자))/,neg:/금지|불가|할\s*수\s*없|사용하지\s*않|제외/,lv:'fix',t:'천장 안 합성수지관(CD관) 배관',d:'KEC 232.11.1의 5: 이중천장(반자 속 포함) 안에는 합성수지관(CD관 포함) 공사를 할 수 없어요(2021.7.1 개정). 슬래브 매입이면 괜찮지만, 이중천장 속 노출 배관이면 금속관·금속제 가요전선관 등으로 바꿔야 해요.',r:['K:232.11.1','K:232.2']},
  {id:'nfsc',re:/NFSC|화재안전\s*기준\s*\(?\s*NFSC/i,lv:'fix',t:'NFSC(화재안전기준) 표기',d:'2022.12부터 화재안전기준은 NFPC(성능기준)·NFTC(기술기준)로 나뉘었어요. 인용 번호를 새 기준으로 고쳐야 해요.',r:['L:f303:2.1']},
  {id:'vd',re:/전압\s*강하/,lv:'chk',t:'전압강하 기준값',d:'KEC 232.3.9: 저압 수전 조명 3%·기타 5%, 고압 이상 수전 조명 6%·기타 8%(100 m 넘는 부분은 1 m마다 0.005% 더해 최대 0.5%). 시방·계산서의 값이 이와 맞는지, 옛 내선규정 값(간선 2%·분기 2% 등)이 아닌지 확인하세요.',r:['K:232.3.9']},
  {id:'elb',re:/누전\s*차단기[^\n]*[가-힣]{2,}[^\n]*[가-힣]{2,}/,lv:'chk',t:'누전차단기 시설 대상·정격감도전류',d:'물기 있는 곳·콘센트 회로 등 시설 대상과 정격감도전류(예: 30 mA 이하 인체감전보호용)가 KEC 211.2.4에 맞는지 확인하세요.',r:['K:211.2.4']},
@@ -3338,12 +3340,12 @@ var SPEC_RULES=[
 ];
 async function specRun(){
   S.spec={busy:true,res:[]};renderSpec();var P=await allText(),out=[];
-  P.forEach(function(pg){var row=(S.idx||[]).filter(function(r){return r.page===pg.page})[0]||{};lines(pg.items).forEach(function(l){SPEC_RULES.forEach(function(R){if(R.re.test(l.s)&&!(R.id==='elb'&&l.s.length<14))out.push({R:R,page:pg.page,no:row.no,title:row.title||'',s:l.s.slice(0,120),x:l.x,y:l.y})})})});
+  P.forEach(function(pg){var row=(S.idx||[]).filter(function(r){return r.page===pg.page})[0]||{};lines(pg.items).forEach(function(l){SPEC_RULES.forEach(function(R){if(R.re.test(l.s)&&!(R.neg&&R.neg.test(l.s))&&!(R.id==='elb'&&l.s.length<14))out.push({R:R,page:pg.page,no:row.no,title:row.title||'',s:l.s.slice(0,120),x:l.x,y:l.y})})})});
   var seen={};out=out.filter(function(o){var k=o.R.id+'|'+o.page+'|'+o.s;if(seen[k])return false;seen[k]=1;return true});
   S.spec={busy:false,res:out};renderSpec();
 }
 function renderSpec(){
-  var box=$('v-spec');if(!box)return;var Sp=S.spec,h='<div class="card"><h2>시방·주기 법규 점검</h2><div class="mini">도면 안의 글자(주기·시방·범례)를 모두 읽어, 없어진 기준(종별 접지·판단기준·NFSC)이나 꼭 확인할 기준값(전압강하·누전차단기·접지저항)을 찾아요. 찾은 문장을 KEC·법령 원문과 바로 대조할 수 있어요.</div>';
+  var box=$('v-spec');if(!box)return;var Sp=S.spec,h='<div class="card"><h2>시방·주기 법규 점검</h2><div class="mini">도면 안의 글자(주기·시방·범례)를 모두 읽어, 없어진 기준(종별 접지·판단기준·NFSC)이나 꼭 확인할 기준값(전압강하·누전차단기·접지저항)을 찾아요. 찾은 문장을 KEC·법령 원문과 바로 대조할 수 있어요.</div><div class="spec-ed"><b>앱의 기준 판본</b> KEC 2026.1.5 시행(기후에너지환경부공고 제2025-227호, 직전 2025.12.30 공고 제2025-198호: 아크차단기·접지도체 선정·화재확산 방지 배선) · 전기공사업법·전기안전관리법 2026.9.18 · 전력기술관리법 2025.10.1 · 건축물 설비기준 규칙 2026.8.24 — 2026.11.29 국가법령정보센터 현행본과 대조함</div>';
   if(!S.pdf){box.innerHTML=h+'<div class="mini" style="margin-top:8px">먼저 도면을 여세요.</div></div>';return}
   h+='<button type="button" class="primary" id="specGo" style="margin-top:8px"'+(Sp&&Sp.busy?' disabled':'')+'>'+(Sp&&Sp.busy?'읽는 중… <span id="specProg"></span>':Sp?'다시 점검':'점검 시작')+'</button></div>';
   if(Sp&&!Sp.busy){
@@ -4943,7 +4945,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='2.6.0';
+var APP_VERSION='2.6.1';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
