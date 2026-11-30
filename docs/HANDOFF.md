@@ -1,6 +1,6 @@
 # VOLT 개발 안내 (인수인계)
 
-새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-11-30, v4.6.0.
+새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-12-01, v4.7.0.
 
 ## 1. 무엇을 하는 앱인가
 - 사용자: 교육청 발주처 전기·통신·소방 담당. 폰(갤럭시, 크롬)과 PC를 같이 쓴다.
@@ -66,10 +66,16 @@ cd 저장소 && python3 -m http.server 8767 &
 NODE_PATH=$(npm root -g) node tools/smoke.js [도면.pdf] [내역.xlsx]     # 폰·태블릿·PC·와이드 × 모든 탭: 오류·가로 넘침·작은 글자·빈 화면 → /tmp/smoke/report.txt + 화면 그림
 NODE_PATH=$(npm root -g) node tools/clickall.js [도면.pdf] [내역.xlsx]  # 탭마다 버튼 전부 눌러 오류 찾기 (VW=390 이면 폰 크기)
 NODE_PATH=$(npm root -g) node tools/e2e.js 101 37 71                  # 실제 도면 쪽별 자동 분석 결과
+NODE_PATH=$(npm root -g) CPU=4 node tools/perf.js 도면.pdf [CAD.dxf]   # 여는 속도(처음·다시) 단계별 — CPU=4는 폰처럼. CDN이 막힌 곳은 LIBDIR=libredwg-web 패키지 폴더
 ```
 - 문법 확인: `node -e` 로 `<script>` 블록을 `new Function`에 넣어 보기(CLAUDE.md 참고), eslint `no-undef`·`no-redeclare`.
 - 시험용 도면·내역은 저장소에 넣지 않는다(`*.pdf`는 .gitignore).
 - 2026-11-30 결과: 4가지 화면 크기 × 19개 화면, 빈 앱·사업+도면 상태 모두 오류 0·가로 넘침 0, 버튼 약 770번 눌러 오류 0.
+
+## 7-1. 속도 기준 (2026-12-01, 폰처럼 CPU 4배 느리게)
+- 180쪽 PDF: 첫 쪽 5초, 전체 분석 25초 → 다시 열기 약 1초(분석 결과 기억). 전에 본 쪽으로 돌아가기 0.1초.
+- 2MB 내역서 엑셀: 1.4초. 7MB DXF: 처음 9초(판독기 8MB 받기 포함), 두 번째부터 판독기 준비 생략.
+- 느려졌다 싶으면 `tools/perf.js`로 재고 이 숫자와 비교한다.
 
 ## 8. 알려진 한계·다음 할 일
 - 설계용역 산출(용역비 산출서·과업내용서): 사용자 기초자료를 받으면 만든다.

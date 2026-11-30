@@ -73,6 +73,8 @@ function cadParse(db,name,tick){
 }
 self.onmessage=async function(e){
   const d=e.data;
+  /* 미리 띄우기: 파일 고르는 동안 판독기(8MB WebAssembly)를 먼저 준비해 둔다 */
+  if(d&&d.warm){try{if(!LIB){M=await import(BASE+'/dist/libredwg-web.js');LIB=await M.LibreDwg.create(BASE+'/wasm')}postMessage({type:'warm'})}catch(x){}return}
   try{
     say('판독기 준비 중… (처음 한 번은 약 8MB를 내려받아요)',5);
     if(!LIB){M=await import(BASE+'/dist/libredwg-web.js');LIB=await M.LibreDwg.create(BASE+'/wasm')}
