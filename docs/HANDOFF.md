@@ -1,6 +1,6 @@
 # VOLT 개발 안내 (인수인계)
 
-새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-11-30, v4.5.0.
+새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-11-30, v4.6.0.
 
 ## 1. 무엇을 하는 앱인가
 - 사용자: 교육청 발주처 전기·통신·소방 담당. 폰(갤럭시, 크롬)과 PC를 같이 쓴다.
@@ -48,6 +48,8 @@
           docs:[{id,cat,step,name,size,type,fid,ts,synced,from}], stepDone:{CON절차id:ts} },
   edu:  [{ id, form, ts, v:{…}, title }] }                                              // 에듀파인 품의서
 ```
+- 데이터 버전: `DATA_VER`(지금 1). 사업 모양을 바꾸면 DATA_VER를 올리고 `migrate()`에 옛 모양 → 새 모양 바꾸기를 더한다(앱을 열 때 `projLoad`에서 실행, 백업 되살리기·동기화 받기에도 적용).
+- `p.mt` = 사업이 마지막으로 바뀐 시각(PDB.save가 내용이 달라진 사업만 찍는다), `p.v` = 데이터 버전. 지운 사업은 localStorage `ed-tomb`({id:지운 시각})에 남겨 다른 기기에서도 지운다.
 사업 단계(`stageOf`)는 공사 절차의 완료 표시·서류·기록으로 자동 판단한다(수동 지정도 가능).
 
 ## 6. 밖과 연결되는 것
@@ -55,6 +57,7 @@
 - 구글 드라이브: Google Identity Services 토큰(drive.file). 폴더 = `전기검토/사업명/단계/번호. 절차`, 사진 = `…/공사감독/현장사진/날짜`.
 - 내 컴퓨터 폴더: File System Access(PC 크롬·엣지). 드라이브와 같은 폴더 구조(`docPath`).
 - 나라장터: 브라우저는 조달청 API를 CORS로 못 부른다 → GitHub Actions(`.github/workflows/g2b.yml`) + `tools/g2b-fetch.mjs` → `data/g2b.json`. **지금은 매일 수집을 꺼 둠**(발령지가 정해지면 `g2b.yml`의 schedule 주석을 풀고 `data/g2b-watch.json`을 그 지역으로 좁힌다). 조달청은 조회 기간을 하루치씩만 받고, 개발 키는 하루 호출 수가 정해져 있다(수집기는 900회에서 멈추고 다음 날 이어 받는다).
+- 백업·동기화(v4.6): 백업 파일 `.volt` = `VOLTBK1\n` + 머리 길이 12자리\n + 머리 JSON(사업·사진 메타·설정·파일 목록{k:'p:fid'|'h:사진id',n,t,o}) + 파일 본문. 비밀키·토큰(`BK_SECRET`)은 넣지 않는다. 폰↔PC 동기화는 드라이브 `전기검토/VOLT 동기화/volt-sync.json` 한 파일(사업·`ed-tomb`·사진 메타·검토 표시) — 같은 사업은 `mt`가 최신인 쪽이 이긴다. 도면·서류·사진 본문은 각자 드라이브에 올라간 파일을 열 때 gid로 받아온다. 시험은 가짜 드라이브(Playwright route)로 했고, 실제 구글 계정으로는 사용자가 OAuth 클라이언트 ID를 넣은 뒤 확인 필요.
 - 법령 원문 갱신: `tools/fetch-laws.py`(국가법령정보센터 API) → `law-data.js`.
 
 ## 7. 점검 방법 (앱을 크게 바꾼 뒤 꼭)
