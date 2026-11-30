@@ -4352,8 +4352,16 @@ async function restoreSheet(file){var head;try{head=await backupRead(file)}catch
 /* 재개 가능 업로드가 네트워크·CORS로 막히면(TypeError) 5MB 이하는 한 번에 올리기로 다시 */
 async function gUp(meta,blob,fileId){try{return await gUpR(meta,blob,fileId)}catch(e){if(!(e instanceof TypeError)||blob.size>5e6)throw e;return gUpM(meta,blob,fileId)}}
 async function gUpM(meta,blob,fileId){var fd=new FormData();fd.append('metadata',new Blob([JSON.stringify(meta||{})],{type:'application/json'}));fd.append('file',blob);var r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(fileId?'/'+fileId:'')+'?uploadType=multipart&fields=id',{method:fileId?'PATCH':'POST',headers:{Authorization:'Bearer '+S.gtok.t},body:fd});if(!r.ok)throw new Error('드라이브 '+r.status+' '+(await r.text().catch(function(){return ''})).slice(0,120));return r.json()}
-async function gUpR(meta,blob,fileId){var r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(fileId?'/'+fileId:'')+'?uploadType=resumable&fields=id',{method:fileId?'PATCH':'POST',headers:{Authorization:'Bearer '+S.gtok.t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type||'application/octet-stream'},body:JSON.stringify(meta||{})});
-  if(!r.ok)throw new Error('드라이브 '+r.status);var loc=r.headers.get('Location');if(!loc)throw new Error('드라이브 올리기 주소를 받지 못했어요');var u=await fetch(loc,{method:'PUT',body:blob});if(!u.ok)throw new Error('드라이브 '+u.status);return u.json()}
+/* 재개 가능 업로드: 8MB씩 나눠 보내고, 끊기면 같은 조각부터 다시(최대 5번). 폰 네트워크에서 큰 도면 PDF도 올라가게 */
+async function gUpR(meta,blob,fileId){var r;
+  try{r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(fileId?'/'+fileId:'')+'?uploadType=resumable&fields=id',{method:fileId?'PATCH':'POST',headers:{Authorization:'Bearer '+S.gtok.t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type||'application/octet-stream','X-Upload-Content-Length':String(blob.size)},body:JSON.stringify(meta||{})})}catch(e){throw new TypeError('올리기 시작 — '+e.message)}
+  if(!r.ok)throw new Error('드라이브 '+r.status+' '+(await r.text().catch(function(){return ''})).replace(/\s+/g,' ').slice(0,140));var loc=r.headers.get('Location');if(!loc)throw new Error('드라이브 올리기 주소를 받지 못했어요');
+  var size=blob.size,CH=8*1024*1024,off=0,tries=0;
+  while(true){var end=size<=CH?size:Math.min(off+CH,size),u,h=size<=CH?{}:{'Content-Range':'bytes '+off+'-'+(end-1)+'/'+size};
+    try{u=await fetch(loc,{method:'PUT',headers:h,body:size<=CH?blob:blob.slice(off,end)})}catch(e){if(++tries>5)throw new TypeError('보내기('+fmtMB(off)+'/'+fmtMB(size)+') — '+e.message);await new Promise(function(z){setTimeout(z,2000*tries)});continue}
+    if(u.status===308){var rg=u.headers.get('Range');off=rg?(+rg.split('-')[1]+1):end;tries=0;continue}
+    if(u.ok)return u.json();if(u.status>=500&&++tries<=5){await new Promise(function(z){setTimeout(z,2000*tries)});continue}
+    throw new Error('드라이브 '+u.status)}}
 async function gDown(id){var r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+S.gtok.t}});if(!r.ok)throw new Error('드라이브 '+r.status);return r.blob()}
 /* 다른 기기에서 넣은 파일은 이 기기에 없다 → 드라이브에 올라가 있으면(gid) 열 때 받아와 저장 */
 function gidOfFid(fid){for(var p of S.projs||[]){for(var d of (p.sup&&p.sup.docs)||[])if(d.fid===fid&&d.gid)return d.gid;for(var r of p.revs||[])for(var f of [].concat(r.pdf?[r.pdf]:[],r.xlsx||[]))if(f.fid===fid&&f.gid)return f.gid}return null}
@@ -4371,13 +4379,13 @@ async function cloudFolder(){return gFolder('VOLT 동기화',await gFolder('전�
 async function cloudFind(){if(CLOUD.id)return CLOUD.id;var id=ls('ed-sync-id');if(id)return CLOUD.id=id;var f=await cloudFolder(),L=await gApi('https://www.googleapis.com/drive/v3/files?fields=files(id)&q='+encodeURIComponent("name='volt-sync.json' and trashed=false and '"+f+"' in parents"));if(L.files&&L.files[0]){CLOUD.id=L.files[0].id;ls('ed-sync-id',CLOUD.id)}return CLOUD.id}
 async function cloudPush(){if(!syncOn()||CLOUD.busy)return;CLOUD.busy=true;try{
     CLOUD.step='사진·서류 올리기';await syncKick();CLOUD.step='도면검토 파일 올리기';
-    var ch=false;for(var p of S.projs||[])for(var r of p.revs||[])for(var f of [].concat(r.pdf?[r.pdf]:[],r.xlsx||[])){if(f.gid||!syncOn())continue;var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gFolder('전기검토');for(var nm of [p.name,'도면검토',r.label+(r.date?' ('+r.date+')':'')])fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}
+    var ch=false,fail=[];for(var p of S.projs||[])for(var r of p.revs||[])for(var f of [].concat(r.pdf?[r.pdf]:[],r.xlsx||[])){if(f.gid||!syncOn())continue;try{var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gFolder('전기검토');for(var nm of [p.name,'도면검토',r.label+(r.date?' ('+r.date+')':'')])fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}catch(e){fail.push(f.name+': '+e.message)}}
     if(ch)await _pdbSave0.call(PDB,S.projs);
     CLOUD.step='동기화 파일 올리기';var ph=(await PHDB.all()).filter(function(m){return m.gid}).map(function(m){var c=Object.assign({},m);delete c.th;return c});
     var snap={app:'VOLT',kind:'sync',ver:DATA_VER,ts:Date.now(),dev:devName(),projs:S.projs||[],tomb:tombs(),photos:ph,ls:lsPick(/^ed-(mk-|grp-|myboards$|g2b-inst$|g2b-hist$)/)},blob=new Blob([JSON.stringify(snap)],{type:'application/json'});
     var id=await cloudFind(),res2;try{res2=id?await gUp({},blob,id):null}catch(e){if(/404/.test(e.message)){CLOUD.id=null;ls('ed-sync-id',null);res2=null}else throw e}
     if(!res2)res2=await gUp({name:'volt-sync.json',parents:[await cloudFolder()]},blob);
-    CLOUD.id=res2.id;ls('ed-sync-id',res2.id);CLOUD.at=Date.now();ls('ed-sync-at',CLOUD.at);CLOUD.err='';
+    CLOUD.id=res2.id;ls('ed-sync-id',res2.id);CLOUD.at=Date.now();ls('ed-sync-at',CLOUD.at);CLOUD.err='';CLOUD.warn=fail.length?'도면 파일 '+fail.length+'개는 다음에 다시 올려요 ('+fail[0]+')':'';
     var meta=await gApi('https://www.googleapis.com/drive/v3/files/'+res2.id+'?fields=modifiedTime');ls('ed-sync-pull',Date.parse(meta.modifiedTime));
   }catch(e){CLOUD.err=(CLOUD.step||'')+' — '+e.message}finally{CLOUD.busy=false}if(CLOUD.again){CLOUD.again=false;cloudSoon()}syncCardRefresh()}
 async function cloudPull(loud){if(!syncOn()||CLOUD.busy)return;CLOUD.busy=true;var res=null;try{
@@ -4404,7 +4412,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 /* ---------- 백업·동기화 카드(홈·사업 폴더) ---------- */
 function syncCardHtml(){var at=+ls('ed-sync-at')||0,bk=+ls('ed-bk-at')||0,has=(S.projs||[]).length,warn=has&&!syncOn()&&(!bk||Date.now()-bk>14*864e5);
   return '<div class="card data-card'+(warn?' warn':'')+'" id="dataCard"><div class="ph"><h2>'+ico('layers')+'백업·동기화</h2><span class="mini">마지막 백업 '+agoStr(bk)+'</span></div>'+
-   '<div class="sync-row"><span class="dot" style="background:'+(syncOn()?(CLOUD.err?'var(--bad)':'var(--ok)'):'var(--muted)')+'"></span><span class="mini">'+(syncOn()?(CLOUD.busy?'드라이브와 맞추는 중…':CLOUD.err?'동기화 오류: '+esc(CLOUD.err):'구글 드라이브로 폰·PC 동기화 중 · 마지막 '+agoStr(at)):gcid()?'구글 드라이브에 연결하면 폰과 PC가 같은 사업·서류·사진을 봐요.':'폰과 PC를 맞추려면 구글 드라이브 설정(OAuth 클라이언트 ID)이 한 번 필요해요.')+'</span></div>'+
+   '<div class="sync-row"><span class="dot" style="background:'+(syncOn()?(CLOUD.err?'var(--bad)':'var(--ok)'):'var(--muted)')+'"></span><span class="mini">'+(syncOn()?(CLOUD.busy?'드라이브와 맞추는 중…':CLOUD.err?'동기화 오류: '+esc(CLOUD.err):'구글 드라이브로 폰·PC 동기화 중 · 마지막 '+agoStr(at)+(CLOUD.warn?'<br><span style="color:var(--warn)">'+esc(CLOUD.warn)+'</span>':'')):gcid()?'구글 드라이브에 연결하면 폰과 PC가 같은 사업·서류·사진을 봐요.':'폰과 PC를 맞추려면 구글 드라이브 설정(OAuth 클라이언트 ID)이 한 번 필요해요.')+'</span></div>'+
    (warn?'<div class="mini" style="color:var(--warn);margin-top:4px">사업 자료가 이 기기에만 있어요. 브라우저 데이터를 지우거나 폰을 바꾸면 사라지니 백업 파일을 만들어 두세요.</div>':'')+
    '<div class="con-act"><button type="button" id="dcSync">'+(syncOn()?'지금 맞추기':gcid()?'드라이브 연결':'드라이브 설정')+'</button><button type="button" id="dcBk">백업 파일 만들기</button><label class="btn">백업에서 되살리기<input type="file" id="dcRs" accept=".volt,application/octet-stream" hidden></label></div></div>'}
 function syncCardBind(box){var a=box.querySelector('#dcSync'),b=box.querySelector('#dcBk'),c=box.querySelector('#dcRs');
@@ -5945,7 +5953,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='4.6.3';
+var APP_VERSION='4.6.4';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
