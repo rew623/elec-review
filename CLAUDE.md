@@ -4,6 +4,7 @@
 
 ## 꼭 지킬 것
 - 정적 웹앱(PWA), GitHub Pages(main 브랜치 루트)로 배포. 서버 없음 — 도면 PDF는 사용자 기기 브라우저 안에서만 처리하고 어디로도 전송하지 않는다(서버 업로드 방식 금지). 예외(2026-11 사용자 결정): 검토 › Claude 2차 검토는 사용자 본인 API 키로 이 기기에서 Anthropic API(api.anthropic.com)로 바로 보낸다 — 기본은 글(검토 의견·숫자 표)만, 도면 쪽 그림은 사용자가 체크하거나 확인할 때만. 공식 SDK `@anthropic-ai/sdk@1.8.0`(jsdelivr +esm, dangerouslyAllowBrowser), 모델 기본 claude-opus-5-5(설정에서 Sonnet 5.5 선택), adaptive thinking·effort high·fallbacks default, web_search는 공식 사이트(law.go.kr 등 `CL_DOMAINS`)만, 법령 MCP(선택, mcp-client 베타 — 법제처 OC 키만 넣으면 공개 서버 https://mcp.gomdori.app/law에 authorization_token으로 연결, 옛 fly.dev 주소는 2026-11-17 중단).
+- (2026-12 사용자 결정) 출장복명서 등 문서 초안을 Claude에게 맡길 때도 같은 원칙: 기본은 글(사업·기록·사진의 위치·메모·증감 품목)만 보내고, 현장사진 그림은 사용자가 체크할 때만 보낸다. 서식·실제 예시는 사용자가 나중에 준다.
 - **앱 파일을 바꾸면 버전을 반드시 올린다**: `index.html`의 `APP_VERSION='x.y.z'`와 `sw.js`의 `VERSION = 'x.y.z'`를 같은 값으로. 그래야 설치된 앱에 "새 버전이 있습니다 → 업데이트" 막대가 뜬다.
 - 사용자: 폰(갤럭시, 크롬/삼성인터넷)과 PC 겸용. 폰 화면(390px)에서 가로 스크롤이 생기지 않게.
 - (2026-10 변경) 인터넷이 되는 환경에서 쓰는 것을 전제로 한다. 폐쇄망 지원은 더 이상 필수 아님 — 다만 도면 PDF는 여전히 기기 밖으로 보내지 않는다. 기존 로컬 파일(pdf.js·KEC)은 그대로 둔다.
