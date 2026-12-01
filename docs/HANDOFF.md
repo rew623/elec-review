@@ -1,6 +1,6 @@
 # VOLT 개발 안내 (인수인계)
 
-새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-12-01, v4.9.0.
+새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-12-01, v5.2.0.
 
 ## 1. 무엇을 하는 앱인가
 - 사용자: 교육청 발주처 전기·통신·소방 담당. 폰(갤럭시, 크롬)과 PC를 같이 쓴다.
@@ -46,7 +46,8 @@
           orderDate, designer, builder, contracts:[{kind,name,contractor,amount,start,end,date}], g2b:[], g2bNo:[], g2bSnap:{} },
   sup:  { info:{title,vendor,start,end}, chk:{'SUP단계:번호':ts}, logs:[{id,stage,kind,date,no,title,memo,st,ts}],
           docs:[{id,cat,step,name,size,type,fid,ts,synced,from,gid}], stepDone:{CON절차id:ts},
-          chg:{ base:{fid,name,sheet,items,groups}, ilwi, lib, rounds:[{no,title,date,reason,items:{id:변경수량},add:[신규 품목],rate,st}] } },   // 설계변경(v4.8)
+          chg:{ base:{fid,name,sheet,items,groups,cost(원가계산서 줄),cls(공종 분류)}, ilwi, lib, rounds:[{no,title,date,reason,items:{id:변경수량},add:[신규 품목],rate,st,cost{a,b 도급예정액},trip(복명서 날짜)}] } },   // 설계변경(v4.8·v5.2)
+  formv: { 키: 값 },   // 서식함에서 고친 값(검사자·현장대리인·기성금액 등, v5.2)
   edu:  [{ id, form, ts, v:{…}, title }] }                                              // 에듀파인 품의서
 ```
 - 데이터 버전: `DATA_VER`(지금 1). 사업 모양을 바꾸면 DATA_VER를 올리고 `migrate()`에 옛 모양 → 새 모양 바꾸기를 더한다(앱을 열 때 `projLoad`에서 실행, 백업 되살리기·동기화 받기에도 적용).
@@ -80,7 +81,9 @@ NODE_PATH=$(npm root -g) CPU=4 node tools/perf.js 도면.pdf [CAD.dxf]   # 여�
 
 ## 8. 알려진 한계·다음 할 일
 - 설계용역 산출(용역비 산출서·과업내용서): 사용자 기초자료를 받으면 만든다.
-- 기성·설계변경 계산(내역 연동 증감표·검토서): 꼭 만들 것.
+- 설계변경 내역서(v5.2): 기준 내역서 엑셀에 '원가' 시트가 있으면 원가계산서의 요율(간접노무비·보험료·일반관리비·이윤·부가세 등)을 그대로 써서 변경 도급예정액을 다시 계산한다(`chgCost` — 요율 줄은 당초×(변경 기준/당초 기준), 합계 줄은 당초+구성 증감, 도급예정액 천원 미만 절사). 원가 시트 모양이 다른 파일은 `costParse`를 맞출 것. 시험: `tools/`가 아닌 임시 스크립트로 LibreOffice 재계산 비교(수식 5,639개 일치).
+- 기성 계산(기성내역서·누계): 아직. 서식함의 기성검사 조서는 금액을 손으로 넣는다.
+- 서식함(v5.2) 기본 틀 8종은 일반 양식 — 사용자의 실제 서식을 받으면 `FORM_DEF`를 그대로 맞춘다(결재란 칸은 앱에서 바꿈).
 - 실제 서식 맞추기(품의서·실정보고·출장복명서·준공정산): 사용자 서식을 받는 대로.
 - 에듀파인 자동 입력: 기안 화면 구조·업무 PC 설치 허용 확인 후(확장 프로그램 또는 사용자 스크립트).
 - 도면 인식: 원형 심벌(B·F형) 자동 인식 정확도, 표제란이 다른 양식, 스캔본(글자 없음)은 자동 분석 불가.
