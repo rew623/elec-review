@@ -649,6 +649,11 @@ button.primary:hover,.btn.primary:hover{filter:brightness(1.06)}
 
 .fm-list{display:grid;gap:6px;margin-top:8px}.fm-r{display:flex;gap:6px;align-items:center}.fm-n{flex:1;min-width:0;display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left;padding:8px 12px!important}.fm-n b{font-size:14px}.fm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 12px}.fm-auto{margin:6px 0}.fm-auto summary{cursor:pointer;padding:6px 0}.fe-keys{display:flex;flex-wrap:wrap;gap:4px}
 @media(min-width:1280px){.fm-list{grid-template-columns:1fr 1fr}}
+
+/* v5.3 창(시트)이 떠 있는 동안 뒤 화면은 안 움직임 */
+html.ov-open,html.ov-open body{overflow:hidden!important;overscroll-behavior:none}
+.esheet,.ihelp,.m3d,.cadprog,.cam{overscroll-behavior:contain;touch-action:pan-y}
+.esheet .es-box,.ihelp>*{overscroll-behavior:contain}
 </style>
 <script>
 (function(){
@@ -5124,6 +5129,10 @@ async function toClaude(prompt){try{await navigator.clipboard.writeText(prompt)}
 async function pasteFrom(ta){try{var t=await navigator.clipboard.readText();if(!t){toast('복사된 글이 없어요. Claude 답을 길게 눌러 복사한 뒤 다시 눌러 주세요.',4000);return false}ta.value=t;ta.dispatchEvent(new Event('change'));return true}catch(e){toast('붙여넣기 권한이 없어요. 칸을 길게 눌러 직접 붙여 넣어 주세요.',4500);ta.focus();return false}}
 function trPrompt(p,V,text){return '아래는 교육청 시설 담당자가 쓴 현장 출장복명서의 \'점검 내용\' 초안이에요. 공문서 말투(~하였음, ~함)로 간결하고 자연스럽게 다듬어 주세요. 숫자·금액·위치·날짜는 절대 바꾸지 말고, 없는 내용을 지어내지 마세요. 줄 앞의 ○ 표시는 유지하고, 다듬은 본문만 답해 주세요.\n\n[공사] '+p.name+'\n[출장일] '+V.date+'\n[목적] '+V.purpose+'\n\n[초안]\n'+text}
 
+
+/* 창이 떠 있으면 html에 ov-open — 뒤 화면 스크롤 잠금(현재 스크롤 위치 유지) */
+(function(){var sel='.esheet,.ihelp,.m3d,.cadprog,.cam',h=document.documentElement;function chk(){var on=!!document.querySelector(sel);if(on===h.classList.contains('ov-open'))return;if(on){h.dataset.sy=window.scrollY;h.classList.add('ov-open')}else{h.classList.remove('ov-open');var y=+h.dataset.sy||0;if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}}
+new MutationObserver(chk).observe(document.body,{childList:true,subtree:true});chk()})();
 /* ===================== v5.1 사용 순서: 진행 막대(어디쯤·다음 할 일)·사용 순서 안내 ===================== */
 var USE_STG=[['recv','도면 받기','초안 차수'],['rev','검토·의견서','도면·검토 탭'],['fix','수정본 확인','차수 비교'],['cord','공사발주','6절차'],['site','공사감독','착공~기성'],['cdone','준공','준공~하자']];
 var USE_TAB={qty:'rev',sum:'rev',spec:'rev',cab:'rev',qa:'rev',claude:'rev',cmp:'fix',cord:'cord',site:'site',photo:'site',slog:'site',cdone:'cdone'};
@@ -6744,7 +6753,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='5.3.0';
+var APP_VERSION='5.3.1';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
