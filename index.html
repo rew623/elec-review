@@ -454,7 +454,7 @@ h2{letter-spacing:-.02em}
 .cmpv{background:#f4f5f7}.cmpv-box{flex:1;min-height:0;overflow:hidden;position:relative;background:#fff}.cmpv-box canvas{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:auto}
 .cmpv-z{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line);max-height:34vh;overflow:auto;background:var(--panel)}.cv-txt{flex-basis:100%;font-size:12.5px}.cv-txt summary{cursor:pointer;font-weight:600}
 .spec summary{cursor:pointer}.spec-list{display:grid;gap:2px;margin-top:6px}.spec-row{display:grid;grid-template-columns:58px 1fr auto;gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid var(--line2);font-size:13px}.spec-s{min-width:0;overflow-wrap:anywhere}.spec-b{display:flex;gap:2px}
-.role{margin-top:10px}.role ol{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px}.role li{display:flex;gap:4px}.role li>button:first-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:40px;padding:6px 10px}.role li>button:first-child span{font-size:11.5px;color:var(--muted)}.role .rk{width:40px;flex:none;font-weight:700}.role li.on>button:first-child{border-color:var(--ok)}.role li.on .rk{background:var(--ok);color:#fff;border-color:var(--ok)}
+.role{margin-top:10px}.role summary{cursor:pointer;padding:4px 0}.role summary b{color:var(--ink,inherit)}.role ol{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px}.role li{display:flex;gap:4px}.role li>button:first-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:40px;padding:6px 10px}.role li>button:first-child span{font-size:11.5px;color:var(--muted)}.role .rk{width:40px;flex:none;font-weight:700}.role li.on>button:first-child{border-color:var(--ok)}.role li.on .rk{background:var(--ok);color:#fff;border-color:var(--ok)}
 .spec-ed{margin-top:8px;font-size:12px;color:var(--muted);background:var(--line2);border-radius:6px;padding:7px 9px}.spec-ed b{color:var(--ink);margin-right:4px}
 .dbt{margin:6px 0 0;padding-left:18px;font-size:12.5px;display:grid;gap:3px}
 .cl-set{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}.cl-set label{flex:1 1 200px;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;font-size:12.5px;color:var(--muted)}.cl-set input{width:100%}.cl-set select{flex:1 1 160px}
@@ -619,6 +619,24 @@ button.primary:hover,.btn.primary:hover{filter:brightness(1.06)}
 .doc-stage h3{display:flex;align-items:center;gap:8px}.doc-stage h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sec)}
 .doc-cat:not(.empty) .doc-h .ico{color:var(--sec)}
 @media (prefers-reduced-motion:reduce){.pcard,.con-st,body{transition:none}}
+
+/* v5.1 진행 막대·사용 순서 */
+#flowbar{margin:0 0 10px}#flowbar .card{margin:0}
+.flowbar{padding:12px 14px!important}.fl-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.fl-top .mini{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl-top .linkbtn{flex:none;font-size:13px}
+.fl-row{display:flex;align-items:center;overflow-x:auto;gap:0;margin:8px -4px 4px;padding:2px 4px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}.fl-row::-webkit-scrollbar{display:none}
+.fl-c{flex:none;display:flex;align-items:center;gap:6px;padding:5px 9px 5px 5px!important;border-radius:999px!important;border:1px solid var(--line)!important;background:var(--panel)!important;min-height:0!important;box-shadow:none!important;color:inherit}
+.fl-c i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--sec,#4f46e5) 12%,transparent);color:var(--sec,#4f46e5)}
+.fl-c span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.fl-c b{font-size:13px;white-space:nowrap}.fl-c small{font-size:11px;opacity:.65;white-space:nowrap}
+.fl-c.done i{background:#2b8a3e;color:#fff}.fl-c.done{opacity:.8}
+.fl-c.now{border-color:var(--sec,#4f46e5)!important;border-width:2px!important}.fl-c.now i{background:var(--sec,#4f46e5);color:#fff}.fl-c.now small{opacity:1;color:var(--sec,#4f46e5);font-weight:700}
+.fl-c.here{background:color-mix(in srgb,var(--sec,#4f46e5) 10%,var(--panel))!important}
+.fl-ln{flex:none;width:10px;height:2px;background:var(--line)}
+.fl-next{display:flex;align-items:center;gap:10px;border-top:1px dashed var(--line);padding-top:8px}.fl-next>div{flex:1;min-width:0;display:flex;flex-direction:column}.fl-next b{font-size:15px}.fl-next button{flex:none}
+@media(max-width:480px){.fl-next{flex-direction:column;align-items:stretch}.fl-next button{width:100%}}
+.tabs3 .tno{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;margin-right:5px;background:color-mix(in srgb,var(--sec,#4f46e5) 14%,transparent);color:var(--sec,#4f46e5);vertical-align:1px}
+.tabs3 [aria-pressed="true"] .tno{background:var(--sec,#4f46e5);color:#fff}
+.gd-ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:none}.gd-li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gd-li>div{flex:1;min-width:0}.gd-li b{font-size:15px}.gd-li .mini{margin-top:3px;line-height:1.5}.gd-li button{flex:none}
+.gd-li.done{opacity:.7}.gd-li.done b{color:#2b8a3e}.gd-li.now{border:2px solid var(--sec,#4f46e5);background:color-mix(in srgb,var(--sec,#4f46e5) 6%,var(--panel))}.gd-li.foc{box-shadow:0 0 0 3px color-mix(in srgb,var(--sec,#4f46e5) 30%,transparent)}
 </style>
 <script>
 (function(){
@@ -640,6 +658,7 @@ button.primary:hover,.btn.primary:hover{filter:brightness(1.06)}
   <div class="progress" hidden><i id="prog"></i></div>
   <nav class="tabs2" id="tabs2" aria-label="화면 선택"></nav>
   <nav class="tabs3" id="tabs3" aria-label="세부 화면" hidden></nav>
+  <div id="flowbar" hidden></div>
   <section class="view" id="v-home"></section>
   <section class="view" id="v-elem" hidden></section>
 
@@ -3386,7 +3405,7 @@ function bindProj(box){
   if(g('pjCmp'))g('pjCmp').addEventListener('click',function(){setTab('cmp')});
   bindRole(box);
 }
-var _renderHome0=renderHome;renderHome=function(){var box=$('v-home');if(!box)return;var p=curProj();if(S.homeView!=='proj'){renderDash(box);return}_renderHome0.apply(this,arguments);var hr=box.querySelector('.hero2');if(hr&&p){hr.outerHTML='<div class="card hub-open"><b>도면검토</b><span class="mini">이 사업의 설계 도면 PDF·DWG를 열면 표준 목차로 나누고 검토를 시작해요. 차수로 보관하면 수정본끼리 비교돼요.</span><button type="button" class="primary" id="hOpen2">도면 열기</button></div>';var ho=$('hOpen2');if(ho)ho.addEventListener('click',function(){$('pdfFile').click()})}if(!p){var bk=document.createElement('div');bk.innerHTML='<div class="hub"><button type="button" class="linkbtn" id="hubBack">← 사업 현황</button><div class="mini">이 도면은 아직 어느 사업에도 넣지 않았어요. 사업 허브의 ‘도면검토 · 차수’에서 넣을 수 있어요.</div></div>';box.insertBefore(bk.firstChild,box.firstChild);$('hubBack').addEventListener('click',function(){S.homeView='dash';renderHome()});return}var d=document.createElement('div');d.innerHTML=hubHead(p)+projCardHtml()+nextCardHtml(p);var hub=d.children[0],c=d.children[1],nxc=d.children[2];var gc=document.createElement('div');gc.innerHTML=g2bCard(p)+ctSummary(p);var ps=c.querySelector('#pjSel');if(ps)ps.style.display='none';var pn2=c.querySelector('#pjNew');if(pn2)pn2.remove();box.insertBefore(c,box.firstChild);while(gc.lastChild)box.insertBefore(gc.lastChild,box.firstChild);box.insertBefore(hub,box.firstChild);box.insertBefore(nxc,hub.nextSibling);bindHub(box,p);bindProj(c);bindG2b(box,p);var cg=$('ctGo');if(cg)cg.addEventListener('click',function(){setTab('docs')});if(!G2B)g2bLoad().then(function(){if(S.tab==='home'&&S.homeView==='proj')renderHome()})};
+var _renderHome0=renderHome;renderHome=function(){var box=$('v-home');if(!box)return;var p=curProj();if(S.homeView!=='proj'){renderDash(box);return}_renderHome0.apply(this,arguments);var hr=box.querySelector('.hero2');if(hr&&p){hr.outerHTML='<div class="card hub-open"><b>도면검토</b><span class="mini">이 사업의 설계 도면 PDF·DWG를 열면 표준 목차로 나누고 검토를 시작해요. 차수로 보관하면 수정본끼리 비교돼요.</span><button type="button" class="primary" id="hOpen2">도면 열기</button></div>';var ho=$('hOpen2');if(ho)ho.addEventListener('click',function(){$('pdfFile').click()})}if(!p){var bk=document.createElement('div');bk.innerHTML='<div class="hub"><button type="button" class="linkbtn" id="hubBack">← 사업 현황</button><div class="mini">이 도면은 아직 어느 사업에도 넣지 않았어요. 사업 허브의 ‘도면검토 · 차수’에서 넣을 수 있어요.</div></div>';box.insertBefore(bk.firstChild,box.firstChild);$('hubBack').addEventListener('click',function(){S.homeView='dash';renderHome()});return}var d=document.createElement('div');d.innerHTML=hubHead(p)+projCardHtml()+nextCardHtml(p);var hub=d.children[0],c=d.children[1],nxc=d.children[2];var gc=document.createElement('div');gc.innerHTML=g2bCard(p)+ctSummary(p);var ps=c.querySelector('#pjSel');if(ps)ps.style.display='none';var pn2=c.querySelector('#pjNew');if(pn2)pn2.remove();box.insertBefore(c,box.firstChild);while(gc.lastChild)box.insertBefore(gc.lastChild,box.firstChild);box.insertBefore(hub,box.firstChild);box.insertBefore(nxc,hub.nextSibling);bindHub(box,p);flowBind(nxc,p);bindProj(c);bindG2b(box,p);var cg=$('ctGo');if(cg)cg.addEventListener('click',function(){setTab('docs')});if(!G2B)g2bLoad().then(function(){if(S.tab==='home'&&S.homeView==='proj')renderHome()})};
 function ctSummary(p){var C=(p.plan&&p.plan.contracts)||[];if(!C.length)return '';return '<div class="card"><div class="ph"><h2>'+ico('folder')+'계약</h2><button type="button" class="linkbtn" id="ctGo">사업 폴더</button></div>'+C.map(function(c){return '<div class="g2b-r"><div class="g2b-h"><span class="g2b-st" style="background:'+(c.kind==='공사'?'var(--ink)':'var(--accent)')+'">'+esc(c.kind)+(c.sui?' · 수의':'')+'</span><b>'+esc(c.name||'')+'</b></div><div class="g2b-tl"><span><em>계약 상대자</em>'+esc(c.contractor||'-')+'</span><span><em>금액</em>'+(c.amount?won(c.amount)+'원':'-')+'</span><span><em>기간</em>'+esc(dStr(c.start)+'~'+dStr(c.end))+'</span></div></div>'}).join('')+'</div>'}
 var _qaAdd0=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list);S.qaRaw=(S.qaRaw||[]).filter(function(f){return !a.some(function(x){return x.name===f.name})}).concat(a.filter(function(f){return /\.xlsx$/i.test(f.name)}));return _qaAdd0(list)};
 
@@ -3443,7 +3462,7 @@ async function cmpRun(p,ra,rb){
 }
 function renderCmp(){
   var box=$('v-cmp');if(!box)return;var p=curProj(),C=S.cmp,h='';
-  if(!p||p.revs.length<2){box.innerHTML='<div class="card"><h2>차수 비교</h2><div class="mini">홈 › 사업 › ‘도면검토 · 차수’에서 초안과 수정본을 2개 이상 보관하면, 차수끼리 도면에서 바뀐 자리, 내역 수량 변화, 이전 지적사항 반영 여부를 비교해요.</div><button type="button" class="primary" id="cmpHome" style="margin-top:8px">홈에서 프로젝트 만들기</button></div>';$('cmpHome').addEventListener('click',function(){setTab('home')});return}
+  if(!p||p.revs.length<2){box.innerHTML='<div class="card"><h2>차수 비교</h2><div class="mini">'+(p?'지금 이 사업에는 ‘'+esc((p.revs[0]||{}).label||'차수 없음')+'’ 하나뿐이라 비교할 게 없어요. 의견서를 보내고 업체가 <b>수정본</b>을 보내오면 새 차수(1차)로 넣으세요. 그러면 여기서 도면에서 바뀐 자리, 내역 수량 변화, 지난 지적사항 반영 여부를 한 번에 비교해요.':'먼저 홈에서 사업을 만들고 도면을 차수(초안)로 넣으세요. 수정본이 오면 차수끼리 비교해요.')+'</div><button type="button" class="primary" id="cmpHome" style="margin-top:8px">'+(p?'+ 수정본(새 차수) 넣기':'홈으로')+'</button></div>';$('cmpHome').addEventListener('click',function(){if(p)revForm(p);else setTab('home')});return}
   var R=p.revs,ia=C&&C.p===p?R.indexOf(C.a):R.length-2,ib=C&&C.p===p?R.indexOf(C.b):R.length-1;
   h+='<div class="card"><div class="ph"><h2>차수 비교</h2><span class="mini">'+esc(p.name)+'</span></div><div class="cmp-sel"><select id="cmpA" class="ovsel">'+R.map(function(r,i){return '<option value="'+i+'"'+(i===ia?' selected':'')+'>'+esc(r.label)+'</option>'}).join('')+'</select><span>→</span><select id="cmpB" class="ovsel">'+R.map(function(r,i){return '<option value="'+i+'"'+(i===ib?' selected':'')+'>'+esc(r.label)+'</option>'}).join('')+'</select><button type="button" class="primary" id="cmpGo"'+(C&&C.busy?' disabled':'')+'>'+(C&&C.busy?'비교 중…':'비교')+'</button></div><div class="mini" id="cmpStep">'+(C&&C.step?esc(C.step):'')+'</div></div>';
   if(C&&C.p===p&&(C.sheets.length||C.boq||C.add.length||C.del.length)){
@@ -3622,7 +3641,7 @@ function specCrossCard(){return '<div class="card"><div class="ph"><h2>규격 �
 /* ---------- 발주처 검토 단계(홈 프로젝트 카드) ---------- */
 var ROLE=[['recv','도면·내역 접수','차수로 보관','home'],['spec','시방·법규 점검','없어진 기준·기준값','spec'],['mark','도면 검토 표시','이상한 곳 핀 남기기','qty'],['qty','수량·규격 대조','도면↔내역·분전반 맞추기','qa'],['claude','Claude 2차 검토','앱에서 보내고 의견 반영','claude'],['send','최종 수정·의견서 보내기','인쇄·엑셀','qty'],['fix','수정본 반영 확인','차수 비교','cmp'],['done','납품 승인 → 공사감독','최종본 확정 후 감독 시작','site']];
 function roleState(r){var st=(r&&r.steps)||{},a={recv:!!r,spec:!!(S.spec&&S.spec.res&&!S.spec.busy),mark:!!(S.mk&&S.mk.list&&S.mk.list.length),qty:!!S.aiCopied,claude:!!clLoad(),fix:!!(S.cmp&&S.cmp.b===r&&!S.cmp.busy)};return ROLE.map(function(x){return {k:x[0],on:!!(st[x[0]]||a[x[0]])}})}
-function roleHtml(){var r=curRev();if(!r)return '';var st=roleState(r);return '<div class="role"><div class="mini">'+esc(r.label)+' 검토 단계</div><ol>'+ROLE.map(function(x,i){return '<li class="'+(st[i].on?'on':'')+'"><button type="button" data-rg="'+x[3]+'" data-rk="'+x[0]+'"><b>'+(i+1)+'. '+esc(x[1])+'</b><span>'+esc(x[2])+'</span></button><button type="button" class="rk" data-rck="'+x[0]+'" aria-label="완료 표시">'+(st[i].on?'✓':'')+'</button></li>'}).join('')+'</ol></div>'}
+function roleHtml(){var r=curRev();if(!r)return '';var st=roleState(r);var p=curProj(),fs=p?flowState(p):null,nd=st.filter(function(x){return x.on}).length,op=!fs||['view','rev','fix'].indexOf(fs.now)>=0||S.roleOpen;return '<details class="role"'+(op?' open':'')+'><summary class="mini"><b>'+esc(r.label)+' 검토 단계</b> '+nd+'/'+ROLE.length+(op?'':' · 눌러서 펼치기')+'</summary><ol>'+ROLE.map(function(x,i){return '<li class="'+(st[i].on?'on':'')+'"><button type="button" data-rg="'+x[3]+'" data-rk="'+x[0]+'"><b>'+(i+1)+'. '+esc(x[1])+'</b><span>'+esc(x[2])+'</span></button><button type="button" class="rk" data-rck="'+x[0]+'" aria-label="완료 표시">'+(st[i].on?'✓':'')+'</button></li>'}).join('')+'</ol></details>'}
 function bindRole(box){var p=curProj(),r=curRev();if(!r)return;
   box.querySelectorAll('[data-rg]').forEach(function(b){b.addEventListener('click',function(){var g=b.dataset.rg;if(g==='spec'&&!S.spec){setTab('spec');specRun();return}if(g==='qty'&&b.dataset.rk==='send'){setTab('qty');setInsp('mark');return}setTab(g)})});
   box.querySelectorAll('[data-rck]').forEach(function(b){b.addEventListener('click',function(){var L=S.projs.slice(),P=L.filter(function(x){return x.id===p.id})[0],R=P.revs.filter(function(x){return x.id===r.id})[0];R.steps=R.steps||{};R.steps[b.dataset.rck]=!R.steps[b.dataset.rck];PDB.save(L).then(renderHome)})})}
@@ -4063,7 +4082,7 @@ function renderDash(box){
   var bud=YL.reduce(function(a,p){return a+(+(p.plan&&p.plan.budget)||0)},0),act=YL.filter(function(p){return ['order','design','build'].indexOf(stageOf(p))>=0}).length;
   var E=events(),up=E.filter(function(e){return e.d>=new Date(now.toDateString())&&e.d-now<45*864e5}),late=E.filter(function(e){return e.log&&now-e.d>7*864e5});
   var wk=['일','월','화','수','목','금','토'],h='';
-  h+='<div class="dash-hero"><div><div class="mini">'+now.getFullYear()+'년 '+(now.getMonth()+1)+'월 '+now.getDate()+'일 ('+wk[now.getDay()]+')</div><h2>'+yr+'년 사업 현황</h2></div><select id="dYear" class="ovsel">'+[yr-1,yr,yr+1].concat(['all']).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(y){return '<option value="'+y+'"'+(String(y)===String(S.dashYear||yr)?' selected':'')+'>'+(y==='all'?'전체 연도':y+'년')+'</option>'}).join('')+'</select></div>';
+  h+='<div class="dash-hero"><div><div class="mini">'+now.getFullYear()+'년 '+(now.getMonth()+1)+'월 '+now.getDate()+'일 ('+wk[now.getDay()]+')</div><h2>'+yr+'년 사업 현황</h2><button type="button" class="linkbtn" data-guide="1">사용 순서 보기</button></div><select id="dYear" class="ovsel">'+[yr-1,yr,yr+1].concat(['all']).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(y){return '<option value="'+y+'"'+(String(y)===String(S.dashYear||yr)?' selected':'')+'>'+(y==='all'?'전체 연도':y+'년')+'</option>'}).join('')+'</select></div>';
   h+='<div class="kpi"><div><b>'+bizCount(YL)+'</b><span>사업 · 공종 '+YL.length+'</span></div><div><b>'+act+'</b><span>진행 중</span></div><div><b>'+by.build.length+'</b><span>공사 중</span></div><div><b>'+(bud?won(bud):'–')+'</b><span>사업비 합계</span></div></div>';
   if(!YL.length){h+=emptyState('layers','아직 '+(S.dashYear==='all'?'':yr+'년 ')+'사업이 없어요','올해 할 사업 목록(엑셀)을 넣거나 사업을 하나씩 추가하세요. 사업마다 기획 → 설계발주 → 도면검토 → 공사 → 준공까지 이 앱에서 이어져요.','사업 추가','__new')+'<div class="card"><label class="btn" style="width:100%">'+ico('table')+' 사업 목록 엑셀로 한 번에 넣기<input type="file" id="bizIn" accept=".xlsx" hidden></label></div>'+g2bDashCard()+syncCardHtml();box.innerHTML=h;bindDash(box);bindG2b(box,null);syncCardBind(box);if(!G2B)g2bLoad().then(function(){if(S.tab==='home'&&S.homeView!=='proj')renderHome()});return}
   /* 파이프라인 */
@@ -4254,7 +4273,7 @@ function renderCon(gid){
     if(!L.length&&s.act==='rev'&&p.revs.length){var lr=p.revs[p.revs.length-1];h+='<div class="con-hint">'+ico('layers')+'<span>도면검토 ‘'+esc(lr.label)+'’ 차수에 '+esc([lr.pdf?'도면 '+lr.pdf.name:'',(lr.xlsx||[]).length?'내역서 '+lr.xlsx.length+'개':''].filter(Boolean).join(' · '))+'이(가) 있어요. 아래 버튼 한 번이면 여기로 가져와요.</span></div>'}
     if(L.length)h+='<div class="doc-l">'+docRowsHtml(L)+'</div>';
     if(CK.length)h+='<details class="con-ck"><summary class="mini">감독 확인 항목 '+ck+'/'+CK.length+'</summary>'+CK.map(function(x){var on=sp.chk[x.k];return '<button type="button" class="ck'+(on?' on':'')+'" data-sk="'+x.k+'"><i>'+(on?'✓':'')+'</i><span>'+esc(x.t)+'</span></button>'}).join('')+'</details>';
-    h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button"'+(L.length?'':' class="primary"')+' data-rv="'+s.id+'">도면검토 ‘'+esc(p.revs[p.revs.length-1].label)+'’에서 도면·내역 가져오기</button>':'')+(s.act==='boq'&&!L.length&&D.some(function(d){return stepOfDoc(d)==='o_design'})?'<button type="button" class="primary" data-boq="1">설계 납품본 그대로 쓰기</button>':'')+(s.act==='trip'?'<button type="button" data-trip="1">오늘 사진으로 복명서</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
+    h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button"'+(L.length?'':' class="primary"')+' data-rv="'+s.id+'">도면검토 ‘'+esc(p.revs[p.revs.length-1].label)+'’에서 도면·내역 가져오기</button>':'')+(s.act==='boq'&&D.some(function(d){return stepOfDoc(d)==='o_design'&&!D.some(function(x){return x.step==='o_boq'&&x.fid===d.fid})})?'<button type="button"'+(L.length?'':' class="primary"')+' data-boq="1">설계 납품본 그대로 쓰기'+(L.length?' (새로 들어온 것)':'')+'</button>':'')+(s.act==='trip'?'<button type="button" data-trip="1">오늘 사진으로 복명서</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
   box.innerHTML=h;var rr=function(){renderCon(gid)};docBind(box,p,rr);bindTradeMini(box,p);bindG2b(box,p);
   box.querySelectorAll('[data-cs]').forEach(function(d){d.addEventListener('toggle',function(){open[d.dataset.cs]=d.open})});
   box.querySelectorAll('[data-up]').forEach(function(inp){inp.addEventListener('change',function(e){var fs=[].slice.call(e.target.files);if(fs.length)stepUpload(p,inp.dataset.up,fs).then(function(){open[inp.dataset.up]=true;rr()})})});
@@ -4672,12 +4691,12 @@ function nextStep(p){var pl=p.plan||{},sp=p.sup||{},sd=sp.stepDone||{},st=stageO
   if(st==='done'||st==='om'){var g3=CON[2],s3=g3.steps.filter(function(s){return !sd[s.id]})[0];if(s3)return {t:g3.t+' · '+s3.t,d:s3.d,go:'step:'+g3.id+':'+s3.id};return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
   if(!(p.revs||[]).length&&!(sp.docs||[]).length){if(!(pl.contracts||[]).some(function(c){return c.kind==='용역'})&&!pl.designer)return {t:'설계용역 발주',d:'설계용역 계약의뢰 품의서를 쓰고, 계약서를 받으면 계약 절차에 넣어요.',go:'edu-design'};return {t:'설계 도면 받기',d:'업체가 낸 도면·내역을 도면검토 차수(초안)로 보관해요.',go:'rev'}}
   var r=(p.revs||[])[p.revs.length-1],rst=(r&&r.steps)||{};
-  if(r&&!rst.done&&!CON[0].steps.some(function(s){return sd[s.id]})){var k=ROLE.filter(function(x){return x[0]!=='recv'&&!rst[x[0]]})[0];return {t:'도면검토 · '+r.label,d:k?'다음 검토 단계: '+k[1]+' — '+k[2]:'납품 승인',go:'hub'}}
+  if(r&&!rst.done&&!CON[0].steps.some(function(s){return sd[s.id]})){var on={};roleState(r).forEach(function(x){on[x.k]=x.on});var k=ROLE.filter(function(x){return x[0]!=='recv'&&!on[x[0]]})[0];if(!k||k[0]==='done')return {t:'납품 승인 → 공사발주',d:'검토가 끝났으면 마지막 차수를 납품본으로 공사발주 ‘설계 납품 확인’에 가져와요.',go:'step:cord:o_design'};if(k[0]==='fix'&&p.revs.length<2)return {t:'수정본 받기 ('+r.label+' → 다음 차수)',d:'의견서를 보낸 뒤 업체 수정본이 오면 새 차수로 넣고 차수 비교로 반영 여부를 봐요. 수정할 게 없었으면 사업 화면 검토 단계에서 ‘수정본 반영 확인’에 ✓.',go:'rev'};return {t:'도면검토 · '+r.label+' — '+k[1],d:k[2],go:k[0]==='send'?'send':k[0]==='spec'?'spec':'tab:'+k[3]}}
   for(var gi=0;gi<CON.length;gi++){var g=CON[gi];for(var si=0;si<g.steps.length;si++){var s=g.steps[si];if(!sd[s.id])return {t:g.t+' · '+s.t,d:s.d,go:'step:'+g.id+':'+s.id}}}
   return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
-function nextGo(p,go){if(go==='edu-design')return openEdu(p,'design');if(go==='rev')return revForm(p);if(go==='hub'){S.homeView='proj';renderHome();setTimeout(function(){var c=document.querySelector('.role')||document.querySelector('.proj');if(c)c.scrollIntoView({behavior:'smooth'})},100);return}
+function nextGo(p,go){if(go==='edu-design')return openEdu(p,'design');if(go==='send'){setTab('qty');try{setInsp('mark')}catch(e){}return}if(go==='spec'){setTab('spec');if(!S.spec&&S.pdf)specRun();return}if(/^tab:/.test(go)){var t=go.slice(4);if(t==='qty'&&!S.pdf&&curRev())revOpen(p,curRev());return setTab(t)}if(go==='rev')return revForm(p);if(go==='hub'){S.homeView='proj';renderHome();setTimeout(function(){var c=document.querySelector('.role')||document.querySelector('.proj');if(c&&c.tagName==='DETAILS')c.open=true;if(c)c.scrollIntoView({behavior:'smooth'})},100);return}
   var m=String(go).match(/^step:(\w+):(\w+)$/);if(m){S.conOpen=S.conOpen||{};S.conOpen[m[2]]=true;setTab(m[1]);setTimeout(function(){var d=document.querySelector('[data-cs="'+m[2]+'"]');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},150)}}
-function nextCardHtml(p){var n=nextStep(p);return '<div class="card next-card"><div class="mini">지금 할 일 · '+tradeTag(p.trade)+'</div><b>'+esc(n.t)+'</b><span class="mini">'+esc(n.d)+'</span><button type="button" class="primary" id="nxGo">바로 가기</button></div>'}
+function nextCardHtml(p){return flowBarHtml(p,'nxGo')}
 /* 공종 전환 줄(사업 화면) */
 function tradeBarHtml(p){var sib=bizSibs(p),have=sib.map(function(x){return x.trade});return '<div class="trd-bar">'+sib.map(function(x){return '<button type="button" class="trd-b'+(x.id===p.id?' on':'')+'" data-trd="'+x.id+'" style="--c:'+(TRADES.filter(function(t){return t[0]===x.trade})[0]||TRADES[0])[1]+'"><b>'+esc(x.trade)+'공사</b><span>'+esc(LIFE[stIdx(stageOf(x))][1])+'</span></button>'}).join('')+TRADES.filter(function(t){return have.indexOf(t[0])<0}).map(function(t){return '<button type="button" class="trd-b add" data-trdadd="'+t[0]+'">+ '+t[0]+'</button>'}).join('')+'</div>'}
 function tradeMini(p){var sib=bizSibs(p);if(sib.length<2)return '';return '<div class="trd-mini">'+sib.map(function(x){return '<button type="button" class="chip'+(x.id===p.id?' on':'')+'" data-trdm="'+x.id+'">'+esc(x.trade)+'</button>'}).join('')+'</div>'}
@@ -4734,6 +4753,60 @@ async function winBoot(){var q=new URLSearchParams(location.search);if(q.get('wi
   var row=no!=null&&S.idx?S.idx.filter(function(x){return x.no===no})[0]:null;S.winQuiet=true;loadPage(row?row.page:pg);
   var bar=document.createElement('div');bar.className='win2-bar';bar.innerHTML='<b>비교 창</b><span>'+esc(r?(p.bizName||p.name)+' · '+r.label:f.name)+'</span><label class="exp"><input type="checkbox" id="w2f"'+(S.winFollow?' checked':'')+'> 함께 넘기기</label><button type="button" id="w2fs">전체 화면</button>';document.body.appendChild(bar);
   $('w2f').addEventListener('change',function(){S.winFollow=this.checked});$('w2fs').addEventListener('click',function(){var d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen()})}
+/* ===================== v5.1 사용 순서: 진행 막대(어디쯤·다음 할 일)·사용 순서 안내 ===================== */
+var USE_STG=[['recv','도면 받기','초안 차수'],['rev','검토·의견서','도면·검토 탭'],['fix','수정본 확인','차수 비교'],['cord','공사발주','6절차'],['site','공사감독','착공~기성'],['cdone','준공','준공~하자']];
+var USE_TAB={qty:'rev',sum:'rev',spec:'rev',cab:'rev',qa:'rev',claude:'rev',cmp:'fix',cord:'cord',site:'site',photo:'site',slog:'site',cdone:'cdone'};
+function flowState(p){var sd=(p.sup&&p.sup.stepDone)||{},R=p.revs||[],r=R[R.length-1],rs=r?roleState(r):[],on={};rs.forEach(function(x){on[x.k]=x.on});
+  var conGo=CON[0].steps.some(function(s){return sd[s.id]}),cnt=function(g){var n=g.steps.filter(function(s){return sd[s.id]}).length;return [n,g.steps.length]};
+  var RV=['spec','mark','qty','claude','send'],rn=RV.filter(function(k){return on[k]}).length,a={recv:R.length>0||conGo,rev:!!on.send||!!(on.fix||on.done)||conGo,fix:!!(on.fix||on.done)||conGo,rev_n:R.length?[rn,RV.length]:null};
+  CON.forEach(function(g){var c=cnt(g);a[g.id]=c[0]===c[1];a[g.id+'_n']=c});
+  var now=null;USE_STG.forEach(function(f){if(!now&&!a[f[0]])now=f[0]});return {done:a,now:now,on:on}}
+function flowBarHtml(p,idGo){var F=flowState(p),here=USE_TAB[S.tab]||'',n=nextStep(p);
+  var chips=USE_STG.map(function(f,i){var d=F.done[f[0]],c=F.done[f[0]+'_n'],cls='fl-c'+(d?' done':'')+(F.now===f[0]?' now':'')+(here===f[0]?' here':'');
+    return '<button type="button" class="'+cls+'" data-flg="'+f[0]+'"><i>'+(d?'✓':i+1)+'</i><span><b>'+f[1]+'</b><small>'+(F.now===f[0]?'지금':c&&c[0]?c[0]+'/'+c[1]:f[2])+'</small></span></button>'}).join('<span class="fl-ln" aria-hidden="true"></span>');
+  return '<div class="card next-card flowbar"><div class="fl-top"><div class="mini">'+tradeTag(p.trade)+' '+esc(p.name)+(curRev()&&curProj()===p?' · 열린 차수 '+esc(curRev().label):'')+'</div><button type="button" class="linkbtn" data-guide="1">사용 순서</button></div>'+
+    '<div class="fl-row">'+chips+'</div>'+
+    '<div class="fl-next"><div><span class="mini">다음 할 일</span><b>'+esc(n.t)+'</b><span class="mini">'+esc(n.d)+'</span></div><button type="button" class="primary" id="'+(idGo||'fbGo')+'">바로 가기 →</button></div></div>'}
+function flowGoStage(p,k){var R=p.revs||[];
+  if(k==='recv'){if(!R.length)return revForm(p);S.homeView='proj';return setTab('home')}
+  if(k==='rev'){if(!R.length)return revForm(p);var n=nextStep(p);if(/^(tab:|send$|spec$)/.test(n.go))return nextGo(p,n.go);return setTab('spec')}
+  if(k==='fix'){if(R.length<2)return flowGuide(p,'fix');return setTab('cmp')}
+  setTab(k)}
+function flowBind(root,p){root.querySelectorAll('[data-flg]').forEach(function(b){b.addEventListener('click',function(){flowGoStage(p,b.dataset.flg)})});
+  var g=root.querySelector('#fbGo');if(g)g.addEventListener('click',function(){nextGo(p,nextStep(p).go)});
+  var h=root.querySelector('.fl-row .here')||root.querySelector('.fl-row .now');if(h){var row=h.parentNode;if(row.scrollWidth>row.clientWidth)row.scrollLeft=Math.max(0,h.offsetLeft-row.offsetLeft-30)}}
+function flowBarRender(){var box=$('flowbar');if(!box)return;var p=curProj(),g=tabGroup(S.tab)[0];
+  if(!p||(g!=='rev'&&g!=='sup')){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;box.innerHTML=flowBarHtml(p,'fbGo');flowBind(box,p)}
+var USE_GD=[
+ ['사업 만들기','home','홈 › ‘+ 사업’. 사업명·학교·연도와 공종(전기·통신·소방)을 고르면 공종마다 따로 관리돼요(계약·업체·도면이 공종별로 다르니까요). 엑셀 사업 목록이 있으면 한 번에 가져와요.',null],
+ ['① 도면 받기','recv','사업 화면 › ‘도면검토 · 차수’ › ‘+ 새 차수’로 업체가 낸 <b>도면 PDF와 내역 엑셀을 함께</b> 넣어요(이름: 초안). 이렇게 보관해야 뒤의 검토·공사발주·설계변경이 전부 이 파일을 이어서 써요. 검토 › 내역 대조에서 엑셀을 넣어도 열린 차수에 같이 보관돼요.','recv'],
+ ['② 검토·의견서','rev','사업 화면의 ‘초안 검토 단계’ 1~6을 차례로 하면 돼요(끝낸 단계는 오른쪽 칸 ✓).<br>· <b>시방·법규</b>(검토 탭 1) ‘점검 시작’ — 도면 글자에서 없어진 기준·기준값 찾기<br>· <b>도면 검토 표시</b>(도면 탭) — 쪽을 넘기며 이상한 곳에 핀·의견. 자주 나오는 지적은 오른쪽 ‘가이드’에서 눌러 바로 표시. 쪽이 많으면 ‘쪽 골라내기’<br>· <b>수량·규격 대조</b>(검토 탭 2 간선·분전반은 빨강·주황만, 3 내역 대조는 도면 수량 ↔ 내역서)<br>· <b>Claude 2차 검토</b>(검토 탭 4, 선택 — API 키 필요)<br>· <b>의견서 보내기</b>(도면 탭 › 검토 표시 › 의견서 인쇄·엑셀·표시 넣은 PDF)<br>‘종합 결과’ 탭은 자동 분석 요약이에요.','rev'],
+ ['③ 수정본 확인','fix','업체가 수정본을 보내면 다시 ‘+ 새 차수’(1차). 검토 탭 <b>5 차수 비교</b>가 바뀐 자리·내역 수량 변화·지난 지적 반영 여부를 보여 줘요. 다 반영됐으면 검토 단계 ‘수정본 반영 확인’·‘납품 승인’에 ✓.','fix'],
+ ['④ 공사발주','cord','공사 탭 › 1 공사발주. <b>설계 납품 확인</b> ‘도면검토에서 가져오기’ 한 번 → <b>공사 발주내역서</b> ‘설계 납품본 그대로 쓰기’ → 관급자재 → 에듀파인 품의(품의서 작성 버튼) → 입찰·개찰 → 계약(계약서를 넣으면 기간·금액·업체가 채워져요). 절차마다 ‘완료 표시’.','cord'],
+ ['⑤ 공사감독','site','공사 탭 › 2 공사감독. 착공 → 자재승인 → 시공·검측 → 실정보고 → 설계변경(‘설계변경 대비표’: 계약 내역서에서 수량 바꾸고 신규 품목 → 확정 → 출장복명서·품의서) → 출장보고 → 기성. 현장 사진은 아래 카메라 버튼(보드판)으로 찍으면 날짜별로 정리돼요.','site'],
+ ['⑥ 준공','cdone','공사 탭 › 3 준공. 준공계 → 준공검사 → 준공정산 → 에듀파인 지출 → 인수인계 → 하자.','cdone'],
+ ['언제든','docs','<b>사업 폴더</b>: 절차마다 넣은 서류가 사업명/공종/단계/절차로 정리돼요(PC 폴더·구글 드라이브도 같은 모양). <b>현장사진</b>·<b>기록·보고</b>는 공사 중 아무 때나. 절차 카드의 ‘완료 표시’를 누르면 위 진행 막대가 다음 단계로 넘어가요.',null]];
+function flowGuide(p,focus){p=p||curProj();closeSheet();var F=p?flowState(p):null;
+  var h='<div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>사용 순서</b><div class="mini">'+(p?esc(p.name)+' 기준 — ✓는 끝난 단계, 굵은 테두리가 지금 단계':'사업을 하나 만들면 이 순서대로 안내해요.')+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><ol class="gd-ol">';
+  USE_GD.forEach(function(g,i){var k=g[3],st=F&&k?(F.done[k]?' done':F.now===k?' now':''):'';
+    h+='<li class="gd-li'+st+(focus&&focus===k?' foc':'')+'"><div><b>'+g[0]+(F&&k&&F.done[k]?' ✓':'')+'</b><div class="mini">'+g[2]+'</div></div>'+(k||g[1]==='home'||g[1]==='docs'?'<button type="button" data-gdg="'+g[1]+'">가기</button>':'')+'</li>'});
+  h+='</ol>';if(focus==='fix'&&p&&(p.revs||[]).length<2)h+='<div class="con-hint">지금은 차수가 ‘'+esc(((p.revs||[])[0]||{}).label||'없음')+'’ 하나뿐이라 비교할 게 없어요. 업체 수정본이 오면 <button type="button" class="primary" id="gdRev">+ 수정본(새 차수) 넣기</button></div>';
+  var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="사용 순서">'+h+'</div>';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});
+  $('esX').addEventListener('click',closeSheet);var gr=$('gdRev');if(gr)gr.addEventListener('click',function(){revForm(p)});
+  var foc=ov.querySelector('.gd-li.foc')||ov.querySelector('.gd-li.now');if(foc)setTimeout(function(){foc.scrollIntoView({block:'center'})},60);
+  ov.querySelectorAll('[data-gdg]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.gdg;closeSheet();
+    if(k==='home'){S.homeView='dash';setTab('home');return}if(k==='docs')return setTab('docs');
+    if(!p){toast('먼저 홈에서 사업을 만들거나 골라 주세요.');S.homeView='dash';setTab('home');return}flowGoStage(p,k)})})}
+var _renderCon1=renderCon;renderCon=function(){var r=_renderCon1.apply(this,arguments);flowBarRender();return r};
+document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-guide]');if(g){e.preventDefault();flowGuide()}});
+/* 내역 대조에 넣은 엑셀은 열린 차수에도 보관 — 공사발주·설계변경이 그대로 가져가게 */
+var _qaAdd1=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list).filter(function(f){return /\.xlsx$/i.test(f.name)});var res=await _qaAdd1(list);
+  try{var p=curProj(),r=curRev();if(p&&r&&a.length){var L=S.projs,P=L.filter(function(x){return x.id===p.id})[0],R=P&&P.revs.filter(function(x){return x.id===r.id})[0];if(R){R.xlsx=R.xlsx||[];var n=0;
+    for(var i=0;i<a.length;i++){if(R.xlsx.some(function(x){return x.name===a[i].name&&x.size===a[i].size}))continue;R.xlsx=R.xlsx.filter(function(x){return x.name!==a[i].name});R.xlsx.push(await fileRec(a[i]));n++}
+    if(n){await PDB.save(L);toast('‘'+R.label+'’ 차수에 내역서 '+n+'개도 보관했어요 — 공사발주에서 그대로 가져가요.',4000)}}}}catch(e){}
+  return res};
+
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
 function flowGo(a,t){navPush();S.flowSel=t?{a:a,t:t}:null;S.tab='flow';renderTabs();window.scrollTo(0,0)}
@@ -5035,7 +5108,7 @@ function renderTabs(){
     b.addEventListener('click',function(){setTab(a[0])});box.appendChild(b);
   });
   var sb=$('tabs3');sb.innerHTML='';sb.hidden=g[2].length<2;
-  if(g[2].length>1)g[2].forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',S.tab===t?'true':'false');b.textContent=TAB_SUB[t];b.addEventListener('click',function(){setTab(t)});sb.appendChild(b)});
+  if(g[2].length>1)g[2].forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',S.tab===t?'true':'false');var no={spec:1,cab:2,qa:3,claude:4,cmp:5,cord:1,site:2,cdone:3}[t];b.innerHTML=(no?'<i class="tno">'+no+'</i>':'')+esc(TAB_SUB[t]);b.addEventListener('click',function(){setTab(t)});sb.appendChild(b)});
   var on=sb.querySelector('[aria-pressed="true"]');if(on&&sb.scrollWidth>sb.clientWidth){var L=on.offsetLeft-sb.offsetLeft,R=L+on.offsetWidth;if(R>sb.scrollLeft+sb.clientWidth-24||L<sb.scrollLeft)sb.scrollLeft=Math.max(0,L-24)}
   ['home','elem','sum','cls','cab','qty','kec','gd','flow','qa','cmp','spec','claude','site','photo','slog','docs','cord','cdone'].forEach(function(k){var el=$('v-'+k);if(el)el.hidden=S.tab!==k});
   if(S.tab==='home')renderHome();
@@ -5054,6 +5127,7 @@ function renderTabs(){
   var fb=$('fab');if(fb)fb.hidden=!/^(site|photo|slog)$/.test(S.tab);
   if(S.tab==='kec')renderKEC();
   if(S.tab==='flow')renderFlow();
+  flowBarRender();
 }
 function setTab(t){
   for(var i=0;i<TAB_G.length;i++)if(TAB_G[i][0]===t){t=TAB_LAST[t]||TAB_G[i][2][0];break}
@@ -6299,7 +6373,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='5.0.0';
+var APP_VERSION='5.1.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
