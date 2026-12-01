@@ -1,6 +1,6 @@
 # VOLT 개발 안내 (인수인계)
 
-새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-12-01, v4.7.0.
+새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-12-01, v4.9.0.
 
 ## 1. 무엇을 하는 앱인가
 - 사용자: 교육청 발주처 전기·통신·소방 담당. 폰(갤럭시, 크롬)과 PC를 같이 쓴다.
@@ -40,12 +40,13 @@
 
 사업(프로젝트) 모델:
 ```
-{ id, name, ts,
+{ id, name, ts, biz, bizName, trade('전기'|'통신'|'소방'), mt, v,   // 사업 묶음 아래 공종 하나 = 프로젝트 하나(v4.9)
   revs: [{ id, label, date, memo, pdf:{fid,name,size,type}, xlsx:[{fid,…}], steps }],   // 도면검토 차수
   plan: { school, year, cat, budget, fee, designStart, designEnd, buildStart, buildEnd, stage('auto'|LIFE id),
           orderDate, designer, builder, contracts:[{kind,name,contractor,amount,start,end,date}], g2b:[], g2bNo:[], g2bSnap:{} },
   sup:  { info:{title,vendor,start,end}, chk:{'SUP단계:번호':ts}, logs:[{id,stage,kind,date,no,title,memo,st,ts}],
-          docs:[{id,cat,step,name,size,type,fid,ts,synced,from}], stepDone:{CON절차id:ts} },
+          docs:[{id,cat,step,name,size,type,fid,ts,synced,from,gid}], stepDone:{CON절차id:ts},
+          chg:{ base:{fid,name,sheet,items,groups}, ilwi, lib, rounds:[{no,title,date,reason,items:{id:변경수량},add:[신규 품목],rate,st}] } },   // 설계변경(v4.8)
   edu:  [{ id, form, ts, v:{…}, title }] }                                              // 에듀파인 품의서
 ```
 - 데이터 버전: `DATA_VER`(지금 1). 사업 모양을 바꾸면 DATA_VER를 올리고 `migrate()`에 옛 모양 → 새 모양 바꾸기를 더한다(앱을 열 때 `projLoad`에서 실행, 백업 되살리기·동기화 받기에도 적용).
