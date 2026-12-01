@@ -561,6 +561,64 @@ h2{letter-spacing:-.02em}
 .g2b-tl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px}.g2b-tl span{display:flex;flex-direction:column;font-size:13px;font-family:var(--mono)}.g2b-tl em{font-style:normal;font-size:10.5px;color:var(--muted);font-family:var(--font)}
 .g2b-win{background:var(--okbg);color:var(--ok);border-radius:6px;padding:6px 8px;font-size:13px}.g2b-a{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:480px){.g2b-tl{grid-template-columns:repeat(2,1fr)}}
+/* ===== v5.0 디자인: 탭마다 색(홈 남보라·도면 하늘·검토 보라·공사 주황·자료 청록), 부드러운 카드·그림자, 상태가 색으로 보이게 ===== */
+:root{--c-home:#4f46e5;--c-qty:#0284c7;--c-rev:#7c3aed;--c-sup:#ea580c;--c-ref:#0d9488;--sec:var(--c-home);--r-card:14px;
+  --sh1:0 1px 2px rgba(16,24,40,.05),0 6px 18px -6px rgba(16,24,40,.08)}
+body[data-grp="home"]{--sec:var(--c-home)}body[data-grp="qty"]{--sec:var(--c-qty)}body[data-grp="rev"]{--sec:var(--c-rev)}body[data-grp="sup"]{--sec:var(--c-sup)}body[data-grp="ref"]{--sec:var(--c-ref)}
+body{background:radial-gradient(1100px 380px at 0% -8%,color-mix(in srgb,var(--sec) 13%,transparent),transparent 62%),radial-gradient(900px 320px at 100% -6%,color-mix(in srgb,var(--c-ref) 9%,transparent),transparent 60%),var(--bg);background-attachment:fixed;transition:background .4s}
+.panel,.group,.card{border-radius:var(--r-card);box-shadow:var(--sh1)!important;border:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.card .ph h2,.panel>h2{display:flex;align-items:center;gap:8px}
+.card .ph h2 .ico{width:28px;height:28px;padding:5px;border-radius:9px;background:color-mix(in srgb,var(--sec) 13%,var(--panel));color:var(--sec);stroke-width:1.9}
+button.primary,.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));border-color:var(--accent);box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 55%,transparent)}
+button.primary:hover,.btn.primary:hover{filter:brightness(1.06)}
+.logo{background:linear-gradient(150deg,#26365f,#0b1220)!important;color:#fff!important;box-shadow:0 4px 12px -3px rgba(31,71,200,.45)}
+.logo svg,.logo .ico{color:#cfe0ff}
+/* 큰 탭: 고른 탭은 그 탭 색 */
+.tabs2 button:nth-child(1){--tc:var(--c-home)}.tabs2 button:nth-child(2){--tc:var(--c-qty)}.tabs2 button:nth-child(3){--tc:var(--c-rev)}.tabs2 button:nth-child(4){--tc:var(--c-sup)}.tabs2 button:nth-child(5){--tc:var(--c-ref)}
+.tabs2 button[aria-pressed="true"]{color:var(--tc)!important;border-bottom-color:var(--tc)!important}
+.tabs2 button[aria-pressed="true"] .ico{color:var(--tc)}
+@media(max-width:700px){.tabs2 button[aria-pressed="true"]{background:color-mix(in srgb,var(--tc) 11%,transparent)!important;border-radius:14px!important}}
+.tabs3 button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--sec) 45%,var(--line));color:var(--sec);background:color-mix(in srgb,var(--sec) 8%,var(--panel));box-shadow:var(--sh1)}
+.chip.on,.seg button[aria-pressed="true"]{background:var(--sec)!important;border-color:var(--sec)!important;color:#fff!important}
+/* 홈: 숫자 카드·단계 열 색 */
+.kpi>div{border-radius:var(--r-card);border:0;box-shadow:var(--sh1);position:relative;overflow:hidden;padding:14px 12px 12px}
+.kpi>div::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--kc)}
+.kpi>div:nth-child(1){--kc:var(--c-home)}.kpi>div:nth-child(2){--kc:var(--c-qty)}.kpi>div:nth-child(3){--kc:var(--c-sup)}.kpi>div:nth-child(4){--kc:#16a34a}
+.kpi>div{background:linear-gradient(135deg,color-mix(in srgb,var(--kc) 10%,var(--panel)),var(--panel) 70%)}
+.kpi b{color:color-mix(in srgb,var(--kc) 80%,var(--ink))}
+.pipe-col:nth-child(1){--pc:#6366f1}.pipe-col:nth-child(2){--pc:#0ea5e9}.pipe-col:nth-child(3){--pc:#8b5cf6}.pipe-col:nth-child(4){--pc:#f97316}.pipe-col:nth-child(5){--pc:#16a34a}.pipe-col:nth-child(6){--pc:#64748b}
+.pipe-col{background:color-mix(in srgb,var(--pc) 7%,var(--panel))!important;border:1px solid color-mix(in srgb,var(--pc) 18%,transparent);border-radius:var(--r-card)}
+.pipe-n{background:var(--pc)!important;color:#fff!important}
+.pcard{border-left:3px solid var(--pc);box-shadow:var(--sh1)!important;transition:transform .15s,box-shadow .15s}.pcard:hover{transform:translateY(-1px)}
+.life li:nth-child(1){--lc:#6366f1}.life li:nth-child(2){--lc:#0ea5e9}.life li:nth-child(3){--lc:#8b5cf6}.life li:nth-child(4){--lc:#f97316}.life li:nth-child(5){--lc:#16a34a}.life li:nth-child(6){--lc:#64748b}
+.life li.done i{background:color-mix(in srgb,var(--lc) 18%,var(--panel))!important;color:var(--lc)!important;border-color:transparent!important}
+.life li.now i{background:var(--lc)!important;border-color:var(--lc)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--lc) 20%,transparent)!important}.life li.now b{color:var(--lc)!important}
+.hub{background:linear-gradient(160deg,color-mix(in srgb,var(--sec) 9%,var(--panel)),var(--panel) 55%)!important}
+.next-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 75%);border-left:4px solid var(--accent)!important}
+.next-card b{font-size:17px}
+.dash-hero h2{background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--sec) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.quick>*{border-radius:var(--r-card)!important;box-shadow:var(--sh1)}
+.quick .ico{width:30px;height:30px;padding:6px;border-radius:10px;background:color-mix(in srgb,var(--sec) 12%,var(--panel));color:var(--sec)}
+.ev-d b{color:var(--sec)}
+/* 공사 절차 카드: 상태가 색으로 */
+.con-st{border-left:4px solid color-mix(in srgb,var(--sec) 25%,transparent)!important;transition:border-color .2s}
+.con-st[open]{border-left-color:var(--sec)!important}
+.con-st .mk-n{background:color-mix(in srgb,var(--sec) 14%,var(--panel))!important;color:var(--sec)!important}
+.con-st[open] .mk-n{background:var(--sec)!important;color:#fff!important}
+.con-st.is-done{border-left-color:var(--ok)!important;opacity:1}.con-st.is-done .mk-n{background:var(--ok)!important;color:#fff!important}.con-st.is-done summary b{color:var(--muted)}
+.con-need span{background:color-mix(in srgb,var(--sec) 8%,var(--panel));color:color-mix(in srgb,var(--sec) 70%,var(--ink));border:1px solid color-mix(in srgb,var(--sec) 16%,transparent)}
+.con-bar{height:8px}.con-bar i{background:linear-gradient(90deg,var(--sec),color-mix(in srgb,var(--sec) 50%,#22c55e))}
+.con-hd{background:linear-gradient(160deg,color-mix(in srgb,var(--sec) 9%,var(--panel)),var(--panel) 60%)!important}
+/* 사업 폴더 */
+.win2-bar{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:70;display:flex;gap:10px;align-items:center;padding:6px 8px 6px 14px;border-radius:99px;background:color-mix(in srgb,var(--c-qty) 92%,#000);color:#fff;font-size:13px;box-shadow:0 8px 24px -8px rgba(0,0,0,.45)}.win2-bar span{opacity:.85;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.win2-bar .exp{color:#fff}.win2-bar button{min-height:30px;padding:2px 12px;border-radius:99px;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35);color:#fff}body.win2 .top .sub{display:none}
+.con-hint{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));border:1px dashed color-mix(in srgb,var(--accent) 35%,transparent);font-size:13px}.con-hint .ico{color:var(--accent);margin-top:1px}
+.doc-stage h3 .mini{margin-left:auto;font-weight:400;font-size:12px}
+@media(min-width:1600px){.wrap{max-width:min(96vw,2400px)!important}}
+@media(min-width:1280px){#v-cord,#v-site,#v-cdone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#v-cord>.con-hd,#v-site>.con-hd,#v-cdone>.con-hd{grid-column:1/-1}#v-cord>*,#v-site>*,#v-cdone>*{margin:0!important}#v-docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#v-docs>.card:first-child{grid-column:1/-1}#v-docs>*{margin:0!important}}
+@media(min-width:2000px){#v-cord,#v-site,#v-cdone,#v-docs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.doc-stage h3{display:flex;align-items:center;gap:8px}.doc-stage h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sec)}
+.doc-cat:not(.empty) .doc-h .ico{color:var(--sec)}
+@media (prefers-reduced-motion:reduce){.pcard,.con-st,body{transition:none}}
 </style>
 <script>
 (function(){
@@ -604,7 +662,7 @@ h2{letter-spacing:-.02em}
     <div class="tools">
       <div class="seg" role="group" aria-label="작업"><button id="modePan" type="button" aria-pressed="true">이동</button><button id="modeMark" type="button" aria-pressed="false">검토 표시</button><button id="modeSel" type="button" aria-pressed="false">심벌 지정</button><button id="modeFix" type="button" aria-pressed="false">보정</button><button id="modeMdl" type="button" aria-pressed="false">모델링</button></div>
       <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-vs="base" aria-pressed="false">기본</button><button type="button" data-vs="dark" aria-pressed="false">어둡게</button><button type="button" data-vs="color" aria-pressed="false">컬러</button></div>
-      <div class="seg" role="group" aria-label="비교"><button id="ovBtn" type="button" aria-pressed="false">건축 겹쳐보기</button><button id="v3dBtn" type="button">3D 조감도</button><button id="liteBtn" type="button" title="필요한 쪽만 골라 가벼운 PDF로">쪽 골라내기</button></div>
+      <div class="seg" role="group" aria-label="비교"><button id="ovBtn" type="button" aria-pressed="false">건축 겹쳐보기</button><button id="v3dBtn" type="button">3D 조감도</button><button id="liteBtn" type="button" title="필요한 쪽만 골라 가벼운 PDF로">쪽 골라내기</button><button id="winBtn" type="button" title="두 번째 모니터에 다른 차수 도면을 띄워 비교">새 창 비교</button></div>
       <div class="seg" role="group" aria-label="확대"><button id="zin" type="button" aria-label="확대">＋</button><button id="zout" type="button" aria-label="축소">－</button><button id="zfit" type="button">전체</button></div>
     </div>
   </div>
@@ -683,6 +741,7 @@ h2{letter-spacing:-.02em}
    [속도]        v4.7: 분석 결과 기억(SCANSAVE·fileFp)·최근 쪽 기억(PGC·pgSnapSave)·빠른 엑셀 읽기(readXlsx)·CAD 판독기 다시 쓰기(CADIDLE)·쪽 골라 사본(liteSheet)
    [설계변경]    v4.8: 기준 내역서(boqItems)·일위대가(boqIlwi·ilwiCalc) → 회차별 당초·변경(chgRows·openChg) → 확정 → 출장복명서(tripReport opt)·품의서(openEdu over)
    [사업·공종]   v4.9: 사업 ↔ 공종(전기·통신·소방, p.biz·p.bizName·p.trade), projForm·tradeBarHtml·nextStep(지금 할 일)·projPath(폴더)
+   [창·디자인]   v5.0: 새 창 비교(winSheet·winBoot·BroadcastChannel 'volt-win'), 탭 색 --sec(body[data-grp])
    [자료]        시공요소 사전(ELEM) · 업무 흐름지도(FLOW) · 검토 가이드 · KEC·법령 검색
    [뼈대]        탭(TAB_G·renderTabs·setTab) · 뒤로가기(NAV) · 공통 UI(snack·busyBtn·emptyState) · 맨 끝: APP_VERSION·서비스워커·window.__app(시험용)
    덮어쓰기 주의: renderHome·renderQA·renderAutoPanel·qaAddFiles·addGroupFromBox·syncKick 은 뒤쪽 구역에서 감싸 고쳐 쓴다
@@ -740,15 +799,15 @@ function parseColor(args){
 }
 async function loadPage(n){
   if(!S.pdf){toast('먼저 PDF를 열어 주세요.');return}
-  n=Math.max(1,Math.min(S.pdf.numPages,n|0));pgSnapSave();S.pageLoading=true;
+  n=Math.max(1,Math.min(S.pdf.numPages,n|0));pgSnapSave();S.pageLoading=true;var seq=S.pgSeq=(S.pgSeq||0)+1;/* 쪽을 빨리 넘기거나 두 곳에서 동시에 열면 늦게 끝난 옛 쪽이 화면을 덮지 않게 */
   $('hint').textContent=n+'쪽 분석 중… (큰 도면은 몇 초 걸립니다)';
   await new Promise(function(r){setTimeout(r,30)});
   var L=lib(),OPS=L.OPS;
   var page=await S.pdf.getPage(n);
   var vp=page.getViewport({scale:1});
   var V=vp.transform;
-  var hit=PGC.get(S.pdf,n);if(hit){pageApply(n,vp,hit.segs,hit.fills,hit.texts,hit);return}
-  var ol=await page.getOperatorList();
+  if(seq!==S.pgSeq)return;var hit=PGC.get(S.pdf,n);if(hit){pageApply(n,vp,hit.segs,hit.fills,hit.texts,hit);return}
+  var ol=await page.getOperatorList();if(seq!==S.pgSeq)return;
   var fn=ol.fnArray,ar=ol.argsArray;
   var ctm=[1,0,0,1,0,0],lw=1,dark=true,fdark=true,stack=[],cur=[];
   var segs=[],fills=[];
@@ -850,6 +909,7 @@ async function loadPage(n){
       }catch(e){}
     })();
   }
+  if(seq!==S.pgSeq)return;
   pageApply(n,vp,segs,fills,texts,null);
   if(!segs.length)toast('이 쪽에서 선을 읽지 못했습니다. 스캔본이거나 지원하지 않는 형식일 수 있습니다.',6000);
   PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles});
@@ -878,6 +938,7 @@ function pageApply(n,vp,segs,fills,texts,hit){
   $('hint').textContent=modeHint();
   if($('pageSel'))$('pageSel').value=n;$('pageNo').value=n;
   S.pageLoading=false;S.mdl=null;if(S.mode==='mdl'){mdlLoad();renderMdlPanel()}if(typeof fillPageSelect==='function'&&S.idx)fillPageSelect();
+  winSend(n);
   if(hit&&hit.snap){S.groups=S.groups.concat(hit.snap.groups);S.auto=hit.snap.auto;renderGroups();renderAutoPanel();renderSumTable();draw()}else setTimeout(function(){autoPage()},30);
 }
 /* 쪽을 떠날 때 그 쪽의 자동 집계 결과(고친 것 포함)를 기억 → 돌아오면 다시 세지 않고 그대로 */
@@ -1809,7 +1870,7 @@ var PDFSAVE={
 $('pdfFile').addEventListener('click',function(){if(ls('ed-cad-used'))cadWarm()});
 $('pdfFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f&&/\.(dwg|dxf)$/i.test(f.name)){openCad(f);return}if(f){openPdf(f);PDFSAVE.put(f).catch(function(){toast('도면을 이 기기에 저장하지 못했습니다(저장 공간 부족일 수 있음). 다시 켜면 다시 열어야 합니다.',5000)})}});
 setTimeout(function(){
-  try{PDFSAVE.get().then(function(r){if(r&&!S.pdf&&!S.loading){var m=r.meta;openPdf(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}))}}).catch(function(){})}catch(e){}
+  try{if(/[?&]win=2/.test(location.search))throw 0;PDFSAVE.get().then(function(r){if(r&&!S.pdf&&!S.loading){var m=r.meta;openPdf(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}))}}).catch(function(){})}catch(e){}
 },800);
 $('goPage').addEventListener('click',function(){loadPage(parseInt($('pageNo').value,10)||1)});
 $('pageNo').addEventListener('keydown',function(e){if(e.key==='Enter')loadPage(parseInt($('pageNo').value,10)||1)});
@@ -1822,6 +1883,7 @@ $('zout').addEventListener('click',function(){var r=stage.getBoundingClientRect(
 $('zfit').addEventListener('click',function(){fitView();draw()});
 $('stageOpen').addEventListener('click',function(){$('pdfFile').click()});
 $('liteBtn').addEventListener('click',function(){liteSheet()});
+$('winBtn').addEventListener('click',function(){if(!S.pdf){toast('먼저 도면을 열어 주세요.');return}winSheet()});
 ['tol','frac','rot'].forEach(function(id){$(id).addEventListener('change',function(){S.groups.forEach(function(g){g.hits=findHits(g)});renderGroups();draw()})});
 $('clearBtn').addEventListener('click',function(){S.groups=[];S.active=null;saveGroups();renderGroups();draw()});
 $('copyBtn').addEventListener('click',function(){
@@ -3436,6 +3498,7 @@ async function cmpView(s,mark){
   box.addEventListener('wheel',function(e){e.preventDefault();var r=box.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,nz=Math.max(fit*0.5,Math.min(4,T.z*(e.deltaY<0?1.25:0.8)));T.x=mx-(mx-T.x)*nz/T.z;T.y=my-(my-T.y)*nz/T.z;T.z=nz;ap()},{passive:false});
 }
 projLoad().then(function(){if(S.tab==='home')renderHome()});
+setTimeout(function(){winBoot()},0);
 
 /* ===================== v2.5 콘센트·스위치 수량: 심벌 한 번 지정 → 전열·전등 도면 전부 세기 → 대조 자료에 ===================== */
 var SYM_KINDS=['콘센트(일반)','콘센트(접지·2구)','콘센트(방수 WP)','콘센트(바닥)','콘센트(전용)','스위치(1구)','스위치(2구)','스위치(3구)','3로 스위치','센서 스위치'];
@@ -4127,14 +4190,14 @@ async function pcSync(loud){if(!PC.h||!PC.ok||PC.busy)return;PC.busy=true;var n=
   var PH=S.photos||await phLoad();for(var m of PH){try{var nm=(m.date||'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc:'')+'.jpg',sn=m.pname||'미분류',PP=(S.projs||[]).filter(function(x){return x.id===m.pid})[0],pp=PP?projPath(PP):[sn];var pb=await PHDB.blob(m.id);if(pb&&await pcPut(pp.concat(['공사감독','현장사진',m.date||'날짜없음']),nm,pb))n++;if(m.orig){var ob=await PHDB.blob(m.id+'_o');if(ob&&await pcPut(pp.concat(['공사감독','현장사진',m.date||'날짜없음','원본(보드판 없음)']),nm,ob))n++}}catch(e){err++}}
 }finally{PC.busy=false}if(loud||n)toast(n?'PC 폴더에 '+n+'개를 정리해 넣었어요.'+(err?' ('+err+'개 실패)':''):'PC 폴더가 이미 최신이에요.');if(S.tab==='docs')renderDocs()}
 function pcBox(){if(!pcCan())return '<div class="mini" style="margin-top:8px">PC(크롬·엣지)에서 열면 내 컴퓨터 폴더에 사업별로 자동 정리할 수 있어요.</div>';
-  return '<div class="pc-box">'+ico('folder')+(PC.h?'<span>내 컴퓨터 <b>'+esc(PC.h.name)+'</b> 폴더'+(PC.ok?'에 사업별로 정리 중':' — 다시 허용이 필요해요')+'</span>'+(PC.ok?'<button type="button" class="linkbtn" id="pcNow">지금 정리</button>':'<button type="button" class="linkbtn" id="pcOk">허용</button>')+'<button type="button" class="linkbtn" id="pcPick">폴더 바꾸기</button>':'<span>내 컴퓨터 폴더에 <b>사업명/단계/절차</b>로 자동 정리</span><button type="button" class="linkbtn" id="pcPick">폴더 고르기</button>')+'</div>'}
+  return '<div class="pc-box">'+ico('folder')+(PC.h?'<span>내 컴퓨터 <b>'+esc(PC.h.name)+'</b> 폴더'+(PC.ok?'에 사업별로 정리 중':' — 다시 허용이 필요해요')+'</span>'+(PC.ok?'<button type="button" class="linkbtn" id="pcNow">지금 정리</button>':'<button type="button" class="linkbtn" id="pcOk">허용</button>')+'<button type="button" class="linkbtn" id="pcPick">폴더 바꾸기</button>':'<span>내 컴퓨터 폴더에 <b>사업명/공종/단계/절차</b>로 자동 정리</span><button type="button" class="linkbtn" id="pcPick">폴더 고르기</button>')+'</div>'}
 function pcBind(box){var a=box.querySelector('#pcPick'),b=box.querySelector('#pcNow'),c=box.querySelector('#pcOk');if(a)a.addEventListener('click',pcConnect);if(b)b.addEventListener('click',function(){busyBtn(b,pcSync(true))});if(c)c.addEventListener('click',pcAllow)}
 var _syncKick0=syncKick;syncKick=function(){var r=_syncKick0.apply(this,arguments);pcKick();return r};
 /* ===================== v4.3 공사 절차: 공사발주 · 공사감독 · 준공 — 절차마다 서류를 올리면 사업 폴더 안 단계/절차 폴더로 ===================== */
 var CON=[
  {id:'cord',t:'공사발주',steps:[
   {id:'o_design',t:'설계 납품 확인',d:'설계용역 최종 납품 도면·내역서·시방서를 공사 발주의 기준으로 보관해요.',files:['최종 납품 도면','설계 내역서·원가계산서','시방서·설계설명서'],cats:['deliv'],act:'rev'},
-  {id:'o_boq',t:'공사 발주내역서·도면',d:'발주용 내역서(관급자재 분리), 발주 도면, 현장설명서·특기시방서.',files:['공사 발주내역서·원가계산서','발주 도면','현장설명서·특기시방서'],cats:['order']},
+  {id:'o_boq',t:'공사 발주내역서',d:'공사를 발주할 때 쓰는 내역서·도면이에요. 보통 설계 납품본에서 관급자재를 따로 뺀 것 — 따로 만든 게 없으면 ‘설계 납품본 그대로 쓰기’ 한 번이면 돼요.',files:['공사 발주내역서·원가계산서','발주 도면','현장설명서·특기시방서'],cats:['order'],act:'boq'},
   {id:'o_gov',t:'관급자재 발주',d:'관급자재 발주내역서·구매(수요)요청서·규격서. 전기·통신·소방 분리발주 여부도 확인.',files:['관급자재 발주내역서','구매·수요요청서','규격서'],cats:['gov']},
   {id:'o_edu',t:'에듀파인 품의',d:'공사 발주 품의(기안), 예산 배정·원인행위, 계약 의뢰(조달 요청).',files:['발주 품의서(기안문)','계약 의뢰·조달 요청서','예산 배정 내역'],cats:['edu']},
   {id:'o_bid',t:'입찰·개찰',d:'나라장터 공고문과 개찰 결과. 나라장터 공고를 이 사업에 연결하면 진행 상황이 자동으로 보여요.',files:['입찰 공고문','개찰 결과·적격심사'],cats:['bid'],act:'g2b'},
@@ -4188,15 +4251,17 @@ function renderCon(gid){
     h+='<div class="mini" style="margin:6px 0">'+esc(s.d)+'</div><div class="con-need">'+s.files.map(function(f){return '<span>'+esc(f)+'</span>'}).join('')+'</div>';
     if(s.act==='g2b'){var GB=g2bOf(p);h+=GB.length?GB.map(function(b){return g2bRow(b,p)}).join(''):'<div class="mini">'+(G2B&&G2B.updated?'연결된 나라장터 공고가 없어요. 홈 › 나라장터에서 이 사업에 연결하세요.':'나라장터 자동 수집을 켜면 공고·개찰이 여기 표시돼요.')+'</div>'}
     if(s.act==='ct'){var cs=ctSummary(p);if(cs)h+=cs.replace(/^<div class="card">/,'<div class="con-sub">')}
+    if(!L.length&&s.act==='rev'&&p.revs.length){var lr=p.revs[p.revs.length-1];h+='<div class="con-hint">'+ico('layers')+'<span>도면검토 ‘'+esc(lr.label)+'’ 차수에 '+esc([lr.pdf?'도면 '+lr.pdf.name:'',(lr.xlsx||[]).length?'내역서 '+lr.xlsx.length+'개':''].filter(Boolean).join(' · '))+'이(가) 있어요. 아래 버튼 한 번이면 여기로 가져와요.</span></div>'}
     if(L.length)h+='<div class="doc-l">'+docRowsHtml(L)+'</div>';
     if(CK.length)h+='<details class="con-ck"><summary class="mini">감독 확인 항목 '+ck+'/'+CK.length+'</summary>'+CK.map(function(x){var on=sp.chk[x.k];return '<button type="button" class="ck'+(on?' on':'')+'" data-sk="'+x.k+'"><i>'+(on?'✓':'')+'</i><span>'+esc(x.t)+'</span></button>'}).join('')+'</details>';
-    h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button" data-rv="'+s.id+'">도면검토 최종본('+esc(p.revs[p.revs.length-1].label)+') 가져오기</button>':'')+(s.act==='trip'?'<button type="button" data-trip="1">오늘 사진으로 복명서</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
+    h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button"'+(L.length?'':' class="primary"')+' data-rv="'+s.id+'">도면검토 ‘'+esc(p.revs[p.revs.length-1].label)+'’에서 도면·내역 가져오기</button>':'')+(s.act==='boq'&&!L.length&&D.some(function(d){return stepOfDoc(d)==='o_design'})?'<button type="button" class="primary" data-boq="1">설계 납품본 그대로 쓰기</button>':'')+(s.act==='trip'?'<button type="button" data-trip="1">오늘 사진으로 복명서</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
   box.innerHTML=h;var rr=function(){renderCon(gid)};docBind(box,p,rr);bindTradeMini(box,p);bindG2b(box,p);
   box.querySelectorAll('[data-cs]').forEach(function(d){d.addEventListener('toggle',function(){open[d.dataset.cs]=d.open})});
   box.querySelectorAll('[data-up]').forEach(function(inp){inp.addEventListener('change',function(e){var fs=[].slice.call(e.target.files);if(fs.length)stepUpload(p,inp.dataset.up,fs).then(function(){open[inp.dataset.up]=true;rr()})})});
   box.querySelectorAll('[data-rv]').forEach(function(b){b.addEventListener('click',async function(){var r=p.revs[p.revs.length-1],n=0;[].concat(r.pdf?[r.pdf]:[],r.xlsx||[]).forEach(function(f){if(D.some(function(d){return d.fid===f.fid}))return;D.push({id:pid(),cat:'deliv',step:'o_design',name:f.name,size:f.size,type:f.type,fid:f.fid,ts:Date.now(),synced:false,from:r.label});n++});await PDB.save(S.projs);rr();toast(n?r.label+' 파일 '+n+'개를 넣었어요.':'이미 들어 있어요.');syncKick()})});
   box.querySelectorAll('[data-chg]').forEach(function(b){b.addEventListener('click',function(){openChg(p)})});
   box.querySelectorAll('[data-edu]').forEach(function(b){b.addEventListener('click',function(){openEdu(p,b.dataset.edu)})});
+  box.querySelectorAll('[data-boq]').forEach(function(b){b.addEventListener('click',async function(){var n=0;D.filter(function(d){return stepOfDoc(d)==='o_design'}).forEach(function(d){if(D.some(function(x){return x.step==='o_boq'&&x.fid===d.fid}))return;D.push({id:pid(),cat:'order',step:'o_boq',name:d.name,size:d.size,type:d.type,fid:d.fid,ts:Date.now(),synced:false,from:'납품본'});n++});await PDB.save(S.projs);open.o_boq=true;rr();toast('설계 납품본 '+n+'개를 발주내역서로 썼어요.');syncKick()})});
   box.querySelectorAll('[data-trip]').forEach(function(b){b.addEventListener('click',async function(){await phLoad();var A=S.photos.filter(function(m){return m.pid===p.id&&m.date===ymd()}).sort(function(a,b){return a.ts-b.ts});if(!A.length){toast('오늘 이 사업에서 찍은 사진이 없어요.');return}tripReport(A);if(!sp.logs.some(function(l){return l.kind==='출장보고'&&l.date===ymd()})){sp.logs.push({id:Date.now().toString(36),stage:'build',kind:'출장보고',date:ymd(),title:'현장 출장(사진 '+A.length+'장)',memo:'',st:'ok',ts:Date.now()});PDB.save(S.projs).then(rr)}})});
   box.querySelectorAll('[data-nl]').forEach(function(b){b.addEventListener('click',function(){var s=conStep(b.dataset.nl).s;logForm({stage:(s.sup||[''])[0],kind:s.log,date:ymd(),title:'',memo:'',st:'in'},true)})});
   box.querySelectorAll('[data-cam]').forEach(function(b){b.addEventListener('click',function(){openCamera(b.dataset.cam)})});
@@ -4221,12 +4286,14 @@ function renderDocs(){
   var h='<div class="card"><div class="ph"><h2>'+ico('folder')+'사업 폴더</h2><span class="mini">'+esc(p.name)+' · '+D.length+'개</span></div>'+tradeMini(p)+'<div class="mini">공사발주·공사감독·준공 절차에서 올린 서류가 <b>'+esc(projPath(p).join('/'))+'/단계/절차</b> 폴더로 모여요. 여기서 한꺼번에 넣으면 절차를 자동으로 골라 줘요.</div>'+pcBox()+
    '<label class="btn primary cam-big" style="margin-top:10px">'+ico('open')+' 여러 서류 한꺼번에 넣기<input type="file" id="docIn" multiple hidden></label></div>'+syncCardHtml();
   var R=p.revs||[];h+='<div class="card doc-stage"><h3>설계·도면검토</h3>'+fl('도면검토 차수',R.length,'_rev',function(){return R.map(function(r){return '<div class="mini" style="padding:6px 2px">'+esc(r.label+(r.date?' ('+r.date+')':'')+' — '+[r.pdf&&r.pdf.name].concat((r.xlsx||[]).map(function(x){return x.name})).filter(Boolean).join(', '))+'</div>'}).join('')})+'</div>';
-  CON.forEach(function(g){h+='<div class="card doc-stage"><h3>'+esc(g.t)+'</h3>'+g.steps.map(function(s,i){var L=D.filter(function(d){return stepOfDoc(d)===s.id}).sort(function(a,b){return b.ts-a.ts});return fl((i+1)+'. '+s.t,L.length,s.id,function(){return docRowsHtml(L)})}).join('')+(g.id==='site'?fl('현장사진',ph.length,'_ph',function(){return '<button type="button" class="linkbtn" data-go="photo">현장 사진첩에서 보기 ('+ph.length+'장)</button>'}):'')+'</div>'});
+  var showE=!!S.docEmpty;CON.forEach(function(g){var tot=0,empty=0,inner=g.steps.map(function(s,i){var L=D.filter(function(d){return stepOfDoc(d)===s.id}).sort(function(a,b){return b.ts-a.ts});tot+=L.length;if(!L.length){empty++;if(!showE)return ''}return fl((i+1)+'. '+s.t,L.length,s.id,function(){return docRowsHtml(L)})}).join('')+(g.id==='site'&&(ph.length||showE)?fl('현장사진',ph.length,'_ph',function(){return '<button type="button" class="linkbtn" data-go="photo">현장 사진첩에서 보기 ('+ph.length+'장)</button>'}):'');
+    h+='<div class="card doc-stage"><h3>'+esc(g.t)+'<span class="mini">'+(tot?'서류 '+tot+'개':'아직 서류 없음')+'</span></h3>'+(inner||'')+(!showE&&empty?'<button type="button" class="linkbtn" data-dempty="1">빈 절차 '+empty+'개도 보기</button>':'')+'</div>'});
   var E=D.filter(function(d){return !stepOfDoc(d)});if(E.length)h+='<div class="card doc-stage"><h3>기타</h3>'+fl('기타',E.length,'_etc',function(){return docRowsHtml(E)})+'</div>';
   box.innerHTML=h;pcBind(box);syncCardBind(box);bindTradeMini(box,p);if(pcCan()&&!PC.h)pcLoad().then(function(){if(PC.h&&S.tab==='docs')renderDocs()});
   $('docIn').addEventListener('change',function(e){var fs=[].slice.call(e.target.files);if(fs.length)docAdd(fs)});
   box.querySelectorAll('[data-dk]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.dk;open[k]=!open[k];renderDocs()})});
   box.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.go)})});
+  box.querySelectorAll('[data-dempty]').forEach(function(b){b.addEventListener('click',function(){S.docEmpty=true;renderDocs()})});
   docBind(box,p,renderDocs);
 }
 /* ===================== v4.4 에듀파인 품의서 — 서식 골라 값 채우기(사업·계약·내역서에서 기본값) → 공문서 형식 기안문(제목·본문) 복사·저장 ===================== */
@@ -4644,6 +4711,29 @@ function projForm(p){
       PDB.save(L).then(function(){closeSheet();if(isNew){S.cur={p:first.id,r:null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}}renderHome();toast(isNew?(tr.length>1?tr.join('·')+' 공종으로 사업을 만들었어요.':'사업을 추가했어요.'):'저장했어요.')})});
     if(!isNew)$('pfDel').addEventListener('click',function(){closeSheet();projDel(p).then(function(){S.homeView='dash';renderHome()})})}
   draw()}
+/* ===================== v5.0 새 창 비교(듀얼 모니터): 두 번째 창에 다른 차수 도면을 열고, 같은 도면번호로 함께 넘긴다(BroadcastChannel) ===================== */
+var WINCH=null,WINID=Math.random().toString(36).slice(2);
+function winCh(){if(WINCH||typeof BroadcastChannel==='undefined')return WINCH;WINCH=new BroadcastChannel('volt-win');WINCH.onmessage=function(e){var m=e.data||{};if(m.src===WINID||!S.winFollow||m.t!=='page'||!S.pdf||!S.idx)return;var row=m.no!=null?S.idx.filter(function(r){return r.no===m.no})[0]:null;if(row&&row.page!==S.pageNum){S.winQuiet=true;loadPage(row.page)}else if(!row&&m.no==null&&m.page!==S.pageNum&&m.page<=S.pdf.numPages){S.winQuiet=true;loadPage(m.page)}};return WINCH}
+function winSend(n){if(S.winQuiet){S.winQuiet=false;return}if(!S.winFollow||!winCh())return;var row=(S.idx||[]).filter(function(r){return r.page===n})[0];WINCH.postMessage({src:WINID,t:'page',page:n,no:row?row.no:null})}
+async function winSheet(){var p=curProj(),R=p?(p.revs||[]).filter(function(r){return r.pdf}):[];closeSheet();var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;
+  ov.innerHTML='<div class="es-box"><div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>새 창으로 비교</b><div class="mini">두 번째 모니터에 창을 하나 더 띄워 다른 차수(또는 같은 도면)를 열어요. 같은 도면번호(E-504 등)로 두 창이 함께 넘어가요.</div></div><button type="button" id="esX">✕</button></div>'+
+   (R.length?'<div class="es-sec"><h4>새 창에 열 도면</h4>'+R.map(function(r){var on=S.cur&&S.cur.r===r.id;return '<button type="button" class="cs-r" data-wr="'+r.id+'"><span><b>'+esc(r.label)+'</b> '+esc(r.pdf.name)+'</span><em class="mini">'+esc(r.date||'')+(on?' · 지금 연 것':'')+'</em></button>'}).join('')+'</div>':'<div class="mini">이 사업에 보관한 차수가 없어 지금 연 도면을 새 창에 열어요.</div><div class="g3 mk-act"><button type="button" class="primary" data-wr="last">지금 도면을 새 창에</button></div>')+
+   '<label class="exp"><input type="checkbox" id="wFol" checked> 같은 도면번호로 함께 넘기기</label><div class="mini">크롬·엣지에서 ‘창 관리’ 권한을 허용하면 다른 모니터에 꽉 차게 띄워요. 아니면 새 창을 다른 모니터로 끌어 놓고 창 위쪽 ‘전체 화면’을 누르세요.</div></div>';
+  $('esX').addEventListener('click',closeSheet);
+  ov.querySelectorAll('[data-wr]').forEach(function(b){b.addEventListener('click',async function(){var fol=$('wFol').checked,row=(S.idx||[]).filter(function(r){return r.page===S.pageNum})[0];
+    var url=location.pathname+'?win=2&p='+encodeURIComponent(p?p.id:'')+'&r='+encodeURIComponent(b.dataset.wr)+'&no='+(row&&row.no!=null?row.no:'')+'&pg='+(S.pageNum||1)+'&f='+(fol?1:0),feat='width=1200,height=900';
+    try{if(window.getScreenDetails){var sd=await window.getScreenDetails(),o=sd.screens.filter(function(x){return x!==sd.currentScreen})[0];if(o)feat='left='+o.availLeft+',top='+o.availTop+',width='+o.availWidth+',height='+o.availHeight}}catch(e){}
+    var w=window.open(url,'volt-win2',feat);if(!w){toast('새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀어 주세요.',5000);return}S.winFollow=fol;winCh();closeSheet();toast('새 창을 열었어요.'+(fol?' 이 창에서 쪽을 넘기면 같은 도면번호로 따라가요.':''))})})}
+/* 두 번째 창으로 열렸을 때 */
+async function winBoot(){var q=new URLSearchParams(location.search);if(q.get('win')!=='2')return;S.win2=true;document.body.classList.add('win2');document.title='VOLT · 비교 창';S.winFollow=q.get('f')==='1';winCh();
+  for(var i=0;i<60&&!S.projs;i++)await new Promise(function(r){setTimeout(r,100)});
+  var p=(S.projs||[]).filter(function(x){return x.id===q.get('p')})[0],r=p&&(p.revs||[]).filter(function(x){return x.id===q.get('r')})[0],f=null;
+  if(r&&r.pdf){f=await fileOf(r.pdf);S.cur={p:p.id,r:r.id}}else{var L=await PDFSAVE.get().catch(function(){return null});if(L)f=new File([L.blob],L.meta.name||'도면.pdf',{type:'application/pdf',lastModified:L.meta.mod||0})}
+  if(!f){toast('열 도면을 찾지 못했어요.');return}setTab('qty');await openPdf(f);
+  var no=q.get('no')!==''&&q.get('no')!=null?+q.get('no'):null,pg=+q.get('pg')||1;for(var k=0;k<200;k++){if(S.idx&&S.idx.length&&(no==null||S.idx.some(function(x){return x.no===no})||!/읽는 중/.test($('status').textContent)))break;await new Promise(function(r){setTimeout(r,150)})}
+  var row=no!=null&&S.idx?S.idx.filter(function(x){return x.no===no})[0]:null;S.winQuiet=true;loadPage(row?row.page:pg);
+  var bar=document.createElement('div');bar.className='win2-bar';bar.innerHTML='<b>비교 창</b><span>'+esc(r?(p.bizName||p.name)+' · '+r.label:f.name)+'</span><label class="exp"><input type="checkbox" id="w2f"'+(S.winFollow?' checked':'')+'> 함께 넘기기</label><button type="button" id="w2fs">전체 화면</button>';document.body.appendChild(bar);
+  $('w2f').addEventListener('change',function(){S.winFollow=this.checked});$('w2fs').addEventListener('click',function(){var d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen()})}
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
 function flowGo(a,t){navPush();S.flowSel=t?{a:a,t:t}:null;S.tab='flow';renderTabs();window.scrollTo(0,0)}
@@ -4938,7 +5028,7 @@ function goBack(){
   return true;
 }
 function renderTabs(){
-  var c=counts(),g=tabGroup(S.tab),box=$('tabs2');box.innerHTML='';TAB_LAST[g[0]]=S.tab;
+  var c=counts(),g=tabGroup(S.tab),box=$('tabs2');box.innerHTML='';TAB_LAST[g[0]]=S.tab;document.body.dataset.grp=g[0];
   TAB_G.forEach(function(a){
     var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',g[0]===a[0]?'true':'false');
     b.innerHTML=ico({home:'home',qty:'sheet',rev:'review',sup:'helmet',ref:'book'}[a[0]])+'<span>'+a[1]+'</span>'+(a[0]==='rev'&&c.bad?'<span class="cnt2">'+c.bad+'</span>':'');
@@ -6209,7 +6299,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='4.9.0';
+var APP_VERSION='5.0.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -6263,7 +6353,7 @@ function checkLib(n){
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }
 checkLib(10);
-window.__app={nextStep:nextStep,projForm:projForm,openProj:openProj,openChg:openChg,boqItems:boqItems,boqIlwi:boqIlwi,chgOf:chgOf,chgRows:chgRows,ilwiCalc:ilwiCalc,readXlsxDom:readXlsxDom,PHDB:PHDB,cloudPush:cloudPush,backupMake:backupMake,backupRead:backupRead,backupRestore:backupRestore,cloudMerge:cloudMerge,migrate:migrate,TAB_G:TAB_G,openEdu:openEdu,korWon:korWon,renderCon:renderCon,fileRec:fileRec,PDB:PDB,pcSync:pcSync,PC:PC,ctParse:ctParse,g2bLoad:g2bLoad,openCamera:openCamera,phLoad:phLoad,renderPhoto:renderPhoto,setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
+window.__app={winSheet:winSheet,nextStep:nextStep,projForm:projForm,openProj:openProj,openChg:openChg,boqItems:boqItems,boqIlwi:boqIlwi,chgOf:chgOf,chgRows:chgRows,ilwiCalc:ilwiCalc,readXlsxDom:readXlsxDom,PHDB:PHDB,cloudPush:cloudPush,backupMake:backupMake,backupRead:backupRead,backupRestore:backupRestore,cloudMerge:cloudMerge,migrate:migrate,TAB_G:TAB_G,openEdu:openEdu,korWon:korWon,renderCon:renderCon,fileRec:fileRec,PDB:PDB,pcSync:pcSync,PC:PC,ctParse:ctParse,g2bLoad:g2bLoad,openCamera:openCamera,phLoad:phLoad,renderPhoto:renderPhoto,setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
 </body>
