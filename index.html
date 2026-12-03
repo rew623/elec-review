@@ -562,9 +562,9 @@ h2{letter-spacing:-.02em}
 .g2b-win{background:var(--okbg);color:var(--ok);border-radius:6px;padding:6px 8px;font-size:13px}.g2b-a{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:480px){.g2b-tl{grid-template-columns:repeat(2,1fr)}}
 /* ===== v5.0 디자인: 탭마다 색(홈 남보라·도면 하늘·검토 보라·공사 주황·자료 청록), 부드러운 카드·그림자, 상태가 색으로 보이게 ===== */
-:root{--c-home:#4f46e5;--c-qty:#0284c7;--c-rev:#7c3aed;--c-sup:#ea580c;--c-ref:#0d9488;--sec:var(--c-home);--r-card:14px;
+:root{--c-home:#4f46e5;--c-qty:#0284c7;--c-rev:#7c3aed;--c-sup:#ea580c;--c-ref:#0d9488;--c-dsg:#0284c7;--c-done:#16a34a;--sec:var(--c-home);--r-card:14px;
   --sh1:0 1px 2px rgba(16,24,40,.05),0 6px 18px -6px rgba(16,24,40,.08)}
-body[data-grp="home"]{--sec:var(--c-home)}body[data-grp="qty"]{--sec:var(--c-qty)}body[data-grp="rev"]{--sec:var(--c-rev)}body[data-grp="sup"]{--sec:var(--c-sup)}body[data-grp="ref"]{--sec:var(--c-ref)}
+body[data-grp="home"],body[data-grp="biz"]{--sec:var(--c-home)}body[data-grp="dsg"]{--sec:var(--c-dsg)}body[data-grp="done"]{--sec:var(--c-done)}body[data-grp="qty"]{--sec:var(--c-qty)}body[data-grp="rev"]{--sec:var(--c-rev)}body[data-grp="sup"]{--sec:var(--c-sup)}body[data-grp="ref"]{--sec:var(--c-ref)}
 body{background:radial-gradient(1100px 380px at 0% -8%,color-mix(in srgb,var(--sec) 13%,transparent),transparent 62%),radial-gradient(900px 320px at 100% -6%,color-mix(in srgb,var(--c-ref) 9%,transparent),transparent 60%),var(--bg);background-attachment:fixed;transition:background .4s}
 .panel,.group,.card{border-radius:var(--r-card);box-shadow:var(--sh1)!important;border:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
 .card .ph h2,.panel>h2{display:flex;align-items:center;gap:8px}
@@ -654,6 +654,21 @@ button.primary:hover,.btn.primary:hover{filter:brightness(1.06)}
 html.ov-open,html.ov-open body{overflow:hidden!important;overscroll-behavior:none}
 .esheet,.ihelp,.m3d,.cadprog,.cam{overscroll-behavior:contain;touch-action:pan-y}
 .esheet .es-box,.ihelp>*{overscroll-behavior:contain}
+
+/* v6.0 단계 구조 */
+.hbtns>button,.hbtns>.btn{white-space:nowrap}.ref-btn{display:inline-flex;align-items:center;gap:4px}.ref-btn .ico{width:18px;height:18px}@media(max-width:480px){.ref-btn span{display:none}}
+.fab-m{position:fixed;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:200px;max-width:calc(100vw - 32px);animation:fadeIn .15s ease-out}@media(min-width:701px){.fab-m{bottom:90px}}
+.fab-m button{display:flex;align-items:center;gap:10px;padding:10px 14px!important;border-radius:14px!important;background:var(--panel)!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important;border:1px solid var(--line)!important;text-align:left;font-weight:600}.fab-m .ico{width:20px;height:20px;flex:none}.fab-m span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fab-m em{font-style:normal;font-size:12px;opacity:.6}.fab-p{background:color-mix(in srgb,var(--sec) 8%,var(--panel))!important}
+.dsg-fee{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:8px}.dsg-fee label{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}.dsg-fee input{width:100%;min-width:0;box-sizing:border-box}@media(max-width:480px){.dsg-fee{grid-template-columns:1fr 1fr}.dsg-fee button{grid-column:1/-1}}
+.dsg-one{margin:4px 0 6px}
+.reg-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.reg-sum>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.reg-sum b{font-size:17px}.reg-sum span{font-size:12px;opacity:.7}
+.reg-b{display:flex;flex-direction:column;gap:6px}.reg-t{font-size:15px}.reg-r{display:flex!important;gap:10px;align-items:center;text-align:left;padding:8px 10px!important;border-left:4px solid var(--line)!important}.reg-r.ok{border-left-color:#2b8a3e!important}.reg-k{flex:none;min-width:44px;font-weight:700;color:var(--sec)}.reg-m{display:flex;flex-direction:column;min-width:0}.reg-m em{font-style:normal;font-size:12px;opacity:.75}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cal-h b{flex:1;text-align:center;font-size:17px}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.cal-w{text-align:center;font-size:12px;font-weight:700;padding:4px 0;opacity:.7}.cal-w.sun,.cal-d.sun i{color:#d9480f}.cal-w.sat,.cal-d.sat i{color:#1c7ed6}
+.cal-d{min-height:58px;display:flex!important;flex-direction:column;align-items:stretch;gap:1px;padding:3px!important;border-radius:8px!important;border:1px solid var(--line)!important;background:var(--panel)!important;overflow:hidden;min-width:0;box-shadow:none!important}.cal-d.empty{border:0!important;background:transparent!important}.cal-d i{font-style:normal;font-size:12px;font-weight:700;text-align:left}
+.cal-d.today{border-color:var(--sec)!important;border-width:2px!important}.cal-d.sel{background:color-mix(in srgb,var(--sec) 10%,var(--panel))!important}
+.cal-d .ev{font-style:normal;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:0 3px;background:color-mix(in srgb,var(--sec) 14%,transparent);text-align:left}.ev-end{background:#fde2e1!important}.ev-start{background:#dcfce7!important}.ev-log{background:#fef3c7!important}.ev.more{background:transparent!important;opacity:.7}
+.cal-li{display:flex!important;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;padding:8px 10px!important}.cal-li span:last-child{display:flex;flex-direction:column;min-width:0}.cal-dt{flex:none;font-weight:700;color:var(--sec);min-width:42px}
 </style>
 <script>
 (function(){
@@ -677,6 +692,9 @@ html.ov-open,html.ov-open body{overflow:hidden!important;overscroll-behavior:non
   <nav class="tabs3" id="tabs3" aria-label="세부 화면" hidden></nav>
   <div id="flowbar" hidden></div>
   <section class="view" id="v-home"></section>
+  <section class="view" id="v-reg" hidden></section>
+  <section class="view" id="v-cal" hidden></section>
+  <section class="view" id="v-dsg" hidden></section>
   <section class="view" id="v-elem" hidden></section>
 
   <section class="view" id="v-sum"></section>
@@ -780,6 +798,7 @@ html.ov-open,html.ov-open body{overflow:hidden!important;overscroll-behavior:non
    [변경내역서]  v5.2: chgBook → 갑지·원가계산서(costParse·chgCost: 요율 그대로 당초/변경)·공종별 집계표(grpClass: 순공사·관급·한전·고재)·공종별 내역서(품목마다 당초 빨강/변경 두 줄) — 수식으로 이어짐
    [문서]        v5.2: tripForm(출장복명서 — 앞 단계 끌고 오기·사진 선택) · 서식함 FORM_DEF/formMake/formEdit(결재란·틀 ed-forms) · conSummary(절차 카드 요약)
    [초안 쓰기]   v5.3: PHR_DEF·phrFill·draftPhotos/draftChg/draftTail·phrEdit(문장 틀) · toClaude·pasteFrom(글만 Claude 앱으로)
+   [단계 구조]   v6.0: 아래 탭 사업(현황·사업대장 renderReg·달력 renderCal)·설계(CON 'dsg' g_* — 묶음 1건, bizLead·bizDesignSync)·검토·공사·준공, 자료실 refMenu, 카메라 fabMenu·projPick
    [사용 순서]   v5.1: USE_STG 진행 막대(flowBarHtml·flowBarRender) · 사용 순서 안내(USE_GD·flowGuide)
    [사업·공종]   v4.9: 사업 ↔ 공종(전기·통신·소방, p.biz·p.bizName·p.trade), projForm·tradeBarHtml·nextStep(지금 할 일)·projPath(폴더)
    [창·디자인]   v5.0: 새 창 비교(winSheet·winBoot·BroadcastChannel 'volt-win'), 탭 색 --sec(body[data-grp])
@@ -4162,7 +4181,7 @@ function hubHead(p){var si=stIdx(stageOf(p)),pl=p.plan||{},D=projDates(p);
   return '<div class="hub"><button type="button" class="linkbtn" id="hubBack">← 사업 현황</button><div class="ph"><h2 style="font-size:19px">'+esc(p.bizName||p.name)+'</h2><button type="button" class="linkbtn" id="hubEdit">사업 정보</button></div><div class="mini">'+esc([pl.school,pl.cat,pl.budget?'사업비 '+won(pl.budget)+'원':'',pl.fee?'설계비 '+won(pl.fee)+'원':''].filter(Boolean).join(' · '))+'</div>'+tradeBarHtml(p)+
    '<ol class="life">'+LIFE.map(function(s,i){return '<li class="'+(i<si?'done':i===si?'now':'')+'"><button type="button" data-lf="'+s[0]+'"><i>'+(i<si?'✓':i+1)+'</i><b>'+s[1]+'</b><span>'+esc(i===1&&pl.fee?won(pl.fee)+'원':i===2&&p.revs.length?p.revs.length+'차수':i===3&&D.bs?dStr(D.bs)+'~'+dStr(D.be):s[2])+'</span></button></li>'}).join('')+'</ol></div>'}
 function bindHub(box,p){bindTradeBar(box,p);var b=$('hubBack');if(b)b.addEventListener('click',function(){S.homeView='dash';renderHome()});var e=$('hubEdit');if(e)e.addEventListener('click',function(){projForm(p)});
-  box.querySelectorAll('[data-lf]').forEach(function(x){x.addEventListener('click',function(){var k=x.dataset.lf;if(k==='plan')projForm(p);else if(k==='order')openEdu(p,'design');else if(k==='design'){var c=document.querySelector('.proj');if(c)c.scrollIntoView({behavior:'smooth'})}else if(k==='build'){var sd=(p.sup&&p.sup.stepDone)||{};setTab(CON[0].steps.every(function(s){return sd[s.id]})||(p.sup&&p.sup.logs&&p.sup.logs.length)?'site':'cord')}else setTab('cdone')})})}
+  box.querySelectorAll('[data-lf]').forEach(function(x){x.addEventListener('click',function(){var k=x.dataset.lf;if(k==='plan')projForm(p);else if(k==='order')setTab('dsg');else if(k==='design'){var c=document.querySelector('.proj');if(c)c.scrollIntoView({behavior:'smooth'})}else if(k==='build'){var sd=(p.sup&&p.sup.stepDone)||{};setTab(CON[0].steps.every(function(s){return sd[s.id]})||(p.sup&&p.sup.logs&&p.sup.logs.length)?'site':'cord')}else setTab('cdone')})})}
 
 /* ===================== v4.1 나라장터 발주·개찰 진행(매일 GitHub Actions가 data/g2b.json 갱신) · 계약서 읽어 사업에 반영 ===================== */
 var G2B=null;
@@ -4212,7 +4231,7 @@ function ctParse(t){t=String(t||'').replace(/\s+/g,' ');var g=function(re){var m
   var amt=g(/(?:총\s*)?계약\s*금액\s*[:：]?\s*(?:금\s*)?(?:일금\s*[^₩\d]*)?₩?\s*([\d,]{5,})\s*원?/);
   return {name:g(/(?:계약\s*건명|용역\s*명|공사\s*명|건\s*명)\s*[:：]?\s*([^:：]{3,60}?)(?=\s+(?:계약|용역|공사|과업|현장|위치|금액|기간)|$)/),contractor:g(/(?:계약\s*상대자|수급인|계약자|상\s*호|업\s*체\s*명)\s*[:：]?\s*(?:상호\s*[:：]?\s*)?([^\s:：][^:：]{1,30}?)(?=\s+(?:대표|주소|사업자|\(|성명)|$)/),
     amount:amt?+amt.replace(/,/g,''):0,start:per?dt(per[1]):dt(g(/(?:착\s*수|착\s*공)\s*(?:일|일자|년월일|예정일)?\s*[:：]?\s*(20\d\d[.\-년/ ]+\d{1,2}[.\-월/ ]+\d{1,2})/)),end:per?dt(per[2]):dt(g(/(?:준\s*공|완\s*료|완\s*수)\s*(?:일|일자|년월일|예정일)?\s*[:：]?\s*(20\d\d[.\-년/ ]+\d{1,2}[.\-월/ ]+\d{1,2})/)),date:dt(g(/계약\s*(?:일|일자|년월일|체결일)\s*[:：]?\s*(20\d\d[.\-년/ ]+\d{1,2}[.\-월/ ]+\d{1,2})/)),kind:/공사/.test(t.slice(0,600))&&!/용역/.test(t.slice(0,300))?'공사':'용역',sui:/수의\s*계약/.test(t)}}
-async function ctRead(p,d){var bl=await PDB.get(d.fid),f=new File([bl],d.name,{type:d.type||bl.type}),t=await docPeek(f),c=ctParse(t);ctForm(p,d,c,t)}
+async function ctRead(p,d){var bl=await PDB.get(d.fid),f=new File([bl],d.name,{type:d.type||bl.type}),t=await docPeek(f),c=ctParse(t);if(d.step==='g_ct')c.kind='용역';else if(d.step==='o_ct')c.kind='공사';ctForm(p,d,c,t)}
 function ctForm(p,d,c,txt){
   closeSheet();var F=[['name','계약 건명'],['contractor','계약 상대자'],['amount','계약 금액(원)'],['date','계약일'],['start','착수·착공일'],['end','준공·완료일']];
   var h='<div class="es-head"><div><b>계약서 내용 정리</b><div class="mini">'+esc(d.name)+(txt?' — 글자에서 읽었어요. 틀린 칸은 고쳐 주세요.':' — 글자를 읽지 못했어요(스캔·한글 파일). 직접 넣거나 Claude로 읽어요.')+'</div></div><button type="button" id="esX">✕</button></div>'+
@@ -4223,7 +4242,7 @@ function ctForm(p,d,c,txt){
   ov.querySelectorAll('#ctK button').forEach(function(b){b.addEventListener('click',function(){c.kind=b.dataset.v;ov.querySelectorAll('#ctK button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
   $('ctOk').addEventListener('click',function(){F.forEach(function(x){c[x[0]]=$('ct_'+x[0]).value.trim()});c.amount=+c.amount||0;var pl=planOf(p);pl.contracts=(pl.contracts||[]).filter(function(x){return x.doc!==d.id});pl.contracts.push(Object.assign({doc:d.id,ts:Date.now()},c));
     if(c.kind==='용역'){if(c.start)pl.designStart=c.start;if(c.end)pl.designEnd=c.end;if(c.amount)pl.fee=c.amount;pl.designer=c.contractor}else{if(c.start)pl.buildStart=c.start;if(c.end)pl.buildEnd=c.end;pl.builder=c.contractor;if(p.sup&&p.sup.info){if(c.contractor)p.sup.info.vendor=c.contractor;if(c.start)p.sup.info.start=c.start;if(c.end)p.sup.info.end=c.end}}
-    d.cat='contract';PDB.save(S.projs).then(function(){closeSheet();toast('계약 내용을 사업에 반영했어요.');if(S.tab==='docs')renderDocs();else renderHome()})});
+    if(!d.step)d.cat='contract';PDB.save(S.projs).then(function(){closeSheet();toast('계약 내용을 사업대장·달력에 넣었어요.');if(S.tab==='docs')renderDocs();else if(/^(dsg|cord|site|cdone)$/.test(S.tab))renderCon(S.tab);else renderHome()})});
   var ai=$('ctAi');if(ai)ai.addEventListener('click',function(){if(!confirm('이 계약서'+(txt?'의 글자':' 파일(PDF)')+'를 Claude(Anthropic)로 보내 읽게 할까요?'))return;busyBtn(ai,(async function(){try{var mod=await import(CL_SDK),A=mod.default||mod.Anthropic,cl=new A({apiKey:clKey(),dangerouslyAllowBrowser:true}),content=[];
       if(txt)content.push({type:'text',text:'계약서 글자:\n'+txt});else{var bl=await PDB.get(d.fid);if(!/pdf/i.test(d.type||d.name)){toast('PDF만 보낼 수 있어요.');return}var b64=await new Promise(function(r){var fr=new FileReader();fr.onload=function(){r(String(fr.result).split(',')[1])};fr.readAsDataURL(bl)});content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}})}
       content.push({type:'text',text:'이 계약서에서 다음을 JSON 하나로만 답해: {"kind":"용역|공사","name":"계약 건명","contractor":"계약 상대자 상호","amount":숫자(원, 부가세 포함 총액),"date":"YYYY-MM-DD 계약일","start":"YYYY-MM-DD 착수/착공","end":"YYYY-MM-DD 준공/완료","sui":true|false(수의계약 여부)}. 모르면 빈 문자열.'});
@@ -4277,6 +4296,7 @@ DOC_CATS=[['contract','계약서',/계약서|계약\s*체결|수의\s*계약|표
   ['pay','에듀파인 지출',/지출\s*결의|준공금|대가\s*지급/],['insp','준공검사',/사용전\s*검사|준공\s*검사|검사\s*필증/],['done','준공계',/준공\s*(계|신고|도면|사진)|준공계/],['defect','인수인계·하자',/하자|인수\s*인계|유지\s*관리/],
   ['start','착공',/착공/],['silj','실정보고',/실정/],['trip','출장보고',/출장|복명/],['gisung','기성',/기성/],['mat','자재승인·검수',/자재\s*(승인|공급원|검수)|승인\s*요청|시험\s*성적|납품\s*실적/],['test','시공·검측',/절연\s*저항|접지\s*저항|검측|검사\s*요청/],
   ['edu','에듀파인 품의',/품의|기안|원인\s*행위|에듀파인|계약\s*의뢰|조달\s*요청/],['bid','입찰·개찰',/입찰\s*공고|공고문|개찰|적격\s*심사/],['order','공사 발주내역서·도면',/발주|도급|공사\s*내역|산출\s*내역|현장\s*설명/],['deliv','설계 납품',/납품|실시\s*설계|설계\s*도서|설계\s*내역|설계\s*설명서|시방/],['etc','기타',/$^/]];
+function conG(id){return CON.filter(function(g){return g.id===id})[0]}
 function conStep(id){for(var g of CON)for(var i=0;i<g.steps.length;i++)if(g.steps[i].id===id)return {g:g,s:g.steps[i],i:i};return null}
 function stepOfDoc(d){if(d.step&&conStep(d.step))return d.step;for(var g of CON)for(var s of g.steps)if(s.cats.indexOf(d.cat)>=0)return s.id;return ''}
 function docPath(p,d){var c=conStep(stepOfDoc(d));return projPath(p).concat(c?[c.g.t,(c.i+1)+'. '+c.s.t]:['기타'])}
@@ -4312,7 +4332,7 @@ function renderCon(gid){
     if(!L.length&&s.act==='rev'&&p.revs.length){var lr=p.revs[p.revs.length-1];h+='<div class="con-hint">'+ico('layers')+'<span>도면검토 ‘'+esc(lr.label)+'’ 차수에 '+esc([lr.pdf?'도면 '+lr.pdf.name:'',(lr.xlsx||[]).length?'내역서 '+lr.xlsx.length+'개':''].filter(Boolean).join(' · '))+'이(가) 있어요. 아래 버튼 한 번이면 여기로 가져와요.</span></div>'}
     if(L.length)h+='<div class="doc-l">'+docRowsHtml(L)+'</div>';
     if(CK.length)h+='<details class="con-ck"><summary class="mini">감독 확인 항목 '+ck+'/'+CK.length+'</summary>'+CK.map(function(x){var on=sp.chk[x.k];return '<button type="button" class="ck'+(on?' on':'')+'" data-sk="'+x.k+'"><i>'+(on?'✓':'')+'</i><span>'+esc(x.t)+'</span></button>'}).join('')+'</details>';
-    h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button"'+(L.length?'':' class="primary"')+' data-rv="'+s.id+'">도면검토 ‘'+esc(p.revs[p.revs.length-1].label)+'’에서 도면·내역 가져오기</button>':'')+(s.act==='boq'&&D.some(function(d){return stepOfDoc(d)==='o_design'&&!D.some(function(x){return x.step==='o_boq'&&x.fid===d.fid})})?'<button type="button"'+(L.length?'':' class="primary"')+' data-boq="1">설계 납품본 그대로 쓰기'+(L.length?' (새로 들어온 것)':'')+'</button>':'')+(s.act==='trip'?'<button type="button" class="primary" data-trip="1">출장복명서 만들기</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
+    h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button"'+(L.length?'':' class="primary"')+' data-rv="'+s.id+'">도면검토 ‘'+esc(p.revs[p.revs.length-1].label)+'’에서 도면·내역 가져오기</button>':'')+(s.act==='boq'&&D.some(function(d){return stepOfDoc(d)==='o_design'&&!D.some(function(x){return x.step==='o_boq'&&x.fid===d.fid})})?'<button type="button"'+(L.length?'':' class="primary"')+' data-boq="1">설계 납품본 그대로 쓰기'+(L.length?' (새로 들어온 것)':'')+'</button>':'')+(s.act==='trip'?'<button type="button" class="primary" data-trip="1">출장복명서 만들기</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({g_edu:'design',o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{g_edu:'design',o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
   box.innerHTML=h;var rr=function(){renderCon(gid)};docBind(box,p,rr);bindTradeMini(box,p);bindG2b(box,p);
   box.querySelectorAll('[data-cs]').forEach(function(d){d.addEventListener('toggle',function(){open[d.dataset.cs]=d.open})});
   box.querySelectorAll('[data-up]').forEach(function(inp){inp.addEventListener('change',function(e){var fs=[].slice.call(e.target.files);if(fs.length)stepUpload(p,inp.dataset.up,fs).then(function(){open[inp.dataset.up]=true;rr()})})});
@@ -4727,11 +4747,11 @@ function projPath(p){return p?[p.bizName||p.name,(p.trade||'전기')+'공사']:[
 function bizCount(L){var k={};(L||[]).forEach(function(p){k[p.biz||p.id]=1});return Object.keys(k).length}
 /* 지금 이 공종에서 할 일 하나 — 사업 화면 맨 위·홈 카드에 */
 function nextStep(p){var pl=p.plan||{},sp=p.sup||{},sd=sp.stepDone||{},st=stageOf(p);
-  if(st==='done'||st==='om'){var g3=CON[2],s3=g3.steps.filter(function(s){return !sd[s.id]})[0];if(s3)return {t:g3.t+' · '+s3.t,d:s3.d,go:'step:'+g3.id+':'+s3.id};return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
-  if(!(p.revs||[]).length&&!(sp.docs||[]).length){if(!(pl.contracts||[]).some(function(c){return c.kind==='용역'})&&!pl.designer)return {t:'설계용역 발주',d:'설계용역 계약의뢰 품의서를 쓰고, 계약서를 받으면 계약 절차에 넣어요.',go:'edu-design'};return {t:'설계 도면 받기',d:'업체가 낸 도면·내역을 도면검토 차수(초안)로 보관해요.',go:'rev'}}
+  if(st==='done'||st==='om'){var g3=conG('cdone'),s3=g3.steps.filter(function(s){return !sd[s.id]})[0];if(s3)return {t:g3.t+' · '+s3.t,d:s3.d,go:'step:'+g3.id+':'+s3.id};return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
+  if(!(p.revs||[]).length&&!bizSibs(p).some(function(x){return (x.revs||[]).length})){var dg=conG('dsg'),ds=dg.steps.filter(function(s){return !sd[s.id]&&s.id!=='g_deliv'})[0];if(ds&&!(sp.docs||[]).some(function(d){return /^[osd]_/.test(d.step||'')}))return {t:'설계 · '+ds.t,d:ds.d,go:'step:dsg:'+ds.id};return {t:'설계 도면 받기',d:'업체가 낸 도면·내역을 검토 탭 차수(1차)로 넣어요.',go:'rev'}}
   var r=(p.revs||[])[p.revs.length-1],rst=(r&&r.steps)||{};
-  if(r&&!rst.done&&!CON[0].steps.some(function(s){return sd[s.id]})){var on={};roleState(r).forEach(function(x){on[x.k]=x.on});var k=ROLE.filter(function(x){return x[0]!=='recv'&&!on[x[0]]})[0];if(!k||k[0]==='done')return {t:'납품 승인 → 공사발주',d:'검토가 끝났으면 마지막 차수를 납품본으로 공사발주 ‘설계 납품 확인’에 가져와요.',go:'step:cord:o_design'};if(k[0]==='fix'&&p.revs.length<2)return {t:'수정본 받기 ('+r.label+' → 다음 차수)',d:'의견서를 보낸 뒤 업체 수정본이 오면 새 차수로 넣고 차수 비교로 반영 여부를 봐요. 수정할 게 없었으면 사업 화면 검토 단계에서 ‘수정본 반영 확인’에 ✓.',go:'rev'};return {t:'도면검토 · '+r.label+' — '+k[1],d:k[2],go:k[0]==='send'?'send':k[0]==='spec'?'spec':'tab:'+k[3]}}
-  for(var gi=0;gi<CON.length;gi++){var g=CON[gi];for(var si=0;si<g.steps.length;si++){var s=g.steps[si];if(!sd[s.id])return {t:g.t+' · '+s.t,d:s.d,go:'step:'+g.id+':'+s.id}}}
+  if(r&&!rst.done&&!conG('cord').steps.some(function(s){return sd[s.id]})){var on={};roleState(r).forEach(function(x){on[x.k]=x.on});var k=ROLE.filter(function(x){return x[0]!=='recv'&&!on[x[0]]})[0];if(!k||k[0]==='done')return {t:'납품 승인 → 공사발주',d:'검토가 끝났으면 마지막 차수를 납품본으로 공사발주 ‘설계 납품 확인’에 가져와요.',go:'step:cord:o_design'};if(k[0]==='fix'&&p.revs.length<2)return {t:'수정본 받기 ('+r.label+' → 다음 차수)',d:'의견서를 보낸 뒤 업체 수정본이 오면 새 차수로 넣고 차수 비교로 반영 여부를 봐요. 수정할 게 없었으면 사업 화면 검토 단계에서 ‘수정본 반영 확인’에 ✓.',go:'rev'};return {t:'도면검토 · '+r.label+' — '+k[1],d:k[2],go:k[0]==='send'?'send':k[0]==='spec'?'spec':'tab:'+k[3]}}
+  for(var gi=0;gi<CON.length;gi++){var g=CON[gi];if(g.id==='dsg')continue;for(var si=0;si<g.steps.length;si++){var s=g.steps[si];if(!sd[s.id])return {t:g.t+' · '+s.t,d:s.d,go:'step:'+g.id+':'+s.id}}}
   return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
 function nextGo(p,go){if(go==='edu-design')return openEdu(p,'design');if(go==='send'){setTab('qty');try{setInsp('mark')}catch(e){}return}if(go==='spec'){setTab('spec');if(!S.spec&&S.pdf)specRun();return}if(/^tab:/.test(go)){var t=go.slice(4);if(t==='qty'&&!S.pdf&&curRev())revOpen(p,curRev());return setTab(t)}if(go==='rev')return revForm(p);if(go==='hub'){S.homeView='proj';renderHome();setTimeout(function(){var c=document.querySelector('.role')||document.querySelector('.proj');if(c&&c.tagName==='DETAILS')c.open=true;if(c)c.scrollIntoView({behavior:'smooth'})},100);return}
   var m=String(go).match(/^step:(\w+):(\w+)$/);if(m){S.conOpen=S.conOpen||{};S.conOpen[m[2]]=true;setTab(m[1]);setTimeout(function(){var d=document.querySelector('[data-cs="'+m[2]+'"]');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},150)}}
@@ -5149,12 +5169,12 @@ function trPrompt(p,V,text){return '아래는 교육청 시설 담당자가 쓴 
 (function(){var sel='.esheet,.ihelp,.m3d,.cadprog,.cam',h=document.documentElement;function chk(){var on=!!document.querySelector(sel);if(on===h.classList.contains('ov-open'))return;if(on){h.dataset.sy=window.scrollY;h.classList.add('ov-open')}else{h.classList.remove('ov-open');var y=+h.dataset.sy||0;if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}}
 new MutationObserver(chk).observe(document.body,{childList:true,subtree:true});chk()})();
 /* ===================== v5.1 사용 순서: 진행 막대(어디쯤·다음 할 일)·사용 순서 안내 ===================== */
-var USE_STG=[['recv','도면 받기','초안 차수'],['rev','검토·의견서','도면·검토 탭'],['fix','수정본 확인','차수 비교'],['cord','공사발주','6절차'],['site','공사감독','착공~기성'],['cdone','준공','준공~하자']];
-var USE_TAB={qty:'rev',sum:'rev',spec:'rev',cab:'rev',qa:'rev',claude:'rev',cmp:'fix',cord:'cord',site:'site',photo:'site',slog:'site',cdone:'cdone'};
+var USE_STG=[['dsg','설계','용역·계약'],['recv','도면 받기','1차 차수'],['rev','검토·의견서','도면·검토 탭'],['fix','수정본 확인','차수 비교'],['cord','공사발주','6절차'],['site','공사감독','착공~기성'],['cdone','준공','준공~하자']];
+var USE_TAB={dsg:'dsg',qty:'rev',sum:'rev',spec:'rev',cab:'rev',qa:'rev',claude:'rev',cmp:'fix',cord:'cord',site:'site',photo:'site',slog:'site',cdone:'cdone'};
 function flowState(p){var sd=(p.sup&&p.sup.stepDone)||{},R=p.revs||[],r=R[R.length-1],rs=r?roleState(r):[],on={};rs.forEach(function(x){on[x.k]=x.on});
-  var conGo=CON[0].steps.some(function(s){return sd[s.id]}),cnt=function(g){var n=g.steps.filter(function(s){return sd[s.id]}).length;return [n,g.steps.length]};
+  var conGo=conG('cord').steps.some(function(s){return sd[s.id]}),cnt=function(g){var n=g.steps.filter(function(s){return sd[s.id]}).length;return [n,g.steps.length]};
   var RV=['spec','mark','qty','claude','send'],rn=RV.filter(function(k){return on[k]}).length,a={recv:R.length>0||conGo,rev:!!on.send||!!(on.fix||on.done)||conGo,fix:!!(on.fix||on.done)||conGo,rev_n:R.length?[rn,RV.length]:null};
-  CON.forEach(function(g){var c=cnt(g);a[g.id]=c[0]===c[1];a[g.id+'_n']=c});
+  CON.forEach(function(g){var c=cnt(g);a[g.id]=c[0]===c[1];a[g.id+'_n']=c});if(R.length||conGo)a.dsg=true;
   var now=null;USE_STG.forEach(function(f){if(!now&&!a[f[0]])now=f[0]});return {done:a,now:now,on:on}}
 function flowBarHtml(p,idGo){var F=flowState(p),here=USE_TAB[S.tab]||'',n=nextStep(p);
   var chips=USE_STG.map(function(f,i){var d=F.done[f[0]],c=F.done[f[0]+'_n'],cls='fl-c'+(d?' done':'')+(F.now===f[0]?' now':'')+(here===f[0]?' here':'');
@@ -5171,7 +5191,7 @@ function flowBind(root,p){root.querySelectorAll('[data-flg]').forEach(function(b
   var g=root.querySelector('#fbGo');if(g)g.addEventListener('click',function(){nextGo(p,nextStep(p).go)});
   var h=root.querySelector('.fl-row .here')||root.querySelector('.fl-row .now');if(h){var row=h.parentNode;if(row.scrollWidth>row.clientWidth)row.scrollLeft=Math.max(0,h.offsetLeft-row.offsetLeft-30)}}
 function flowBarRender(){var box=$('flowbar');if(!box)return;var p=curProj(),g=tabGroup(S.tab)[0];
-  if(!p||(g!=='rev'&&g!=='sup')){box.hidden=true;box.innerHTML='';return}
+  if(!p||!/^(rev|sup|dsg|done)$/.test(g)){box.hidden=true;box.innerHTML='';return}
   box.hidden=false;box.innerHTML=flowBarHtml(p,'fbGo');flowBind(box,p)}
 var USE_GD=[
  ['사업 만들기','home','홈 › ‘+ 사업’. 사업명·학교·연도와 공종(전기·통신·소방)을 고르면 공종마다 따로 관리돼요(계약·업체·도면이 공종별로 다르니까요). 엑셀 사업 목록이 있으면 한 번에 가져와요.',null],
@@ -5201,6 +5221,80 @@ var _qaAdd1=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list)
     for(var i=0;i<a.length;i++){if(R.xlsx.some(function(x){return x.name===a[i].name&&x.size===a[i].size}))continue;R.xlsx=R.xlsx.filter(function(x){return x.name!==a[i].name});R.xlsx.push(await fileRec(a[i]));n++}
     if(n){await PDB.save(L);toast('‘'+R.label+'’ 차수에 내역서 '+n+'개도 보관했어요 — 공사발주에서 그대로 가져가요.',4000)}}}}catch(e){}
   return res};
+
+/* ===================== v6.0 단계별 구조: 아래 탭 사업·설계·검토·공사·준공 + 어디서나 카메라 + 자료실은 오른쪽 위 메뉴 =====================
+   설계용역은 사업(묶음) 한 건 — 전기·통신·소방을 나누지 않음. 설계 자료(서류·계약·용역비)는 묶음의 대표 공종(bizLead)에 두고 PDB.save 때 형제 공종에 맞춰 줌(bizDesignSync) */
+TAB_G.length=0;[['biz','사업',['home','reg','cal']],['dsg','설계',['dsg']],['rev','검토',['qty','sum','spec','cab','qa','claude','cmp']],['sup','공사',['cord','site','slog','photo','docs']],['done','준공',['cdone']],['ref','자료',['elem','kec','gd','flow'],1]].forEach(function(x){TAB_G.push(x)});
+Object.assign(TAB_SUB,{home:'사업 현황',reg:'사업대장',cal:'달력',dsg:'설계',qty:'도면 보기',cdone:'준공'});
+CON.unshift({id:'dsg',t:'설계',steps:[
+ {id:'g_fee',t:'설계용역비 산출',d:'전기·통신·소방을 나누지 않고 한 건으로 설계를 발주해요. 총사업비로 설계용역비를 잡고, 산출서를 넣어 두세요(산출서 양식을 주시면 자동 산출서로 바꿔 드려요).',files:['설계용역비 산출서'],cats:['dfee'],act:'fee'},
+ {id:'g_task',t:'과업지시서',d:'설계 과업지시서(과업내용서). 양식을 주시면 사업 정보로 자동 작성돼요.',files:['과업지시서'],cats:['dtask']},
+ {id:'g_edu',t:'설계용역 품의(에듀파인)',d:'설계용역 계약의뢰 품의서 — 사업명·용역비·기간이 자동으로 들어가요. 에듀파인 자동 입력은 업무 PC 화면을 보고 붙일 예정이에요.',files:['품의서'],cats:['dedu'],act:'edu'},
+ {id:'g_ct',t:'설계 계약',d:'계약서를 넣으면 업체·금액·착수일·납품일을 읽어 사업대장과 달력에 넣어요.',files:['설계용역 계약서'],cats:['dct'],act:'ct'},
+ {id:'g_deliv',t:'설계 납품',d:'업체가 낸 도면·내역서는 검토 탭에서 차수(1차·2차·최종)로 검토하고, 최종본이 공사발주로 넘어가요.',files:['착수계','납품서'],cats:['ddeliv'],act:'dlv'}]});
+function bizLead(p){if(!p)return p;var sib=bizSibs(p);if(sib.length<2)return p;var has=function(x){var sp=x.sup||{};return (sp.docs||[]).some(function(d){return /^g_/.test(d.step||'')})||Object.keys(sp.stepDone||{}).some(function(k){return /^g_/.test(k)})||((x.plan||{}).contracts||[]).some(function(c){return c.kind==='용역'})};return sib.filter(has)[0]||sib[0]}
+function bizDesignSync(L){var by={};(L||[]).forEach(function(p){if(p.biz)(by[p.biz]=by[p.biz]||[]).push(p)});
+  Object.keys(by).forEach(function(b){var G=by[b];if(G.length<2)return;var lead=null;G.forEach(function(x){if(lead)return;var sp=x.sup||{};if((sp.docs||[]).some(function(d){return /^g_/.test(d.step||'')})||Object.keys(sp.stepDone||{}).some(function(k){return /^g_/.test(k)})||((x.plan||{}).contracts||[]).some(function(c){return c.kind==='용역'}))lead=x});if(!lead)return;
+    var lp=lead.plan||{},lc=(lp.contracts||[]).filter(function(c){return c.kind==='용역'}),ld=(lead.sup&&lead.sup.stepDone)||{};
+    G.forEach(function(x){if(x===lead)return;var pl=x.plan=x.plan||{};['designer','designStart','designEnd','fee','orderDate'].forEach(function(k){if(lp[k]!=null&&lp[k]!==''&&pl[k]!==lp[k])pl[k]=lp[k]});
+      pl.contracts=(pl.contracts||[]).filter(function(c){return c.kind!=='용역'}).concat(lc);var sd=supOf(x).stepDone=supOf(x).stepDone||{};Object.keys(sd).forEach(function(k){if(/^g_/.test(k)&&!ld[k])delete sd[k]});Object.keys(ld).forEach(function(k){if(/^g_/.test(k))sd[k]=ld[k]})})})}
+var _pdbSave6=PDB.save;PDB.save=function(L){try{bizDesignSync(L)}catch(e){}return _pdbSave6.apply(PDB,arguments)};
+function bizTotal(p){return bizSibs(p).reduce(function(a,x){return a+(+((x.plan||{}).budget)||0)},0)||(+((p.plan||{}).budget)||0)}
+/* 설계 절차 카드 요약: 용역비·계약·납품 */
+function dsgSummary(p,id){var L=bizLead(p),pl=L.plan||{},sib=bizSibs(p),h='';
+  if(id==='g_fee'){var tot=bizTotal(p);h='<div class="con-sum"><b>설계용역비</b><div class="con-sr"><span>총사업비 '+(tot?wonS(tot)+'원':'— (사업 정보에서 공종별 사업비를 넣어 주세요)')+(sib.length>1?' <em class="mini">'+sib.map(function(x){return x.trade+' '+(x.plan&&x.plan.budget?wonS(x.plan.budget):'-')}).join(' · ')+'</em>':'')+'</span></div>'+
+    '<div class="dsg-fee"><label>설계용역비(원)<input type="number" inputmode="numeric" id="dsFee" value="'+esc(pl.fee||'')+'" placeholder="예: 45000000"></label><label>또는 총사업비의 %<input type="number" step="0.01" inputmode="decimal" id="dsPct" placeholder="예: 3.5"></label><button type="button" class="primary" id="dsFeeOk">저장</button></div>'+(pl.fee&&tot?'<div class="mini">총사업비 대비 '+(pl.fee/tot*100).toFixed(2)+'% · 일금 '+korWon(+pl.fee)+'원</div>':'')+'</div>'}
+  if(id==='g_ct'){var c=(pl.contracts||[]).filter(function(x){return x.kind==='용역'}).slice(-1)[0];h='<div class="con-sum"><b>설계 계약</b>'+(c?'<div class="con-sr"><span>'+esc(c.contractor||'업체 미상')+' · '+(c.amount?wonS(c.amount)+'원':'')+'</span></div><div class="mini">계약 '+esc(c.date||'-')+' · 착수 '+esc(c.start||'-')+' · 납품 '+esc(c.end||'-')+' — 사업대장·달력에 들어갔어요.</div><div class="tr-q" style="margin-top:6px"><button type="button" class="chip" data-gto="reg">사업대장</button><button type="button" class="chip" data-gto="cal">달력</button></div>':'<div class="mini">아직 계약서가 없어요. ‘서류 넣기’로 계약서(PDF)를 넣으면 자동으로 읽어요.</div>')+'</div>'}
+  if(id==='g_deliv'){var R=[];sib.forEach(function(x){(x.revs||[]).forEach(function(r){R.push(x.trade+' '+r.label)})});h='<div class="con-sum"><b>도면검토</b><div class="mini">'+(R.length?'차수 '+R.length+'개: '+esc(R.join(', ')):'아직 받은 도면이 없어요.')+'</div><div class="tr-q" style="margin-top:6px"><button type="button" class="chip" id="dsRev">+ 받은 도면·내역 넣기(차수)</button><button type="button" class="chip" data-gto="qty">검토 탭으로</button></div></div>'}
+  return h}
+var _renderCon6=renderCon;renderCon=function(gid){if(gid!=='dsg')return _renderCon6.apply(this,arguments);var p0=curProj(),L=bizLead(p0);if(p0&&L&&L.id!==p0.id){S.cur={p:L.id,r:null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}}var r=_renderCon6.apply(this,arguments),box=$('v-dsg'),p=curProj();if(!box||!p)return r;
+  var tm=box.querySelector('.trd-mini');if(tm)tm.outerHTML='<div class="mini dsg-one">'+esc(p.bizName||p.name)+' — '+bizSibs(p).map(function(x){return x.trade}).join('·')+' 묶어서 설계 1건</div>';
+  box.querySelectorAll('details[data-cs]').forEach(function(d){var h=dsgSummary(p,d.dataset.cs);if(!h)return;var act=d.querySelector('.con-act'),w=document.createElement('div');w.innerHTML=h;if(act)act.parentNode.insertBefore(w.firstChild,act);else d.appendChild(w.firstChild)});
+  var fo=$('dsFeeOk');if(fo)fo.addEventListener('click',function(){var v=+$('dsFee').value||0,pc=parseFloat($('dsPct').value),tot=bizTotal(p);if(!v&&pc&&tot)v=Math.floor(tot*pc/100/1000)*1000;if(!v){toast('설계용역비나 %를 넣어 주세요.');return}planOf(p).fee=v;PDB.save(S.projs).then(function(){toast('설계용역비 '+wonS(v)+'원 — 품의서에 자동으로 들어가요.');renderCon('dsg')})});
+  box.querySelectorAll('[data-gto]').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.gto)})});var dr=$('dsRev');if(dr)dr.addEventListener('click',function(){revForm(p0||p)});
+  return r};
+/* 사업대장: 계약(설계용역 1건 + 공종별 공사)을 한 표로 */
+function regRows(){var R=[],seen={};(S.projs||[]).forEach(function(p){var key=p.biz||p.id;if(!seen[key]){seen[key]=1;var L=bizLead(p),c=((L.plan||{}).contracts||[]).filter(function(x){return x.kind==='용역'}).slice(-1)[0]||{},pl=L.plan||{};R.push({p:L,biz:p.bizName||p.name,kind:'설계용역',trade:bizSibs(p).map(function(x){return x.trade}).join('·')||p.trade||'',vendor:c.contractor||pl.designer||'',amount:+c.amount||+pl.fee||0,date:c.date||'',start:c.start||pl.designStart||'',end:c.end||pl.designEnd||'',ct:!!c.contractor,year:pl.year||''})}
+    var cc=((p.plan||{}).contracts||[]).filter(function(x){return x.kind!=='용역'}).slice(-1)[0]||{},I=(p.sup&&p.sup.info)||{},pp=p.plan||{};R.push({p:p,biz:p.bizName||p.name,kind:'공사',trade:p.trade||'',vendor:cc.contractor||I.vendor||pp.builder||'',amount:+cc.amount||0,date:cc.date||'',start:cc.start||I.start||pp.buildStart||'',end:cc.end||I.end||pp.buildEnd||'',ct:!!cc.contractor,budget:+pp.budget||0,year:pp.year||''})});return R}
+function renderReg(){var box=$('v-reg');if(!box)return;var R=regRows(),yr=S.regYear||'all';if(yr!=='all')R=R.filter(function(r){return String(r.year)===String(yr)});
+  if(!R.length){box.innerHTML=emptyState('home','아직 사업이 없어요','사업을 만들면 설계용역·공사 계약이 여기 한 표로 모여요. 계약서를 넣으면 업체·금액·기간이 자동으로 채워져요.','사업 만들기','home');bindEmpty(box);return}
+  var yrs={};regRows().forEach(function(r){if(r.year)yrs[r.year]=1});var by={},ord=[];R.forEach(function(r){if(!by[r.biz]){by[r.biz]=[];ord.push(r.biz)}by[r.biz].push(r)});
+  var h='<div class="card"><div class="home-top"><div><b>사업대장</b><div class="mini">설계용역은 사업마다 1건, 공사는 공종마다. 계약서를 넣으면 자동으로 채워져요.</div></div><select id="rgY" class="ovsel"><option value="all">전체 연도</option>'+Object.keys(yrs).sort().map(function(y){return '<option'+(String(y)===String(yr)?' selected':'')+'>'+y+'</option>'}).join('')+'</select></div>'+
+    '<div class="reg-sum"><div><b>'+ord.length+'</b><span>사업</span></div><div><b>'+R.filter(function(r){return r.ct}).length+'/'+R.length+'</b><span>계약 완료</span></div><div><b>'+wonS(R.reduce(function(a,r){return a+r.amount},0))+'</b><span>계약금액 합계</span></div></div><div class="g3" style="margin-top:8px"><button type="button" id="rgX">엑셀로 내보내기</button></div></div>';
+  ord.forEach(function(b){h+='<div class="card reg-b"><b class="reg-t">'+esc(b)+'</b>'+by[b].map(function(r){return '<button type="button" class="reg-r'+(r.ct?' ok':'')+'" data-rgp="'+esc(r.p.id)+'" data-rgk="'+(r.kind==='설계용역'?'dsg':'cord')+'"><span class="reg-k">'+(r.kind==='설계용역'?'설계':esc(r.trade))+'</span><span class="reg-m"><b>'+esc(r.vendor||'계약 전')+'</b><em>'+(r.amount?wonS(r.amount)+'원':r.budget?'사업비 '+wonS(r.budget):'')+'</em><em>'+(r.start||r.end?esc((r.start||'?')+' ~ '+(r.end||'?')):'기간 미정')+'</em></span></button>'}).join('')+'</div>'});
+  box.innerHTML=h;$('rgY').addEventListener('change',function(){S.regYear=$('rgY').value;renderReg()});
+  box.querySelectorAll('[data-rgp]').forEach(function(b){b.addEventListener('click',function(){S.cur={p:b.dataset.rgp,r:null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}setTab(b.dataset.rgk)})});
+  $('rgX').addEventListener('click',function(){busyBtn($('rgX'),xlsxTable('사업대장',['사업명','구분','공종','계약상대자','계약금액','계약일','착수·착공','완료·준공'],R.map(function(r){return [r.biz,r.kind,r.trade,r.vendor,r.amount||'',r.date,r.start,r.end]}),{title:'사업대장 ('+(yr==='all'?'전체':yr+'년')+')',land:true,cols:[30,10,10,22,15,12,12,12]}).then(function(bl){dlBlob(bl,'VOLT-register-'+ymd()+'.xlsx')}))})}
+/* 달력: 계약일·착수·납품·착공·준공 + 처리 중 기록 */
+function calEvents(){var E=[];regRows().forEach(function(r){var lab=r.kind==='설계용역'?'설계':r.trade+' 공사';[['date','계약'],['start',r.kind==='설계용역'?'착수':'착공'],['end',r.kind==='설계용역'?'납품':'준공']].forEach(function(k){var d=r[k[0]];if(d&&/^\d{4}-\d{2}-\d{2}/.test(d))E.push({d:d.slice(0,10),t:lab+' '+k[1],biz:r.biz,p:r.p,k:k[0],kind:r.kind})})});
+  (S.projs||[]).forEach(function(p){((p.sup&&p.sup.logs)||[]).forEach(function(l){if(l.date&&/^\d{4}-\d{2}-\d{2}/.test(l.date)&&l.st!=='ok')E.push({d:l.date.slice(0,10),t:l.kind+(l.title?' · '+l.title:''),biz:p.bizName||p.name,p:p,k:'log'})})});return E}
+function renderCal(){var box=$('v-cal');if(!box)return;var now=new Date(),ym=S.calYm||(now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')),y=+ym.slice(0,4),m=+ym.slice(5,7),E=calEvents(),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),st=first.getDay(),today=ymd(),by={};
+  E.forEach(function(e){if(e.d.slice(0,7)===ym)(by[e.d]=by[e.d]||[]).push(e)});var sel=S.calDay&&S.calDay.slice(0,7)===ym?S.calDay:null;
+  var h='<div class="card"><div class="cal-h"><button type="button" id="cPv" aria-label="이전 달">◀</button><b>'+y+'년 '+m+'월</b><button type="button" id="cNx" aria-label="다음 달">▶</button><button type="button" class="chip" id="cTd">오늘</button></div><div class="cal-g">'+['일','월','화','수','목','금','토'].map(function(w,i){return '<span class="cal-w'+(i===0?' sun':i===6?' sat':'')+'">'+w+'</span>'}).join('');
+  for(var i=0;i<st;i++)h+='<span class="cal-d empty"></span>';
+  for(var dd=1;dd<=days;dd++){var ds=y+'-'+String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),L=by[ds]||[],wd=(st+dd-1)%7;h+='<button type="button" class="cal-d'+(ds===today?' today':'')+(ds===sel?' sel':'')+(wd===0?' sun':wd===6?' sat':'')+'" data-cd="'+ds+'"><i>'+dd+'</i>'+L.slice(0,2).map(function(e){return '<em class="ev ev-'+e.k+'">'+esc(e.t.replace(/ 공사/,''))+'</em>'}).join('')+(L.length>2?'<em class="ev more">+'+(L.length-2)+'</em>':'')+'</button>'}
+  h+='</div></div>';var list=sel?(by[sel]||[]):E.filter(function(e){return e.d.slice(0,7)===ym}).sort(function(a,b){return a.d.localeCompare(b.d)});
+  h+='<div class="card"><b>'+(sel?esc(sel)+' 일정':m+'월 일정')+'</b>'+(list.length?list.map(function(e){return '<button type="button" class="cal-li" data-cp="'+esc(e.p.id)+'" data-ck="'+e.k+'" data-ckind="'+esc(e.kind||'')+'"><span class="cal-dt">'+esc(e.d.slice(5).replace('-','.'))+'</span><span><b>'+esc(e.t)+'</b><em class="mini">'+esc(e.biz)+'</em></span></button>'}).join(''):'<div class="mini" style="margin-top:6px">일정이 없어요. 계약서를 넣으면 계약일·착수·납품(착공·준공)이 자동으로 들어와요.</div>')+'</div>';
+  box.innerHTML=h;var mv=function(k){var d=new Date(y,m-1+k,1);S.calYm=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.calDay=null;renderCal()};
+  $('cPv').addEventListener('click',function(){mv(-1)});$('cNx').addEventListener('click',function(){mv(1)});$('cTd').addEventListener('click',function(){S.calYm=null;S.calDay=today;renderCal()});
+  box.querySelectorAll('[data-cd]').forEach(function(b){b.addEventListener('click',function(){S.calDay=S.calDay===b.dataset.cd?null:b.dataset.cd;renderCal()})});
+  box.querySelectorAll('[data-cp]').forEach(function(b){b.addEventListener('click',function(){S.cur={p:b.dataset.cp,r:null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}setTab(b.dataset.ck==='log'?'site':b.dataset.ckind==='설계용역'?'dsg':'cord')})})}
+/* 어디서나 카메라: 누르면 사진 찍기·사진첩·출장복명서, 사업 바꾸기 */
+function fabMenu(){var old=document.querySelector('.fab-m');if(old){old.remove();return}var p=curProj(),m=document.createElement('div');m.className='fab-m';
+  m.innerHTML='<button type="button" class="fab-p" data-fm="pick">'+ico('home')+'<span>'+(p?esc(p.name):'사업 고르기')+'</span><em>바꾸기</em></button><button type="button" data-fm="cam">'+ico('camera')+'<span>사진 찍기</span></button><button type="button" data-fm="ph">'+ico('folder')+'<span>사진첩</span></button><button type="button" data-fm="trip">'+ico('sheet')+'<span>출장복명서</span></button>';
+  document.body.appendChild(m);var close=function(){m.remove();document.removeEventListener('click',out,true)},out=function(e){if(!m.contains(e.target)&&e.target.closest&&!e.target.closest('#fab'))close()};setTimeout(function(){document.addEventListener('click',out,true)},0);
+  m.querySelectorAll('[data-fm]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.fm;close();if(k==='cam')openCamera();else if(k==='ph')setTab('photo');else if(k==='trip')tripForm(curProj());else if(k==='pick')projPick()})})}
+function projPick(){closeSheet();var L=(S.projs||[]).slice().sort(function(a,b){return (b.mt||b.ts||0)-(a.mt||a.ts||0)}),ov=document.createElement('div');ov.className='esheet';
+  ov.innerHTML='<div class="es-box"><div class="es-head"><span class="es-ic">'+ico('home')+'</span><div><b>어느 사업 사진인가요?</b><div class="mini">고른 사업으로 사진이 정리돼요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+(L.length?L.map(function(p){return '<button type="button" class="cs-r" data-pp="'+esc(p.id)+'"><span>'+esc(p.name)+'</span><em class="mini">'+esc(((p.plan||{}).school)||'')+'</em></button>'}).join(''):'<div class="mini">사업이 아직 없어요.</div>')+'</div>';
+  document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});$('esX').addEventListener('click',closeSheet);
+  ov.querySelectorAll('[data-pp]').forEach(function(b){b.addEventListener('click',function(){S.cur={p:b.dataset.pp,r:null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}closeSheet();toast('‘'+(curProj()||{}).name+'’ 사업으로 바꿨어요.');renderTabs()})})}
+(function(){var f=$('fab');if(f){var nf=f.cloneNode(true);f.parentNode.replaceChild(nf,f);nf.setAttribute('aria-label','현장 사진·출장');nf.addEventListener('click',fabMenu)}})();
+/* 오른쪽 위 자료실 */
+function refMenu(){closeSheet();var ov=document.createElement('div');ov.className='esheet';var L=[['elem','시공요소 사전','기구·배관·케이블별 내역 품목·품셈·감독 포인트'],['kec','법규 검색','KEC·전기공사업법·소방 기준 원문'],['gd','검토 노트','분야별 검토 항목'],['flow','업무 흐름지도','설계→공사→준공 절차와 근거 법령']];
+  ov.innerHTML='<div class="es-box"><div class="es-head"><span class="es-ic">'+ico('book')+'</span><div><b>자료실</b><div class="mini">필요할 때 찾아보는 참고 자료예요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+L.map(function(x){return '<button type="button" class="cs-r" data-rf="'+x[0]+'"><span><b>'+x[1]+'</b></span><em class="mini">'+x[2]+'</em></button>'}).join('')+'<button type="button" class="cs-r" data-rf="guide"><span><b>사용 순서</b></span><em class="mini">이 앱을 처음부터 끝까지 쓰는 법</em></button></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});$('esX').addEventListener('click',closeSheet);
+  ov.querySelectorAll('[data-rf]').forEach(function(b){b.addEventListener('click',function(){closeSheet();if(b.dataset.rf==='guide')flowGuide();else setTab(b.dataset.rf)})})}
+(function(){var hb=document.querySelector('.hbtns');if(!hb)return;var b=document.createElement('button');b.type='button';b.id='refBtn';b.className='ref-btn';b.setAttribute('aria-label','자료실');b.innerHTML=ico('book')+'<span>자료</span>';b.addEventListener('click',refMenu);hb.insertBefore(b,hb.firstChild)})();
 
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
@@ -5499,15 +5593,15 @@ function goBack(){
 }
 function renderTabs(){
   var c=counts(),g=tabGroup(S.tab),box=$('tabs2');box.innerHTML='';TAB_LAST[g[0]]=S.tab;document.body.dataset.grp=g[0];
-  TAB_G.forEach(function(a){
+  TAB_G.forEach(function(a){if(a[3])return;
     var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',g[0]===a[0]?'true':'false');
-    b.innerHTML=ico({home:'home',qty:'sheet',rev:'review',sup:'helmet',ref:'book'}[a[0]])+'<span>'+a[1]+'</span>'+(a[0]==='rev'&&c.bad?'<span class="cnt2">'+c.bad+'</span>':'');
+    b.innerHTML=ico({biz:'home',home:'home',dsg:'layers',qty:'sheet',rev:'review',sup:'helmet',done:'table',ref:'book'}[a[0]])+'<span>'+a[1]+'</span>'+(a[0]==='rev'&&c.bad?'<span class="cnt2">'+c.bad+'</span>':'');
     b.addEventListener('click',function(){setTab(a[0])});box.appendChild(b);
   });
   var sb=$('tabs3');sb.innerHTML='';sb.hidden=g[2].length<2;
-  if(g[2].length>1)g[2].forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',S.tab===t?'true':'false');var no={spec:1,cab:2,qa:3,claude:4,cmp:5,cord:1,site:2,cdone:3}[t];b.innerHTML=(no?'<i class="tno">'+no+'</i>':'')+esc(TAB_SUB[t]);b.addEventListener('click',function(){setTab(t)});sb.appendChild(b)});
+  if(g[2].length>1)g[2].forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',S.tab===t?'true':'false');var no={spec:1,cab:2,qa:3,claude:4,cmp:5,cord:1,site:2}[t];b.innerHTML=(no?'<i class="tno">'+no+'</i>':'')+esc(TAB_SUB[t]);b.addEventListener('click',function(){setTab(t)});sb.appendChild(b)});
   var on=sb.querySelector('[aria-pressed="true"]');if(on&&sb.scrollWidth>sb.clientWidth){var L=on.offsetLeft-sb.offsetLeft,R=L+on.offsetWidth;if(R>sb.scrollLeft+sb.clientWidth-24||L<sb.scrollLeft)sb.scrollLeft=Math.max(0,L-24)}
-  ['home','elem','sum','cls','cab','qty','kec','gd','flow','qa','cmp','spec','claude','site','photo','slog','docs','cord','cdone'].forEach(function(k){var el=$('v-'+k);if(el)el.hidden=S.tab!==k});
+  ['home','reg','cal','dsg','elem','sum','cls','cab','qty','kec','gd','flow','qa','cmp','spec','claude','site','photo','slog','docs','cord','cdone'].forEach(function(k){var el=$('v-'+k);if(el)el.hidden=S.tab!==k});
   if(S.tab==='home')renderHome();
   if(S.tab==='elem')renderElemDict();
   if(S.tab==='qa')renderQA();
@@ -5518,10 +5612,12 @@ function renderTabs(){
   if(S.tab==='photo')renderPhoto();
   if(S.tab==='slog')renderSlog();
   if(S.tab==='docs')renderDocs();
-  if(S.tab==='cord'||S.tab==='cdone')renderCon(S.tab);
+  if(S.tab==='cord'||S.tab==='cdone'||S.tab==='dsg')renderCon(S.tab);
+  if(S.tab==='reg')renderReg();
+  if(S.tab==='cal')renderCal();
   var pn=$('privNote');if(pn)pn.hidden=S.tab!=='qty';
   var stx=$('status');if(stx)stx.hidden=S.tab!=='qty'&&!(S.pdf&&!S.rev)&&!stx.classList.contains('bad');
-  var fb=$('fab');if(fb)fb.hidden=!/^(site|photo|slog)$/.test(S.tab);
+  var fb=$('fab');if(fb)fb.hidden=false;
   if(S.tab==='kec')renderKEC();
   if(S.tab==='flow')renderFlow();
   flowBarRender();
@@ -6770,7 +6866,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='5.4.0';
+var APP_VERSION='6.0.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
