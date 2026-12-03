@@ -1,0 +1,22 @@
+name: 나라장터 품목 조회 시험
+# 나라장터쇼핑몰 품목정보 서비스가 돌려주는 항목을 확인하는 수동 실행(관급자재 단가·사진 가져오기 준비용)
+on:
+  workflow_dispatch:
+    inputs:
+      no:
+        description: '물품식별번호'
+        required: false
+        default: '26325314'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 품목 조회
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          NO: ${{ github.event.inputs.no }}
+        run: node tools/g2b-item-probe.mjs
