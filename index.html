@@ -750,6 +750,7 @@ body.v7 #modeSel,body.v7 #modeFix,body.v7 #modeMdl{display:none}body.v7.v7-tools
 .v71-gp{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .v71-gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.v71-gs div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.v71-gs span{font-size:12px;opacity:.75}.v71-gs input{width:56px;padding:2px 4px!important}.v71-gs b{font-size:16px}.v71-gs .t{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
 @media(max-width:480px){.v71-gs{grid-template-columns:1fr}}
+.v71-rate{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--panel));margin:4px 0 10px}.v71-rate label{font-weight:700}.v71-rate input{width:90px}
 </style>
 <script>
 (function(){
@@ -5601,14 +5602,14 @@ async function govFromBoq(x){var D=docsOf(x),cand=[];D.forEach(function(d){if(/\
 function govForm(x){closeSheet();var G=govOf(x),ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});
   function sum(){var a=0;G.items.forEach(function(it){a+=Math.floor((+it.q||0)*(+it.p||0))});var f=Math.floor(a*(+G.rate||0)/100);return {a:a,f:f,t:a+f}}
   function draw(){var S2=sum(),h='<div class="es-box v71-gov"><div class="es-head"><span class="es-ic">'+ico('table')+'</span><div><b>관급자재 발주내역서</b><div class="mini">'+esc(x.name)+' — 물품식별번호·수량·단가를 넣으면 갑지(물품가격+조달수수료)·내역서·물품 사진 시트로 엑셀을 만들어요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
-    h+='<div class="v7-btns" style="margin:4px 0 10px"><button type="button" class="v7-btn" id="gvBoq">내역서에서 관급 품목 불러오기</button><button type="button" class="v7-btn" id="gvAdd">+ 품목</button><button type="button" class="v7-btn" id="gvShop">나라장터 쇼핑몰 열기</button></div>';
+    h+='<div class="v71-rate"><label for="gvRate">조달수수료율</label><input type="number" step="0.01" inputmode="decimal" id="gvRate" value="'+esc(G.rate)+'"><span>%</span><button type="button" class="linkbtn" id="gvR0">기본값 0.54%</button></div><div class="v7-btns" style="margin:4px 0 10px"><button type="button" class="v7-btn" id="gvBoq">내역서에서 관급 품목 불러오기</button><button type="button" class="v7-btn" id="gvAdd">+ 품목</button><button type="button" class="v7-btn" id="gvShop">나라장터 쇼핑몰 열기</button></div>';
     h+=G.items.length?G.items.map(function(it,i){return '<div class="v71-gi"><div class="v71-gh"><b>'+(i+1)+'</b><input type="text" data-gk="'+i+':n" value="'+esc(it.n)+'" placeholder="품명"><button type="button" class="linkbtn" data-gx="'+i+'">빼기</button></div><div class="v71-gf"><label>물품식별번호<input type="text" inputmode="numeric" data-gk="'+i+':no" value="'+esc(it.no||'')+'" placeholder="예: 24123456"></label><label>규격<input type="text" data-gk="'+i+':s" value="'+esc(it.s||'')+'"></label><label>단위<input type="text" data-gk="'+i+':u" value="'+esc(it.u||'')+'"></label><label>수량<input type="number" step="any" inputmode="decimal" data-gk="'+i+':q" value="'+esc(it.q)+'"></label><label>단가(원)<input type="number" inputmode="numeric" data-gk="'+i+':p" value="'+esc(it.p)+'"></label><label class="v71-am">금액<b>'+wonS(Math.floor((+it.q||0)*(+it.p||0)))+'</b></label></div><div class="v71-gp">'+(it.img?'<span class="v7-ok">사진 있음</span> ':'')+'<label class="v7-btn s">'+(it.img?'사진 바꾸기':'나라장터 사진 넣기')+'<input type="file" accept="image/*" hidden data-gi="'+i+'"></label>'+(it.no?'<button type="button" class="linkbtn" data-gc="'+esc(it.no)+'">번호 복사</button>':'')+'</div></div>'}).join(''):'<div class="v7-empty"><b>품목이 없어요</b><span>‘내역서에서 관급 품목 불러오기’를 누르면 설계 내역서의 관급자재(관급자설치·도급자설치) 품목이 들어와요. 비고에 물품식별번호가 있으면 같이 읽어요.</span></div>';
-    h+='<div class="v71-gs"><div><span>물품가격</span><b>'+wonS(S2.a)+'</b></div><div><span>조달수수료 <input type="number" step="0.01" id="gvRate" value="'+esc(G.rate)+'">%</span><b>'+wonS(S2.f)+'</b></div><div class="t"><span>합계</span><b>'+wonS(S2.t)+'</b></div></div><p class="v7-note">조달수수료율은 계약 방식마다 달라요(기본 0.54%). 단가는 나라장터 종합쇼핑몰 계약단가를 넣으세요 — 앱이 쇼핑몰에서 직접 가져오지는 못해요(조달청 사이트가 브라우저 접속을 막음).</p>';
+    h+='<div class="v71-gs"><div><span>물품가격</span><b>'+wonS(S2.a)+'</b></div><div><span>조달수수료 '+esc(G.rate)+'%</span><b>'+wonS(S2.f)+'</b></div><div class="t"><span>합계</span><b>'+wonS(S2.t)+'</b></div></div><p class="v7-note">조달수수료율은 위에서 바꿀 수 있어요(기본 0.54%). 단가는 나라장터 종합쇼핑몰 계약단가를 넣으세요 — 앱이 쇼핑몰에서 직접 가져오지는 못해요(조달청 사이트가 브라우저 접속을 막음).</p>';
     h+='<div class="g3 mk-act"><button type="button" class="primary" id="gvGo">엑셀 만들기(갑지·내역서·사진)</button></div></div>';
     var y=ov.querySelector('.es-box')?ov.querySelector('.es-box').scrollTop:0;ov.innerHTML=h;ov.querySelector('.es-box').scrollTop=y;$('esX').addEventListener('click',closeSheet);
     var save=function(){return PDB.save(S.projs)};
     ov.querySelectorAll('[data-gk]').forEach(function(e){e.addEventListener('change',function(){var a=e.dataset.gk.split(':'),it=G.items[+a[0]],k=a[1];it[k]=/^(q|p)$/.test(k)?(parseFloat(e.value)||0):e.value.trim();save();if(/^(q|p|no)$/.test(k))setTimeout(draw,0)})});
-    $('gvRate').addEventListener('change',function(){G.rate=parseFloat($('gvRate').value)||0;save();setTimeout(draw,0)});
+    $('gvRate').addEventListener('change',function(){var v=parseFloat($('gvRate').value);G.rate=isNaN(v)?0.54:v;save();setTimeout(draw,0)});$('gvR0').addEventListener('click',function(){G.rate=0.54;save();draw()});
     ov.querySelectorAll('[data-gx]').forEach(function(b){b.addEventListener('click',function(){G.items.splice(+b.dataset.gx,1);save();draw()})});
     ov.querySelectorAll('[data-gi]').forEach(function(inp){inp.addEventListener('change',async function(){var f=inp.files[0];if(!f)return;var rec=await fileRec(f);G.items[+inp.dataset.gi].img=rec.fid;G.items[+inp.dataset.gi].imgType=f.type;await save();draw()})});
     ov.querySelectorAll('[data-gc]').forEach(function(b){b.addEventListener('click',function(){copyText(b.dataset.gc);toast('물품식별번호를 복사했어요 — 쇼핑몰 검색칸에 붙여 넣으세요.')})});
@@ -7208,7 +7209,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='7.1.0';
+var APP_VERSION='7.1.1';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
