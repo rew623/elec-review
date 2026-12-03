@@ -18,7 +18,13 @@ try {
   }
 } catch (e) { console.log('spec parse fail', spec.t.slice(0, 300)); }
 if (!ops.length) ops = ['getMASCntrctPrdctInfoList', 'getShoppingMallPrdctInfoList', 'getUcntrctPrdctInfoList'].map(o => 'https://apis.data.go.kr/1230000/at/ShoppingMallPrdctInfoService/' + o);
-for (const u of ops) {
+{ const r = await get(`https://apis.data.go.kr/1230000/at/ShoppingMallPrdctInfoService/getMASCntrctPrdctInfoList?serviceKey=${k}&type=json&numOfRows=3&pageNo=1&prdctIdntNo=${NO}`);
+  try { const it = JSON.parse(r.t).response.body.items; const a = Array.isArray(it) ? it : (it.item ? [].concat(it.item) : []); console.log('COUNT', a.length, 'total', JSON.parse(r.t).response.body.totalCount);
+    a.slice(0,1).forEach(o => Object.entries(o).forEach(([kk, v]) => { if (!/^(orgplce|assmbl|specDoc)/.test(kk)) console.log('F', kk, '=', String(v).slice(0, 120)); })); } catch (e) { console.log('parse', e.message); }
+  // 사진 받아지는지
+  try { const it = JSON.parse(r.t).response.body.items; const o = (Array.isArray(it) ? it : [].concat(it.item))[0]; const im = await fetch(o.prdctImgUrl); console.log('IMG', im.status, im.headers.get('content-type'), (await im.arrayBuffer()).byteLength, 'cors:', im.headers.get('access-control-allow-origin')); } catch (e) { console.log('img fail', e.message); }
+}
+for (const u of []) {
   for (const pn of ['prdctIdntNo', 'prdctIdntNoList']) {
     const r = await get(`${u}?serviceKey=${k}&type=json&numOfRows=3&pageNo=1&${pn}=${NO}`);
     console.log('\n==', u.split('/').pop(), pn, r.st);
