@@ -854,7 +854,8 @@ async function loadPage(n){
   var segs=[],fills=[];
   function full(){return mul(V,ctm)}
   function sc(){var m=full();return Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))}
-  function pushSeg(pts){cur.push(pts)}
+  var CP=[null,null,null,null];/* 현재 점은 경로 묶음을 넘어 이어짐 — 없으면(시작이 lineTo) 왼쪽 위 0,0에서 긋던 대각선 버그 */
+  function pushSeg(pts){if(pts[0]==null||pts[1]==null)return;cur.push(pts)}
   function commit(){
     var pc=polyCircle();if(pc&&dark)fills.push(pc);
     var s=sc(),w=lw*s,dk=dark;
@@ -873,7 +874,7 @@ async function loadPage(n){
   }
   function commitFill(){var c=fdark!==false?polyCircle():null;if(c){c.filled=true;fills.push(c)}cur=[]}
   function readPath(ops,coords){ // 구버전 형식
-    var m=full(),ci=0,px=0,py=0,sx=0,sy=0,pt;
+    var m=full(),ci=0,px=CP[0],py=CP[1],sx=CP[2],sy=CP[3],pt;
     for(var i=0;i<ops.length;i++){
       var o=ops[i];
       if(o===OPS.moveTo){pt=ap(m,coords[ci],coords[ci+1]);ci+=2;px=pt[0];py=pt[1];sx=px;sy=py}
@@ -881,7 +882,7 @@ async function loadPage(n){
       else if(o===OPS.curveTo){var a=ap(m,coords[ci],coords[ci+1]),b=ap(m,coords[ci+2],coords[ci+3]),c=ap(m,coords[ci+4],coords[ci+5]);ci+=6;pushSeg([px,py,a[0],a[1],b[0],b[1],c[0],c[1]]);px=c[0];py=c[1]}
       else if(o===OPS.curveTo2){var b2=ap(m,coords[ci],coords[ci+1]),c2=ap(m,coords[ci+2],coords[ci+3]);ci+=4;pushSeg([px,py,px,py,b2[0],b2[1],c2[0],c2[1]]);px=c2[0];py=c2[1]}
       else if(o===OPS.curveTo3){var a3=ap(m,coords[ci],coords[ci+1]),c3=ap(m,coords[ci+2],coords[ci+3]);ci+=4;pushSeg([px,py,a3[0],a3[1],c3[0],c3[1],c3[0],c3[1]]);px=c3[0];py=c3[1]}
-      else if(o===OPS.closePath){if(px!==sx||py!==sy)pushSeg([px,py,sx,sy]);px=sx;py=sy}
+      else if(o===OPS.closePath){if(sx!=null&&(px!==sx||py!==sy))pushSeg([px,py,sx,sy]);px=sx;py=sy}
       else if(o===OPS.rectangle){
         var x=coords[ci],y=coords[ci+1],w=coords[ci+2],h=coords[ci+3];ci+=4;
         var p0=ap(m,x,y),p1=ap(m,x+w,y),p2=ap(m,x+w,y+h),p3=ap(m,x,y+h);
@@ -889,18 +890,20 @@ async function loadPage(n){
         px=p0[0];py=p0[1];sx=px;sy=py;
       }
     }
+    CP=[px,py,sx,sy];
   }
   function readPathNew(d){ // 신버전 형식: [코드,좌표...]
-    var m=full(),i=0,px=0,py=0,sx=0,sy=0,pt;
+    var m=full(),i=0,px=CP[0],py=CP[1],sx=CP[2],sy=CP[3],pt;
     while(i<d.length){
       var o=d[i++];
       if(o===0){pt=ap(m,d[i],d[i+1]);i+=2;px=pt[0];py=pt[1];sx=px;sy=py}
       else if(o===1){pt=ap(m,d[i],d[i+1]);i+=2;pushSeg([px,py,pt[0],pt[1]]);px=pt[0];py=pt[1]}
       else if(o===2){var a=ap(m,d[i],d[i+1]),b=ap(m,d[i+2],d[i+3]),c=ap(m,d[i+4],d[i+5]);i+=6;pushSeg([px,py,a[0],a[1],b[0],b[1],c[0],c[1]]);px=c[0];py=c[1]}
       else if(o===3){var q=ap(m,d[i],d[i+1]),e=ap(m,d[i+2],d[i+3]);i+=4;pushSeg([px,py,q[0],q[1],q[0],q[1],e[0],e[1]]);px=e[0];py=e[1]}
-      else if(o===4){if(px!==sx||py!==sy)pushSeg([px,py,sx,sy]);px=sx;py=sy}
+      else if(o===4){if(sx!=null&&(px!==sx||py!==sy))pushSeg([px,py,sx,sy]);px=sx;py=sy}
       else break;
     }
+    CP=[px,py,sx,sy];
   }
   var strokeOps={};[OPS.stroke,OPS.closeStroke,OPS.fillStroke,OPS.eoFillStroke,OPS.closeFillStroke,OPS.closeEOFillStroke].forEach(function(o){strokeOps[o]=1});
   for(var i=0;i<fn.length;i++){
@@ -1162,7 +1165,8 @@ function paint(){
     ctx.fillStyle=RC.txt;
     for(var t=0;t<S.texts.length;t++){
       var T=S.texts[t];if(T.x<x0-80||T.x>x1+80||T.y<y0-80||T.y>y1+80)continue;
-      if(T.z*v.z<2.5)continue;
+      if(T.z*v.z<0.6)continue;
+      if(T.z*v.z<2.5){ctx.save();ctx.translate(T.x,T.y);ctx.rotate(T.r);ctx.globalAlpha=0.45;ctx.fillRect(0,-T.z*0.72,T.s.length*T.z*0.8,T.z*0.6);ctx.restore();continue}
       ctx.save();ctx.translate(T.x,T.y);ctx.rotate(T.r);ctx.font=T.z+'px sans-serif';ctx.fillText(T.s,0,0);ctx.restore();
     }
   }
@@ -1976,6 +1980,17 @@ function panelKey(s){
 }
 function isNum(t){return /^\d{1,3}$/.test(t)}
 /* ---- 표제란 번호 (오른쪽 아래) ---- */
+
+/* v5.4 도면 읽기 넓히기: 돌려 저장한 PDF(/Rotate)·글자 하나씩 쪼개진 표제란·두 자리 도면번호(E-08)도 읽음 */
+function normItems(items,vp){if(!vp||!vp.rotation)return items;var H=vp.height;return items.map(function(it){var q=vp.convertToViewportPoint(it.transform[4],it.transform[5]),t=it.transform.slice();t[4]=q[0];t[5]=H-q[1];return {str:it.str,transform:t,width:it.width,height:it.height}})}
+function txtLines(items,w,h){var kx=1190.55/w,ky=841.89/h,G=[];items.forEach(function(it){var t=it.str||'';if(!t.trim())return;var z=Math.hypot(it.transform[2],it.transform[3])||Math.hypot(it.transform[0],it.transform[1])||5;G.push({t:t,x:it.transform[4]*kx,y:it.transform[5]*ky,z:z*ky,w:(it.width||t.length*z*0.6)*kx})});
+  G.sort(function(a,b){return b.y-a.y||a.x-b.x});var L=[];G.forEach(function(g){var l=null;for(var i=L.length-1;i>=0&&i>=L.length-6;i--){if(Math.abs(L[i].y-g.y)<Math.max(1.2,0.45*Math.min(L[i].z,g.z))){l=L[i];break}}if(!l){l={y:g.y,z:g.z,g:[]};L.push(l)}l.g.push(g)});
+  return L.map(function(l){l.g.sort(function(a,b){return a.x-b.x});var t='',px=null;l.g.forEach(function(g){if(px!=null){var gap=g.x-px;t+=gap>Math.max(1.5,1.1*g.z)?'  ':gap>0.35*g.z&&/[A-Za-z0-9]$/.test(t)&&/^[A-Za-z0-9]/.test(g.t)?'':''}t+=g.t;px=g.x+g.w});return {t:t.replace(/[ \t]{3,}/g,'  '),x:l.g[0].x,x2:px,y:l.y,z:l.z}})}
+function findSheetNo2(items,w,h){var best=null;txtLines(items,w,h).forEach(function(l){if(l.x2<820||l.y>230)return;var c=l.t.replace(/\s+/g,''),m=c.match(/(?:^|[^A-Z])E-(\d{1,4})(?!\d)/);if(m&&(!best||l.y<best.y))best={no:parseInt(m[1],10),y:l.y}});return best?best.no:0}
+var TB_SKIP=/기\s*사\s*[:(（]|기술사|기사\s*\(|:\s*[가-힣]{2,4}\s*$|성\s*명|주식회사|\(주\)|DESIGN|ENGINEER|CHECKED|APPROVED|DRAWN|PROJECT|DRAWING|SCALE|DATE|NUMBER|축\s*척|날\s*짜|설\s*계|감\s*리|검\s*토|승\s*인|도면번호|작성|교육(지원)?청|^E\s*-/i;
+function cleanTitle(t){return String(t||'').replace(/DRAWING\s*NO\.?|DRAWING\s*TITLE|SCALE\s*.*$|A[1-4]\s*:\s*1\s*\/.*$|도로경계선/gi,' ').replace(/^[\s\d.\-]+(?=[가-힣A-Za-z])/,'').replace(/\s{2,}/g,' ').trim()}
+function blockTitle2(items,w,h){var best=null;txtLines(items,w,h).forEach(function(l){if(l.x<820||l.y>420)return;var c=l.t.replace(/\s+/g,'');if(c.replace(/[^가-힣]/g,'').length<3||TB_SKIP.test(l.t)||TB_SKIP.test(c))return;if(!best||l.z>best.z+0.3||(Math.abs(l.z-best.z)<=0.3&&l.y<best.y))best=l});return best?best.t.replace(/\s{2,}/g,' ').trim():''}
+function parseListLines(items,w,h){var out={};txtLines(items,w,h).forEach(function(l){var s=l.t.replace(/\s{2,}/g,'  ').replace(/E\s*-\s*((?:\d\s*){1,4})(?=\D)/g,function(m,d){return 'E-'+d.replace(/\s/g,'')+' '}),re=/E\s*-\s*(\d{1,4})\s+(.+?)(?=\s+1\s*\/\s*(?:NO|NONE|\d)|\s+E\s*-\s*\d|$)/g,m;while((m=re.exec(s))){var nm=m[2].replace(/\s{2,}/g,' ').trim();if(nm.replace(/[^가-힣A-Za-z]/g,'').length>=2){var k=parseInt(m[1],10);if(!out[k])out[k]=nm}}});return out}
 function findSheetNo(items,w,h){
   var kx=1190.55/w,ky=841.89/h,best=null;
   items.forEach(function(it){
@@ -2147,7 +2162,7 @@ function defaultSettings(){
   return {recv:'high',kind:'기타',limits:{high:{'조명':6,'기타':8},low:{'조명':3,'기타':5}},
     distAllow:true,loadRate:100,tempF:1,groupF:1,amp:amDefault(),od:odDefault(),condFill:32,condFill1:53,condFillSame:48,len:{},cur:{},kindRow:{},trays:[]};
 }
-function shNo(n){return 'E-'+String(n).replace(/^\d{1,2}$/,function(m){return ('00'+m).slice(-3)})}
+function shNo(n){var w=S.noW||3;return 'E-'+String(n).replace(/^\d+$/,function(m){return m.length>=w?m:('000'+m).slice(-w)})}
 function sevRank(s){return s==='bad'?3:(s==='warn'?2:(s==='info'?1:0))}
 function worst(a,b){return sevRank(b)>sevRank(a)?b:a}
 function fmt(n,d){return (Math.round(n*Math.pow(10,d||0))/Math.pow(10,d||0)).toString()}
@@ -5384,8 +5399,8 @@ function scanCacheKey(){return S.fileFp?'fp:'+S.fileFp:scanKey()}
 function lastPageKey(){return 'ed-last-'+scanKey()}
 async function scanAll(){
   try{var sv=await SCANSAVE.get(scanCacheKey());
-    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===1&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages){
-      S.idx=sv.rows;S.an=sv.an;S.rev=null;S.autoOpened=true;S.userPicked=false;
+    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===2&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages){
+      S.idx=sv.rows;S.an=sv.an;S.noW=sv.an.noW||0;S.rev=null;S.autoOpened=true;S.userPicked=false;
       if(S.an.supply&&S.an.supply.kv&&!S.set.recvManual)S.set.recv=S.an.supply.kv>=1?'high':'low';
       loadIn();setProg(1);setStatus('저장해 둔 분석 결과를 불러왔습니다 · '+S.file.name+' · '+S.an.pages+'쪽');
       runReview();fillPageSelect();
@@ -5396,16 +5411,17 @@ async function scanAll(){
     }
   }catch(e){}
   var pdf=S.pdf,n=pdf.numPages,rows=[],LT={},panels=[],scheds=[],trays={},supply={kv:0,kva:0,kvs:{},tr:[]},textPages=0;
-  S.idx=null;S.rev=null;S.autoOpened=false;S.userPicked=false;S.an={sched:[],schedPage:0,panels:[],supply:null,textPages:0,pages:n};
+  S.noW=0;S.idx=null;S.rev=null;S.autoOpened=false;S.userPicked=false;S.an={sched:[],schedPage:0,panels:[],supply:null,textPages:0,pages:n};
   renderAll();
   for(var p=1;p<=n;p++){
     if(pdf!==S.pdf)return;
     setProg(p/n);setStatus('도면을 읽는 중… '+p+'/'+n+'쪽');
     var waited=0;while((S.pageLoading||(S.auto&&S.auto.busy))&&waited<600){await new Promise(function(r){setTimeout(r,100)});waited++}
-    var pg=await pdf.getPage(p),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1}),it=tc.items;
+    var pg=await pdf.getPage(p),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1}),it=normItems(tc.items,vp);
     if(it.length>30)textPages++;
-    var no=findSheetNo(it,vp.width,vp.height);
-    rows.push({page:p,no:no,title:no?blockTitle(it,vp.width,vp.height):''});
+    var no=findSheetNo(it,vp.width,vp.height),no2=no?0:findSheetNo2(it,vp.width,vp.height);if(!no&&no2){no=no2;S.noW=2}
+    var ttl=no?blockTitle(it,vp.width,vp.height):'';if(no2){ttl=cleanTitle(ttl);if(ttl.replace(/[^가-힣]/g,'').length<3){ttl=cleanTitle(blockTitle2(it,vp.width,vp.height));var fb=1}}
+    rows.push({page:p,no:no,title:ttl,fb:typeof fb!=='undefined'&&fb?1:0});var fb=0;
     if(p===6&&!S.segs.length&&!S.userPicked&&!S.autoOpened){
       var nos=Object.keys(LT).map(Number).sort(function(a,b){return a-b}),tgt=nos.filter(function(k){return k>=500&&k<600&&/전등/.test(LT[k])&&/평면도/.test(LT[k])&&!/확대|PIT/.test(LT[k])})[0];
       var off=rows.filter(function(r){return r.no===nos[0]})[0];
@@ -5414,6 +5430,7 @@ async function scanAll(){
     var lr=rows[rows.length-1];
     if(!S.segs.length&&!S.userPicked&&!S.autoOpened&&cellKey(lr.no,p)==='5'&&/평면도/.test(lr.title)&&!/확대|PIT/.test(lr.title)){S.autoOpened=true;S.idx=rows.slice();fillPageSelect();loadPage(p)}
     if(no>=1&&no<=3){var lp=parseListPos(it,vp.width,vp.height);for(var k in lp)if(!LT[k])LT[k]=lp[k]}
+    if(p<=6&&/도면목록/.test(tc.items.map(function(x){return x.str}).join('').replace(/\s+/g,''))){var lp2=parseListLines(it,vp.width,vp.height);for(var k3 in lp2)if(!LT[k3])LT[k3]=lp2[k3]}
     try{
       var sc=parseSchedule(it,vp.width,vp.height);
       if(sc&&sc.length)scheds.push({page:p,no:no,rows:sc,complete:sc.filter(function(r){return r.complete}).length});
@@ -5429,7 +5446,7 @@ async function scanAll(){
   }
   rows.forEach(function(r){
     if(!r.no)return;var lt=LT[r.no]||'';r.listTitle=lt;
-    if(!r.title&&lt){r.title=lt}
+    if(lt&&(!r.title||r.fb)){r.title=lt}
     else if(r.title&&lt&&normTitle(r.title)!==normTitle(lt)){r.diff=true}
   });
   var bk=0;for(var k2 in supply.kvs){if(supply.kvs[k2]>bk){bk=supply.kvs[k2];supply.kv=parseFloat(k2)}}
@@ -5442,7 +5459,7 @@ async function scanAll(){
   if(supply.kv&&!S.set.recvManual)S.set.recv=supply.kv>=1?'high':'low';
   loadIn();
   setProg(1);setStatus('분석 완료 · '+S.file.name+' · '+n+'쪽');
-  try{SCANSAVE.put({ver:1,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).catch(function(){})}catch(e){}
+  try{S.an.noW=S.noW||0;SCANSAVE.put({ver:2,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).catch(function(){})}catch(e){}
   runReview();
   fillPageSelect();
   var first=rows.filter(function(r){return cellKey(r.no,r.page)==='5'&&/평면도/.test(r.title||'')&&!/확대|PIT/.test(r.title||'')})[0]||rows.filter(function(r){return r.no})[0];
@@ -6753,7 +6770,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='5.3.1';
+var APP_VERSION='5.4.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
