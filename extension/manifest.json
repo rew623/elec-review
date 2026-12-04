@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "VOLT 도우미",
+  "version": "1.0.0",
+  "description": "VOLT(발주처 전기사업 관리)가 나라장터 쇼핑몰 품목 정보·사진을 가져오게 도와줘요. 다른 사이트에는 아무것도 하지 않아요.",
+  "icons": { "128": "icon.png" },
+  "host_permissions": ["https://apis.data.go.kr/*", "https://shop.g2b.go.kr/*"],
+  "background": { "service_worker": "bg.js" },
+  "content_scripts": [{
+    "matches": ["https://rew623.github.io/elec-review/*", "http://localhost/*", "http://127.0.0.1/*"],
+    "js": ["bridge.js"],
+    "run_at": "document_start"
+  }]
+}
