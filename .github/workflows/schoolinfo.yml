@@ -1,0 +1,27 @@
+name: 학교알리미 학생 수 갱신
+# 매달 5일 06:41(한국시각) + 수동 실행 — 저장소 시크릿 SCHOOLINFO_KEY(학교알리미 OPEN API 인증키)가 있을 때만 받음
+on:
+  schedule:
+    - cron: '41 21 4 * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: schoolinfo
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 학교알리미 학생 수 받기
+        env:
+          SCHOOLINFO_KEY: ${{ secrets.SCHOOLINFO_KEY }}
+        run: node tools/schoolinfo-fetch.mjs
+      - name: 바뀌었으면 저장
+        run: |
+          git config user.name "schoolinfo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f data/wonju-stu.json ]; then git add data/wonju-stu.json; fi
+          git diff --cached --quiet || (git commit -m "학교알리미 학생 수 갱신" && git pull --rebase && git push)
