@@ -1,15 +1,17 @@
 {
   "manifest_version": 3,
   "name": "공감 도우미",
-  "version": "1.1.1",
-  "description": "공감(학교 공사 관리 앱, 옛 이름 VOLT)이 나라장터 쇼핑몰 품목 정보·사진과 학교알리미 학생 수를 가져오게 도와줘요. 다른 사이트에는 아무것도 하지 않아요.",
+  "version": "1.2.0",
+  "description": "공감(학교 공사 관리 앱, 옛 이름 VOLT)이 나라장터 쇼핑몰 품목·학교알리미 학생 수를 가져오고, 이 PC에 로그인해 둔 나이스 창에서 근무상황(복무)을 읽어 공감 달력에 넣게 도와줘요. 다른 사이트에는 아무것도 하지 않아요.",
   "icons": {
     "128": "icon.png"
   },
   "host_permissions": [
     "https://apis.data.go.kr/*",
     "https://shop.g2b.go.kr/*",
-    "https://www.schoolinfo.go.kr/*"
+    "https://www.schoolinfo.go.kr/*",
+    "https://*.neis.go.kr/*",
+    "https://neis.gwe.go.kr/*"
   ],
   "background": {
     "service_worker": "bg.js"
@@ -25,6 +27,21 @@
         "bridge.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.neis.go.kr/*",
+        "https://neis.gwe.go.kr/*"
+      ],
+      "js": [
+        "neis-hook.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
     }
+  ],
+  "permissions": [
+    "scripting"
   ]
 }
