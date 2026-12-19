@@ -782,6 +782,18 @@ body.v7 #modeSel,body.v7 #modeFix,body.v7 #modeMdl{display:none}body.v7.v7-tools
 .wj-bar{display:block;height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden;width:100%;margin:2px 0}.wj-bar i{display:block;height:100%;background:#f97316}
 .wj-row{display:flex;gap:6px;align-items:stretch;margin:0 0 6px}.wj-row .wj-li{flex:1;margin:0}.wj-row>.v7-btn{flex:none;align-self:center}.v7-btn.on{background:var(--sec,#6366f1);color:#fff}
 .wj-trip{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0;padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px}.wj-trip.on{border-color:#10b981}.wj-kpi .bad b{color:#dc2626}.wj-li small{font-weight:400}
+.wj-mk{position:relative;width:0;height:0}.wj-dt{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff!important;box-shadow:0 1px 5px #0007;padding:0!important;min-width:0!important;min-height:0!important;cursor:pointer}.wj-me{position:absolute;left:0;top:0;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px #2563eb33}
+.wj-lb{position:absolute;left:13px;top:0;transform:translateY(-50%);white-space:nowrap;background:#0f172ad9;color:#fff;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:7px;cursor:pointer}.wj-di{background:none!important;border:0!important}
+.wj-pw{position:relative;background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 6px 24px #0005;padding:12px 12px 10px;width:min(300px,78vw);max-height:46vh;overflow:auto;box-sizing:border-box;text-align:left}.wj-px{position:absolute;right:6px;top:6px;min-width:0!important;min-height:0!important;width:30px;height:30px;border-radius:50%;border:0;background:#f1f5f9;color:#334155;font-size:14px;padding:0;cursor:pointer}.wj-pw .wj-pop{padding-right:28px}
+.wj-lp .leaflet-popup-content-wrapper{background:none;box-shadow:none;padding:0}.wj-lp .leaflet-popup-content{margin:0}.wj-lp .leaflet-popup-tip-container{display:none}.wj-c{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+#tmBar{position:fixed;left:8px;right:8px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:49;display:flex;gap:6px;align-items:stretch;padding:6px;border-radius:16px;background:#064e3b;box-shadow:0 6px 20px #0005;max-width:640px;margin:0 auto}
+#tmBar button{border:0;border-radius:12px;min-height:46px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;cursor:pointer}
+#tmBar .tmb-t{flex:1;min-width:0;background:transparent;color:#fff;justify-content:flex-start;text-align:left}#tmBar .tmb-t span{display:flex;flex-direction:column;min-width:0}#tmBar .tmb-t small{font-size:11.5px;font-weight:500;opacity:.85;white-space:nowrap}
+#tmBar .tmb-c{background:#fff;color:#065f46;padding:0 16px}#tmBar .tmb-b{background:#ffffff26;color:#fff}#tmBar .ico{width:18px;height:18px}
+body.trip-on{padding-bottom:84px}
+@media (max-width:700px){#tmBar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}body.trip-on{padding-bottom:150px}}
+.tm-gh{display:flex!important;align-items:center;gap:8px;width:100%;background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;flex-wrap:wrap}.tm-all{margin-left:auto;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sec,#4f46e5)}.tm-gh.on .tm-all{background:var(--sec,#4f46e5);color:#fff;border-color:transparent}
+.es-box .tm-row .v7-btn{min-height:42px;min-width:58px}.tm-pk{min-height:42px}
 .cc-st{margin:10px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--sec,#6366f1) 12%,var(--panel));font-size:13px}.cc-ul{margin:4px 0 8px;padding-left:18px;font-size:13px}.cc-ul li{margin:3px 0}
 .cl-free textarea,.cl-case textarea{box-sizing:border-box;max-width:100%;font-size:13px}
 </style>
@@ -924,6 +936,7 @@ body.v7 #modeSel,body.v7 #modeFix,body.v7 #modeMdl{display:none}body.v7.v7-tools
    [창·디자인]   v5.0: 새 창 비교(winSheet·winBoot·BroadcastChannel 'volt-win'), 탭 색 --sec(body[data-grp])
    [현장 업무]   v8.0: 출장 모드(ed-trip·tripMode·tripMulti — 위치로 사업 자동 PHDB.meta 감쌈·geoLearn/geoNear plan.geo) · 지적사항(p.sup.issues·issueForm·issueList·issueSend·issuePrint)
                  · v8.1 업체 제출 서류 검토(v8.3에 사업 화면 버튼·스낵바 뺌 — 함수만 남음; subReview·subRun·subPages — 빠진 서류 SUB_SYN·도장 붉은 점·날짜·업체명·금액, sendOut 보완 요청)
+                 · v8.4 지도 엔진 WJ.A(wjAdK 카카오맵 KAKAO_KEY0·wjAdL Leaflet, wjMapMake) · 출장 중 막대 tmBar · 뒤로 가기가 창·카메라부터 닫음(popstate)
                  · v8.3 현장 지도(공사감독 — renderMap·wjSup 공종별 감독 상태·wjSiteSt·wjTripAdd 출장 담기·wjMatch·wjBld 학교 땅·건물 — data/wonju-schools.json 91교, Leaflet, 브이월드 키 ed-vwkey) · PC Claude Code 연결(ccExport CLAUDE.md·skills·_VOLT/현황.json, ccImport '_VOLT 가져오기')
                  · v8.2 도면검토 무료 Claude 왕복(clFreePrompt·clParse — docs/review-std.md 기준 문서 + 지난 교정 ed-rvnote) · 맞음/틀림 교정·교정 사례 복사(clCase)
                  · 받은 사진 가져오기(phImport·exifRead) · 사진 공유(phShareSet·phDayLink) · 홈 오늘 할 일(todayItems) · 말로 적기(micTo) · 무료 Claude 상자(freeClaudeBox·freeClaudeBind)
@@ -4581,7 +4594,7 @@ PDB.save=function(L){var now=Date.now(),seen={},T=null;(L||[]).forEach(function(
   Object.keys(PSNAP).forEach(function(id){if(!seen[id]){T=T||tombs();T[id]=now;delete PSNAP[id]}});if(T)try{localStorage.setItem('ed-tomb',JSON.stringify(T))}catch(e){}
   var r=_pdbSave0.call(PDB,L);cloudSoon();return r};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,String(v))}catch(e){return null}}
-var BK_SECRET=/^ed-(ak|aoc|amcp|g2b-key|gtok|sync-|bk-|vwkey|vwdomain|ccrv)/;   /* 키·토큰·기기별 상태는 백업·동기화에 넣지 않는다 */
+var BK_SECRET=/^ed-(ak|aoc|amcp|g2b-key|gtok|sync-|bk-|vwkey|vwdomain|ccrv|kakaokey|wj-eng)/;   /* 키·토큰·기기별 상태는 백업·동기화에 넣지 않는다 */
 function lsPick(re){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(re.test(k)&&!BK_SECRET.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function fmtMB(n){return n>=1048576?(n/1048576).toFixed(n>=104857600?0:1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
 function agoStr(t){if(!t)return '없음';var d=Math.floor((Date.now()-t)/864e5);if(d<1){var h=Math.floor((Date.now()-t)/36e5);return h<1?'방금':h+'시간 전'}return d+'일 전'}
@@ -6018,12 +6031,12 @@ async function issuePrint(p){var L=issuesOf(p).slice().sort(function(a,b){return
   openPrint('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>지적사항 조치 현황</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>'+PRINT_CSS+'@page{size:A4 landscape;margin:10mm}td{text-align:left}tr{page-break-inside:avoid}.c{text-align:center;white-space:nowrap}</style></head><body><div class="bar"><button onclick="print()">인쇄 · PDF로 저장</button></div><h1>지적사항 조치 현황</h1><table style="margin-bottom:8px"><tr><th>공사명</th><td contenteditable="true">'+esc(p.name)+'</td><th>시공사</th><td contenteditable="true">'+esc(planOf(p).builder||'')+'</td></tr></table>'+
     '<table><tr><th style="width:28px">번호</th><th>위치·지적 내용</th><th style="width:26%">지적 사진</th><th style="width:26%">조치 사진</th><th style="width:64px">지적일</th><th style="width:64px">조치일</th><th style="width:56px">상태</th></tr>'+L.map(function(i,n){return '<tr><td class="c">'+(n+1)+'</td><td contenteditable="true">'+(i.loc?'<b>'+esc(i.loc)+'</b><br>':'')+esc(i.txt)+'</td><td>'+im(i.ph)+'</td><td>'+im(i.fix)+'</td><td class="c">'+esc(i.date||'')+'</td><td class="c">'+esc(i.done||'')+'</td><td class="c">'+(i.st==='done'?'완료':i.st==='sent'?'요청':'미조치')+'</td></tr>'}).join('')+'</table></body></html>')}
 /* ---------- 출장 모드 ---------- */
-function tripMode(){closeSheet();var T=tripLS()||{on:false,pids:[]},pick=!T.on,sel={};(T.pids||[]).forEach(function(i){sel[i]=1});
+function tripMode(){closeSheet();var T=tripLS()||{on:false,pids:[]},pick=!T.on,sel={},TG=[];(T.pids||[]).forEach(function(i){sel[i]=1});
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});
   function draw(){var td=ymd(),h='<div class="es-box"><div class="es-head"><span class="es-ic">'+ico('pin')+'</span><div><b>'+(T.on?'출장 중 · '+esc(shortD(T.date)):'출장 시작')+'</b><div class="mini">'+(T.on?'학교를 누르고 찍으면 그 사업으로 들어가요. 위치가 잡히면 가까운 학교로 자동으로 넣어요.':'오늘 들를 학교(사업)를 고르세요. 끝나면 들른 곳을 묶은 복명서 한 장이 나와요.')+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
-    if(pick){var L=(S.projs||[]).slice(),seen={},G=[];L.forEach(function(p){var k=p.biz||p.id;if(!seen[k]){seen[k]={n:p.bizName||p.name,school:(p.plan||{}).school||'',L:[],st:bizStage(p).cur};G.push(seen[k])}seen[k].L.push(p)});G.sort(function(a,b){return (a.st===2?0:1)-(b.st===2?0:1)||a.n.localeCompare(b.n)});
-      h+=G.length?G.map(function(g){return '<div class="tm-g"><div class="tm-gh"><b>'+esc(g.n)+'</b>'+(g.st===2?'<em class="v7-ok">공사 중</em>':'')+'</div><div class="tm-gl">'+g.L.map(function(p){return '<label class="tm-pk'+(sel[p.id]?' on':'')+'"><input type="checkbox" data-tpk="'+esc(p.id)+'"'+(sel[p.id]?' checked':'')+'>'+esc(p.trade||p.name)+(p.plan&&p.plan.geo?' <i class="mini">위치</i>':'')+'</label>'}).join('')+'</div></div>'}).join(''):'<div class="v7-note">사업이 없어요. 홈에서 사업을 먼저 넣으세요.</div>';
-      h+='<div class="g3 mk-act">'+(T.on?'<button type="button" id="tmBack">돌아가기</button>':'')+'<button type="button" class="primary" id="tmStart">'+(T.on?'학교 바꾸기':'출장 시작')+' ('+Object.keys(sel).length+'곳)</button></div>'}
+    if(pick){var L=(S.projs||[]).slice(),seen={},G=[];L.forEach(function(p){var k=p.biz||p.id;if(!seen[k]){seen[k]={n:p.bizName||p.name,school:(p.plan||{}).school||'',L:[],st:bizStage(p).cur};G.push(seen[k])}seen[k].L.push(p)});G.sort(function(a,b){return (a.st===2?0:1)-(b.st===2?0:1)||a.n.localeCompare(b.n)});TG=G;
+      h+=G.length?G.map(function(g,gi){var all=g.L.every(function(p){return sel[p.id]});return '<div class="tm-g"><button type="button" class="tm-gh'+(all?' on':'')+'" data-tg="'+gi+'"><b>'+esc(g.n)+'</b>'+(g.st===2?'<em class="v7-ok">공사 중</em>':'')+'<span class="tm-all">'+(all?'✓ 학교 전체':'학교 전체 고르기')+'</span></button><div class="tm-gl">'+g.L.map(function(p){return '<label class="tm-pk'+(sel[p.id]?' on':'')+'"><input type="checkbox" data-tpk="'+esc(p.id)+'"'+(sel[p.id]?' checked':'')+'>'+esc(p.trade||p.name)+(p.plan&&p.plan.geo?' <i class="mini">위치</i>':'')+'</label>'}).join('')+'</div></div>'}).join(''):'<div class="v7-note">사업이 없어요. 홈에서 사업을 먼저 넣으세요.</div>';
+      h+='<div class="g3 mk-act">'+(T.on?'<button type="button" id="tmBack">돌아가기</button>':'')+'<button type="button" class="primary" id="tmStart">'+(T.on?'학교 바꾸기':'출장 시작')+' ('+(function(){var z={};Object.keys(sel).forEach(function(i){var p=projById(i);if(p)z[p.biz||p.id]=1});return Object.keys(z).length})()+'곳)</button></div>'}
     else{var P=(T.pids||[]).map(projById).filter(Boolean),ph=(S.photos||[]).filter(function(m){return m.date===T.date});
       h+=P.map(function(p){var n=ph.filter(function(m){return m.pid===p.id}).length,io=issOpen(p).length,cur=S.cur&&S.cur.p===p.id;return '<div class="tm-row'+(cur?' on':'')+'"><div><b>'+esc(p.bizName||p.name)+'</b><span class="mini">'+esc(p.trade||'')+' · 사진 '+n+'장'+(io?' · 미조치 지적 '+io:'')+(p.plan&&p.plan.geo?' · 위치 앎':'')+'</span></div><button type="button" class="v7-btn s p" data-tc="'+esc(p.id)+'">'+ico('camera')+'찍기</button><button type="button" class="v7-btn s" data-ti="'+esc(p.id)+'">지적</button></div>'}).join('');
       var un=ph.filter(function(m){return !m.pid||(T.pids||[]).indexOf(m.pid)<0}).length;
@@ -6031,6 +6044,7 @@ function tripMode(){closeSheet();var T=tripLS()||{on:false,pids:[]},pick=!T.on,s
       h+='<div class="g3 mk-act"><button type="button" id="tmStop">출장 취소</button><button type="button" class="primary" id="tmEnd">출장 끝 · 복명서</button></div>'}
     h+='</div>';ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);
     ov.querySelectorAll('[data-tpk]').forEach(function(c){c.addEventListener('change',function(){if(c.checked)sel[c.dataset.tpk]=1;else delete sel[c.dataset.tpk];draw()})});
+    ov.querySelectorAll('[data-tg]').forEach(function(b){b.addEventListener('click',function(){var g=TG[+b.dataset.tg];if(!g)return;var all=g.L.every(function(p){return sel[p.id]});g.L.forEach(function(p){if(all)delete sel[p.id];else sel[p.id]=1});var y=ov.querySelector('.es-box').scrollTop;draw();ov.querySelector('.es-box').scrollTop=y})});
     var st=$('tmStart');if(st)st.addEventListener('click',function(){var ids=Object.keys(sel);if(!ids.length){toast('학교를 하나 이상 고르세요.');return}if(!T.on){T={on:true,id:pid(),date:ymd(),t0:Date.now(),pids:ids}}else T.pids=ids;tripSave(T);if(!S.cur||ids.indexOf(S.cur.p)<0){S.cur={p:ids[0],r:null};v7save()}pick=false;draw();tmFab();toast('출장 모드 — 찍는 사진에 위치가 같이 저장돼요.',3500)});
     var bk=$('tmBack');if(bk)bk.addEventListener('click',function(){pick=false;draw()});
     var pk=$('tmPick');if(pk)pk.addEventListener('click',function(){pick=true;draw()});
@@ -6245,13 +6259,14 @@ function wjPop(r,site){var h='<div class="wj-pop"><b>'+esc(r.name)+'</b><small>'
   var bd=wjBids(r).slice(0,3);if(bd.length)h+='<div class="wj-g2">'+bd.map(function(x){return '<small>나라장터 · '+esc(x.name)+(x.budget?' · '+wonK(x.budget):'')+(x.opengDt?' · 개찰 '+esc(String(x.opengDt).slice(5,10)):'')+'</small>'}).join('')+'</div>';
   return h+'</div>'}
 function wjMode(){if(WJ.flt.mode)return WJ.flt.mode;return wjSites().sites.some(function(s){return wjActive(wjSiteSt(s).k)})?'build':'mine'}
-function wjMarks(){var Lf=WJ.Lf,m=WJ.map;if(!Lf||!m)return;if(WJ.mk)m.removeLayer(WJ.mk);var g=Lf.layerGroup(),X=wjSites(),by={},md=wjMode();X.sites.forEach(function(s){by[s.r.id]=s});WJ.byId={};
+function wjMarks(){var A=WJ.A;if(!A)return;(WJ.mk||[]).forEach(function(h){h.rm()});WJ.mk=[];var X=wjSites(),by={},md=wjMode();X.sites.forEach(function(s){by[s.r.id]=s});WJ.byId={};
   (WJ.rows||[]).forEach(function(r){var s=by[r.id],ss=s?wjSiteSt(s):null;if(md!=='all'&&!s)return;if(md==='build'&&!wjActive(ss.k))return;
-    var c=ss?WJ_SS[ss.k][1]:'#94a3b8',mk=Lf.circleMarker([r.lat,r.lng],{radius:ss?(wjActive(ss.k)?12:9):6,color:'#fff',weight:ss?3:1.5,fillColor:c,fillOpacity:ss?.95:.7});
-    mk.bindPopup(function(){return wjPop(r,by[r.id])},{maxWidth:310,autoPanPadding:[16,16]});if(ss)mk.bindTooltip(wjShort(r.name)+(ss.lab?' · '+ss.lab:'')+(ss.io?' · 지적 '+ss.io:''),{permanent:true,direction:'right',offset:[11,0],className:'wj-tip'});WJ.byId[r.id]=mk;g.addLayer(mk)});
-  if(WJ.me)g.addLayer(Lf.circleMarker([WJ.me.lat,WJ.me.lng],{radius:7,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).bindTooltip('내 위치'));
-  g.addTo(m);WJ.mk=g}
-function wjFocus(id,z){var r=wjFind(id),m=WJ.map;if(!r||!m)return;m.setView([r.lat,r.lng],z||17);var mk=WJ.byId&&WJ.byId[id];if(!mk){WJ.flt.mode='all';wjChips();wjMarks();mk=WJ.byId[id]}if(mk)setTimeout(function(){mk.openPopup()},250);var el=$('wjMap');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
+    var c=ss?WJ_SS[ss.k][1]:'#94a3b8',sz=ss?(wjActive(ss.k)?22:18):12,n=document.createElement('div');n.className='wj-mk';
+    n.innerHTML='<button type="button" class="wj-dt" style="background:'+c+';width:'+sz+'px;height:'+sz+'px" aria-label="'+esc(r.name)+'"></button>'+(ss?'<span class="wj-lb">'+esc(wjShort(r.name)+(ss.lab?' · '+ss.lab:'')+(ss.io?' · 지적 '+ss.io:''))+'</span>':'');
+    n.addEventListener('click',function(e){e.stopPropagation();wjOpen(r.id)});WJ.byId[r.id]=1;WJ.mk.push(A.dot(r.lat,r.lng,n))});
+  if(WJ.me){var me=document.createElement('div');me.className='wj-mk';me.innerHTML='<span class="wj-me"></span><span class="wj-lb">내 위치</span>';WJ.mk.push(A.dot(WJ.me.lat,WJ.me.lng,me))}}
+function wjOpen(id){var r=wjFind(id);if(!r||!WJ.A)return;var s=wjSites().sites.filter(function(x){return x.r.id===id})[0];WJ.A.popup(r.lat,r.lng,wjPop(r,s))}
+function wjFocus(id,z){var r=wjFind(id),A=WJ.A;if(!r||!A)return;if(!WJ.byId||!WJ.byId[id]){WJ.flt.mode='all';wjChips();wjMarks()}A.view(r.lat,r.lng,z||17);setTimeout(function(){wjOpen(id)},200);var el=$('wjMap');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
 /* 내 현장 묶음: 학교마다 사업 목록 */
 function wjSites(){var seen={},S2={},noM=[];(S.projs||[]).forEach(function(p){var k=p.biz||p.id;if(seen[k])return;seen[k]=1;var r=wjMatch(p);if(!r){noM.push(p);return}(S2[r.id]=S2[r.id]||{r:r,B:[]}).B.push(p)});return {sites:Object.keys(S2).map(function(k){return S2[k]}),noM:noM}}
 /* 학교 위치를 사업에 배워 둠(출장 모드가 사진 위치로 학교를 알아보게) */
@@ -6260,12 +6275,46 @@ function wjGeoFill(){var ch=0;wjSites().sites.forEach(function(x){x.B.forEach(fu
 function wjBids(r){var b=(G2B&&G2B.bids)||[],sh=wjShort(r.name).replace(/(초|중|고)$/,'');if(sh.length<2)return [];return b.filter(function(x){var n=String(x.name||'');return n.indexOf(wjShort(r.name))>=0||n.indexOf(r.name)>=0||(n.indexOf(sh)>=0&&/[초중고]|학교/.test(n.slice(n.indexOf(sh)+sh.length,n.indexOf(sh)+sh.length+3)))})}
 function wjKey(){return localStorage.getItem('ed-vwkey')||''}
 function wjDom(){return localStorage.getItem('ed-vwdomain')||location.hostname||'localhost'}
-function wjBase(){var Lf=WJ.Lf,m=WJ.map;if(!Lf||!m)return;if(WJ.base)WJ.base.forEach(function(l){m.removeLayer(l)});WJ.err=0;WJ.ok=0;var k=wjKey(),b=WJ.bm,T=[];
-  var vw=function(ly,ext){return Lf.tileLayer('https://api.vworld.kr/req/wmts/1.0.0/'+k+'/'+ly+'/{z}/{y}/{x}.'+ext,{minZoom:6,maxZoom:19,attribution:'© 브이월드'})};
-  if(k&&!WJ.noVw){if(b==='map')T=[vw('Base','png')];else{T=[vw('Satellite','jpeg')];if(b==='hyb')T.push(vw('Hybrid','png'))}}
-  else if(b==='map')T=[Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})];
-  else T=[Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'})];
-  T.forEach(function(l){l.on('tileload',function(){WJ.ok++});l.on('tileerror',function(){WJ.err++;if(k&&!WJ.noVw&&WJ.err>6&&!WJ.ok){WJ.noVw=1;wjNote('브이월드 지도를 못 받아 Esri 위성으로 바꿨어요 — 키·등록 도메인('+wjDom()+')을 확인하세요.');wjBase()}});l.addTo(m)});WJ.base=T}
+function wjBase(){if(WJ.A)WJ.A.base(WJ.bm)}
+/* v8.4 지도 엔진 — 카카오맵(기본, 소은다이어리와 같은 JavaScript 키: rew623.github.io 도메인에 묶인 공개 키 — 설정에서 바꿀 수 있음 ed-kakaokey) / 기본 지도(Leaflet — 카카오가 안 뜰 때, ed-wj-eng='leaflet').
+   어느 엔진이든 같은 모양(WJ.A): base·view·fit·dot·poly·popup·close·resize. 학교 땅·건물 모양은 엔진과 상관없이 브이월드 데이터. */
+var KAKAO_KEY0='22500b54313f428141fbfe1d303335fc';
+function wjKakaoKey(){return localStorage.getItem('ed-kakaokey')||KAKAO_KEY0}
+function wjKakao(){if(window.kakao&&kakao.maps&&kakao.maps.Map)return Promise.resolve(true);return new Promise(function(ok,no){var t=setTimeout(function(){no(new Error('카카오맵 응답이 없어요'))},12000),s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+encodeURIComponent(wjKakaoKey());
+  s.onload=function(){try{kakao.maps.load(function(){clearTimeout(t);ok(true)})}catch(e){clearTimeout(t);no(e)}};s.onerror=function(){clearTimeout(t);no(new Error('카카오맵을 못 불러왔어요'))};document.head.appendChild(s)})}
+function wjLv(z){return Math.max(1,Math.min(14,20-(z||12)))}
+function wjPopEl(html,close){var d=document.createElement('div');d.className='wj-pw';d.innerHTML='<button type="button" class="wj-px" aria-label="닫기">✕</button>'+html;d.querySelector('.wj-px').addEventListener('click',function(e){e.stopPropagation();close()});['mousedown','touchstart','pointerdown','wheel','dblclick'].forEach(function(t){d.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});return d}
+function wjAdK(el,c,z){var K=kakao.maps,LL=function(a,b){return new K.LatLng(a,b)},map=new K.Map(el,{center:LL(c[0],c[1]),level:wjLv(z)}),pop=null,cad=false;
+  try{map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT)}catch(e){}
+  var A={kind:'kakao',map:map,
+    base:function(b){var T=K.MapTypeId;map.setMapTypeId(b==='map'?T.ROADMAP:b==='sat'?T.SKYVIEW:T.HYBRID);var w=b==='cad';if(w!==cad){try{if(w)map.addOverlayMapTypeId(T.USE_DISTRICT);else map.removeOverlayMapTypeId(T.USE_DISTRICT)}catch(e){}cad=w}},
+    view:function(a,b,zz){map.setLevel(wjLv(zz));map.setCenter(LL(a,b))},
+    fit:function(P,pad){if(!P.length)return;if(P.length===1){A.view(P[0][0],P[0][1],16);return}var bd=new K.LatLngBounds();P.forEach(function(p){bd.extend(LL(p[0],p[1]))});var q=pad||40;map.setBounds(bd,q,q,q,q)},
+    dot:function(a,b,node){var o=new K.CustomOverlay({position:LL(a,b),content:node,xAnchor:0,yAnchor:0,clickable:true,zIndex:3});o.setMap(map);return {rm:function(){o.setMap(null)}}},
+    poly:function(rings,st,html){var pg=new K.Polygon({path:rings.map(function(R){return R.map(function(q){return LL(q[1],q[0])})}),strokeWeight:st.w,strokeColor:st.c,strokeOpacity:1,fillColor:st.c,fillOpacity:st.f,zIndex:2});pg.setMap(map);if(html)K.event.addListener(pg,'click',function(ev){var l=ev&&ev.latLng;if(l)A.popup(l.getLat(),l.getLng(),html)});return {rm:function(){pg.setMap(null)}}},
+    popup:function(a,b,html){A.close();pop=new K.CustomOverlay({position:LL(a,b),content:wjPopEl(html,A.close),xAnchor:.5,yAnchor:1.04,clickable:true,zIndex:9});pop.setMap(map);
+      try{var pr=map.getProjection(),pt=pr.containerPointFromCoords(LL(a,b)),h=el.clientHeight,w=el.clientWidth;map.panTo(pr.coordsFromContainerPoint(new K.Point(w/2,pt.y-h*0.3)))}catch(e){map.panTo(LL(a,b))}},
+    close:function(){if(pop){pop.setMap(null);pop=null}},
+    resize:function(){try{map.relayout()}catch(e){}}};
+  K.event.addListener(map,'click',function(){A.close()});return A}
+function wjAdL(Lf,el,c,z){var map=Lf.map(el,{zoomControl:true}).setView(c,z),T=[];
+  var A={kind:'leaflet',map:map,
+    base:function(b){T.forEach(function(l){map.removeLayer(l)});WJ.err=0;WJ.ok=0;var k=wjKey();T=[];
+      var vw=function(ly,ext){return Lf.tileLayer('https://api.vworld.kr/req/wmts/1.0.0/'+k+'/'+ly+'/{z}/{y}/{x}.'+ext,{minZoom:6,maxZoom:19,attribution:'© 브이월드'})};
+      if(k&&!WJ.noVw){if(b==='map')T=[vw('Base','png')];else{T=[vw('Satellite','jpeg')];if(b!=='sat')T.push(vw('Hybrid','png'))}}
+      else if(b==='map')T=[Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})];
+      else T=[Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'})];
+      T.forEach(function(l){l.on('tileload',function(){WJ.ok++});l.on('tileerror',function(){WJ.err++;if(k&&!WJ.noVw&&WJ.err>6&&!WJ.ok){WJ.noVw=1;wjNote('브이월드 지도를 못 받아 Esri 위성으로 바꿨어요 — 키·등록 도메인('+wjDom()+')을 확인하세요.');A.base(b)}});l.addTo(map)})},
+    view:function(a,b,zz){map.setView([a,b],zz)},
+    fit:function(P,pad){var q=pad||40;if(P.length>1)map.fitBounds(P,{padding:[q,q],maxZoom:17});else if(P.length)map.setView(P[0],16)},
+    dot:function(a,b,node){var m=Lf.marker([a,b],{icon:Lf.divIcon({html:node,className:'wj-di',iconSize:[0,0]}),keyboard:false}).addTo(map);return {rm:function(){map.removeLayer(m)}}},
+    poly:function(rings,st,html){var p=Lf.polygon(rings.map(function(R){return R.map(function(q){return [q[1],q[0]]})}),{color:st.c,weight:st.w,fillColor:st.c,fillOpacity:st.f}).addTo(map);if(html)p.on('click',function(ev){A.popup(ev.latlng.lat,ev.latlng.lng,html)});return {rm:function(){map.removeLayer(p)}}},
+    popup:function(a,b,html){Lf.popup({maxWidth:320,autoPanPadding:[16,16],closeButton:false,className:'wj-lp'}).setLatLng([a,b]).setContent(wjPopEl(html,A.close)).openOn(map)},
+    close:function(){map.closePopup()},
+    resize:function(){map.invalidateSize()}};return A}
+async function wjMapMake(el){var c=[37.3422,127.9202],eng=localStorage.getItem('ed-wj-eng')||'kakao';
+  if(eng==='kakao'){try{await wjKakao();el.innerHTML='';return wjAdK(el,c,12)}catch(e){wjNote('카카오맵을 못 불러와 기본 지도로 보여요 — '+(e.message||e))}}
+  var Lf=await wjLib();el.innerHTML='';return wjAdL(Lf,el,c,12)}
 function wjNote(t){var n=$('wjNote');if(n){n.textContent=t||'';n.hidden=!t}}
 async function vwData(data,box){var k=wjKey();var q=new URLSearchParams({service:'data',request:'GetFeature',data:data,key:k,domain:wjDom(),format:'json',errorFormat:'json',geometry:'true',attribute:'true',crs:'EPSG:4326',size:'1000',page:'1',geomFilter:'BOX('+box.join(',')+')'});
   var r=await fetch('https://api.vworld.kr/req/data?'+q,{credentials:'omit'}),j=null;try{j=await r.json()}catch(e){}var res=j&&j.response;if(!res||res.status==='ERROR')throw new Error(res&&res.error?(res.error.text||res.error.code):'HTTP '+r.status);
@@ -6274,8 +6323,8 @@ function wjInRing(x,y,R){var c=false;for(var i=0,j=R.length-1;i<R.length;j=i++){
 function wjInPolys(x,y,P){return P.some(function(pg){return wjInRing(x,y,pg[0])&&!pg.slice(1).some(function(h){return wjInRing(x,y,h)})})}
 function wjC(r){var n=r.length;return [r.reduce(function(t,q){return t+q[0]},0)/n,r.reduce(function(t,q){return t+q[1]},0)/n]}
 /* 학교 땅(지목 '학' 필지 — 학교 점이 든 것부터 맞붙은 것까지) + 그 안 건물 */
-async function wjBld(id){var r=wjFind(id),Lf=WJ.Lf,m=WJ.map;if(!r||!Lf||!m)return;if(!wjKey()){toast('학교 땅·건물 모양은 브이월드 키가 있어야 해요 — 아래 ‘브이월드 키’에 넣어 주세요.',4500);var d=$('wjSet');if(d){d.open=true;d.scrollIntoView({block:'center'})}return}
-  m.closePopup();wjNote('‘'+r.name+'’ 학교 땅·건물을 받는 중…');var dy=320/111000,dx=dy/Math.cos(r.lat*Math.PI/180),box=[r.lng-dx,r.lat-dy,r.lng+dx,r.lat+dy].map(function(v){return v.toFixed(6)}),P=[],F=[],site=[],note='';
+async function wjBld(id){var r=wjFind(id),A=WJ.A;if(!r||!A)return;if(!wjKey()){toast('학교 땅·건물 모양은 브이월드 키가 있어야 해요 — 아래 ‘브이월드 키’에 넣어 주세요.',4500);var d=$('wjSet');if(d){d.open=true;d.scrollIntoView({block:'center'})}return}
+  A.close();wjNote('‘'+r.name+'’ 학교 땅·건물을 받는 중…');var dy=320/111000,dx=dy/Math.cos(r.lat*Math.PI/180),box=[r.lng-dx,r.lat-dy,r.lng+dx,r.lat+dy].map(function(v){return v.toFixed(6)}),P=[],F=[],site=[],note='';
   try{P=(await vwData('LP_PA_CBND_BUBUN',box)).map(function(f){f.hak=/학$|학교용지/.test(String(f.pr.jibun||'').trim())||/학/.test(String(f.pr.jimok||''));return f})}catch(e){wjNote('지적도를 못 받았어요 — '+(e.message||e)+' (키·등록 도메인 '+wjDom()+' 확인)');return}
   var sel=P.filter(function(f){return f.hak&&wjInPolys(r.lng,r.lat,f.polys)});
   if(!sel.length){var mx=Math.cos(r.lat*Math.PI/180)*111000,near=P.filter(function(f){return f.hak}).map(function(f){return [f,Math.min.apply(0,f.polys[0][0].map(function(q){return Math.hypot((q[0]-r.lng)*mx,(q[1]-r.lat)*111000)}))]}).filter(function(x){return x[1]<200}).sort(function(a,b){return a[1]-b[1]});
@@ -6286,12 +6335,11 @@ async function wjBld(id){var r=wjFind(id),Lf=WJ.Lf,m=WJ.map;if(!r||!Lf||!m)retur
   try{F=await vwData('LT_C_SPBD',box)}catch(e){note+=(note?' · ':'')+'건물을 못 받음 — '+(e.message||e)}
   var nm=function(pr){return (String(pr.buld_nm||pr.bld_nm||pr.bd_nm||'')+' '+String(pr.buld_nm_dc||pr.bul_dpn_nm||'')).trim()},keys=[r.name,wjShort(r.name)];
   var B=F.filter(function(f){var c=wjC(f.polys[0][0]);if(site.length)return wjInPolys(c[0],c[1],site);var n=nm(f.pr).replace(/\s/g,'');return keys.some(function(x){return n.indexOf(x)>=0})});
-  if(WJ.site)m.removeLayer(WJ.site);var g=Lf.layerGroup();
-  site.forEach(function(pg){g.addLayer(Lf.polygon(pg.map(function(R){return R.map(function(q){return [q[1],q[0]]})}),{color:'#facc15',weight:2.5,fillColor:'#facc15',fillOpacity:.1}))});
-  sel.forEach(function(f){var pg=f.polys[0],c=wjC(pg[0]);g.addLayer(Lf.circleMarker([c[1],c[0]],{radius:3,color:'#facc15',weight:1,fillOpacity:1}).bindPopup('<div class="wj-pop"><b>'+esc(String(f.pr.addr||'').trim()||'필지')+'</b><small>'+esc(String(f.pr.jibun||''))+(f.pr.jimok?' · 지목 '+esc(f.pr.jimok):'')+'</small></div>'))});
-  B.forEach(function(f,i){var pr=f.pr,fl=[pr.gro_flo_co?'지상 '+pr.gro_flo_co+'층':'',+pr.und_flo_co?'지하 '+pr.und_flo_co+'층':''].filter(Boolean).join(' · ');
-    f.polys.forEach(function(pg){g.addLayer(Lf.polygon(pg.map(function(R){return R.map(function(q){return [q[1],q[0]]})}),{color:'#fb923c',weight:1.5,fillColor:'#fb923c',fillOpacity:.45}).bindPopup('<div class="wj-pop"><b>'+esc(nm(pr)||('건물 '+(i+1)))+'</b><small>'+esc(fl||'층수 정보 없음')+'</small>'+(pr.rd_nm||pr.rn?'<small>'+esc([pr.rd_nm||pr.rn,pr.buld_mnnm||pr.bld_mnnm||''].join(' ').trim())+'</small>':'')+'</div>'))})});
-  g.addTo(m);WJ.site=g;if(site.length){var all=[];site.forEach(function(pg){pg[0].forEach(function(q){all.push([q[1],q[0]])})});m.fitBounds(all,{padding:[24,24],maxZoom:19})}else m.setView([r.lat,r.lng],18);
+  (WJ.site||[]).forEach(function(h){h.rm()});WJ.site=[];
+  sel.forEach(function(f){var pop='<div class="wj-pop"><b>'+esc(String(f.pr.addr||'').trim()||'필지')+'</b><small>'+esc(String(f.pr.jibun||''))+(f.pr.jimok?' · 지목 '+esc(f.pr.jimok):'')+'</small></div>';f.polys.forEach(function(pg){WJ.site.push(A.poly(pg,{c:'#facc15',w:2.5,f:.12},pop))})});
+  B.forEach(function(f,i){var pr=f.pr,fl=[pr.gro_flo_co?'지상 '+pr.gro_flo_co+'층':'',+pr.und_flo_co?'지하 '+pr.und_flo_co+'층':''].filter(Boolean).join(' · '),pop='<div class="wj-pop"><b>'+esc(nm(pr)||('건물 '+(i+1)))+'</b><small>'+esc(fl||'층수 정보 없음')+'</small>'+(pr.rd_nm||pr.rn?'<small>'+esc([pr.rd_nm||pr.rn,pr.buld_mnnm||pr.bld_mnnm||''].join(' ').trim())+'</small>':'')+'</div>';
+    f.polys.forEach(function(pg){WJ.site.push(A.poly(pg,{c:'#fb923c',w:1.5,f:.45},pop))})});
+  if(site.length){var all=[];site.forEach(function(pg){pg[0].forEach(function(q){all.push([q[1],q[0]])})});A.fit(all,24)}else A.view(r.lat,r.lng,18);
   wjNote('‘'+r.name+'’ 학교 땅 '+sel.length+'필지 · 건물 '+B.length+'동'+(note?' — '+note:'')+'. 노란 선=학교 땅, 주황=건물(누르면 이름·층수).')}
 function wjSumHtml(X){var c={};WJ_ORD.forEach(function(k){c[k]=0});var io=0,od=0,mon=0,ym=ymd().slice(0,7);X.sites.forEach(function(s){var ss=wjSiteSt(s);c[ss.k]++;io+=ss.io;od+=ss.od;ss.T.forEach(function(u){if(u.en&&u.en.slice(0,7)===ym&&u.k!=='done')mon++})});
   return '<div class="wj-kpi"><div><b>'+(c.build+c.iss+c.late)+'</b><span>공사 중</span></div><div><b>'+c.pre+'</b><span>착공 전</span></div><div class="'+(od?'bad':'')+'"><b>'+io+'</b><span>지적'+(od?' · 지남 '+od:'')+'</span></div><div><b>'+mon+'</b><span>이번 달 준공</span></div></div>'+
@@ -6311,29 +6359,30 @@ function wjTripHtml(){var T=tripLS()||{pids:[]},P=(T.pids||[]).map(projById).fil
   return T.on?'<div class="wj-trip on"><span>출장 중 · '+k+'곳</span><button type="button" class="v7-btn s p" data-wjgo-trip="1">출장 보기</button></div>':k?'<div class="wj-trip"><span>출장에 담은 현장 '+k+'곳</span><button type="button" class="v7-btn s p" data-wjgo-trip="1">출장 시작</button></div>':'<div class="wj-trip mini">현장의 ‘출장’을 눌러 오늘 들를 곳을 담으면 출장 모드로 바로 시작해요.</div>'}
 function wjTripAdd(ids){var T=tripLS()||{on:false,pids:[]};T.pids=T.pids||[];var add=ids.filter(function(i){return T.pids.indexOf(i)<0});if(add.length)T.pids=T.pids.concat(add);else T.pids=T.pids.filter(function(i){return ids.indexOf(i)<0});tripSave(T);toast(add.length?'출장에 담았어요'+(T.on?' — 출장 중 목록에 들어갔어요.':''):'출장에서 뺐어요.');wjRefresh()}
 function wjRefresh(){if(!$('wjSum'))return;var X=wjSites();$('wjSum').innerHTML=wjSumHtml(X);$('wjList').innerHTML=wjListHtml(X);$('wjTrip').innerHTML=wjTripHtml();wjChips();wjMarks()}
-function wjMe(){if(!navigator.geolocation){toast('이 기기는 위치를 못 받아요.');return}navigator.geolocation.getCurrentPosition(function(g){WJ.me={lat:g.coords.latitude,lng:g.coords.longitude};wjRefresh();if(WJ.map)WJ.map.setView([WJ.me.lat,WJ.me.lng],13);toast('가까운 현장 순으로 보여요.')},function(){toast('위치를 못 받았어요 — 위치 권한을 확인하세요.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
+function wjMe(){if(!navigator.geolocation){toast('이 기기는 위치를 못 받아요.');return}navigator.geolocation.getCurrentPosition(function(g){WJ.me={lat:g.coords.latitude,lng:g.coords.longitude};wjRefresh();if(WJ.A)WJ.A.view(WJ.me.lat,WJ.me.lng,13);toast('가까운 현장 순으로 보여요.')},function(){toast('위치를 못 받았어요 — 위치 권한을 확인하세요.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
 function wjBidHtml(){var b=((G2B&&G2B.bids)||[]).filter(function(x){return /원주/.test(String(x.inst||'')+String(x.dinst||''))&&/공사/.test(String(x.kind||'')+String(x.name||''))});if(!b.length)return '<div class="mini">원주 공사 공고가 아직 없어요(매일 07:17 자동 수집).</div>';
   var sch=b.map(function(x){var hit=(WJ.rows||[]).filter(function(r){return wjBids(r).indexOf(x)>=0})[0];return [x,hit]});
   return '<div class="mini">곧 감독할 수 있는 원주 공사 공고 '+b.length+'건 · 학교 이름이 든 것 '+sch.filter(function(z){return z[1]}).length+'건(누르면 지도에서)</div>'+sch.slice(0,6).map(function(z){var x=z[0];return '<button type="button" class="wj-li s"'+(z[1]?' data-wjf="'+esc(z[1].id)+'"':'')+'><span>'+esc(x.name)+'</span><small>'+esc([x.budget?'예산 '+wonK(x.budget):'',x.opengDt?'개찰 '+String(x.opengDt).slice(0,10):'',z[1]?z[1].name:''].filter(Boolean).join(' · '))+'</small></button>'}).join('')}
 async function renderMap(){var box=$('v-map');if(!box)return;await wjLoad();try{await g2bLoad()}catch(e){}if(!S.photos)try{await phLoad()}catch(e){}wjGeoFill();var X=wjSites();
   if(!box.dataset.wj){box.dataset.wj='1';
-    box.innerHTML='<div class="wj-h"><button type="button" class="v7-rb-back" id="wjBack">'+ico('back')+'<span>사업</span></button><div class="v7-big">현장 지도</div><select id="wjBm" class="ovsel"><option value="sat">위성</option><option value="hyb">위성+지명</option><option value="map">일반</option></select></div>'+
+    box.innerHTML='<div class="wj-h"><button type="button" class="v7-rb-back" id="wjBack">'+ico('back')+'<span>사업</span></button><div class="v7-big">현장 지도</div><select id="wjBm" class="ovsel"><option value="sat">위성</option><option value="hyb">위성+지명</option><option value="cad">위성+지적도</option><option value="map">일반</option></select></div>'+
     '<div id="wjSum"></div><div class="chips wj-ch"><button type="button" class="chip" data-wjmd="build">공사 중</button><button type="button" class="chip" data-wjmd="mine">내 현장 전체</button><button type="button" class="chip" data-wjmd="all">원주 학교 '+(WJ.rows||[]).length+'</button><button type="button" class="chip" id="wjMeB">'+ico('pin')+'내 위치</button></div>'+
     '<div id="wjMap" class="wj-map"><div class="wj-load">지도를 불러오는 중…</div></div><div id="wjNote" class="wj-note" hidden></div><div id="wjTrip"></div>'+
     '<div class="v7-sec">감독할 현장</div><div id="wjList"></div><div class="v7-sec">나라장터 · 원주 공사 공고</div><div id="wjBid"></div>'+
-    '<details class="wj-set" id="wjSet"><summary>브이월드 키 (위성지도·학교 땅·건물)</summary><div class="mini">브이월드(vworld.kr) 인증키 — 이 기기에만 저장해요(백업·동기화 안 함). 키를 받을 때 등록한 서비스 주소가 이 앱 주소(<b>'+esc(location.hostname||'')+'</b>)와 같아야 해요. 키가 없으면 Esri 위성으로 보여요.</div><label class="wj-f">인증키<input type="password" id="wjK" autocomplete="off" placeholder="브이월드 인증키"></label><label class="wj-f">등록 도메인<input id="wjD" placeholder="'+esc(location.hostname||'localhost')+'"></label><div class="v7-btns"><button type="button" class="v7-btn p" id="wjKS">저장</button><button type="button" class="v7-btn" id="wjKX">지우기</button></div></details>';
+    '<details class="wj-set" id="wjSet"><summary>지도 설정 (카카오맵 · 브이월드 키)</summary><div class="mini">지도는 <b>카카오맵</b>(소은다이어리와 같은 키)으로 보여요. 안 뜨면 아래 ‘기본 지도로 보기’를 켜세요.</div><label class="wj-f">카카오 JavaScript 키 (비우면 기본 키)<input id="wjKK" autocomplete="off" placeholder="기본 키 사용 중"></label><label class="wj-c"><input type="checkbox" id="wjEng"> 기본 지도로 보기 (카카오맵이 안 뜰 때)</label><div class="mini" style="margin-top:8px"><b>학교 땅·건물 모양</b>은 브이월드 데이터예요 — 브이월드(vworld.kr) 인증키 — 이 기기에만 저장해요(백업·동기화 안 함). 키를 받을 때 등록한 서비스 주소가 이 앱 주소(<b>'+esc(location.hostname||'')+'</b>)와 같아야 해요. 키가 없으면 Esri 위성으로 보여요.</div><label class="wj-f">인증키<input type="password" id="wjK" autocomplete="off" placeholder="브이월드 인증키"></label><label class="wj-f">등록 도메인<input id="wjD" placeholder="'+esc(location.hostname||'localhost')+'"></label><div class="v7-btns"><button type="button" class="v7-btn p" id="wjKS">저장</button><button type="button" class="v7-btn" id="wjKX">지우기</button></div></details>';
     $('wjBack').addEventListener('click',function(){setTab('prog')});$('wjBm').value=WJ.bm;$('wjBm').addEventListener('change',function(){WJ.bm=$('wjBm').value;try{localStorage.setItem('ed-wj-base',WJ.bm)}catch(e){}wjBase()});$('wjMeB').addEventListener('click',wjMe);
-    $('wjK').value=wjKey();$('wjD').value=localStorage.getItem('ed-vwdomain')||'';
-    $('wjKS').addEventListener('click',function(){var k=$('wjK').value.trim(),d=$('wjD').value.trim();try{if(k)localStorage.setItem('ed-vwkey',k);else localStorage.removeItem('ed-vwkey');if(d)localStorage.setItem('ed-vwdomain',d);else localStorage.removeItem('ed-vwdomain')}catch(e){}WJ.noVw=0;wjBase();toast(k?'브이월드 키를 이 기기에 저장했어요.':'키를 지웠어요 — Esri 위성으로 보여요.')});
+    $('wjK').value=wjKey();$('wjD').value=localStorage.getItem('ed-vwdomain')||'';$('wjKK').value=localStorage.getItem('ed-kakaokey')||'';$('wjEng').checked=localStorage.getItem('ed-wj-eng')==='leaflet';
+    $('wjEng').addEventListener('change',function(){try{if($('wjEng').checked)localStorage.setItem('ed-wj-eng','leaflet');else localStorage.removeItem('ed-wj-eng')}catch(e){}toast('지도를 다시 불러올게요.');setTimeout(function(){location.reload()},600)});
+    $('wjKS').addEventListener('click',function(){var k=$('wjK').value.trim(),d=$('wjD').value.trim(),kk=$('wjKK').value.trim(),kch=kk!==(localStorage.getItem('ed-kakaokey')||'');try{if(kk)localStorage.setItem('ed-kakaokey',kk);else localStorage.removeItem('ed-kakaokey');if(kch){toast('카카오 키를 바꿨어요 — 지도를 다시 불러올게요.');setTimeout(function(){location.reload()},700)}if(k)localStorage.setItem('ed-vwkey',k);else localStorage.removeItem('ed-vwkey');if(d)localStorage.setItem('ed-vwdomain',d);else localStorage.removeItem('ed-vwdomain')}catch(e){}WJ.noVw=0;wjBase();toast(k?'브이월드 키를 이 기기에 저장했어요.':'키를 지웠어요 — Esri 위성으로 보여요.')});
     $('wjKX').addEventListener('click',function(){try{localStorage.removeItem('ed-vwkey')}catch(e){}$('wjK').value='';WJ.noVw=0;wjBase();toast('키를 지웠어요.')});
     box.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-wjmd],[data-wjf]');if(!t)return;if(t.dataset.wjf){wjFocus(t.dataset.wjf);return}WJ.flt.mode=t.dataset.wjmd;wjRefresh()});
     box.addEventListener('change',function(e){var s=e.target.closest&&e.target.closest('[data-wjm]');if(!s||!s.value)return;var p=projById(s.dataset.wjm);if(!p)return;var sib=p.biz?bizSibs(p):[p];if(!sib.length)sib=[p];var r=wjFind(s.value);sib.forEach(function(x){planOf(x).wjId=s.value;if(r)planOf(x).geo={lat:r.lat,lng:r.lng,n:1,src:'학교'}});PDB.save(S.projs);wjRefresh()});
-    try{var Lf=await wjLib(),el=$('wjMap');el.innerHTML='';WJ.map=Lf.map(el,{zoomControl:true,attributionControl:true}).setView([37.3422,127.9202],12);wjBase();
-      var act=X.sites.filter(function(s){return wjMode()!=='build'||wjActive(wjSiteSt(s).k)}),pts=act.map(function(s){return [s.r.lat,s.r.lng]});if(pts.length>1)WJ.map.fitBounds(pts,{padding:[40,40],maxZoom:15});else if(pts.length)WJ.map.setView(pts[0],15)}catch(e){var el2=$('wjMap');if(el2)el2.innerHTML='<div class="wj-load">'+esc(e.message||String(e))+'</div>'}}
-  $('wjBid').innerHTML=wjBidHtml();wjRefresh();if(WJ.map)setTimeout(function(){try{WJ.map.invalidateSize()}catch(e){}},60)}
+    try{WJ.A=await wjMapMake($('wjMap'));wjBase();
+      var act=X.sites.filter(function(s){return wjMode()!=='build'||wjActive(wjSiteSt(s).k)}),pts=act.map(function(s){return [s.r.lat,s.r.lng]});if(pts.length)WJ.A.fit(pts,40)}catch(e){var el2=$('wjMap');if(el2)el2.innerHTML='<div class="wj-load">'+esc(e.message||String(e))+'</div>'}}
+  $('wjBid').innerHTML=wjBidHtml();wjRefresh();if(WJ.A)setTimeout(function(){try{WJ.A.resize()}catch(e){}},60)}
 function wjChips(){var md=wjMode();document.querySelectorAll('#v-map [data-wjmd]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.wjmd===md))});var mb=$('wjMeB');if(mb)mb.setAttribute('aria-pressed',String(!!WJ.me))}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-wjgo],[data-wjb],[data-wjis],[data-wjcam],[data-wjtrip],[data-wjgo-trip]');if(!b)return;var d=b.dataset;
-  if(d.wjgo)v7go(d.wjgo);else if(d.wjb)wjBld(d.wjb);else if(d.wjis){var p=projById(d.wjis);if(p)issueList(p)}else if(d.wjcam){S.cur={p:d.wjcam,r:null};v7save();if(WJ.map)WJ.map.closePopup();openCamera()}else if(d.wjtrip)wjTripAdd(d.wjtrip.split(','));else if(d.wjgoTrip)tripMode()});
+  if(d.wjgo)v7go(d.wjgo);else if(d.wjb)wjBld(d.wjb);else if(d.wjis){var p=projById(d.wjis);if(p)issueList(p)}else if(d.wjcam){S.cur={p:d.wjcam,r:null};v7save();if(WJ.A)WJ.A.close();openCamera()}else if(d.wjtrip)wjTripAdd(d.wjtrip.split(','));else if(d.wjgoTrip)tripMode()});
 TAB_G.push(['mapg','지도',['map'],1]);TAB_SUB.map='현장 지도';
 var _renderTabs83=renderTabs;renderTabs=function(){_renderTabs83.apply(this,arguments);var v=$('v-map');if(v){v.hidden=S.tab!=='map';if(S.tab==='map')renderMap()}};
 /* 들어가는 곳: 사업(진행 현황)·홈·더보기 */
@@ -6409,6 +6458,17 @@ function ccSheet(){closeSheet();var ov=document.createElement('div');ov.classNam
   document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});$('esX').addEventListener('click',closeSheet);
   var w=$('ccW');if(w)w.addEventListener('click',function(){busyBtn(w,ccExport(true))});var rr=$('ccR');if(rr)rr.addEventListener('click',function(){busyBtn(rr,ccImport(true))})}
 
+/* ===================== v8.4 출장 중 막대 — 어느 화면에서든 한 번에 찍기·지적·출장 보기·끝 (사용자: 출장 모드가 폰에서 조작이 귀찮으면 안 씀) */
+function tmBar(){var on=tripOn(),b=$('tmBar');document.body.classList.toggle('trip-on',on);if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='tmBar';document.body.appendChild(b);b.addEventListener('click',function(e){var t=e.target.closest('[data-tb]');if(!t)return;var T=tripLS()||{pids:[]},k=t.dataset.tb;
+    if(k==='m')tripMode();else if(k==='c'){var p=curProj();if(!p||(T.pids||[]).indexOf(p.id)<0){S.cur={p:(T.pids||[])[0],r:null};v7save()}openCamera()}
+    else if(k==='i'){var q=curProj();if(!q||(T.pids||[]).indexOf(q.id)<0)q=projById((T.pids||[])[0]);if(q)issueForm(q)}else if(k==='e')tripMulti(T)})}
+  var T=tripLS()||{pids:[]},P=(T.pids||[]).map(projById).filter(Boolean),bz={};P.forEach(function(p){bz[p.biz||p.id]=1});var n=(S.photos||[]).filter(function(m){return m.trip===T.id||(m.date===T.date&&(T.pids||[]).indexOf(m.pid)>=0)}).length;
+  b.innerHTML='<button type="button" class="tmb-t" data-tb="m">'+ico('pin')+'<span><b>출장 중</b><small>'+Object.keys(bz).length+'곳 · 사진 '+n+'장</small></span></button><button type="button" class="tmb-c" data-tb="c">'+ico('camera')+'찍기</button><button type="button" class="tmb-b" data-tb="i">지적</button><button type="button" class="tmb-b" data-tb="e">끝</button>'}
+var _tmFab84=tmFab;tmFab=function(){_tmFab84.apply(this,arguments);tmBar();try{if(S.tab==='home')renderHome7();else if(S.tab==='map')wjRefresh();else if(S.tab==='photo')renderPhoto()}catch(e){}};
+var _renderTabs84=renderTabs;renderTabs=function(){_renderTabs84.apply(this,arguments);tmBar()};
+var _phMeta84=PHDB.meta;PHDB.meta=function(){var r=_phMeta84.apply(this,arguments);if(tripOn())setTimeout(tmBar,300);return r};
+setTimeout(tmBar,1200);
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
 function flowGo(a,t){navPush();S.flowSel=t?{a:a,t:t}:null;S.tab='flow';renderTabs();window.scrollTo(0,0)}
@@ -7973,13 +8033,16 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
   window.addEventListener('popstate',function(){
     if(history.state&&history.state.erGuard)return;
     if(S.m3dClose){S.m3dClose();guard();return}
+    var cx=document.getElementById('camX');if(cx){cx.click();guard();return}
+    if(document.querySelector('.esheet')){closeSheet();guard();return}
+    var fm=document.querySelector('.fab-m');if(fm){fm.remove();guard();return}
     if(goBack()){guard();return}
     if(S.tab!=='home'){setTab('home');window.scrollTo(0,0);guard();return}
     waitExit=true;toast('한 번 더 누르면 종료돼요',2000);
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='8.3.0';
+var APP_VERSION='8.4.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
