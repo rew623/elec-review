@@ -1304,6 +1304,8 @@ body .ovsel{background-color:var(--panel)!important;box-shadow:var(--sh1)!import
   :root:not([data-theme="light"]) .ck-tag.lun,:root:not([data-theme="light"]) .ck-lun{background:#2a2346;color:#c4b5fd}:root:not([data-theme="light"]) .ck-tag.wx{background:#16304a;color:#93c5fd}
   :root:not([data-theme="light"]) .ck-warn{background:#3a2a12!important;color:#fcd34d;box-shadow:inset 0 0 0 1px #5c4317!important}:root:not([data-theme="light"]) .ck-warn em{background:#2a1f0e;color:#fdba74;box-shadow:none}:root:not([data-theme="light"]) .ck-warn small{color:#e8b75a}
   :root:not([data-theme="light"]) .ck-st.doing{background:#3a2a12!important;color:#fdba74;box-shadow:none!important}}
+.nx-how ol{margin:6px 0 4px;padding-left:18px}.nx-how li{margin:2px 0}.nx-file{display:block;text-align:center;margin:10px 0 8px}#nxT{width:100%;box-sizing:border-box;font-size:14px;min-height:80px}
+.nx-list{max-height:42vh;overflow:auto;margin:8px 0;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}.nx-r{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}.nx-r:last-child{border-bottom:0}.nx-e{font-size:18px}.nx-t{flex:1;min-width:0;display:flex;flex-direction:column}.nx-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nx-b{font-style:normal;font-size:11px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink2)}.nx-b.nx-new{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}.nx-cnt{margin-top:8px}.nx-none{margin-top:8px;color:#c2410c}.nx-pr{display:flex;gap:6px;align-items:center;margin:6px 0}.nx-act{display:flex;justify-content:flex-end;margin-top:8px}
 .ck-more2{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin:6px 0 0;padding:10px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer}.ck-more2 b{color:var(--accent)}
 /* ===== v9.2 현장 지도 — 전체 화면 지도 + 아래 시트(PC는 오른쪽 판) ===== */
 body.wjfs{overflow:hidden}
@@ -1581,6 +1583,7 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
                  · v9.0 이름 공감(APP_NAME·V9LOGO) · 디자인 층(v9 CSS — 첫 </style> 앞 맨 뒤) · PC 왼쪽 메뉴(V9NAV·v9Side·v9SideFill, 접기 ed-v9col) · 홈 두 칸(v9HomeCols)·한 줄 요약(.v9-hero) · 더보기 아이콘(v9MoreDeco·V9_ML)
                  · v9.1 달력 새로(ck* — renderCal·ckMonthHtml·ckWeekHtml·ckHome·cmDay 날짜 창·빠른 넣기 cmQuick) · 음력·공휴일 계산(LU·cmHol·cmLun, 반복 cmExpand) · 날씨(wx* — 기상청 ed-g2b-key → 도우미 → Open-Meteo, ed-wx·ed-wxreg·특보 ed-wxwarn)
                  · v9.2 현장 지도 새로(전체 화면 body.wjfs — wjfHtml 위 막대·찾기·칩·층 메뉴, 아래 시트 wjs(peek/half/full, PC는 오른쪽 판) 탭 WJT 한눈에·공사·건물·사진기록, 건물 카드 wjBldCard, wjDrawSchool) · 학교 자료 SN(사업노트 백업 .saeop에서 원주만 — snFromFile·IndexedDB meta 'sndata'·드라이브 school-data.json, 저장소엔 안 넣음) · 동기화 아끼기(syncPol ed-syncpol·bigWait·gzBlob/blobText·strHash 같으면 안 올림·syncPolSheet) · 홈 달력 월/주(ed-hcalv)
+                 · v9.3 나이스 복무 가져오기(nxSheet·nxParse·nxApply — 근무상황 엑셀·복사 → 달력 메모 src:'neis', 달력 ⋯ 메뉴·서류 받는 곳)
                  · v8.7 출장 끝 감독일지 tripDailyOffer · 받는 곳 사진 phInbox(EXIF·카톡 파일 이름 날짜 kakaoDate, 위치 없으면 phAssign 한 번) · 에듀파인 품목 엑셀 euSheet·euBook(양식 열 ed-eduup) · 지적 도면 위치 dwPick·dwBlock(it.dw) · 지적 저장 뒤 보내기 issAfterSave · 사용 기록 use*(ed-use 이 기기) · 지도 학교 배지·학교 정보 창 wjPanel
                  · v8.3 현장 지도(공사감독 — renderMap·wjSup 공종별 감독 상태·wjSiteSt·wjTripAdd 출장 담기·wjMatch·wjBld 학교 땅·건물 — data/wonju-schools.json 91교, Leaflet, 브이월드 키 ed-vwkey) · PC Claude Code 연결(ccExport CLAUDE.md·skills·_VOLT/현황.json, ccImport '_VOLT 가져오기')
                  · v8.2 도면검토 무료 Claude 왕복(clFreePrompt·clParse — docs/review-std.md 기준 문서 + 지난 교정 ed-rvnote) · 맞음/틀림 교정·교정 사례 복사(clCase)
@@ -9628,7 +9631,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='9.2.3';
+var APP_VERSION='9.3.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -9988,6 +9991,72 @@ async function snFromTsx(tx,fname){await wjLoad();await snLoad();var ids={},byNm
   var out=SN.d?JSON.parse(JSON.stringify(SN.d)):{v:1,at:'',file:'',src:{},B:{},T:{},L:{},E:{},C:null,SP:{},LD:{},SH:{}};
   snTsxInto(out,tx,ids,byNm);out.at=new Date().toISOString();out.file=fname;
   if(!Object.keys(out.T).length)throw new Error('원주 학교 건물이 이 지도 묶음에 없어요.');return out}
+/* ===================== v9.3 나이스 복무 가져오기 (nx*) =====================
+   나이스(NEIS) › 복무 › 근무상황 목록을 엑셀로 저장하거나 표를 끌어 복사해 붙여 넣으면 → 달력 메모(ed-cal)에 연가·병가·출장·외출·조퇴 등으로 넣음.
+   공개 API가 없어 파일·붙여넣기만(이 기기 안에서 읽음). 같은 건은 id(nx+종류·시작·끝)로 덮어쓰고, 다시 가져올 때 그 기간에 없어진 것(취소·반려)은 지움.
+   넣은 일정은 src:'neis' — 폰↔PC 동기화·구글 캘린더 'VOLT 일정'으로 같이 감. 서류 받는 곳·PC '_서류 넣는 곳'에 '근무상황·복무' 이름 엑셀을 넣어도 됨. */
+var NX_KIND=[[/연가/,'leave','연가'],[/병가/,'sick','병가'],[/자녀\s*돌봄|육아\s*시간|모성\s*보호|임신|출산|배우자\s*출산|자녀/,'child',''],[/출장/,'trip','출장'],[/공가/,'etc','공가'],[/특별\s*휴가|경조/,'etc','특별휴가'],[/외출/,'etc','외출'],[/조퇴/,'etc','조퇴'],[/지각/,'etc','지각'],[/연수|교육/,'conf','연수'],[/재택|원격/,'etc','재택'],[/휴직|파견/,'etc','']];
+var NX_BAD=/반려|취소|회수|삭제/;
+function nxDate(s){var m=String(s||'').match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):''}
+function nxDates(s){var re=/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?(?:\s*\(?[월화수목금토일]\)?)?(?:\s*(\d{1,2})\s*[:시]\s*(\d{2})?)?/g,m,R=[];s=String(s||'');while((m=re.exec(s)))R.push({d:m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2),t:m[4]!=null?('0'+m[4]).slice(-2)+':'+(m[5]||'00'):''});return R}
+function nxKind(t){for(var i=0;i<NX_KIND.length;i++){var k=NX_KIND[i],m=String(t).match(k[0]);if(m)return {type:k[1],lab:k[2]||m[0].replace(/\s+/g,'')}}return null}
+/* 표(행=칸 배열) → 근무상황 건. 머리줄(근무상황·종별·기간·사유·행선지·상태…)이 있으면 칸 이름으로, 없으면 줄마다 종류 낱말 + 날짜로 */
+function nxParse(rows){var H=null,hi=-1,col={};
+  for(var i=0;i<Math.min(rows.length,30);i++){var r=(rows[i]||[]).map(function(v){return String(v==null?'':v).replace(/\s+/g,'')});if(r.some(function(v){return /^(근무상황|근무상황구분|종별|구분|복무구분|근태구분)$/.test(v)})&&r.some(function(v){return /기간|일시|일자|시작|신청일/.test(v)})){H=r;hi=i;break}}
+  if(H)H.forEach(function(v,j){var put=function(k){if(col[k]==null)col[k]=j};if(/^(근무상황|근무상황구분|종별|복무구분|근태구분)$/.test(v))put('kind');else if(/^구분$/.test(v))put('kind2');else if(/시작|^기간|일시$|^복무기간|^근무일자$/.test(v))put('st');else if(/종료|끝|까지/.test(v))put('en');else if(/사유|목적|내용|용무/.test(v))put('why');else if(/행선지|출장지|장소|방문/.test(v))put('where');else if(/상태|결재|진행/.test(v))put('stt');else if(/일수|시간|기간\(일/.test(v))put('len')});
+  if(H&&col.kind==null&&col.kind2!=null)col.kind=col.kind2;
+  var out=[],seen={};
+  rows.forEach(function(row,ri){if(ri<=hi)return;row=(row||[]).map(function(v){return String(v==null?'':v).trim()});var all=row.join(' ');if(!all.trim())return;
+    var kt=H&&col.kind!=null?row[col.kind]:'',k=nxKind(kt)||nxKind(all);if(!k)return;
+    var ds=H&&col.st!=null?nxDates(row[col.st]+(col.en!=null?' ~ '+row[col.en]:'')):[];if(!ds.length)ds=nxDates(all);if(!ds.length)return;
+    if(H&&col.stt!=null&&NX_BAD.test(row[col.stt]))return;if(!H&&NX_BAD.test(all))return;
+    var a=ds[0],b=ds.length>1?ds[1]:ds[0];if(b.d<a.d)b=a;
+    var why=H&&col.why!=null?row[col.why]:'',where=H&&col.where!=null?row[col.where]:'',full=!a.t||((a.t<='09:00'||a.t==='')&&(!b.t||b.t>='17:00'))||b.d>a.d;
+    var sub=(String(kt||all).match(/\(([^)]{1,8})\)/)||[])[1],lab=k.lab+(sub&&!/\d/.test(sub)?'('+sub+')':'');
+    var x={type:k.type,lab:lab,kind:kt||k.lab,due:a.d,end:b.d>a.d?b.d:'',time:full?'':a.t,tend:full?'':b.t,why:why,where:where};
+    x.id='nx'+strHash(k.lab+'|'+a.d+(full?'':a.t)+'|'+b.d+(full?'':b.t)).replace('.','');if(seen[x.id])return;seen[x.id]=1;out.push(x)});
+  return out.sort(function(p,q){return p.due.localeCompare(q.due)||String(p.time).localeCompare(String(q.time))})}
+function nxTitle(x){return x.lab.replace(/\(\)/,'')+(x.time?' '+x.time+(x.tend?'~'+x.tend:''):'')+(x.type==='trip'&&x.where?' · '+x.where:'')}
+/* 파일 → 행. xlsx · csv · 나이스의 HTML '엑셀'(.xls 실제 HTML) */
+async function nxRows(f){var buf=await f.arrayBuffer(),u=new Uint8Array(buf.slice(0,8));
+  if(u[0]===0x50&&u[1]===0x4b){var sh=await readXlsx(buf),R=[];sh.forEach(function(s){(s.rows||[]).forEach(function(r){R.push(r||[])})});return R}
+  if(u[0]===0xd0&&u[1]===0xcf)throw new Error('old-xls');
+  var t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('euc-kr').decode(buf)}
+  return nxTextRows(t)}
+function nxTextRows(t){t=String(t||'');if(/<t[dh][\s>]/i.test(t)){var doc=new DOMParser().parseFromString(t,'text/html');return Array.from(doc.querySelectorAll('tr')).map(function(tr){return Array.from(tr.children).map(function(c){return c.textContent.replace(/\s+/g,' ').trim()})})}
+  return t.split(/\r?\n/).map(function(l){return l.indexOf('\t')>=0?l.split('\t'):l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(function(v){return v.replace(/^"|"$/g,'')})})}
+/* 넣기: 같은 id는 덮어쓰기, 이번 자료 기간(첫~끝 날) 안의 옛 나이스 건 중 이번에 없는 것은 지움 */
+function nxApply(L,prune){var o=cmLoad(),now=Date.now(),ids={},add=0,upd=0,del=0;if(!L.length)return {add:0,upd:0,del:0};
+  var lo=L[0].due,hi=L.reduce(function(m,x){var e=x.end||x.due;return e>m?e:m},lo);
+  L.forEach(function(x){ids[x.id]=1;var it={id:x.id,src:'neis',type:x.type,title:nxTitle(x),time:x.time||'',due:x.due,end:x.end||'',area:x.where||'',memo:[x.kind,x.why].filter(Boolean).join(' — '),status:x.due<ymd()?'done':'todo',rep:'',ph:[],mt:now};
+    var i=o.items.findIndex(function(z){return z.id===x.id});if(i>=0){var old=o.items[i];o.items[i]=Object.assign(old,it,{ph:old.ph||[],status:old.status||it.status});upd++}else{o.items.push(it);add++}});
+  if(prune)o.items=o.items.filter(function(z){if(z.src==='neis'&&!ids[z.id]&&z.due>=lo&&z.due<=hi){o.del[z.id]=now;del++;return false}return true});
+  if(cmStore(o)){try{syncKick()}catch(e){}try{gcKick()}catch(e){}}
+  try{localStorage.setItem('ed-nxat',JSON.stringify({at:now,n:L.length,lo:lo,hi:hi}))}catch(e){}
+  return {add:add,upd:upd,del:del}}
+function nxPrevHtml(L){var o=cmLoad(),have={};o.items.forEach(function(z){if(z.src==='neis')have[z.id]=1});
+  return L.length?'<div class="nx-list">'+L.map(function(x,i){return '<label class="nx-r"><input type="checkbox" data-nxi="'+i+'" checked><span class="nx-e">'+(CK_E[x.type]||'📌')+'</span><span class="nx-t"><b>'+esc(nxTitle(x))+'</b><em class="mini">'+cmMd(x.due)+(x.end?'~'+cmMd(x.end):'')+(x.why?' · '+esc(x.why.slice(0,40)):'')+'</em></span>'+(have[x.id]?'<i class="nx-b">있음</i>':'<i class="nx-b nx-new">새로</i>')+'</label>'}).join('')+'</div>':''}
+function nxSheet(pre){var last=null;try{last=JSON.parse(localStorage.getItem('ed-nxat')||'null')}catch(e){}
+  var ov=budSheet('<div class="es-head"><span class="es-ic">'+ico('cal')+'</span><div><b>나이스 복무 가져오기</b><div class="mini">연가·병가·출장·외출·조퇴를 달력에 — 이 기기 안에서만 읽어요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+
+   '<div class="card nx-how"><b>나이스에서</b><ol class="mini"><li>나이스 › 복무 › <b>근무상황</b> 목록(개인)을 열고 기간을 고른 뒤 조회</li><li><b>엑셀 저장</b>한 파일을 아래에 넣거나, 표를 끌어 <b>복사</b>해 아래 칸에 붙여 넣기</li></ol>'+(last?'<div class="mini">지난번: '+new Date(last.at).toLocaleDateString('ko-KR')+' · '+last.n+'건('+cmMd(last.lo)+'~'+cmMd(last.hi)+')</div>':'')+'</div>'+
+   '<label class="btn nx-file">엑셀·CSV 파일 고르기<input type="file" id="nxF" accept=".xlsx,.xls,.csv,.txt,.htm,.html" hidden></label>'+
+   '<textarea id="nxT" rows="4" placeholder="또는 나이스 표를 복사해 여기에 붙여 넣기"></textarea>'+
+   '<div id="nxP"></div><label class="mini nx-pr"><input type="checkbox" id="nxPr" checked> 이 기간에 나이스에서 없어진 것(취소·반려)은 달력에서도 지우기</label>'+
+   '<div class="nx-act"><button type="button" class="btn pri" id="nxGo" disabled>달력에 넣기</button></div>');
+  var L=[],show=function(rows,src){L=nxParse(rows);$('nxP').innerHTML=L.length?'<div class="mini nx-cnt">'+esc(src)+' — <b>'+L.length+'건</b> 찾았어요</div>'+nxPrevHtml(L):'<div class="mini nx-none">근무상황(연가·병가·출장…)과 날짜가 있는 줄을 못 찾았어요. 나이스 근무상황 목록을 그대로 저장·복사했는지 봐 주세요.</div>';$('nxGo').disabled=!L.length};
+  ov.querySelector('#nxF').addEventListener('change',async function(){var f=this.files[0];if(!f)return;try{show(await nxRows(f),f.name)}catch(e){$('nxP').innerHTML='<div class="mini nx-none">'+(e.message==='old-xls'?'옛 엑셀(.xls) 형식이라 못 읽어요. 엑셀에서 열어 ‘다른 이름으로 저장 › .xlsx’로 저장하거나, 표를 복사해 붙여 넣어 주세요.':'파일을 읽지 못했어요.')+'</div>'}});
+  var tt=null;ov.querySelector('#nxT').addEventListener('input',function(){var v=this.value;clearTimeout(tt);tt=setTimeout(function(){if(v.trim())show(nxTextRows(v),'붙여 넣은 표')},250)});
+  ov.querySelector('#nxGo').addEventListener('click',function(){var pick=L.filter(function(x,i){var c=ov.querySelector('[data-nxi="'+i+'"]');return !c||c.checked});if(!pick.length){toast('넣을 건을 골라 주세요.');return}
+    var r=nxApply(pick,$('nxPr').checked);closeSheet();toast('나이스 복무 — 새로 '+r.add+'건'+(r.upd?' · 고침 '+r.upd+'건':'')+(r.del?' · 지움 '+r.del+'건':'')+' 달력에 넣었어요.',5000);try{useHit('nx')}catch(e){}try{if($('v-cal')&&!$('v-cal').hidden)renderCal();else renderHome()}catch(e){}});
+  if(pre&&pre.rows)show(pre.rows,pre.name||'파일');return ov}
+/* 달력 ⋯ 메뉴에 한 줄 */
+var _cmMenu93=cmMenu;cmMenu=function(){_cmMenu93.apply(this,arguments);var ov=document.querySelector('.esheet');if(!ov)return;var a=ov.querySelector('[data-cmm="wx"]');if(!a)return;var b=document.createElement('button');b.type='button';b.className='cs-r';b.innerHTML='<span><b>🏫 나이스 복무 가져오기</b></span><em class="mini">근무상황(연가·병가·출장…) 엑셀·복사 → 달력</em>';b.addEventListener('click',function(){closeSheet();nxSheet()});a.parentNode.insertBefore(b,a)};
+/* 서류 받는 곳: 이름에 근무상황·복무가 있는 엑셀·csv는 나이스 복무로 */
+var _inboxRun93=inboxRun;inboxRun=function(files,src){files=files||[];var N=files.filter(function(f){return /\.(xlsx|xls|csv)$/i.test(f.name||'')&&/근무\s*상황|복무|근태/.test(f.name||'')}),O=files.filter(function(f){return N.indexOf(f)<0});
+  if(N.length){(async function(){var R=[];for(var f of N){try{R=R.concat(await nxRows(f))}catch(e){}}nxSheet({rows:R,name:N.map(function(f){return f.name}).join(', ')})})()}
+  return O.length?_inboxRun93.call(this,O,src):Promise.resolve()};
+setTimeout(function(){if(window.__app)Object.assign(window.__app,{cmMenu:function(){cmMenu()},nxParse:nxParse,nxTextRows:nxTextRows,nxApply:nxApply,nxSheet:nxSheet,nxRows:nxRows})},0);
+
 window.__app={wjSup:wjSup,wjSiteSt:wjSiteSt,renderMap:renderMap,wjMatch:wjMatch,wjSites:wjSites,wjLoad:wjLoad,WJ:WJ,ccSnap:ccSnap,ccImport:ccImport,ccExport:ccExport,ccClaudeMd:ccClaudeMd,ccPend:ccPend,PC:PC,subRun:subRun,subReview:subReview,ctOf:ctOf,docsOf:docsOf,fileRec:fileRec,ymd:ymd,tripSave:tripSave,tripLS:tripLS,tripMode:tripMode,tripMulti:tripMulti,issuesOf:issuesOf,issueList:issueList,issueForm:issueForm,todayItems:todayItems,projById:projById,phLoad:phLoad,PHDB:PHDB,phView:phView,exifRead:exifRead,phImport:phImport,setTab:setTab,closeSheet:closeSheet,mailForm:mailForm,mailVars:mailVars,inboxRun:inboxRun,inbStep:inbStep,inbProj:inbProj,VEXT:VEXT,g2bItem:g2bItem,govFill:govFill,govForm:govForm,govXlsx:govXlsx,govOf:govOf,phrFill:phrFill,phrGet:phrGet,draftPhotos:draftPhotos,toClaude:toClaude,formMake:formMake,formEdit:formEdit,formHtml:formHtml,formData:formData,formList:formList,tripForm:tripForm,xlsxView:xlsxView,conSummary:conSummary,chgXlsx:chgXlsx,chgBook:chgBook,xlsxBlob:xlsxBlob,chgCost:chgCost,chgLoadBase:chgLoadBase,costParse:costParse,chgEnsureMeta:chgEnsureMeta,winSheet:winSheet,nextStep:nextStep,projForm:projForm,openProj:openProj,openChg:openChg,boqItems:boqItems,boqIlwi:boqIlwi,chgOf:chgOf,chgRows:chgRows,ilwiCalc:ilwiCalc,readXlsxDom:readXlsxDom,PHDB:PHDB,cloudPush:cloudPush,backupMake:backupMake,backupRead:backupRead,backupRestore:backupRestore,cloudMerge:cloudMerge,migrate:migrate,TAB_G:TAB_G,openEdu:openEdu,korWon:korWon,renderCon:renderCon,fileRec:fileRec,PDB:PDB,pcSync:pcSync,PC:PC,ctParse:ctParse,g2bLoad:g2bLoad,openCamera:openCamera,phLoad:phLoad,renderPhoto:renderPhoto,setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
