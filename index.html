@@ -1373,6 +1373,7 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
 .wjs-kpi b{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
 .wjs-kpi b em{font-style:normal;font-size:13px;font-weight:700;margin-left:2px;color:var(--ink2)}
 .wjs-kpi small{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wjs-nosn{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin:0 0 12px;border-radius:14px;background:color-mix(in srgb,#f59e0b 13%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,#f59e0b 35%,transparent)}.wjs-nosn b{font-size:14px}.wjs-nosn small{font-size:12.5px;color:var(--ink2);line-height:1.5}.wjs-nosn span{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .wjs-pj{display:flex;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:3px;width:100%;text-align:left!important;padding:12px 14px!important;margin-bottom:8px;border:0!important;border-radius:16px!important;background:var(--panel)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--st) 40%,transparent)!important;color:var(--ink)!important;cursor:pointer;min-height:0!important}
 .wjs-pjt{display:flex;align-items:center;gap:6px}
 .wjs-pjt i{font-style:normal;font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:999px}
@@ -6936,7 +6937,7 @@ function wjAdK(el,c,z){var K=kakao.maps,LL=function(a,b){return new K.LatLng(a,b
     view:function(a,b,zz){map.setLevel(wjLv(zz));map.setCenter(LL(a,b))},
     fit:function(P,pad){if(!P.length)return;if(P.length===1){A.view(P[0][0],P[0][1],16);return}var bd=new K.LatLngBounds();P.forEach(function(p){bd.extend(LL(p[0],p[1]))});var q=pad||40;map.setBounds(bd,q,q,q,q)},
     dot:function(a,b,node){var o=new K.CustomOverlay({position:LL(a,b),content:node,xAnchor:0,yAnchor:0,clickable:true,zIndex:3});o.setMap(map);return {rm:function(){o.setMap(null)}}},
-    poly:function(rings,st,html){var pg=new K.Polygon({path:rings.map(function(R){return R.map(function(q){return LL(q[1],q[0])})}),strokeWeight:st.w,strokeColor:st.c,strokeOpacity:1,fillColor:st.c,fillOpacity:st.f,zIndex:2});pg.setMap(map);if(html)K.event.addListener(pg,'click',function(ev){if(typeof html==='function'){html(ev);return}var l=ev&&ev.latLng;if(l)A.popup(l.getLat(),l.getLng(),html)});return {rm:function(){pg.setMap(null)}}},
+    poly:function(rings,st,html){var pg=new K.Polygon({path:rings.map(function(R){return R.map(function(q){return LL(q[1],q[0])})}),strokeWeight:st.w,strokeColor:st.c,strokeOpacity:st.o==null?1:st.o,fillColor:st.fc||st.c,fillOpacity:st.f,zIndex:st.z||2});pg.setMap(map);if(html)K.event.addListener(pg,'click',function(ev){if(typeof html==='function'){html(ev);return}var l=ev&&ev.latLng;if(l)A.popup(l.getLat(),l.getLng(),html)});return {rm:function(){pg.setMap(null)}}},
     popup:function(a,b,html){A.close();pop=new K.CustomOverlay({position:LL(a,b),content:wjPopEl(html,A.close),xAnchor:.5,yAnchor:1.04,clickable:true,zIndex:9});pop.setMap(map);
       try{var pr=map.getProjection(),pt=pr.containerPointFromCoords(LL(a,b)),h=el.clientHeight,w=el.clientWidth;map.panTo(pr.coordsFromContainerPoint(new K.Point(w/2,pt.y-h*0.3)))}catch(e){map.panTo(LL(a,b))}},
     close:function(){if(pop){pop.setMap(null);pop=null}},
@@ -6953,7 +6954,7 @@ function wjAdL(Lf,el,c,z){var map=Lf.map(el,{zoomControl:false}).setView(c,z),T=
     view:function(a,b,zz){map.setView([a,b],zz)},
     fit:function(P,pad){var q=pad||40;if(P.length>1)map.fitBounds(P,{padding:[q,q],maxZoom:17});else if(P.length)map.setView(P[0],16)},
     dot:function(a,b,node){var m=Lf.marker([a,b],{icon:Lf.divIcon({html:node,className:'wj-di',iconSize:[0,0]}),keyboard:false}).addTo(map);return {rm:function(){map.removeLayer(m)}}},
-    poly:function(rings,st,html){var p=Lf.polygon(rings.map(function(R){return R.map(function(q){return [q[1],q[0]]})}),{color:st.c,weight:st.w,fillColor:st.c,fillOpacity:st.f}).addTo(map);if(html)p.on('click',function(ev){if(typeof html==='function'){Lf.DomEvent.stopPropagation(ev);html(ev);return}A.popup(ev.latlng.lat,ev.latlng.lng,html)});return {rm:function(){map.removeLayer(p)}}},
+    poly:function(rings,st,html){var p=Lf.polygon(rings.map(function(R){return R.map(function(q){return [q[1],q[0]]})}),{color:st.c,weight:st.w,opacity:st.o==null?1:st.o,fillColor:st.fc||st.c,fillOpacity:st.f}).addTo(map);if(html)p.on('click',function(ev){if(typeof html==='function'){Lf.DomEvent.stopPropagation(ev);html(ev);return}A.popup(ev.latlng.lat,ev.latlng.lng,html)});return {rm:function(){map.removeLayer(p)}}},
     popup:function(a,b,html){Lf.popup({maxWidth:320,autoPanPadding:[16,16],closeButton:false,className:'wj-lp'}).setLatLng([a,b]).setContent(wjPopEl(html,A.close)).openOn(map)},
     close:function(){map.closePopup()},
     resize:function(){map.invalidateSize()}};return A}
@@ -9623,7 +9624,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='9.2.0';
+var APP_VERSION='9.2.1';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -9708,9 +9709,9 @@ async function snImportPick(){var inp=document.createElement('input');inp.type='
     toast('학교 자료를 읽는 중이에요… (큰 파일이라 10~30초)');try{var d=await snFromFile(f);await snSave(d);toast('학교 자료를 넣었어요 — '+snSum(d)+'. 이 기기에만 두고, 드라이브 동기화를 켰으면 다른 기기에도 가요.');snCloudUp();
       if(S.tab==='map'){if(WJ.sel)wjPanel(WJ.sel);else wjfHome()}else if($('wjfSnBox'))$('wjfSnBox').innerHTML=wjfSnHtml()}catch(e){toast('못 읽었어요 — '+(e.message||e))}});inp.click()}
 async function snCloudUp(){try{if(!SN.d||typeof syncOn!=='function'||!syncOn())return;var fo=await cloudFolder(),blob=await gzBlob(JSON.stringify(SN.d)),id=ls('ed-sn-gid'),r=null;if(id)try{r=await gUp({},blob,id)}catch(e){r=null}if(!r)r=await gUp({name:'school-data.json',parents:[fo]},blob);if(r&&r.id)ls('ed-sn-gid',r.id)}catch(e){console.warn('학교 자료 올리기',e)}}
-async function snCloudDown(){try{if(typeof syncOn!=='function'||!syncOn())return;if(Date.now()-(+ls('ed-sn-chk')||0)<36e5)return;if(syncPol().wifi&&netCell())return;ls('ed-sn-chk',Date.now());var fo=await cloudFolder(),q=encodeURIComponent("name='school-data.json' and trashed=false and '"+fo+"' in parents");
-    var L=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc'),f=L&&L.files&&L.files[0];if(!f)return;await snLoad();if(SN.d&&Date.parse(SN.d.at)>=Date.parse(f.modifiedTime)-12e4)return;
-    var d=JSON.parse(await blobText(await gDown(f.id)));if(d&&d.v){await snSave(d);ls('ed-sn-gid',f.id);toast('다른 기기에서 넣은 학교 자료(통합정보망)를 받았어요.')}}catch(e){}}
+async function snCloudDown(force){try{if(typeof syncOn!=='function'||!syncOn()){if(force)toast('먼저 구글 드라이브를 연결해 주세요 — 더보기 › 백업·동기화.');return}if(!force&&Date.now()-(+ls('ed-sn-chk')||0)<36e5)return;if(!force&&syncPol().wifi&&netCell())return;ls('ed-sn-chk',Date.now());if(force)toast('드라이브에서 학교 자료를 찾는 중…',2500);var fo=await cloudFolder(),q=encodeURIComponent("name='school-data.json' and trashed=false and '"+fo+"' in parents");
+    var L=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc'),f=L&&L.files&&L.files[0];if(!f){if(force)toast('드라이브에 아직 학교 자료가 없어요. 사업노트 백업을 넣은 기기(PC)에서 드라이브 동기화를 켜면 올라가요.',6000);return}await snLoad();if(SN.d&&Date.parse(SN.d.at)>=Date.parse(f.modifiedTime)-12e4){if(force)toast('이미 최신 학교 자료예요.');return}
+    var d=JSON.parse(await blobText(await gDown(f.id)));if(d&&d.v){await snSave(d);ls('ed-sn-gid',f.id);toast('다른 기기에서 넣은 학교 자료(통합정보망)를 받았어요.');try{if(S.tab==='map'){if(WJ.sel)wjPanel(WJ.sel,WJ.tab);else if(typeof wjfHome==='function')renderMap()}}catch(e2){}}}catch(e){if(force)toast('학교 자료를 못 받았어요 — '+e.message)}}
 if(typeof cloudPull==='function'){var _cloudPull92=cloudPull;cloudPull=async function(){var r=await _cloudPull92.apply(this,arguments);snCloudDown();return r}}
 
 /* 학교 하나의 자료 묶음: 건물(통합정보망 건물정보+지도 모양+내진+공간, 없으면 GIS 내장) · 학교 땅 · 공사 이력 */
@@ -9721,7 +9722,7 @@ function wjFace(R){if(!R||R.length<3)return null;var la=R[0][1]*Math.PI/180,best
 function wjEqTag(o){if(!o)return null;var need=o.st==='내진보강필요'&&o.cs!=='완료';return need?'미확보':o.cs==='완료'?'보강완료':'확보'}
 function wjEqLong(o){if(!o)return '';var t=wjEqTag(o),pl=[o.pY?'평가 '+o.pY:'',o.dY?'설계 '+o.dY:'',o.wY?'공사 '+o.wY:''].filter(Boolean).join(' · ');return t==='미확보'?'보강 필요'+(pl?' (계획 '+pl+')':''):t==='보강완료'?'보강공사 완료'+(o.csY?' ('+o.csY+')':''):o.st==='내진설계'?'건축 때 내진설계':'성능평가로 확보'+(o.peY?' ('+o.peY+')':'')}
 function wjEqChip(o){var t=wjEqTag(o);return t?'<span class="wjb-eq '+(t==='미확보'?'no':t==='보강완료'?'fix':'ok')+'">'+t+'</span>':''}
-function wjAgeC(y){return y==null?'#94a3b8':y>=40?'#dc2626':y>=30?'#f97316':y>=20?'#eab308':'#16a34a'}
+function wjAgeC(y){return y==null?'#BDB6A8':y>=50?'#B3261E':y>=40?'#E0533D':y>=30?'#F2A33A':y>=20?'#E9D58A':'#7DB46C'}
 async function wjSchool(r){WJ.snC=WJ.snC||{};if(WJ.snC[r.id])return WJ.snC[r.id];await snLoad();var d=SN.d,SB=await wjSbOf(r.id),out={B:[],lots:[],con:[],land:null,src:'GIS'};
   if(d){var Bs=(d.B||{})[r.id]||[],seen={};
     Bs.forEach(function(x){var t=(d.T||{})[x[0]],R=t?(t[6]||[]).map(dec6).filter(function(q){return q.length>2}):[];seen[x[0]]=1;
@@ -9776,7 +9777,10 @@ function wjfHome(){var hd=$('wjPnHd'),c=$('wjPnC');if(!hd||!c)return;var X=wjSit
     '<div class="wjs-sec">학교 자료 <small>통합정보망 · 이 기기에만</small></div><div id="wjfSnBox">'+wjfSnHtml()+'</div><div class="wjs-sec">나라장터 · 원주 공사 공고</div><div id="wjBid">'+wjBidHtml()+'</div>';
   try{$('wjSum').innerHTML=wjSumHtml(X);$('wjList').innerHTML=wjListHtml(X);$('wjTrip').innerHTML=wjTripHtml()}catch(e){console.warn(e)}}
 function wjfSnHtml(){var d=SN.d;return '<div class="wjs-sn">'+(d?'<b>넣은 자료</b><small>'+esc(snSum(d))+'</small><small>'+esc(Object.keys(d.src||{}).map(function(k){return d.src[k]}).join(' · '))+' — '+esc(String(d.at).slice(0,10))+' 넣음</small>':'<b>통합정보망 자료가 아직 없어요</b><small>사업노트 백업(.saeop)을 넣으면 건물마다 구조·내진·안전등급·공간과 학교마다 지난 공사 이력이 떠요. 내진 같은 업무 자료라 앱 저장소엔 넣지 않고 이 기기(드라이브 동기화를 켰으면 내 드라이브)에만 둬요.</small>')+'<button type="button" class="v7-btn s'+(d?'':' p')+'" data-snimp="1">'+(d?'새 백업으로 바꾸기':'사업노트 백업 넣기')+'</button></div>'}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-snimp]');if(b)snImportPick()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-snimp]');if(b)snImportPick();var c=e.target.closest&&e.target.closest('[data-sndl]');if(c)snCloudDown(true)});
+function wjNoSnHtml(){if(SN.d)return '';return '<div class="wjs-nosn"><b>이 기기엔 통합정보망 자료가 없어요</b><small>그래서 건물이 GIS 모양만 보여요(내진·구조·안전등급·공사 이력 없음). PC에서 넣었다면 드라이브에서 받고, 아니면 여기서 사업노트 백업(.saeop)을 넣어 주세요.</small><span>'+(syncOn()?'<button type="button" class="v7-btn s p" data-sndl="1">드라이브에서 받기</button>':'')+'<button type="button" class="v7-btn s'+(syncOn()?'':' p')+'" data-snimp="1">백업 파일 넣기</button></span></div>'}
+var _wjTabSum92=wjTabSum;wjTabSum=function(r,D){return wjNoSnHtml()+_wjTabSum92.apply(this,arguments)};
+var _wjTabBld92=wjTabBld;wjTabBld=function(r,D){return wjNoSnHtml()+_wjTabBld92.apply(this,arguments)};
 
 /* 학교 시트 */
 var WJT=[['sum','한눈에'],['con','공사'],['bld','건물'],['ph','사진·기록']];
@@ -9794,8 +9798,11 @@ wjPanel=async function(id,tab){var r=wjFind(id),A=WJ.A;if(!r)return;if(A)A.close
 function wjfPanTo(lat,lng){var A=WJ.A,el=$('wjMap'),pn=$('wjPn');if(!A||!el)return;if(wjfWide())return;var h=pn?pn.offsetHeight:0,H=el.clientHeight;if(A.panBy)A.panBy(0,Math.round(h/2-40))}
 wjPanelClose=function(){wjBcClose();WJ.sel=null;(WJ.selB||[]).forEach(function(h){h.rm()});WJ.selB=[];if(S.m3dClose===wjPanelClose)S.m3dClose=WJ.pnPrev||null;if(WJ.A){WJ.A.close();wjMarks()}wjfHome();wjsSet('half')};
 function wjDrawSchool(r,D){var A=WJ.A;(WJ.selB||[]).forEach(function(h){h.rm()});WJ.selB=[];if(!A)return;WJ.bldR=r.id;WJ.blds=D.B.map(function(b){return {n:b.n,fl:b.up?'지상 '+b.up+'층':'',c:b.c,ring:b.rings[0]}});
-  D.lots.forEach(function(l){l.P.forEach(function(pg){WJ.selB.push(A.poly(pg,{c:'#7c3aed',w:3,f:.06},null))})});
-  D.B.forEach(function(b,i){if(!b.rings.length)return;WJ.selB.push(A.poly(b.rings,{c:b.eq&&wjEqTag(b.eq)==='미확보'?'#f59e0b':'#facc15',w:1.5,f:.45},function(){wjBldCard(r.id,i)}))})}
+  var kc=WJ_K[wjKind(r)]||'#1A73E8';
+  D.lots.forEach(function(l){l.P.forEach(function(pg){WJ.selB.push(A.poly(pg,{c:kc,w:3,f:.05},null))})});
+  D.B.forEach(function(b,i){if(!b.rings.length)return;var mis=b.eq&&wjEqTag(b.eq)==='미확보';WJ.selB.push(A.poly(b.rings,{c:'#ffffff',w:3,o:.9,f:0},null));WJ.selB.push(A.poly(b.rings,{c:mis?'#B3261E':'#2B3440',w:mis?2:1.2,fc:wjAgeC(b.age),f:.82},function(){wjBldCard(r.id,i)}))})}
+var _wjBldCard92b=wjBldCard;wjBldCard=function(id,i){var r=_wjBldCard92b.apply(this,arguments);try{if(WJ.hiB)WJ.hiB.rm();WJ.hiB=null;var D=(WJ.snC||{})[id],b=D&&D.B[i];if(b&&b.rings.length&&WJ.A)WJ.hiB=WJ.A.poly(b.rings,{c:'#FFD43B',w:4,f:0,z:5},null)}catch(e){}return r};
+var _wjBcClose92=wjBcClose;wjBcClose=function(){if(WJ.hiB){WJ.hiB.rm();WJ.hiB=null}return _wjBcClose92.apply(this,arguments)};
 function wjTabHtml(r,D){var t=WJ.tab||'sum';return t==='con'?wjTabCon(r,D):t==='bld'?wjTabBld(r,D):t==='ph'?wjTabPh(r,D):wjTabSum(r,D)}
 function wjTabSum(r,D){var st=siOf(r),B=D.B,age=r.open?new Date().getFullYear()-(+String(r.open).slice(0,4)):null,fa=B.reduce(function(a,b){return a+(b.fa||0)},0),old=B.filter(function(b){return b.age!=null}).sort(function(a,b){return b.age-a.age})[0],hi=B.slice().sort(function(a,b){return (b.up||0)-(a.up||0)})[0];
   var E=B.filter(function(b){return b.eq}),eqNo=E.filter(function(b){return wjEqTag(b.eq)==='미확보'}),sf=B.filter(function(b){return /^[C-E]$/.test(b.safe)}),land=(D.land||[]).filter(function(l){return /교지|교사/.test(l.gb||l.nm||'')}),la=land.reduce(function(a,l){return a+(+l.a||0)},0)||D.lots.reduce(function(a,l){return a+(+l.a||0)},0);
@@ -9895,17 +9902,19 @@ setTimeout(function(){try{Object.assign(window.__app||{},{SN:SN,snLoad:snLoad,sn
 /* ===================== v9.2 동기화 아끼기 — 바뀐 게 없으면 안 올림·압축(gzip)·큰 파일은 와이파이에서·기기별 크기 한도(넘으면 그 기기에만)·원본 사진 올리기 여부·드라이브 용량 =====================
    설정은 이 기기에만(ed-syncpol — 동기화·백업 안 함). 비용: 구글 드라이브 무료 15GB 안에서, 폰 데이터는 큰 파일을 와이파이로 미룸. */
 var SYNCW={n:0,sz:0};
-function syncPol(){var ph=/Mobi|Android/i.test(navigator.userAgent),d={wifi:ph?1:0,max:ph?50:0,orig:ph?0:1,ask:ph?1:0};try{return Object.assign(d,JSON.parse(ls('ed-syncpol')||'{}'))}catch(e){return d}}
+function syncPol(){var ph=/Mobi|Android/i.test(navigator.userAgent),d={wifi:0,max:ph?50:0,orig:ph?0:1,ask:0,v:2};try{var o=JSON.parse(ls('ed-syncpol')||'{}');if(o.v!==2){delete o.wifi;delete o.ask;delete o.max}return Object.assign(d,o)}catch(e){return d}}
 function netCell(){var c=navigator.connection;return !!(c&&(c.type==='cellular'||c.saveData))}
-function bigWait(sz){var P=syncPol();if(P.max&&sz>P.max*1048576)return 'max';if(P.wifi&&netCell()&&sz>3145728)return 'wifi';return ''}
+function bigWait(sz,nm){var P=syncPol();if(P.wifi&&netCell()&&sz>3145728)return 'wifi';if(P.max&&sz>P.max*1048576){var k=(nm||'')+'|'+sz,L={};try{L=JSON.parse(ls('ed-sync-big')||'{}')}catch(e){}
+    if(L[k]==null){L[k]=confirm((nm?'「'+nm+'」 ':'')+mbTxt(sz)+' 파일을 드라이브에 올릴까요?\n\n올리면 다른 기기에서도 열 수 있어요. 아니면 이 기기에만 둬요.\n(이 크기 기준은 더보기 › 백업·동기화 › 동기화 설정에서 바꿔요)')?1:0;ls('ed-sync-big',JSON.stringify(L))}
+    return L[k]?'':'max'}return ''}
 function mbTxt(b){return b>=1073741824?(b/1073741824).toFixed(1)+'GB':(b/1048576).toFixed(b<10485760?1:0)+'MB'}
-function syncWaitTxt(){return '큰 파일 '+SYNCW.n+'개('+mbTxt(SYNCW.sz)+')는 '+(netCell()&&syncPol().wifi?'와이파이에서 올려요':'이 기기에만 둬요(크기 한도)')}
+function syncWaitTxt(){return '큰 파일 '+SYNCW.n+'개('+mbTxt(SYNCW.sz)+')는 '+(netCell()&&syncPol().wifi?'와이파이에서 올려요':'이 기기에만 둬요(올리지 않기로 함)')}
 function strHash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+t.length}
 async function gzBlob(t){if(typeof CompressionStream==='undefined')return new Blob([t],{type:'application/json'});try{var st=new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'));return new Blob([await new Response(st).arrayBuffer()],{type:'application/gzip'})}catch(e){return new Blob([t],{type:'application/json'})}}
 async function blobText(b){var u=new Uint8Array(await b.slice(0,2).arrayBuffer());if(u[0]===0x1f&&u[1]===0x8b)return await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text();return b.text()}
 var _gUp92=gUp;gUp=async function(meta,blob,fileId){var P=syncPol();if(!fileId&&meta&&/_원본\.jpg$/.test(meta.name||'')&&!P.orig)return {id:null};
-  var w=!fileId&&blob&&meta&&meta.name!=='volt-sync.json'&&meta.name!=='school-data.json'?bigWait(blob.size):'';
-  if(w){SYNCW.n++;SYNCW.sz+=blob.size;var e=new Error(w==='max'?'이 기기 한도보다 커서 이 기기에만 둬요':'와이파이에서 올려요');e.skip=w;throw e}
+  var w=!fileId&&blob&&meta&&meta.name!=='volt-sync.json'&&meta.name!=='school-data.json'?bigWait(blob.size,meta.name):'';
+  if(w){SYNCW.n++;SYNCW.sz+=blob.size;var e=new Error(w==='max'?'올리지 않기로 해서 이 기기에만 둬요':'와이파이에서 올려요');e.skip=w;throw e}
   return _gUp92.apply(this,arguments)};
 var _gDown92=gDown;gDown=async function(id){var P=syncPol();if(P.ask&&netCell()&&id!==CLOUD.id&&id!==ls('ed-sn-gid')){try{var m=await gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=size'),sz=+m.size||0;
     if(sz>3145728&&!confirm('모바일 데이터로 '+mbTxt(sz)+'를 받아요. 받을까요?\n(와이파이에서 열면 묻지 않아요 — 더보기 › 백업·동기화 › 동기화 설정)'))throw new Error('받지 않음')}catch(e){if(e.message==='받지 않음')throw e}}
@@ -9917,13 +9926,13 @@ async function syncPolSheet(){var P=syncPol(),c=navigator.connection,net=c&&c.ty
   var ck=function(k,t,sub){return '<label class="ck-row" style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-sp="'+k+'"'+(P[k]?' checked':'')+' style="margin-top:3px"><span><b style="font-size:14px">'+t+'</b><br><small class="mini">'+sub+'</small></span></label>'};
   budSheet('<div class="es-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>동기화 설정 <small class="mini">· 이 기기('+devName()+')만</small></b><button type="button" id="esX" aria-label="닫기">✕</button></div>'+
    '<p class="mini" style="margin:6px 0 10px">사업·일정·검토 표시 같은 글 자료는 늘 맞춰요(바뀐 게 없으면 안 올리고, 압축해서 보내요). 아래는 <b>큰 파일</b>(도면·사진·동영상)만 정해요. 지금 연결: <b>'+esc(net)+'</b></p>'+
-   ck('wifi','큰 파일(3MB↑)은 와이파이에서만 주고받기','모바일 데이터일 땐 미뤘다가 와이파이가 되면 저절로 올려요.')+
+   ck('wifi','큰 파일(3MB↑)은 와이파이에서만 주고받기','켜면 모바일 데이터일 땐 미뤘다가 와이파이가 되면 저절로 올려요. 꺼 두면 바로 올려요.')+
    ck('ask','모바일 데이터로 큰 파일을 받을 땐 먼저 묻기','다른 기기에서 넣은 도면을 열 때 크기를 알려 줘요.')+
    ck('orig','원본 사진(보드판 없는 것)도 드라이브에 올리기','끄면 원본은 이 기기에만 — 드라이브 용량·데이터가 절반쯤 줄어요.')+
-   '<label style="display:flex;gap:10px;align-items:center;padding:12px 0"><span style="flex:1"><b style="font-size:14px">이 기기에서 올릴 파일 크기 한도</b><br><small class="mini">넘는 파일은 이 기기에만 둬요(폰·PC 따로 관리). 0 = 제한 없음</small></span><input type="number" min="0" step="10" data-sp="max" value="'+(+P.max||0)+'" style="width:84px" inputmode="numeric"> MB</label>'+
+   '<label style="display:flex;gap:10px;align-items:center;padding:12px 0"><span style="flex:1"><b style="font-size:14px">이보다 큰 파일은 올리기 전에 묻기</b><br><small class="mini">‘아니요’면 그 파일은 이 기기에만 둬요(폰·PC 따로 관리). 0 = 묻지 않고 다 올림</small></span><input type="number" min="0" step="10" data-sp="max" value="'+(+P.max||0)+'" style="width:84px" inputmode="numeric"> MB</label>'+
    '<div class="mini" id="spQ" style="padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)">'+(syncOn()?'드라이브 용량 확인 중…':'드라이브에 연결하면 남은 용량이 보여요.')+'</div>'+
    (SYNCW.n?'<div class="mini" style="margin-top:8px;color:var(--warn)">'+esc(syncWaitTxt())+'</div>':''));
-  document.querySelectorAll('[data-sp]').forEach(function(i){i.addEventListener('change',function(){var o=syncPol();o[i.dataset.sp]=i.type==='checkbox'?(i.checked?1:0):Math.max(0,+i.value||0);ls('ed-syncpol',JSON.stringify(o));toast('이 기기 동기화 설정을 바꿨어요.');if(syncOn())cloudSoon()})});
+  document.querySelectorAll('[data-sp]').forEach(function(i){i.addEventListener('change',function(){var o=syncPol();o[i.dataset.sp]=i.type==='checkbox'?(i.checked?1:0):Math.max(0,+i.value||0);o.v=2;ls('ed-syncpol',JSON.stringify(o));toast('이 기기 동기화 설정을 바꿨어요.');if(syncOn())cloudSoon()})});
   if(syncOn())try{var a=await gApi('https://www.googleapis.com/drive/v3/about?fields=storageQuota'),q=a.storageQuota||{},el=$('spQ');if(el){var lim=+q.limit||0,use=+q.usage||0;el.innerHTML='구글 드라이브 '+(lim?'<b>'+mbTxt(use)+'</b> / '+mbTxt(lim)+' 사용 · 남은 '+mbTxt(lim-use)+(lim-use<1073741824?' <b style="color:var(--bad)">— 1GB도 안 남았어요</b>':''):'<b>'+mbTxt(use)+'</b> 사용(용량 제한 없음)')+'<br>무료 15GB는 지메일·구글 포토와 같이 써요. 공감은 돈이 드는 서버를 쓰지 않아요.'}}catch(e){var el2=$('spQ');if(el2)el2.textContent='드라이브 용량을 못 읽었어요 — '+e.message}}
 window.__app={wjSup:wjSup,wjSiteSt:wjSiteSt,renderMap:renderMap,wjMatch:wjMatch,wjSites:wjSites,wjLoad:wjLoad,WJ:WJ,ccSnap:ccSnap,ccImport:ccImport,ccExport:ccExport,ccClaudeMd:ccClaudeMd,ccPend:ccPend,PC:PC,subRun:subRun,subReview:subReview,ctOf:ctOf,docsOf:docsOf,fileRec:fileRec,ymd:ymd,tripSave:tripSave,tripLS:tripLS,tripMode:tripMode,tripMulti:tripMulti,issuesOf:issuesOf,issueList:issueList,issueForm:issueForm,todayItems:todayItems,projById:projById,phLoad:phLoad,PHDB:PHDB,phView:phView,exifRead:exifRead,phImport:phImport,setTab:setTab,closeSheet:closeSheet,mailForm:mailForm,mailVars:mailVars,inboxRun:inboxRun,inbStep:inbStep,inbProj:inbProj,VEXT:VEXT,g2bItem:g2bItem,govFill:govFill,govForm:govForm,govXlsx:govXlsx,govOf:govOf,phrFill:phrFill,phrGet:phrGet,draftPhotos:draftPhotos,toClaude:toClaude,formMake:formMake,formEdit:formEdit,formHtml:formHtml,formData:formData,formList:formList,tripForm:tripForm,xlsxView:xlsxView,conSummary:conSummary,chgXlsx:chgXlsx,chgBook:chgBook,xlsxBlob:xlsxBlob,chgCost:chgCost,chgLoadBase:chgLoadBase,costParse:costParse,chgEnsureMeta:chgEnsureMeta,winSheet:winSheet,nextStep:nextStep,projForm:projForm,openProj:openProj,openChg:openChg,boqItems:boqItems,boqIlwi:boqIlwi,chgOf:chgOf,chgRows:chgRows,ilwiCalc:ilwiCalc,readXlsxDom:readXlsxDom,PHDB:PHDB,cloudPush:cloudPush,backupMake:backupMake,backupRead:backupRead,backupRestore:backupRestore,cloudMerge:cloudMerge,migrate:migrate,TAB_G:TAB_G,openEdu:openEdu,korWon:korWon,renderCon:renderCon,fileRec:fileRec,PDB:PDB,pcSync:pcSync,PC:PC,ctParse:ctParse,g2bLoad:g2bLoad,openCamera:openCamera,phLoad:phLoad,renderPhoto:renderPhoto,setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
