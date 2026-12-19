@@ -838,6 +838,19 @@ body.trip-on{padding-bottom:84px}
 html[data-nav=auto] .tabs2{transition:transform .2s}html[data-nav=auto] body.nav-hid .tabs2{transform:translateY(110%)}
 @media(max-width:700px){body.kb-open .tabs2,body.kb-open #tmBar,body.kb-open .ui-fab{display:none!important}}
 .ui-fab{position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:48;display:flex;flex-direction:column;gap:6px}.ui-fab button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);font-size:13px}body.trip-on .ui-fab{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+/* v8.6 현장 지도: 공사 동·사진 */
+.wj-sw{margin-top:6px;display:flex;flex-direction:column;gap:3px}.wj-swl{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.35}.wj-swl i,.wj-sfh i{flex:0 0 auto;width:10px;height:10px;border-radius:3px;margin-top:3px}.wj-swl small{font-size:12px;color:#475569}
+.wj-lk{align-self:flex-start;border:0;background:none;color:#4f46e5;font-size:12px;font-weight:600;padding:4px 0;cursor:pointer;min-height:0!important}
+.wj-phs{margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:3px}.wj-phs>b{font-size:13px}
+.wj-ths{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.wj-th{width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:#e2e8f0;cursor:pointer;min-height:0!important;min-width:0!important}.wj-th img{width:100%;height:100%;object-fit:cover;display:block}.wj-thm{align-self:center;font-size:12px;color:#64748b;padding:0 4px}
+.wj-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.wj-lb.wj-cl{left:0;background:#fff;color:#0f172a;border:2px solid;font-weight:700;transform:translate(-50%,-50%);white-space:nowrap}
+.wj-pd{width:34px;height:34px;padding:0;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#0ea5e9;color:#fff;box-shadow:0 2px 6px #0006;transform:translate(-50%,-50%);cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:0!important;min-width:0!important}.wj-pd img{width:100%;height:100%;object-fit:cover}.wj-pd svg{width:16px;height:16px}
+.wj-sf{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px;margin:10px 0}.wj-sfh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.wj-sfh small{color:var(--mut,#64748b);font-size:12px}
+.wj-sbc{max-height:180px;overflow:auto}.wj-sbc .chip[aria-pressed="true"]{background:var(--sec,#4f46e5);color:#fff;border-color:transparent}.wj-sbc .chip small{font-size:11px;opacity:.75}
+.wj-sfr{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}.wj-sfr input{width:100%;box-sizing:border-box;min-width:0}
+@media(min-width:700px){.wj-sfr{grid-template-columns:1fr 1.4fr}}
+.wj-lw{display:block;font-size:12px;color:var(--mut,#64748b);margin-top:2px;white-space:normal}
 </style>
 <script>
 (function(){
@@ -980,6 +993,7 @@ html[data-nav=auto] .tabs2{transition:transform .2s}html[data-nav=auto] body.nav
                  · v8.1 업체 제출 서류 검토(v8.3에 사업 화면 버튼·스낵바 뺌 — 함수만 남음; subReview·subRun·subPages — 빠진 서류 SUB_SYN·도장 붉은 점·날짜·업체명·금액, sendOut 보완 요청)
                  · v8.4 지도 엔진 WJ.A(wjAdK 카카오맵 KAKAO_KEY0·wjAdL Leaflet, wjMapMake) · 출장 중 막대 tmBar · 뒤로 가기가 창·카메라부터 닫음(popstate)
                  · v8.5 예산(plan.bud·budRows·budSum·budChecks·renderBud·budForm, 형제 공종 budSync) · 에듀파인 엑셀 eduRead(예산현액 표·원인행위·지출부·낙찰차액)·eduImport·eduMap · 납품요구서 dlvParse·dlvForm·dlvScan(sup.dlv) · 엑셀 budXlsx · 현황 탭 stat(bud·ord·map) · 달력 메모 cm*(ed-cal, renderCal 새로) · 구글 캘린더 gc*(ed-gcal) · 화면 ui*(ed-ui) · 바로 가기 ?go=
+                 · v8.6 현장 지도 공사 동·내용(plan.site 공종마다 — wjSiteForm·wjPick·wjCons 공종 색 테두리) · 학교 건물 내장 자료 data/wonju-bld.json(wjSbOf·wjSbShow — 사업노트 gwsbld, 키 없이) · 지도 사진(wjPhMarks·wjThumbs, 건물 안 사진 wjBldPop) · 1분마다 동기화 확인·사진 올리면 곧 동기화
                  · v8.3 현장 지도(공사감독 — renderMap·wjSup 공종별 감독 상태·wjSiteSt·wjTripAdd 출장 담기·wjMatch·wjBld 학교 땅·건물 — data/wonju-schools.json 91교, Leaflet, 브이월드 키 ed-vwkey) · PC Claude Code 연결(ccExport CLAUDE.md·skills·_VOLT/현황.json, ccImport '_VOLT 가져오기')
                  · v8.2 도면검토 무료 Claude 왕복(clFreePrompt·clParse — docs/review-std.md 기준 문서 + 지난 교정 ed-rvnote) · 맞음/틀림 교정·교정 사례 복사(clCase)
                  · 받은 사진 가져오기(phImport·exifRead) · 사진 공유(phShareSet·phDayLink) · 홈 오늘 할 일(todayItems) · 말로 적기(micTo) · 무료 Claude 상자(freeClaudeBox·freeClaudeBind)
@@ -6294,7 +6308,7 @@ function wjPop(r,site){var h='<div class="wj-pop"><b>'+esc(r.name)+'</b><small>'
     ss.T.forEach(function(u){var p=u.p,c=u.c;h+='<div class="wj-pb"><span class="wj-st" style="background:'+WJ_SS[u.k][1]+'">'+WJ_SS[u.k][0]+'</span><b>'+esc((p.bizName||p.name)+(p.trade?' · '+p.trade:''))+'</b>'+
       (c?'<small>'+esc([c.contractor,c.amount?'계약 '+wonK(c.amount):''].filter(Boolean).join(' · '))+'</small><small>'+esc((u.st||'?')+' ~ '+(u.en||'?'))+(wjDur(u)?' · '+wjDur(u):'')+'</small>':'<small>공사 계약 전</small>')+
       (u.pct!=null?'<span class="wj-bar"><i style="width:'+u.pct+'%"></i></span>':'')+
-      '<small'+(u.od?' class="wj-iss"':'')+'>미조치 지적 '+u.io+(u.od?' (기한 지남 '+u.od+')':'')+' · 마지막 사진 '+(u.ph?esc(u.ph.slice(5).replace('-','.')):'없음')+'</small>'+(u.next?'<small>다음: '+esc(u.next)+'</small>':'')+
+      (u.io||u.ph?'<small'+(u.od?' class="wj-iss"':'')+'>'+(u.io?'미조치 지적 '+u.io+(u.od?' (기한 지남 '+u.od+')':'')+(u.ph?' · ':''):'')+(u.ph?'마지막 사진 '+esc(u.ph.slice(5).replace('-','.')):'')+'</small>':'')+(u.next?'<small>다음: '+esc(u.next)+'</small>':'')+
       '<span class="wj-pa"><button type="button" class="v7-btn s p" data-wjgo="'+esc(p.id)+'">사업 열기</button><button type="button" class="v7-btn s" data-wjis="'+esc(p.id)+'">지적</button><button type="button" class="v7-btn s" data-wjcam="'+esc(p.id)+'">찍기</button></span></div>'});
     h+='<div class="wj-pa"><button type="button" class="v7-btn s p" data-wjtrip="'+esc(ids)+'">출장에 담기</button><a class="v7-btn s" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/'+encodeURIComponent(r.name)+','+r.lat+','+r.lng+'">길찾기</a>'}
   else h+='<div class="wj-pa">';
@@ -6366,7 +6380,7 @@ function wjInRing(x,y,R){var c=false;for(var i=0,j=R.length-1;i<R.length;j=i++){
 function wjInPolys(x,y,P){return P.some(function(pg){return wjInRing(x,y,pg[0])&&!pg.slice(1).some(function(h){return wjInRing(x,y,h)})})}
 function wjC(r){var n=r.length;return [r.reduce(function(t,q){return t+q[0]},0)/n,r.reduce(function(t,q){return t+q[1]},0)/n]}
 /* 학교 땅(지목 '학' 필지 — 학교 점이 든 것부터 맞붙은 것까지) + 그 안 건물 */
-async function wjBld(id){var r=wjFind(id),A=WJ.A;if(!r||!A)return;if(!wjKey()){toast('학교 땅·건물 모양은 브이월드 키가 있어야 해요 — 아래 ‘브이월드 키’에 넣어 주세요.',4500);var d=$('wjSet');if(d){d.open=true;d.scrollIntoView({block:'center'})}return}
+async function wjBld(id){var r=wjFind(id),A=WJ.A;if(!r||!A)return;if(!wjKey()){await wjSbShow(r);return}
   A.close();wjNote('‘'+r.name+'’ 학교 땅·건물을 받는 중…');var dy=320/111000,dx=dy/Math.cos(r.lat*Math.PI/180),box=[r.lng-dx,r.lat-dy,r.lng+dx,r.lat+dy].map(function(v){return v.toFixed(6)}),P=[],F=[],site=[],note='';
   try{P=(await vwData('LP_PA_CBND_BUBUN',box)).map(function(f){f.hak=/학$|학교용지/.test(String(f.pr.jibun||'').trim())||/학/.test(String(f.pr.jimok||''));return f})}catch(e){wjNote('지적도를 못 받았어요 — '+(e.message||e)+' (키·등록 도메인 '+wjDom()+' 확인)');return}
   var sel=P.filter(function(f){return f.hak&&wjInPolys(r.lng,r.lat,f.polys)});
@@ -6378,12 +6392,15 @@ async function wjBld(id){var r=wjFind(id),A=WJ.A;if(!r||!A)return;if(!wjKey()){t
   try{F=await vwData('LT_C_SPBD',box)}catch(e){note+=(note?' · ':'')+'건물을 못 받음 — '+(e.message||e)}
   var nm=function(pr){return (String(pr.buld_nm||pr.bld_nm||pr.bd_nm||'')+' '+String(pr.buld_nm_dc||pr.bul_dpn_nm||'')).trim()},keys=[r.name,wjShort(r.name)];
   var B=F.filter(function(f){var c=wjC(f.polys[0][0]);if(site.length)return wjInPolys(c[0],c[1],site);var n=nm(f.pr).replace(/\s/g,'');return keys.some(function(x){return n.indexOf(x)>=0})});
+  var SB=await wjSbOf(id);B=B.filter(function(f){var c=wjC(f.polys[0][0]);return !SB.some(function(b){return wjInRing(c[0],c[1],b.ring)})});WJ.bldR=id;
   (WJ.site||[]).forEach(function(h){h.rm()});WJ.site=[];
   sel.forEach(function(f){var pop='<div class="wj-pop"><b>'+esc(String(f.pr.addr||'').trim()||'필지')+'</b><small>'+esc(String(f.pr.jibun||''))+(f.pr.jimok?' · 지목 '+esc(f.pr.jimok):'')+'</small></div>';f.polys.forEach(function(pg){WJ.site.push(A.poly(pg,{c:'#facc15',w:2.5,f:.12},pop))})});
-  B.forEach(function(f,i){var pr=f.pr,fl=[pr.gro_flo_co?'지상 '+pr.gro_flo_co+'층':'',+pr.und_flo_co?'지하 '+pr.und_flo_co+'층':''].filter(Boolean).join(' · '),pop='<div class="wj-pop"><b>'+esc(nm(pr)||('건물 '+(i+1)))+'</b><small>'+esc(fl||'층수 정보 없음')+'</small>'+(pr.rd_nm||pr.rn?'<small>'+esc([pr.rd_nm||pr.rn,pr.buld_mnnm||pr.bld_mnnm||''].join(' ').trim())+'</small>':'')+'</div>';
+  B.forEach(function(f,i){var pr=f.pr,fl=[pr.gro_flo_co?'지상 '+pr.gro_flo_co+'층':'',+pr.und_flo_co?'지하 '+pr.und_flo_co+'층':''].filter(Boolean).join(' · '),pop='<div class="wj-pop"><b>'+esc(nm(pr)||('건물 '+(i+1)))+'</b><small>'+esc(fl||'층수 정보 없음')+'</small>'+(pr.rd_nm||pr.rn?'<small>'+esc([pr.rd_nm||pr.rn,pr.buld_mnnm||pr.bld_mnnm||''].join(' ').trim())+'</small>':'')+wjPkBtn(SB.length+i)+'</div>';
     f.polys.forEach(function(pg){WJ.site.push(A.poly(pg,{c:'#fb923c',w:1.5,f:.45},pop))})});
+  SB.forEach(function(b,i){WJ.site.push(A.poly([b.ring],{c:'#fb923c',w:1.5,f:.45},wjSbPop(b,i)))});
+  WJ.blds=SB.map(function(b){return {n:b.n,fl:b.fl,c:b.c,ring:b.ring}}).concat(B.map(function(f,i){var w=wjRing(f.polys[0]),c=wjC(w);return {n:nm(f.pr)||('건물 '+(SB.length+i+1)),fl:f.pr.gro_flo_co?'지상 '+f.pr.gro_flo_co+'층':'',c:[c[1],c[0]],ring:w}}));
   if(site.length){var all=[];site.forEach(function(pg){pg[0].forEach(function(q){all.push([q[1],q[0]])})});A.fit(all,24)}else A.view(r.lat,r.lng,18);
-  wjNote('‘'+r.name+'’ 학교 땅 '+sel.length+'필지 · 건물 '+B.length+'동'+(note?' — '+note:'')+'. 노란 선=학교 땅, 주황=건물(누르면 이름·층수).')}
+  wjNote('‘'+r.name+'’ 학교 땅 '+sel.length+'필지 · 건물 '+(SB.length+B.length)+'동'+(note?' — '+note:'')+'. 노란 선=학교 땅, 주황=건물(누르면 이름·층수'+(WJ.pick===id?' — ‘공사 동으로’를 눌러 고르세요':'')+').');WJ.pick=null}
 function wjSumHtml(X){var c={};WJ_ORD.forEach(function(k){c[k]=0});var io=0,od=0,mon=0,ym=ymd().slice(0,7);X.sites.forEach(function(s){var ss=wjSiteSt(s);c[ss.k]++;io+=ss.io;od+=ss.od;ss.T.forEach(function(u){if(u.en&&u.en.slice(0,7)===ym&&u.k!=='done')mon++})});
   return '<div class="wj-kpi"><div><b>'+(c.build+c.iss+c.late)+'</b><span>공사 중</span></div><div><b>'+c.pre+'</b><span>착공 전</span></div><div class="'+(od?'bad':'')+'"><b>'+io+'</b><span>지적'+(od?' · 지남 '+od:'')+'</span></div><div><b>'+mon+'</b><span>이번 달 준공</span></div></div>'+
   '<div class="wj-leg">'+WJ_ORD.map(function(k){return '<span><i style="background:'+WJ_SS[k][1]+'"></i>'+WJ_SS[k][0]+' '+c[k]+'</span>'}).join('')+'<span><i style="background:#94a3b8"></i>다른 학교</span></div>'}
@@ -6898,6 +6915,92 @@ function uiCardBind(r){r.querySelectorAll('[data-uz]').forEach(function(b){b.add
   try{if(go==='cam')openCamera();else if(go==='trip')tripMode();else if(go==='cal')setTab('cal');else if(go==='bud')setTab('bud');else if(go==='map')setTab('map');else setTab('home')}catch(e){}},250)})();
 
 setTimeout(function(){if(window.__app)Object.assign(window.__app,{budOf:budOf,budRows:budRows,budSum:budSum,budChecks:budChecks,eduRead:eduRead,eduImport:eduImport,eduMatch:eduMatch,dlvParse:dlvParse,dlvForm:dlvForm,budXlsx:budXlsx,renderBud:renderBud,cmLoad:cmLoad,cmUpsert:cmUpsert,cmOn:cmOn,cmDay:cmDay,cmIcsText:cmIcsText,cmMergeRemote:cmMergeRemote,gcEvents:gcEvents,uiZoom:uiZoom,uiCfg:uiCfg,todayItems:todayItems})},0);
+/* ===================== v8.6 현장 지도: 공사 동·공사 내용·현장 사진 + 거의 실시간 동기화 =====================
+   plan.site(공종마다) = {bld:[{n 동 이름, fl 층, c:[lat,lng], ring:[[lng,lat]..] (브이월드 건물에서 고르면)}], work 공사 내용}
+   지도: 공사 동은 공종 색 테두리로 늘 보임(누르면 공종·내용·그 건물 안에서 찍은 사진), 학교 팝업에 공사 위치·내용·현장 사진 줄, '사진' 칩 = 위치 있는 사진을 지도에 */
+var TR_C={'전기':'#e11d48','통신':'#2563eb','소방':'#ea580c'};
+function trC(p){return TR_C[p.trade]||'#7c3aed'}
+function siteOf(p){var pl=planOf(p);if(!pl.site)pl.site={bld:[],work:''};if(!pl.site.bld)pl.site.bld=[];return pl.site}
+function siteSibs(site){var o=[];site.B.forEach(function(p){var sib=p.biz?bizSibs(p):[p];if(!sib.length)sib=[p];sib.forEach(function(s){if(o.indexOf(s)<0)o.push(s)})});return o}
+function siteById(id){return wjSites().sites.filter(function(x){return x.r.id===id})[0]||null}
+function wjRing(pg){var R=pg[0]||[],st=Math.max(1,Math.ceil(R.length/60));return R.filter(function(q,i){return i%st===0}).map(function(q){return [+(+q[0]).toFixed(6),+(+q[1]).toFixed(6)]})}
+function sitePhotos(ps){var ids={};ps.forEach(function(p){ids[p.id]=1});return (S.photos||[]).filter(function(m){return ids[m.pid]&&!m.video}).sort(function(a,b){return (b.ts||0)-(a.ts||0)})}
+function wjThumbs(L,max){if(!L.length)return '';var h='<div class="wj-ths">'+L.slice(0,max).map(function(m){return '<button type="button" class="wj-th" data-wjph="'+esc(m.id)+'" aria-label="사진 '+esc(m.date||'')+'"><img alt=""'+(m.th?' src="'+m.th+'"':' data-wjth="'+esc(m.id)+'"')+'></button>'}).join('')+(L.length>max?'<span class="wj-thm">+'+(L.length-max)+'</span>':'')+'</div>';return h}
+function wjThFill(){document.querySelectorAll('img[data-wjth]').forEach(function(im){var id=im.dataset.wjth;im.removeAttribute('data-wjth');PHDB.blob(id).then(function(b){if(b)im.src=URL.createObjectURL(b)}).catch(function(){})})}
+function wjTripTxt(L){var d={};L.forEach(function(m){if(m.date)d[m.date]=(d[m.date]||0)+1});var k=Object.keys(d).sort().reverse();if(!k.length)return '';return '<small>다녀온 날 '+k.length+'번 · '+k.slice(0,4).map(function(x){return x.slice(5).replace('-','.')+'('+d[x]+'장)'}).join(' · ')+(k.length>4?' …':'')+'</small>'}
+function wjSiteTxt(p){var s=(p.plan||{}).site||{},b=(s.bld||[]).map(function(x){return x.n}).filter(Boolean);return {b:b.join(' · '),w:s.work||''}}
+/* 학교 팝업: 공사 위치·내용(공종마다) + 현장 사진 */
+var _wjPop86=wjPop;wjPop=function(r,site){var h=_wjPop86(r,site);if(!site)return h;var sib=siteSibs(site);
+  var any=sib.some(function(p){var t=wjSiteTxt(p);return t.b||t.w});
+  var top=any?'<div class="wj-sw">'+sib.map(function(p){var t=wjSiteTxt(p);if(!t.b&&!t.w)return '';return '<div class="wj-swl"><i style="background:'+trC(p)+'"></i><span><b>'+esc(p.trade||'공사')+'</b> '+esc(t.b||'')+(t.w?'<br><small>'+esc(t.w)+'</small>':'')+'</span></div>'}).join('')+'<button type="button" class="wj-lk" data-wjsf="'+esc(r.id)+'">고치기</button></div>':'<button type="button" class="wj-lk" data-wjsf="'+esc(r.id)+'">＋ 공사 동·내용 정하기</button>';
+  var L=sitePhotos(sib),G=L.filter(function(m){return m.geo}).length;
+  var ph='<div class="wj-phs"><b>현장 사진 '+L.length+'장</b>'+wjTripTxt(L)+(L.length?wjThumbs(L,8):'<small>아직 사진이 없어요 — ‘찍기’로 찍으면 여기 떠요.</small>')+(G?'<div class="wj-pa"><button type="button" class="v7-btn s" data-wjphm="'+esc(r.id)+'">찍은 자리 지도에 ('+G+')</button><button type="button" class="v7-btn s" data-wjall="'+esc(sib[0].id)+'">사진첩</button></div>':'')+'</div>';
+  var i=h.indexOf('</small>');if(i>0)h=h.slice(0,i+8)+top+ph+h.slice(i+8);return h};
+var _wjOpen86=wjOpen;wjOpen=function(id){_wjOpen86(id);setTimeout(wjThFill,30)};
+/* 공사 동(공종 색 테두리) + 사진 표시 */
+function wjBldPop(p,b){var pts=(S.photos||[]).filter(function(m){return m.pid===p.id&&m.geo&&!m.video&&(b.ring?wjInRing(m.geo.lng,m.geo.lat,b.ring)||geoDist(m.geo,{lat:b.c[0],lng:b.c[1]})<25:false)}).sort(function(a,c){return (c.ts||0)-(a.ts||0)});var t=wjSiteTxt(p);
+  return '<div class="wj-pop"><b>'+esc(b.n)+(b.fl?' <small>'+esc(b.fl)+'</small>':'')+'</b><small><i class="wj-dot" style="background:'+trC(p)+'"></i>'+esc((p.bizName||p.name)+(p.trade?' · '+p.trade:''))+'</small>'+(t.w?'<small>'+esc(t.w)+'</small>':'')+
+    '<div class="wj-phs"><b>이 건물에서 찍은 사진 '+pts.length+'장</b>'+(pts.length?wjThumbs(pts,8):'<small>위치(GPS)를 켜고 찍으면 건물별로 모여요.</small>')+'</div>'+
+    '<div class="wj-pa"><button type="button" class="v7-btn s p" data-wjgo="'+esc(p.id)+'">사업 열기</button><button type="button" class="v7-btn s" data-wjcam="'+esc(p.id)+'">찍기</button><button type="button" class="v7-btn s" data-wjis="'+esc(p.id)+'">지적</button></div></div>'}
+function wjCons(){var A=WJ.A;(WJ.cb||[]).forEach(function(h){h.rm()});WJ.cb=[];if(!A)return;
+  wjSites().sites.forEach(function(site){siteSibs(site).forEach(function(p){var s=(p.plan||{}).site;if(!s||!s.bld)return;s.bld.forEach(function(b,i){if(!b.ring||!b.c)return;var html=wjBldPop(p,b);
+    WJ.cb.push(A.poly([b.ring],{c:trC(p),w:3,f:.38},html));var n=document.createElement('div');n.className='wj-mk';n.innerHTML='<span class="wj-lb wj-cl" style="border-color:'+trC(p)+'">'+esc(b.n+' · '+(p.trade||'공사'))+'</span>';
+    n.addEventListener('click',function(e){e.stopPropagation();A.popup(b.c[0],b.c[1],html);setTimeout(wjThFill,30)});WJ.cb.push(A.dot(b.c[0],b.c[1],n))})})})}
+function wjPhMarks(){var A=WJ.A;(WJ.pm||[]).forEach(function(h){h.rm()});WJ.pm=[];if(!A||!WJ.ph)return [];var ps=[];
+  wjSites().sites.forEach(function(site){if(WJ.ph!=='all'&&site.r.id!==WJ.ph)return;ps=ps.concat(siteSibs(site))});
+  var L=sitePhotos(ps).filter(function(m){return m.geo}).slice(0,150);
+  L.forEach(function(m){var n=document.createElement('div');n.className='wj-mk';n.innerHTML='<button type="button" class="wj-pd" data-wjph="'+esc(m.id)+'" aria-label="사진 '+esc(m.date||'')+'">'+(m.th?'<img alt="" src="'+m.th+'">':ico('camera'))+'</button>';WJ.pm.push(A.dot(m.geo.lat,m.geo.lng,n))});return L}
+var _wjMarks86=wjMarks;wjMarks=function(){_wjMarks86.apply(this,arguments);try{wjCons();wjPhMarks()}catch(e){console.warn(e)}var b=$('wjPhB');if(b)b.setAttribute('aria-pressed',String(WJ.ph==='all'))};
+/* 브이월드 건물에서 '공사 동으로' */
+function wjPkBtn(i){return '<div class="wj-pa"><button type="button" class="v7-btn s p" data-wjpk="'+i+'">공사 동으로 넣기/빼기</button></div>'}
+function wjPick(i,pid){var B=(WJ.blds||[])[i],site=siteById(WJ.bldR);if(!B)return;var sib=site?siteSibs(site):[];if(!sib.length){toast('이 학교에 연결된 사업이 없어요 — 감독할 현장 목록에서 학교를 먼저 정하세요.',4000);return}
+  if(!pid&&sib.length>1){WJ.A.popup(B.c[0],B.c[1],'<div class="wj-pop"><b>'+esc(B.n)+'</b><small>어느 공종의 공사 동인가요? (다시 누르면 빠져요)</small><div class="wj-pa">'+sib.map(function(p){var on=siteOf(p).bld.some(function(x){return x.n===B.n});return '<button type="button" class="v7-btn s'+(on?' p':'')+'" data-wjpk="'+i+'" data-wjpp="'+esc(p.id)+'">'+(on?'✓ ':'')+esc(p.trade||p.name)+'</button>'}).join('')+'</div></div>');return}
+  var p=pid?projById(pid):sib[0];if(!p)return;var s=siteOf(p),k=-1;s.bld.forEach(function(x,j){if(x.n===B.n)k=j});
+  if(k>=0){s.bld.splice(k,1);toast((p.trade||'')+' 공사 동에서 뺐어요 — '+B.n)}else{s.bld.push({n:B.n,fl:B.fl,c:B.c,ring:B.ring});toast((p.trade||'')+' 공사 동으로 넣었어요 — '+B.n)}
+  PDB.save(S.projs);WJ.A.close();wjMarks()}
+/* 공사 위치·내용 정하기 — 학교 건물 목록을 눌러 고르기(한 번 누르면 넣고, 다시 누르면 뺌), 내용은 한 줄 */
+async function wjSiteForm(id){var site=siteById(id),r=wjFind(id);if(!site||!r)return;var sib=siteSibs(site),SB=await wjSbOf(id);if(WJ.A)WJ.A.close();
+  SB.sort(function(a,b){return (b.named-a.named)||(b.ga-a.ga)});
+  var chips=function(p){var s=siteOf(p),on={};s.bld.forEach(function(b){on[b.n]=1});var h=SB.map(function(b,j){return '<button type="button" class="chip" data-sb="'+j+'" aria-pressed="'+(on[b.n]?'true':'false')+'">'+esc(b.n)+(b.fl?' <small>'+esc(b.fl.replace('지상 ',''))+'</small>':'')+'</button>'}).join('');
+    s.bld.filter(function(b){return !SB.some(function(x){return x.n===b.n})}).forEach(function(b){h+='<button type="button" class="chip" data-own="'+esc(b.n)+'" aria-pressed="true">'+esc(b.n)+' ✕</button>'});return h};
+  var ov=budSheet('<div class="es-head"><span class="es-ic">'+ico('pin')+'</span><div><b>'+esc(wjShort(r.name))+' · 공사 위치·내용</b><div class="mini">건물을 누르면 넣고, 다시 누르면 빠져요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+
+    sib.map(function(p){var s=siteOf(p);return '<div class="wj-sf" data-sp="'+esc(p.id)+'"><div class="wj-sfh"><i style="background:'+trC(p)+'"></i><b>'+esc(p.trade||'공사')+'</b><small>'+esc(p.bizName||p.name)+'</small></div>'+
+      '<div class="chips wj-sbc" data-chips>'+chips(p)+'</div>'+
+      '<div class="wj-sfr"><input data-nb placeholder="'+(SB.length?'목록에 없는 곳 (예: 체육관 2층)':'공사 동 (예: 본관, 체육관)')+'" autocomplete="off"><input data-w placeholder="공사 내용 (예: 수변전설비 교체)" value="'+esc(s.work||'')+'" autocomplete="off"></div></div>'}).join('')+
+    '<div class="v7-btns"><button type="button" class="v7-btn p" id="sfOk">저장</button></div>');
+  ov.querySelectorAll('.wj-sf').forEach(function(box){var p=projById(box.dataset.sp);
+    box.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var s=siteOf(p);
+      if(t.dataset.sb!=null){var b=SB[+t.dataset.sb],k=-1;s.bld.forEach(function(x,j){if(x.n===b.n)k=j});if(k>=0)s.bld.splice(k,1);else s.bld.push({n:b.n,fl:b.fl,c:b.c,ring:b.ring});t.setAttribute('aria-pressed',String(k<0))}
+      else if(t.dataset.own){s.bld=s.bld.filter(function(x){return x.n!==t.dataset.own});t.remove()}})});
+  $('sfOk').addEventListener('click',function(){ov.querySelectorAll('.wj-sf').forEach(function(box){var p=projById(box.dataset.sp),s=siteOf(p),v=box.querySelector('[data-nb]').value.trim();
+      if(v)v.split(/[,·]/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(n){if(!s.bld.some(function(x){return x.n===n}))s.bld.push({n:n})});s.work=box.querySelector('[data-w]').value.trim()});
+    PDB.save(S.projs);closeSheet();toast('저장했어요 — 지도에 공사 동이 공종 색으로 보여요.');wjRefresh()})}
+/* 다른 화면에서도: 사업 화면·출장복명서가 쓰게 */
+function siteLine(p){var t=wjSiteTxt(p);return [t.b,t.w].filter(Boolean).join(' — ')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-wjph],[data-wjsf],[data-wjphm],[data-wjpk],[data-wjall],#wjPhB');if(!b)return;var d=b.dataset;
+  if(b.id==='wjPhB'){WJ.ph=WJ.ph==='all'?null:'all';var L=wjPhMarks();b.setAttribute('aria-pressed',String(WJ.ph==='all'));if(WJ.ph)toast(L.length?'위치가 있는 사진 '+L.length+'장을 지도에 띄웠어요.':'위치(GPS)가 있는 사진이 아직 없어요 — 카메라 설정에서 위치를 켜거나 출장 모드로 찍으세요.',3500);return}
+  if(d.wjph){e.stopPropagation();phView(d.wjph)}else if(d.wjsf)wjSiteForm(d.wjsf);else if(d.wjphm){WJ.ph=d.wjphm;var L2=wjPhMarks();if(WJ.A&&L2.length){WJ.A.close();WJ.A.fit(L2.map(function(m){return [m.geo.lat,m.geo.lng]}),40)}}
+  else if(d.wjpk!=null)wjPick(+d.wjpk,d.wjpp||'');else if(d.wjall){S.cur={p:d.wjall,r:null};v7save();setTab('photo')}});
+var _renderMap86=renderMap;renderMap=async function(){await _renderMap86.apply(this,arguments);var ch=document.querySelector('#v-map .wj-ch');if(ch&&!$('wjPhB')){var b=document.createElement('button');b.type='button';b.className='chip';b.id='wjPhB';b.innerHTML=ico('camera')+'사진';ch.appendChild(b)}var pb=$('wjPhB');if(pb)pb.setAttribute('aria-pressed',String(WJ.ph==='all'))};
+/* 감독할 현장 목록에 공사 위치·내용 한 줄 */
+var _wjListHtml86=wjListHtml;wjListHtml=function(X){var h=_wjListHtml86(X);try{X.sites.forEach(function(s){var t=siteSibs(s).map(function(p){var l=siteLine(p);return l?(p.trade||'')+' '+l:''}).filter(Boolean).join(' / ');if(!t)return;var key='data-wjf="'+s.r.id+'"',i=h.indexOf(key);if(i<0)return;var j=h.indexOf('</button>',i);if(j<0)return;h=h.slice(0,j)+'<small class="wj-lw">'+esc(t)+'</small>'+h.slice(j)})}catch(e){}return h};
+/* ---------- 거의 실시간 동기화: 사진이 드라이브에 올라가면 곧 동기화 파일도, 화면이 켜져 있으면 1분마다 다른 기기 것 확인 ---------- */
+/* 위치(GPS) 있는 사진이 공사 동 안(또는 25m 안)이면 사진 '위치'에 그 동 이름을 자동으로(보드판에 적은 위치가 있으면 그대로) */
+function phBldOf(m){var p=projById(m.pid);if(!p||!m.geo)return null;var best=null,bd=1e9;siteOf(p).bld.forEach(function(b){if(!b.ring||!b.c)return;if(wjInRing(m.geo.lng,m.geo.lat,b.ring)){best=b;bd=0;return}var d=geoDist(m.geo,{lat:b.c[0],lng:b.c[1]});if(d<25&&d<bd){best=b;bd=d}});return best}
+var _phMeta86=PHDB.meta;PHDB.meta=function(m){try{if(m&&m.geo&&m.pid&&!m.loc&&!m.bldA&&!m.video){var bb=phBldOf(m);if(bb){m.loc=bb.n;m.bldA=1}}}catch(e){}var had=m&&m.gid;var r=_phMeta86.apply(this,arguments);try{if(m&&m.gid&&!m.synced0){m.synced0=1;if(typeof cloudSoon==='function')cloudSoon()}}catch(e){}return r};
+setInterval(function(){try{if(document.visibilityState!=='visible'||!syncOn()||CLOUD.busy)return;if(document.querySelector('.esheet,.cam,#camBox'))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;cloudPull(false)}catch(e){}},60000);
+setTimeout(function(){try{Object.assign(window.__app||{},{wjSiteForm:wjSiteForm,wjPick:wjPick,wjCons:wjCons,wjOpen:function(i){wjOpen(i)},wjBld:function(i){return wjBld(i)},wjBldPop:wjBldPop,siteOf:siteOf,siteLine:siteLine,wjPhMarks:wjPhMarks})}catch(e){}},0);
+/* ---------- 학교 건물 모양 내장 자료(사업노트 gwsbld — 국토교통부 GIS건물통합정보 강원, 원주 학교만 data/wonju-bld.json) — 브이월드 키 없이도 동을 고름 ---------- */
+function wjSbLoad(){if(!WJ.sbP)WJ.sbP=fetch('data/wonju-bld.json').then(function(r){return r.json()}).then(function(j){return j.s||{}}).catch(function(){WJ.sbP=null;return {}});return WJ.sbP}
+function wjSbDec(a,i){var R=[];(a[9]||[]).forEach(function(rg){var x=rg[0],y=rg[1],o=[[x/2e5,y/2e5]];for(var k=2;k+1<rg.length;k+=2){x+=rg[k];y+=rg[k+1];o.push([x/2e5,y/2e5])}if(o.length>2)R.push(o)});var ring=R[0]||[],c=ring.length?wjC(ring):[0,0];
+  var apr=String(a[7]||'');return {n:a[0]||((a[1]||'건물')+' '+(i+1)),named:!!a[0],use:a[1]||'',str:a[2]||'',ba:+a[3]||0,ga:+a[4]||0,fl:a[5]?'지상 '+a[5]+'층'+(a[6]?' · 지하 '+a[6]+'층':''):'',apr:apr.length>=6?apr.slice(0,4)+'.'+apr.slice(4,6):'',ring:ring.map(function(q){return [+q[0].toFixed(6),+q[1].toFixed(6)]}),c:[+c[1].toFixed(6),+c[0].toFixed(6)]}}
+async function wjSbOf(id){var all=await wjSbLoad();return (all[id]||[]).map(wjSbDec).filter(function(b){return b.ring.length>2})}
+function wjSbPop(b,i){return '<div class="wj-pop"><b>'+esc(b.n)+'</b><small>'+esc([b.use,b.str].filter(Boolean).join(' · ')||'용도 정보 없음')+'</small><small>'+esc([b.fl,b.ga?'연면적 '+Math.round(b.ga).toLocaleString()+'㎡':'',b.apr?'사용승인 '+b.apr:''].filter(Boolean).join(' · ')||'층수 정보 없음')+'</small>'+wjPkBtn(i)+'</div>'}
+async function wjSbShow(r){var A=WJ.A;if(!A)return;A.close();var SB=await wjSbOf(r.id);(WJ.site||[]).forEach(function(h){h.rm()});WJ.site=[];WJ.bldR=r.id;
+  WJ.blds=SB.map(function(b){return {n:b.n,fl:b.fl,c:b.c,ring:b.ring}});SB.forEach(function(b,i){WJ.site.push(A.poly([b.ring],{c:'#fb923c',w:1.5,f:.45},wjSbPop(b,i)))});
+  if(SB.length){var all=[];SB.forEach(function(b){b.ring.forEach(function(q){all.push([q[1],q[0]])})});A.fit(all,30)}else A.view(r.lat,r.lng,18);
+  wjNote('‘'+r.name+'’ 건물 '+SB.length+'동 (국토교통부 건물통합정보, 사업노트와 같은 자료). 주황 건물을 누르면 이름·층수·사용승인'+(WJ.pick===r.id?' — ‘공사 동으로’를 눌러 고르세요.':'.')+' 학교 땅 경계는 브이월드 키를 넣으면 같이 보여요.');WJ.pick=null}
+
 /* ===================== 전기공사 업무 흐름지도 (설계 → 발주 → 착공 → 시공·감독 → 준공 → 유지관리) ===================== */
 function flowFind(a,t){var A=FLOW.filter(function(x){return x.id===a})[0];return A?{A:A,T:t?A.tasks.filter(function(x){return x.id===t})[0]:null}:{}}
 function flowGo(a,t){navPush();S.flowSel=t?{a:a,t:t}:null;S.tab='flow';renderTabs();window.scrollTo(0,0)}
@@ -8471,7 +8574,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='8.5.0';
+var APP_VERSION='8.6.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
