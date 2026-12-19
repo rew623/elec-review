@@ -1,4 +1,4 @@
-// VOLT 도우미 — 일은 VOLT 앱이 하고, 여기서는 허락된 조달청·학교알리미 주소의 응답만 대신 받아 준다(브라우저 CORS 우회).
+// 공감 도우미(옛 VOLT 도우미) — 일은 공감 앱이 하고, 여기서는 허락된 조달청·학교알리미 주소의 응답만 대신 받아 준다(브라우저 CORS 우회).
 // 그래서 앱이 바뀌어도 이 확장은 거의 다시 설치할 일이 없다(앱은 자동 업데이트).
 const ALLOW = /^https:\/\/(apis\.data\.go\.kr|shop\.g2b\.go\.kr|www\.g2b\.go\.kr|.*\.g2b\.go\.kr|www\.schoolinfo\.go\.kr)\//;
 function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }

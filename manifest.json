@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "VOLT 전기사업 관리",
-  "short_name": "VOLT",
-  "description": "발주처 전기사업을 기획·설계발주·도면검토·공사감독·준공까지 한곳에서 관리 (KEC·법령 검색, 도면은 기기 안에서만 처리)",
+  "name": "공감 · 학교 공사 관리",
+  "short_name": "공감",
+  "description": "학교 전기·통신·소방 공사를 설계·도면검토·공사감독·준공·예산까지 한곳에서 (현장 지도·출장·사진·서류, 도면은 기기 안에서만 처리)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0F1626",
-  "theme_color": "#F5F6F8",
+  "background_color": "#F2F4F6",
+  "theme_color": "#F2F4F6",
   "icons": [
     {
       "src": "icons/icon-192.png",

@@ -1,4 +1,4 @@
-// VOLT 화면 ↔ 확장 프로그램 사이 다리. VOLT 페이지에서만 동작.
+// 공감(옛 VOLT) 화면 ↔ 확장 프로그램 사이 다리. 공감 페이지에서만 동작.
 const V = chrome.runtime.getManifest().version;
 const hello = () => window.postMessage({ volt: 'ext-ready', v: V }, '*');
 window.addEventListener('message', (e) => {
