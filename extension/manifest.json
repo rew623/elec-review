@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "공감 도우미",
-  "version": "1.2.0",
-  "description": "공감(학교 공사 관리 앱, 옛 이름 VOLT)이 나라장터 쇼핑몰 품목·학교알리미 학생 수를 가져오고, 이 PC에 로그인해 둔 나이스 창에서 근무상황(복무)을 읽어 공감 달력에 넣게 도와줘요. 다른 사이트에는 아무것도 하지 않아요.",
+  "version": "1.3.0",
+  "description": "공감(학교 공사 관리 앱)이 나라장터 쇼핑몰 품목·학교알리미 학생 수를 가져오고, 나이스 근무상황을 달력에 넣고, 업무포털·공직자메일 같은 인증서 사이트에 자동으로 로그인하게 도와줘요. 인증서 비밀번호는 PIN으로 암호화해 이 PC에만 둬요.",
   "icons": {
     "128": "icon.png"
   },
@@ -11,7 +11,9 @@
     "https://shop.g2b.go.kr/*",
     "https://www.schoolinfo.go.kr/*",
     "https://*.neis.go.kr/*",
-    "https://neis.gwe.go.kr/*"
+    "https://neis.gwe.go.kr/*",
+    "https://*.eduptl.kr/*",
+    "https://mail.korea.kr/*"
   ],
   "background": {
     "service_worker": "bg.js"
@@ -39,9 +41,49 @@
       "run_at": "document_start",
       "all_frames": true,
       "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.eduptl.kr/*",
+        "https://mail.korea.kr/*"
+      ],
+      "js": [
+        "login.js"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
     }
   ],
   "permissions": [
-    "scripting"
-  ]
+    "scripting",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "공감 도우미 — 바로 로그인",
+    "default_icon": {
+      "128": "icon.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "description": "공감 도우미 작은 창 (PIN · 바로 로그인)"
+    },
+    "login-portal": {
+      "description": "업무포털 로그인 (인증서)"
+    },
+    "open-edufine": {
+      "description": "K-에듀파인 열기 (업무포털 로그인부터)"
+    },
+    "open-neis": {
+      "description": "나이스 열기 (업무포털 로그인부터)"
+    },
+    "open-mail": {
+      "description": "공직자통합메일 열기"
+    }
+  }
 }

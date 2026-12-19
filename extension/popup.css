@@ -1,0 +1,13 @@
+body{width:320px;margin:0;padding:12px 14px;font:13px/1.45 "Pretendard","Malgun Gothic",system-ui,sans-serif;color:#191f28;background:#fff}
+header{display:flex;align-items:center;gap:8px;margin-bottom:10px}header img{width:22px;height:22px;border-radius:6px}header b{font-size:15px;flex:1}
+.st{font-size:12px;color:#8b95a1}.st.on{color:#16a34a}
+label{display:block;margin:6px 0;font-size:12px;color:#4e5968}input,select{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:8px 10px;border:1px solid #d1d6db;border-radius:9px;font:inherit}
+button{font:inherit;cursor:pointer;border:1px solid #d1d6db;background:#f2f4f6;border-radius:9px;padding:8px 10px}button.pri{background:#3182f6;border-color:#3182f6;color:#fff;font-weight:600}
+button.link{border:0;background:none;padding:0;color:#3182f6}#save{width:100%;margin-top:6px}
+.row{display:flex;gap:6px}.row input{margin:0;flex:1}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:6px}.go button{padding:10px 6px;font-weight:600;background:#f2f6ff;border-color:#c9dafc;color:#1b4fbf}
+.mini{font-size:12px;color:#8b95a1;margin:6px 0}.msg{color:#dc2626;font-size:12px;min-height:0;margin:6px 0}.note{font-size:12px;color:#4e5968;background:#f2f4f6;border-radius:9px;padding:8px 10px;margin:0 0 6px}
+details{margin-top:10px;border-top:1px solid #eef0f3;padding-top:8px}summary{cursor:pointer;font-weight:600;font-size:12px;color:#4e5968}
+.ck{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:12px;color:#191f28}.ck input{width:auto;margin:0}.ck .x{margin-left:auto;font-size:11px}
+.add{margin-top:10px}.add input{margin:4px 0}.add button{width:100%;margin-top:2px}.danger{margin-top:10px;font-size:12px}
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;border-top:1px solid #eef0f3;padding-top:8px}

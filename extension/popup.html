@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>공감 도우미</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icon.png" alt=""><b>공감 도우미</b><span id="st" class="st">● 잠김</span></header>
+<section id="none" hidden>
+  <p class="note">인증서 비밀번호를 <b>PIN으로 암호화해 이 PC 안에만</b> 저장해요. 공감 웹앱이나 다른 곳으로는 보내지 않아요. 여러 사람이 같이 쓰는 PC에서는 쓰지 마세요.</p>
+  <label>인증서 비밀번호<input type="password" id="pw" autocomplete="off"></label>
+  <label>비밀번호 확인<input type="password" id="pw2" autocomplete="off"></label>
+  <label>PIN (숫자 6~12자리)<input type="password" id="pin" inputmode="numeric" autocomplete="off"></label>
+  <label>PIN 확인<input type="password" id="pin2" inputmode="numeric" autocomplete="off"></label>
+  <button class="pri" id="save">저장하고 잠금 풀기</button>
+</section>
+<section id="lock" hidden>
+  <div class="row"><input type="password" id="upin" inputmode="numeric" placeholder="PIN" autocomplete="off"><button class="pri" id="unlock">잠금 풀기</button></div>
+</section>
+<section id="open" hidden>
+  <div class="go" id="go"></div>
+  <div class="mini"><span id="left"></span> <button class="link" id="lockNow">지금 잠그기</button></div>
+</section>
+<p id="msg" class="msg"></p>
+<p id="last" class="mini"></p>
+<details id="more"><summary>설정 — 자동 로그인 · 사이트 더하기</summary>
+  <div id="autos"></div>
+  <label>언제 잠글까요?<select id="mins"><option value="30">30분</option><option value="60">1시간</option><option value="120">2시간 (기본)</option><option value="240">4시간</option><option value="480">8시간</option><option value="0">브라우저를 닫을 때까지</option></select></label>
+  <label>업무포털 주소<input id="purl" placeholder="https://gwe.eduptl.kr/"></label>
+  <div class="add"><b>인증서 사이트 더하기</b><p class="mini">학교시설통합정보망처럼 인증서로 로그인하는 사이트의 <b>로그인 화면 주소</b>를 넣으면 같은 방식으로 로그인해요(그 사이트 권한을 한 번 물어요).</p>
+    <input id="sname" placeholder="이름 (예: 학교시설통합정보망)"><input id="surl" placeholder="https://…"><button id="sadd">더하기</button></div>
+  <div class="danger"><button class="link" id="chg">비밀번호 바꾸기</button> · <button class="link" id="del">저장한 비밀번호 지우기</button></div>
+</details>
+<footer><button class="link" id="app">공감 열기</button><span id="keys" class="mini"></span></footer>
+<script src="vault.js"></script><script src="popup.js"></script>
+</body></html>
