@@ -9624,7 +9624,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='9.2.1';
+var APP_VERSION='9.2.2';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -9734,7 +9734,7 @@ async function wjSchool(r){WJ.snC=WJ.snC||{};if(WJ.snC[r.id])return WJ.snC[r.id]
     out.land=(d.LD||{})[r.id]||null;
     if(d.C&&d.C.rows){var ci={};d.C.cols.forEach(function(k,i){ci[k]=i});var me=snNorm(r.name);out.con=d.C.rows.filter(function(x){var s=snNorm(x[ci.sc]);return s===me||(s.indexOf(me)===0&&s.length-me.length<8)}).map(function(x){return {nm:x[ci.nm],kd:x[ci.kd]||'',gb:x[ci.gb]||'',ty:x[ci.ty]||'',c:x[ci.c]||'',s:x[ci.s]||'',e:x[ci.e]||'',d:x[ci.d]||'',amt:+x[ci.amt]||0,fin:+x[ci.fin]||0,st:x[ci.st]||'',co:x[ci.co]||'',how:x[ci.how]||''}}).sort(function(a,b){return String(b.c||b.s).localeCompare(String(a.c||a.s))})}}
   if(!out.B.length)out.B=SB.map(function(b){var fl=String(b.fl||''),up=+(fl.match(/지상\s*(\d+)/)||[0,0])[1],dn=+(fl.match(/지하\s*(\d+)/)||[0,0])[1];return {code:'',n:b.n,use:b.use||'',str:b.str||'',safe:'',up:up,dn:dn,fa:b.ga||0,ba:b.ba||0,apr:b.apr||'',rings:[b.ring],c:b.c,eq:null,sp:null,src:'GIS'}});
-  else SB.forEach(function(b){if(!b.c)return;var hit=out.B.some(function(x){return x.rings.some(function(R){return wjInRing(b.c[1],b.c[0],R)})});if(!hit)out.B.push({code:'',n:b.n,use:b.use||'',str:b.str||'',safe:'',up:+(String(b.fl||'').match(/지상\s*(\d+)/)||[0,0])[1],dn:0,fa:b.ga||0,ba:b.ba||0,apr:b.apr||'',rings:[b.ring],c:b.c,eq:null,sp:null,src:'GIS'})});
+  /* 통합정보망 건물이 있으면 그것만(사업노트와 같게) — GIS는 이 기기에 통합정보망 자료가 없을 때만 */
   out.B.forEach(function(b){b.age=wjAge(b.apr);if(!b.c&&b.rings[0])b.c=wjCen(b.rings[0])});
   out.B.sort(function(a,b){return (b.fa||0)-(a.fa||0)});WJ.snC[r.id]=out;return out}
 
