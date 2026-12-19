@@ -35,7 +35,8 @@ export async function api(path, params, fetchImpl = fetch) {
 const ymdhm = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
 const hit = (b) => {
   const s = [b.ntceInsttNm, b.dminsttNm].join(' ');
-  const okInst = !insts.length || insts.some((i) => s.includes(i));
+  const ns = s.replace(/\s+/g, ''); // '원주+학교' = 두 글자 모두 들어간 기관
+  const okInst = !insts.length || insts.some((i) => i.split('+').every((x) => ns.includes(x.replace(/\s+/g, ''))));
   const okKw = !kws.length || kws.some((k) => (b.bidNtceNm || '').includes(k));
   return okInst && okKw;
 };
