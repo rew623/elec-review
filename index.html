@@ -1329,6 +1329,12 @@ body .ovsel{background-color:var(--panel)!important;box-shadow:var(--sh1)!import
 .cl-live{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--soft,#f2f4f6);white-space:pre-wrap;max-height:120px;overflow:hidden;word-break:break-all}textarea.cl-wait{opacity:.55}
 .rcl-a{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;width:100%}.rcl-v{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line,#dde1e6);background:transparent;color:inherit;min-height:26px}.rcl-v.on{background:#e6f4ea;border-color:#34a853;color:#137333}.rcl-v.no.on{background:#fce8e6;border-color:#d93025;color:#b3261e}.rcl-cc{opacity:.8}.rcl-hb{display:flex;flex-wrap:wrap;gap:6px}
 .gc-duet{margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e5e8eb)}.gc-duet b{font-size:13px}
+.bc-line{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}.bc-line .mini{flex:1}.bc-line>.v7-btn{flex:none;white-space:nowrap}.bc-ls a{white-space:nowrap}.bc-ls{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px}.bc-ls span{overflow-wrap:anywhere}.bc-ls a{color:var(--accent);text-decoration:none;font-weight:600}
+.bc-st{margin-top:8px}.bc-p{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.bc-p:first-of-type{border-top:0}.bc-p img{width:96px;height:58px;object-fit:cover;border-radius:8px;flex:none;cursor:zoom-in;box-shadow:0 1px 4px #0002}.bc-noimg{width:96px;height:58px;flex:none;border-radius:8px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;opacity:.6}.bc-pf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.bc-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bc-pf input{min-width:0}.bc-pa{display:flex;gap:6px;flex-wrap:wrap}.bc-pa .chip{text-decoration:none}
+.bc-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.bc-f label{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}.bc-f label span{opacity:.75}.bc-f input{width:100%;min-width:0}
+.bc-zoom{display:flex;align-items:center;justify-content:center;background:#000c;cursor:zoom-out}.bc-zoom img{max-width:94vw;max-height:88vh;border-radius:10px}
+.reg-vd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 4px 14px;font-size:12px;opacity:.85;min-width:0}.reg-vd span{min-width:0;overflow-wrap:anywhere}.reg-vd i{opacity:.6}.reg-vd .chip{flex:none}
+@media(max-width:520px){.bc-two{grid-template-columns:1fr}.bc-p{flex-direction:column}.bc-p img,.bc-noimg{width:100%;height:150px;object-fit:contain;background:color-mix(in srgb,var(--ink) 5%,transparent)}}
 .ck-more2{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin:6px 0 0;padding:10px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer}.ck-more2 b{color:var(--accent)}
 /* ===== v9.2 현장 지도 — 전체 화면 지도 + 아래 시트(PC는 오른쪽 판) ===== */
 body.wjfs{overflow:hidden}
@@ -1615,6 +1621,7 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
                  · v10.1 Claude 주고받기(clGo — 키 있으면 clAsk 앱 안에서 바로·답 그 자리에 / 없으면 clHand PDF 한 개(clPdf)로 Claude 앱·공유창 + clWait 돌아오면 클립보드 저절로 붙임) · freeClaudeBox·freeClaudeBind 새로 · 복명서 사진·증감표 같이 · clImages 가림
                  · v10.2 도면 범위 ↔ PC Claude Code(rngToCC → _VOLT/도면검토/<도면>/범위.json·분야/요청.md·n쪽.png, 스킬 volt-rng, ccImport volt:'rng' → ed-ccrng → rclTake) · Claude 결과 저장 ed-rng-cl-+scanKey(rclGet·rclPut·rclMerge) · 맞음/틀림 rclVerdict(틀림 → ed-rvnote) · 도면에 표시 rclMark · 앱 개선 요청 복사 rclFixText
                  · v10.3 Claude Duet 맞춤(gcEvents 감쌈 — 사업 설명 gcProjLine·[공감 지적] 기한·[공감 할 일] 착공계·준공·[공감] 오늘 할 일 목록 'td', duetText 알려 줄 말, gConnect에 캘린더 권한 같이 ed-gtokcal, gcAuto 30분마다)
+                 · v10.4 업체 명함 → 업체 정보: bcForm·bcOcr(Tesseract)·bcParse·bcMerge·bcKeep(원본은 계약 절차 서류)·bcLine·사업대장 연락처
                  · v8.7 출장 끝 감독일지 tripDailyOffer · 받는 곳 사진 phInbox(EXIF·카톡 파일 이름 날짜 kakaoDate, 위치 없으면 phAssign 한 번) · 에듀파인 품목 엑셀 euSheet·euBook(양식 열 ed-eduup) · 지적 도면 위치 dwPick·dwBlock(it.dw) · 지적 저장 뒤 보내기 issAfterSave · 사용 기록 use*(ed-use 이 기기) · 지도 학교 배지·학교 정보 창 wjPanel
                  · v8.3 현장 지도(공사감독 — renderMap·wjSup 공종별 감독 상태·wjSiteSt·wjTripAdd 출장 담기·wjMatch·wjBld 학교 땅·건물 — data/wonju-schools.json 91교, Leaflet, 브이월드 키 ed-vwkey) · PC Claude Code 연결(ccExport CLAUDE.md·skills·_VOLT/현황.json, ccImport '_VOLT 가져오기')
                  · v8.2 도면검토 무료 Claude 왕복(clFreePrompt·clParse — docs/review-std.md 기준 문서 + 지난 교정 ed-rvnote) · 맞음/틀림 교정·교정 사례 복사(clCase)
@@ -9703,7 +9710,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='10.3.0';
+var APP_VERSION='10.4.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -10681,7 +10688,124 @@ function gcAuto(){var o=gcLS();if(!o.on||!gcOn())return;if(o.pushAt&&Date.now()-
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(gcAuto,4000)});setTimeout(gcAuto,6000);
 var _gcCardHtml103=gcCardHtml;gcCardHtml=function(){return _gcCardHtml103().replace(/<\/div>$/,'<div class="gc-duet"><b>Claude Duet와 같이 쓰기</b><div class="mini">Duet은 연결한 구글 캘린더·Gmail을 스스로 보고 먼저 알려 주는 Claude예요. 공감이 ‘VOLT 일정’에 오늘 할 일·지적 조치 기한·착공계·준공 준비를 넣어 두니, Duet에서 ① 구글 캘린더(+Gmail)를 연결하고 ② 아래 ‘알려 줄 말’을 한 번 붙여 넣으면 아침마다·기한 전에 알려 줘요. 구글 드라이브를 연결하면 캘린더도 같이 이어져 앱을 열 때마다 새로 보내요.</div><div class="v7-btns" style="margin-top:6px"><button type="button" class="v7-btn" id="gcDuet">Duet에 알려 줄 말 복사</button></div></div></div>')};
 var _gcCardBind103=gcCardBind;gcCardBind=function(r){_gcCardBind103(r);var b=r.querySelector('#gcDuet');if(b)b.addEventListener('click',function(){clipCopy(duetText()).then(function(){toast('복사했어요. Claude Duet 대화에 붙여 넣어 주세요(처음 한 번).',5000)})})};
-window.__app={wjSup:wjSup,wjSiteSt:wjSiteSt,renderMap:renderMap,wjMatch:wjMatch,wjSites:wjSites,wjLoad:wjLoad,WJ:WJ,ccSnap:ccSnap,ccImport:ccImport,ccExport:ccExport,ccClaudeMd:ccClaudeMd,ccPend:ccPend,PC:PC,subRun:subRun,subReview:subReview,ctOf:ctOf,docsOf:docsOf,fileRec:fileRec,ymd:ymd,tripSave:tripSave,tripLS:tripLS,tripMode:tripMode,tripMulti:tripMulti,issuesOf:issuesOf,issueList:issueList,issueForm:issueForm,todayItems:todayItems,projById:projById,phLoad:phLoad,PHDB:PHDB,phView:phView,exifRead:exifRead,phImport:phImport,setTab:setTab,closeSheet:closeSheet,mailForm:mailForm,mailVars:mailVars,inboxRun:inboxRun,inbStep:inbStep,inbProj:inbProj,VEXT:VEXT,g2bItem:g2bItem,govFill:govFill,govForm:govForm,govXlsx:govXlsx,govOf:govOf,phrFill:phrFill,phrGet:phrGet,draftPhotos:draftPhotos,toClaude:toClaude,formMake:formMake,formEdit:formEdit,formHtml:formHtml,formData:formData,formList:formList,tripForm:tripForm,xlsxView:xlsxView,conSummary:conSummary,chgXlsx:chgXlsx,chgBook:chgBook,xlsxBlob:xlsxBlob,chgCost:chgCost,chgLoadBase:chgLoadBase,costParse:costParse,chgEnsureMeta:chgEnsureMeta,winSheet:winSheet,nextStep:nextStep,projForm:projForm,openProj:openProj,openChg:openChg,boqItems:boqItems,boqIlwi:boqIlwi,chgOf:chgOf,chgRows:chgRows,ilwiCalc:ilwiCalc,readXlsxDom:readXlsxDom,PHDB:PHDB,cloudPush:cloudPush,backupMake:backupMake,backupRead:backupRead,backupRestore:backupRestore,cloudMerge:cloudMerge,migrate:migrate,TAB_G:TAB_G,openEdu:openEdu,korWon:korWon,renderCon:renderCon,fileRec:fileRec,PDB:PDB,pcSync:pcSync,PC:PC,ctParse:ctParse,g2bLoad:g2bLoad,openCamera:openCamera,phLoad:phLoad,renderPhoto:renderPhoto,setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
+/* ===== v10.4 업체 명함 → 업체 정보 자동 (bc*) =====
+   명함 사진을 이 기기 안에서 글자로 읽고(Tesseract.js 5.1.1, jsdelivr — 사진은 밖으로 안 나감) 상호·대표·담당자·전화·휴대폰·팩스·이메일·주소·사업자번호를 채움.
+   공사 업체 = plan.vendorInfo(공종마다), 설계 업체 = 대표 공종 plan.designerInfo. {corp,ceo,bizNo,tel,fax,email,addr,memo,ppl:[{id,n,role,mobile,tel,email,img}],mt}
+   이메일은 업체 안내 메일 받는 곳(plan.builderEmail)으로 같이. 틀리게 읽으면 'Claude로'(명함 그림, 사용자가 누를 때만). */
+var BC={w:null,ld:null,log:null};
+var BC_TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+function bcKey(k){return k==='d'?'designerInfo':'vendorInfo'}
+function bcOwner(p,k){return k==='d'?bizLead(p):p}
+function bcOf(p,k){var pl=planOf(bcOwner(p,k)),o=pl[bcKey(k)];if(!o||typeof o!=='object')o={};if(!Array.isArray(o.ppl))o.ppl=[];return o}
+function bcHas(p,k){var o=bcOf(p,k);return !!(o.ppl.length||o.tel||o.email)}
+function bcLoad(){if(window.Tesseract)return Promise.resolve();if(BC.ld)return BC.ld;
+  BC.ld=new Promise(function(ok,no){var s=document.createElement('script');s.src=BC_TESS;s.onload=function(){ok()};s.onerror=function(){BC.ld=null;no(new Error('글자 읽기 도구를 받지 못했어요(인터넷 확인)'))};document.head.appendChild(s)});return BC.ld}
+async function bcWorker(){if(BC.w)return BC.w;await bcLoad();
+  BC.w=await Tesseract.createWorker('kor+eng',1,{logger:function(m){if(BC.log&&m&&m.status){var t=/recogniz/.test(m.status)?'읽는 중':/load|init|download/.test(m.status)?'처음 한 번 글자 읽기 도구 준비 중(약 3MB)':'';if(t)BC.log(t+(m.progress?' '+Math.round(m.progress*100)+'%':''))}}});return BC.w}
+/* 사진 → 글자 줄 [{t,h}] (h = 글자 높이, 큰 글자가 이름·상호) */
+async function bcOcr(bl){var j=await clJpeg(bl,2000)||bl,w=await bcWorker(),r=await w.recognize(j),L=[];
+  ((r.data&&r.data.lines)||[]).forEach(function(l){var t=String(l.text||'').trim();if(t)L.push({t:t,h:l.bbox?l.bbox.y1-l.bbox.y0:0})});
+  if(!L.length)String((r.data&&r.data.text)||'').split(/\n/).forEach(function(t){t=t.trim();if(t)L.push({t:t,h:0})});return L}
+var BC_ROLE=/(현장\s*대리인|현장\s*소장|대표\s*이사|부\s*사장|사장|대표|전무|상무|이사|본부장|부장|차장|과장|대리|팀장|소장|실장|주임|사원|기사|공무|안전\s*관리자|책임|선임|수석|연구원|감리원)/g;
+var BC_CORP=/(\(주\)|㈜|주식\s*회사|\(유\)|유한\s*회사|\(합\)|합자\s*회사|\(재\)|협동\s*조합)/;
+function bcPhone(s){var d=String(s||'').replace(/[^\d]/g,'');if(/^02/.test(d))return d.length===9?d.replace(/^(02)(\d{3})(\d{4})$/,'$1-$2-$3'):d.replace(/^(02)(\d{4})(\d{4})$/,'$1-$2-$3');return d.length===11?d.replace(/^(\d{3})(\d{4})(\d{4})$/,'$1-$2-$3'):d.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1-$2-$3')}
+function bcParse(L){if(typeof L==='string')L=L.split(/\n/).map(function(t){return {t:t,h:0}});
+  var o={corp:'',ceo:'',n:'',role:'',tel:'',mobile:'',fax:'',email:'',addr:'',bizNo:''},rest=[],all=L.map(function(x){return x.t}).join('\n');
+  var em=all.replace(/\s*@\s*/g,'@').replace(/@([\w-]+)\s*\.\s*/g,'@$1.').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/);if(em)o.email=em[0].toLowerCase();
+  L.forEach(function(x){var t=x.t.replace(/[ㆍ·•|]/g,' ').replace(/\s+/g,' ').trim(),u=t;
+    var bn=u.match(/(\d{3})\s*-\s*(\d{2})\s*-\s*(\d{5})/);if(bn){o.bizNo=bn[1]+'-'+bn[2]+'-'+bn[3];u=u.replace(bn[0],' ')}
+    if(o.email)u=u.replace(/[A-Za-z0-9._%+-]+\s*@\s*\S+/,' ');
+    var re=/(?:^|[^\d])(0\d{1,2}|1\d{3})[\s.)\-]*(\d{3,4})[\s.\-]*(\d{4})(?!\d)/g,m,ph=0;
+    while((m=re.exec(u))){var pre=u.slice(Math.max(0,m.index-14),m.index+1),num=bcPhone(m[1]+m[2]+m[3]);ph++;
+      if(/^1\d{3}/.test(m[1]))num=m[1]+'-'+m[2]+'-'+m[3];
+      if(/(M|H\.?\s?P|C\.?\s?P|Mobile|Mob|Cell|휴대|핸드폰|손전화)\W*$/i.test(pre)||(/^01/.test(m[1])&&!/(F|Fax|팩스)\W*$/i.test(pre))){if(!o.mobile)o.mobile=num}
+      else if(/(F|Fax|팩스|팩)\W*$/i.test(pre)){if(!o.fax)o.fax=num}
+      else{if(!o.tel)o.tel=num;else if(!o.fax&&/(F|팩)/i.test(u.slice(m.index-20,m.index)))o.fax=num}}
+    if(ph)return;
+    if(!o.addr&&/(특별자치도|특별자치시|특별시|광역시|[가-힣]{1,4}도|[가-힣]{1,4}시|[가-힣]{1,4}군)\s/.test(u)&&/([가-힣\d]+(로|길)\s*\d|[가-힣]+(동|리|읍|면)\s*\d)/.test(u)){o.addr=u.replace(/^\(?\d{5}\)?\s*/,'').replace(/^(주소|A\.?|Add\.?|Addr\.?)\s*[:.]?\s*/i,'').trim();return}
+    if(o.addr&&!o._ad2&&rest.length===0&&/(층|호|빌딩|타워|센터|B\/?D)/.test(u)&&u.length<30){o.addr+=' '+u.trim();o._ad2=1;return}
+    if(/^[\s\W]*(www\.|http)/i.test(u))return;
+    rest.push({t:u.trim(),h:x.h})});
+  /* 상호 */
+  var cands=rest.filter(function(x){var c=x.t.replace(/\s/g,'');return !/공사업|정보통신공사업|소방시설|등록|면허|사업자/.test(c)&&(BC_CORP.test(x.t)||/(전기|통신|소방|건설|기술|엔지니어링|이엔씨|E&C|시스템|전력|테크|산업|기업|설비|ENG)$/i.test(c))&&c.length<=24});
+  if(cands.length){cands.sort(function(a,b){return (BC_CORP.test(b.t)-BC_CORP.test(a.t))||(b.h-a.h)});o.corp=cands[0].t.replace(/\s*(CO\.?,?\s*LTD\.?|Co\.,?\s*Ltd\.?)$/i,'').trim();
+    o.corp=o.corp.replace(/^주식\s*회사\s*/,'(주)').replace(/\s*주식\s*회사$/,'(주)').replace(/㈜/,'(주)').replace(/\(주\)\s+/,'(주)');}
+  /* 이름·직함 */
+  var fix=function(s){return s.replace(/대.이사/,'대표이사').replace(/대\s?표/,'대표')};
+  var withRole=rest.filter(function(x){return x.t!==(cands[0]||{}).t&&(BC_ROLE.lastIndex=0,BC_ROLE.test(fix(x.t)))&&x.t.replace(/\s/g,'').length<=22});
+  var nameOf=function(s){s=fix(s).replace(BC_ROLE,' ').replace(/[\/,()\[\]·:.\-]/g,' ');var hs=s.replace(/(^|\s)([가-힣])(?=\s[가-힣](\s|$))/g,'$1$2').replace(/(^|\s)([가-힣])\s(?=[가-힣](\s|$))/g,'$1$2');
+    hs=hs.replace(/([가-힣])\s(?=[가-힣](\s|$))/g,'$1');var m=hs.match(/(^|\s)([가-힣]{2,4})(?=\s|$)/g)||[];m=m.map(function(z){return z.trim()}).filter(function(z){return !/(현장|대리인|사무|기술|본사|지사|공무|담당)/.test(z)});return m[0]||''};
+  if(withRole.length){var wr=withRole.slice().sort(function(a,b){return b.h-a.h})[0],f=fix(wr.t),rl=[];BC_ROLE.lastIndex=0;var mm;while((mm=BC_ROLE.exec(f)))rl.push(mm[1].replace(/\s/g,''));o.role=rl.join(' / ');o.n=nameOf(wr.t);
+    if(!o.n){var big=rest.filter(function(x){return x!==wr&&/^[가-힣\s]{2,9}$/.test(x.t)&&x.t.replace(/\s/g,'').length<=4}).sort(function(a,b){return b.h-a.h})[0];if(big)o.n=big.t.replace(/\s/g,'')}}
+  else{var big2=rest.filter(function(x){return x.t!==(cands[0]||{}).t&&/^[가-힣\s]{2,9}$/.test(x.t)&&x.t.replace(/\s/g,'').length>=2&&x.t.replace(/\s/g,'').length<=4}).sort(function(a,b){return b.h-a.h})[0];if(big2)o.n=big2.t.replace(/\s/g,'')}
+  if(/대표/.test(o.role)&&o.n)o.ceo=o.n;delete o._ad2;return o}
+/* 명함 한 장 반영: 회사 칸은 비어 있을 때만(덮어쓰기는 고르기), 사람은 이름으로 찾아 고침 */
+function bcCn(s){return String(s||'').replace(/주식\s*회사|\(주\)|㈜|\(유\)|유한\s*회사|\s/g,'')}
+function bcMerge(V,r,img,over){var oth=!over&&r.corp&&V.corp&&bcCn(r.corp)!==bcCn(V.corp)&&bcCn(r.corp).indexOf(bcCn(V.corp))<0&&bcCn(V.corp).indexOf(bcCn(r.corp))<0;
+  if(!oth){['corp','bizNo','tel','fax','addr','ceo'].forEach(function(k){if(r[k]&&(over||!V[k]))V[k]=r[k]});if(r.email&&!V.email)V.email=r.email}
+  if(r.n||r.mobile||r.email){var P=V.ppl.filter(function(x){return r.n&&x.n===r.n})[0];if(!P){P={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)};V.ppl.push(P)}
+    ['n','role','mobile','email'].forEach(function(k){if(r[k]&&(over||!P[k]))P[k]=r[k]});if(r.tel&&!P.tel)P.tel=r.tel;if(img)P.img=img;if(oth)P.corp=r.corp;else delete P.corp;return P}return null}
+function bcThumb(bl){return new Promise(function(ok){clJpeg(bl,900).then(function(j){if(!j)return ok('');var fr=new FileReader();fr.onload=function(){ok(String(fr.result))};fr.readAsDataURL(j)})})}
+function bcSum(p,k){var V=bcOf(p,k),P=V.ppl[0]||{},s=[];if(P.n)s.push(P.n+(P.role?' '+P.role.split(' / ')[0]:''));var ph=P.mobile||V.tel;if(ph)s.push(ph);var em=V.email||P.email;if(em)s.push(em);return s.join(' · ')}
+function bcLine(p,k){var V=bcOf(p,k),P=V.ppl,s='';
+  if(!bcHas(p,k))return '<div class="bc-line"><span class="mini">업체 명함 사진을 넣으면 담당자·연락처·메일이 채워져요.</span><button type="button" class="v7-btn s" data-bcp="'+esc(bcOwner(p,k).id)+'" data-bck="'+k+'">명함 넣기</button></div>';
+  s='<div class="bc-line"><div class="bc-ls">'+(V.corp?'<b>'+esc(V.corp)+'</b>':'')+P.slice(0,3).map(function(x){var ph=x.mobile||x.tel;return '<span>'+esc((x.n||'담당')+(x.role?' · '+x.role.split(' / ')[0]:''))+(ph?' <a href="tel:'+esc(ph.replace(/[^\d+]/g,''))+'">'+esc(ph)+'</a>':'')+'</span>'}).join('')+
+    (!P.length&&V.tel?'<span><a href="tel:'+esc(V.tel.replace(/[^\d+]/g,''))+'">'+esc(V.tel)+'</a></span>':'')+(V.email?'<span class="mini">'+esc(V.email)+'</span>':'')+'</div><button type="button" class="v7-btn s" data-bcp="'+esc(bcOwner(p,k).id)+'" data-bck="'+k+'">업체 정보</button></div>';return s}
+function bcView(src){var ov=document.createElement('div');ov.className='esheet bc-zoom';ov.innerHTML='<img src="'+esc(src)+'" alt="명함">';ov.addEventListener('click',function(){ov.remove()});document.body.appendChild(ov)}
+function bcForm(p,k){if(!p)return;k=k||'b';closeSheet();var own=bcOwner(p,k),pl=planOf(own),V=JSON.parse(JSON.stringify(bcOf(p,k))),ct=ctOf(own,k==='d'?'용역':'공사')||{},last=null,dirty=false,keep=[];
+  if(!V.corp&&(ct.contractor||(k==='d'?pl.designer:pl.builder)))V.corp=ct.contractor||(k==='d'?pl.designer:pl.builder);if(!V.email&&k!=='d'&&pl.builderEmail)V.email=pl.builderEmail;
+  var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});S.m3dClose=closeSheet;
+  var F=[['corp','상호','text'],['ceo','대표자','text'],['bizNo','사업자등록번호','text'],['tel','대표 전화','tel'],['fax','팩스','tel'],['email','이메일 (안내 메일 받는 곳)','email'],['addr','주소','text'],['memo','메모','text']];
+  function grab(){F.forEach(function(f){var x=$('bc_'+f[0]);if(x)V[f[0]]=x.value.trim()});ov.querySelectorAll('[data-bpi]').forEach(function(x){var P=V.ppl.filter(function(z){return z.id===x.dataset.bpi})[0];if(P)P[x.dataset.bpk]=x.value.trim()})}
+  function draw(msg){var h='<div class="es-head"><div><b>'+(k==='d'?'설계 업체':'공사 업체')+' 정보</b><div class="mini">'+esc(own.bizName||own.name)+(k==='d'?'':' · '+esc(own.trade||'')+'공사')+' — 명함 사진을 넣으면 이 기기 안에서 글자를 읽어 채워요(사진은 밖으로 안 나가요).</div></div><button type="button" id="esX">✕</button></div>'+
+      '<div class="es-sec"><div class="g3"><button type="button" class="primary" id="bcCam">'+ico('camera')+' 명함 찍기</button><button type="button" id="bcPick">사진에서 고르기</button></div><div class="mini bc-st" id="bcSt">'+esc(msg||'대표·현장대리인 등 여러 장 넣어도 돼요. 사람마다 따로 남아요.')+'</div></div>'+
+      (V.ppl.length?'<div class="es-sec"><h4>사람 ('+V.ppl.length+')</h4>'+V.ppl.map(function(P){return '<div class="bc-p">'+(P.img?'<img src="'+esc(P.img)+'" data-bcz="'+esc(P.id)+'" alt="명함">':'<span class="bc-noimg">명함 없음</span>')+'<div class="bc-pf">'+(P.corp?'<div class="v7-note">명함 상호가 ‘'+esc(P.corp)+'’예요 — 다른 업체 명함이면 빼세요.</div>':'')+'<div class="bc-two"><input type="text" placeholder="이름" data-bpi="'+esc(P.id)+'" data-bpk="n" value="'+esc(P.n||'')+'"><input type="text" placeholder="직함 (현장대리인 등)" data-bpi="'+esc(P.id)+'" data-bpk="role" value="'+esc(P.role||'')+'"></div><div class="bc-two"><input type="tel" placeholder="휴대폰" data-bpi="'+esc(P.id)+'" data-bpk="mobile" value="'+esc(P.mobile||'')+'"><input type="email" placeholder="이메일" data-bpi="'+esc(P.id)+'" data-bpk="email" value="'+esc(P.email||'')+'"></div>'+
+        '<div class="bc-pa">'+(P.mobile?'<a class="chip" href="tel:'+esc(P.mobile.replace(/[^\d+]/g,''))+'">전화</a><a class="chip" href="sms:'+esc(P.mobile.replace(/[^\d+]/g,''))+'">문자</a>':'')+'<button type="button" class="chip" data-bcd="'+esc(P.id)+'">빼기</button></div></div></div>'}).join('')+'<button type="button" class="linkbtn" id="bcAddP">+ 사람 직접 넣기</button></div>':'<div class="es-sec"><button type="button" class="linkbtn" id="bcAddP">+ 명함 없이 사람 직접 넣기</button></div>')+
+      '<div class="es-sec"><h4>업체</h4><div class="bc-f">'+F.map(function(f){return '<label><span>'+f[1]+'</span><input type="'+f[2]+'" id="bc_'+f[0]+'" value="'+esc(V[f[0]]||'')+'"></label>'}).join('')+'</div>'+(ct.contractor&&V.corp&&subNorm(String(V.corp).replace(/주식회사|\(주\)|㈜/g,''))!==subNorm(String(ct.contractor).replace(/주식회사|\(주\)|㈜/g,''))?'<div class="v7-note" style="margin-top:6px">계약서의 업체는 ‘'+esc(ct.contractor)+'’예요. 명함 상호와 다른지 확인하세요.</div>':'')+'</div>'+
+      (last?'<div class="es-sec" id="bcClW"><div class="mini">잘못 읽은 글자가 많으면 이 명함 그림을 Claude에게 보여 다시 읽게 할 수 있어요(누를 때만 보내요).</div>'+freeClaudeBox('bcCl','bcPs')+'<textarea id="bcCa" hidden></textarea></div>':'')+
+      '<div class="g3 mk-act"><button type="button" class="primary" id="bcOk">저장</button></div>';
+    ov.innerHTML='<div class="es-box">'+h+'</div>';
+    $('esX').addEventListener('click',function(){if(dirty&&!confirm('넣은 명함을 저장하지 않고 닫을까요?'))return;closeSheet()});
+    var pick=function(cap){var i=document.createElement('input');i.type='file';i.accept='image/*';if(cap)i.capture='environment';else i.multiple=true;i.addEventListener('change',function(){var fs=[].slice.call(i.files);if(fs.length)run(fs)});i.click()};
+    $('bcCam').addEventListener('click',function(){pick(true)});$('bcPick').addEventListener('click',function(){pick(false)});
+    ov.querySelectorAll('input').forEach(function(x){x.addEventListener('input',function(){dirty=true})});
+    ov.querySelectorAll('[data-bcz]').forEach(function(x){x.addEventListener('click',function(){bcView(x.src)})});
+    ov.querySelectorAll('[data-bcd]').forEach(function(x){x.addEventListener('click',function(){grab();V.ppl=V.ppl.filter(function(z){return z.id!==x.dataset.bcd});dirty=true;draw()})});
+    $('bcAddP').addEventListener('click',function(){grab();V.ppl.push({id:Date.now().toString(36)});dirty=true;draw()});
+    if(last){freeClaudeBind('bcCl','bcPs',$('bcCa'),function(){return '이 명함 사진의 글자를 읽어 아래 JSON 한 개로만 답해 주세요(설명 없이). 없는 칸은 빈 문자열.\n{"corp":"상호","ceo":"대표자","n":"이 명함 주인 이름","role":"직함","tel":"대표 전화","mobile":"휴대폰","fax":"팩스","email":"이메일","addr":"주소","bizNo":"사업자등록번호"}\n\n참고 — 기기에서 먼저 읽은 글자:\n'+last.txt},
+      function(a){var m=String(a||$('bcCa').value||'').match(/\{[\s\S]*\}/),r=null;try{r=m&&JSON.parse(m[0])}catch(e){}if(!r){toast('답에서 JSON을 찾지 못했어요.');return}grab();var op=last.pid;if(op)V.ppl=V.ppl.filter(function(z){return z.id!==op});var P=bcMerge(V,r,last.img,true);if(P){last.pid=P.id;keep.forEach(function(q){if(q.pid===op)q.pid=P.id})}dirty=true;draw('Claude가 다시 읽은 값으로 바꿨어요. 확인하고 저장하세요.')},
+      async function(){return [{name:'명함.jpg',cap:'명함',blob:last.bl,max:1600}]},'명함.pdf')}
+    $('bcOk').addEventListener('click',async function(){grab();var ok=$('bcOk');ok.disabled=true;var nk=await bcKeep(own,k,V,keep).catch(function(){return 0});bcSave(p,k,V);dirty=false;closeSheet();toast('업체 정보를 저장했어요.'+(nk?' 명함 사진 '+nk+'장은 ‘'+(k==='d'?'설계 계약':'공사 계약')+'’ 서류에 보관했어요.':''));if(S.tab==='pj'&&typeof renderPj==='function')renderPj();if(S.tab==='reg'&&typeof renderReg==='function')renderReg()})}
+  async function run(fs){grab();var st=function(t){var x=$('bcSt');if(x)x.textContent=t};BC.log=st;var n=0,miss=0,oc=0;
+    try{for(var i=0;i<fs.length;i++){st('명함 '+(i+1)+'/'+fs.length+' 읽는 중…');var bl=fs[i],L=await bcOcr(bl),r=bcParse(L),img=await bcThumb(bl);
+        if(!(r.n||r.mobile||r.email||r.tel||r.corp)){miss++;continue}var P=bcMerge(V,r,img,false);if(P)keep.push({bl:bl,pid:P.id});if(P&&P.corp)oc++;last={bl:bl,img:img,txt:L.map(function(x){return x.t}).join('\n'),pid:P&&P.id};n++;dirty=true}
+      draw(n?'명함 '+n+'장을 읽었어요. 틀린 글자는 고쳐서 저장하세요.'+(miss?' (글자를 못 찾은 사진 '+miss+'장)':'')+(oc?' 상호가 다른 명함 '+oc+'장은 업체 칸을 바꾸지 않았어요.':''):'글자를 찾지 못했어요. 명함이 화면에 가득 차게, 밝은 곳에서 찍어 주세요.')}
+    catch(e){st('읽지 못했어요: '+(e&&e.message||e))}finally{BC.log=null}}
+  draw()}
+function bcSave(p,k,V){var own=bcOwner(p,k),pl=planOf(own);V.ppl=V.ppl.filter(function(x){return x.n||x.mobile||x.email||x.tel});V.mt=Date.now();pl[bcKey(k)]=V;
+  if(k!=='d'){var em=V.email||((V.ppl.filter(function(x){return x.email})[0]||{}).email)||'';if(em&&/@/.test(em))pl.builderEmail=em;if(V.corp&&!pl.builder)pl.builder=V.corp}
+  else if(V.corp&&!pl.designer)pl.designer=V.corp;
+  PDB.save(S.projs);try{syncKick()}catch(e){}}
+/* 명함 원본 사진은 계약 절차 서류로 보관(사업 폴더·PC 폴더·드라이브로 같이 감, 계약서 읽기는 안 함) */
+async function bcKeep(own,k,V,keep){var n=0,D=docsOf(own),st=k==='d'?'g_ct':'o_ct',c=conStep(st);
+  for(var i=0;i<keep.length;i++){var P=V.ppl.filter(function(z){return z.id===keep[i].pid})[0];if(!P)continue;var bl=keep[i].bl,ext=(/png/.test(bl.type)?'png':'jpg'),nm='명함_'+String(P.corp||V.corp||'업체').replace(/[\\/:*?"<>|\s]+/g,'')+(P.n?'_'+P.n:'')+'_'+ymd()+(n?'_'+(n+1):'')+'.'+ext;
+    var f=new File([bl],nm,{type:bl.type||'image/jpeg'}),rec=await fileRec(f),d={id:pid(),cat:c.s.cats[0],step:st,name:nm,size:f.size,type:f.type,fid:rec.fid,ts:Date.now(),synced:false,card:1};D.push(d);P.doc=d.id;n++}
+  return n}
+/* 사업 화면: 설계 계약·공사 계약 카드에 업체 줄 */
+var _pjBody104=pjBody;pjBody=function(m,t){var b=_pjBody104.apply(this,arguments);if(t.body==='cct')b+=bcLine(m.x,'b');else if(t.body==='dct')b+=bcLine(m.L,'d');return b};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bcp]');if(!b)return;e.preventDefault();e.stopPropagation();bcForm(projById(b.dataset.bcp),b.dataset.bck||'b')},true);
+/* 사업대장: 줄마다 담당·연락처, 엑셀에 연락처 칸 */
+var _renderReg104=renderReg;renderReg=function(){_renderReg104.apply(this,arguments);var box=$('v-reg');if(!box)return;
+  box.querySelectorAll('[data-rgp]').forEach(function(b){var p=projById(b.dataset.rgp);if(!p)return;var k=b.dataset.rgk==='dsg'?'d':'b',s=bcSum(p,k),d=document.createElement('div');d.className='reg-vd';
+    d.innerHTML='<span>'+(s?esc(s):'<i>연락처 없음</i>')+'</span><button type="button" class="chip" data-bcp="'+esc(p.id)+'" data-bck="'+k+'">'+(s?'업체 정보':'명함 넣기')+'</button>';b.after(d)});
+  var x=$('rgX');if(x){var nx=x.cloneNode(true);x.parentNode.replaceChild(nx,x);nx.addEventListener('click',function(){var yr=S.regYear||'all',R=regRows().filter(function(r){return yr==='all'||String(r.year)===String(yr)});
+    busyBtn(nx,xlsxTable('사업대장',['사업명','구분','공종','계약상대자','계약금액','계약일','착수·착공','완료·준공','담당자','휴대폰','대표 전화','이메일'],R.map(function(r){var k=r.kind==='설계용역'?'d':'b',V=bcOf(r.p,k),P=V.ppl[0]||{};return [r.biz,r.kind,r.trade,r.vendor||V.corp||'',r.amount||'',r.date,r.start,r.end,(P.n||'')+(P.role?' ('+P.role+')':''),P.mobile||'',V.tel||'',V.email||P.email||'']}),{title:'사업대장 ('+(yr==='all'?'전체':yr+'년')+')',land:true,cols:[28,9,8,20,14,11,11,11,16,14,13,24]}).then(function(bl){dlBlob(bl,'공감-사업대장-'+ymd()+'.xlsx')}))})}};
+/* 공사 계약서가 들어왔는데 명함이 없으면 한 번 권함 */
+var _ctApply104=ctApply;ctApply=function(p,d,c){var r=_ctApply104.apply(this,arguments);try{if(c&&c.kind!=='용역'&&!bcHas(p,'b'))setTimeout(function(){snack('업체 명함을 찍어 두면 담당자·연락처·메일이 채워져요','명함 넣기',function(){bcForm(p,'b')})},1800)}catch(e){}return r};
+/* 구글 캘린더(Duet) 설명에 담당자 연락처 */
+var _gcProjLine104=gcProjLine;gcProjLine=function(p){var s=_gcProjLine104.apply(this,arguments);try{var V=bcOf(p,'b'),P=V.ppl[0];if(P&&(P.n||P.mobile))s+='\n업체 담당: '+[P.n,P.role,P.mobile].filter(Boolean).join(' ');if(V.email||(P&&P.email))s+='\n업체 메일: '+(V.email||P.email)}catch(e){}return s};
+
+window.__app={bcForm:bcForm,bcParse:bcParse,bcOf:bcOf,gcProjLine:function(p){return gcProjLine(p)},wjSup:wjSup,wjSiteSt:wjSiteSt,renderMap:renderMap,wjMatch:wjMatch,wjSites:wjSites,wjLoad:wjLoad,WJ:WJ,ccSnap:ccSnap,ccImport:ccImport,ccExport:ccExport,ccClaudeMd:ccClaudeMd,ccPend:ccPend,PC:PC,subRun:subRun,subReview:subReview,ctOf:ctOf,docsOf:docsOf,fileRec:fileRec,ymd:ymd,tripSave:tripSave,tripLS:tripLS,tripMode:tripMode,tripMulti:tripMulti,issuesOf:issuesOf,issueList:issueList,issueForm:issueForm,todayItems:todayItems,projById:projById,phLoad:phLoad,PHDB:PHDB,phView:phView,exifRead:exifRead,phImport:phImport,setTab:setTab,closeSheet:closeSheet,mailForm:mailForm,mailVars:mailVars,inboxRun:inboxRun,inbStep:inbStep,inbProj:inbProj,VEXT:VEXT,g2bItem:g2bItem,govFill:govFill,govForm:govForm,govXlsx:govXlsx,govOf:govOf,phrFill:phrFill,phrGet:phrGet,draftPhotos:draftPhotos,toClaude:toClaude,formMake:formMake,formEdit:formEdit,formHtml:formHtml,formData:formData,formList:formList,tripForm:tripForm,xlsxView:xlsxView,conSummary:conSummary,chgXlsx:chgXlsx,chgBook:chgBook,xlsxBlob:xlsxBlob,chgCost:chgCost,chgLoadBase:chgLoadBase,costParse:costParse,chgEnsureMeta:chgEnsureMeta,winSheet:winSheet,nextStep:nextStep,projForm:projForm,openProj:openProj,openChg:openChg,boqItems:boqItems,boqIlwi:boqIlwi,chgOf:chgOf,chgRows:chgRows,ilwiCalc:ilwiCalc,readXlsxDom:readXlsxDom,PHDB:PHDB,cloudPush:cloudPush,backupMake:backupMake,backupRead:backupRead,backupRestore:backupRestore,cloudMerge:cloudMerge,migrate:migrate,TAB_G:TAB_G,openEdu:openEdu,korWon:korWon,renderCon:renderCon,fileRec:fileRec,PDB:PDB,pcSync:pcSync,PC:PC,ctParse:ctParse,g2bLoad:g2bLoad,openCamera:openCamera,phLoad:phLoad,renderPhoto:renderPhoto,setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,cadCounts:cadCounts,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
 </body>
