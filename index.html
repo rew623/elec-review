@@ -5678,7 +5678,7 @@ function costParse(sheets){var sh=sheets.filter(function(s){return /원가/.test
   for(i=hi+1;i<R.length;i++){var r=Array.from(R[i]||[],function(x){return x==null?'':x}),lab='',sx='';
     for(j=0;j<ac;j++){var s=String(r[j]).replace(/\s+/g,'');if(!s||/^[A-Z]$/.test(s)||/^\d{4}\.\d{1,2}$/.test(s)||/순공사(비)?원가|^비목$|^구분$/.test(s))continue;if(/^(재료비|노무비|경비)$/.test(s))sx=s;lab=s}
     if(!lab)continue;if(sx)sec=sx;if(lab==='계')sec='';var a=boqNum(r[ac])||0,rt=null,tx=[];
-    for(j=ac+1;j<Math.min(r.length,ac+10);j++){var v=r[j];if(typeof v==='number'&&v>0&&v<1&&rt==null)rt=v;else if(typeof v==='string'&&v.trim()&&tx.length<2)tx.push(v.trim())}
+    for(j=ac+1;j<Math.min(r.length,ac+10);j++){var v=r[j];if(typeof v==='number'&&v>0&&v<1&&rt==null)rt=v;else if(typeof v==='string'&&/^\s*\d+(\.\d+)?\s*%\s*$/.test(v)){if(rt==null)rt=parseFloat(v)/100}else if(typeof v==='string'&&v.trim()&&tx.length<2)tx.push(v.trim())}
     out.push({t:lab,sec:/^(일반관리비|이윤)$/.test(lab)?'':sec,a:a,rt:rt,tx:tx.join(' ')});if(/총공사비/.test(lab))break}
   return out.length>3?out:null}
 /* 공종 분류: net(순공사 — 직접 재료·노무·경비), gown(관급자설치 관급자재), gcon(도급자설치 관급자재), kepco(한전), scrap(고재) */
@@ -5707,6 +5707,7 @@ function chgCost(C,rows,X){var cost=C.base&&C.base.cost;if(!cost)return null;var
       else if(/\(재\+노\)|재료비\+노무비/.test(tx))comps=[subOf('재료비'),subOf('노무비')];else if(/노\+경|노무비\+경비/.test(tx))comps=[subOf('노무비'),subOf('경비'),idx(function(x){return /일반관리비/.test(x.t)})];
       else if(/^계의|^\(?계\)?의/.test(tx))comps=[idx(function(x){return x.kind==='tot'})];else if(/공급가액|순계약/.test(tx))comps=[idx(function(x){return x.kind==='sup'})];
       else if(/직접노무비/.test(tx))comps=[idx(function(x){return x.kind==='dl'})];else if(/노무비/.test(tx))comps=[subOf('노무비')];else if(/재료비/.test(tx))comps=[subOf('재료비')];else comps=[idx(function(x){return x.kind==='tot'})];
+      if(/^계의|^\(?계\)?의/.test(tx)&&comps[0]>i){comps=[subOf('재료비'),subOf('노무비')];for(var j2=0;j2<i;j2++)if(R[j2].sec===r.sec&&R[j2].kind!=='sub')comps.push(j2)}/* 경비 안의 '계의 n%'(하도급보증 등) — 계는 아래에 있으니 재료비·노무비 소계+앞 경비 줄로 */
       comps=comps.filter(function(c){return c>=0&&c!==i&&(c<i||DIR.test(R[c].kind))});var K=0,mk=tx.match(/\+([\d,]+)천원/);if(mk)K=+mk[1].replace(/,/g,'')*1000;
       var b0=comps.reduce(function(s,c){return s+R[c].a},0),b1=comps.reduce(function(s,c){return s+R[c].b},0);
       if(!comps.length||!b0){r.b=r.a;r.f=X?A(i):'';return}r.b=fl0((r.a-K)*b1/b0+K);
@@ -5728,7 +5729,7 @@ async function chgBook(p,C,ri){await chgEnsureMeta(C);var Rd=C.rounds[ri],rows=c
   L.push(['구분','품명','규격','단위','수량','재료비','','노무비','','경비','','합계','','증감액','비고'].map(function(v){return {v:v,s:H}}));L.push(['','','','','','단가','금액','단가','금액','단가','금액','단가','금액','',''].map(function(v){return {v:v,s:H}}));
   ['A3:A4','B3:B4','C3:C4','D3:D4','E3:E4','F3:G3','H3:I3','J3:K3','L3:M3','N3:N4','O3:O4'].forEach(function(m){M.push(m)});
   var sub={},gsum=chgGroupSums(C,rows);
-  groups.forEach(function(g,gi){var its=rows.filter(function(r){return (r.it.g||'(공종 없음)')===g});if(!its.length)return;L.push([{v:'',s:GR},{v:(gi+1)+'. '+g,s:GR}].concat([2,3,4,5,6,7,8,9,10,11,12,13,14].map(function(){return {v:'',s:GR}})));M.push('B'+L.length+':O'+L.length);var s0=L.length+1;
+  groups.forEach(function(g,gi){var its=rows.filter(function(r){return (r.it.g||'(공종 없음)')===g});if(!its.length)return;L.push([{v:'',s:GR},{v:(/^\s*\d+[.)]/.test(g)?'':(gi+1)+'. ')+g,s:GR}].concat([2,3,4,5,6,7,8,9,10,11,12,13,14].map(function(){return {v:'',s:GR}})));M.push('B'+L.length+':O'+L.length);var s0=L.length+1;
     its.forEach(function(r){var it=r.it,n0=L.length+1,n1=n0+1,mp=+it.mp||0,lp=+it.lp||0,ep=+it.ep||0;
       var line=function(n,qv,tq,tn,tc,lab){var G0=fl0(qv*mp),I0=fl0(qv*lp),K0=fl0(qv*ep);return [{v:lab,s:tc},{v:it.n,s:lab==='당초'?T0:T1},{v:it.s||'',s:lab==='당초'?T0:T1},{v:it.u||'',s:tc},{v:qv,s:tq},{v:mp,s:tn},{v:G0,f:'ROUNDDOWN(E'+n+'*F'+n+',0)',s:tn},{v:lp,s:tn},{v:I0,f:'ROUNDDOWN(E'+n+'*H'+n+',0)',s:tn},{v:ep,s:tn},{v:K0,f:'ROUNDDOWN(E'+n+'*J'+n+',0)',s:tn},{v:mp+lp+ep,f:'F'+n+'+H'+n+'+J'+n,s:tn},{v:G0+I0+K0,f:'G'+n+'+I'+n+'+K'+n,s:tn}]};
       var a=line(n0,r.q0,Q0,N0,C0,'당초'),b=line(n1,r.q1,Q1,N1,C1,'변경'),d=b[12].v-a[12].v,tag=r.isNew?'신규':(r.q0!==r.q1?(r.q1===0?'삭제':r.q1>r.q0?'증':'감'):'');
@@ -5756,13 +5757,13 @@ async function chgBook(p,C,ri){await chgEnsureMeta(C);var Rd=C.rounds[ri],rows=c
   var W=[],WM=[],X={a:function(i){return 'C'+(5+2*i)},b:function(i){return 'C'+(6+2*i)},cls:function(k,ab){var c={dm:'net',dl:'net',de:'net'}[k]||k,col={dm:'C',dl:'D',de:'E'}[k]||'F',r=clsRow[c];if(r==null)return '0';return q(JG)+col+(ab==='a'?r:r+1)}};
   var CO=chgCost(C,rows,X),sheets=[];
   if(CO){W.push([{v:'설 계 변 경 원 가 계 산 서',s:TT}]);WM.push('A1:E1');W.push([{v:'공사명: '+p.name,s:{}}]);WM.push('A2:E2');W.push([]);W.push(['비목','구분','금액','증감액','산출근거'].map(function(v){return {v:v,s:H}}));
-    CO.rows.forEach(function(r,i){var n0=5+2*i,isS=/^(sub|tot|sup|con|all)$/.test(r.kind),nm=(r.sec&&r.kind!=='sub'?r.sec+' · ':'')+r.t,rs=(r.rt!=null?(r.tx?r.tx+' ':'')+(Math.round(r.rt*1e6)/1e4)+'%':r.tx)||'';
+    CO.rows.forEach(function(r,i){var n0=5+2*i,isS=/^(sub|tot|sup|con|all)$/.test(r.kind),nm=(r.sec&&r.kind!=='sub'?r.sec+' · ':'')+r.t,rs=(r.rt!=null&&!/%/.test(r.tx||'')?(r.tx?r.tx+' ':'')+(Math.round(r.rt*1e6)/1e4)+'%':r.tx)||'';
       W.push([{v:nm,s:isS?SL0:T0},{v:'당초',s:isS?SL0:C0},{v:r.a,s:isS?SB0:N0},{v:'',s:isS?SB0:T0},{v:rs,s:T0}]);W.push([{v:'',s:isS?SL1:T1},{v:'변경',s:isS?SL1:C1},{v:r.b,f:r.f,s:isS?SB1:N1},{v:r.b-r.a,f:'C'+(n0+1)+'-C'+n0,s:DN},{v:'',s:T1}]);WM.push('A'+n0+':A'+(n0+1));WM.push('E'+n0+':E'+(n0+1))});
     sheets.push({name:WG,rows:W,merges:WM,cols:[30,7,18,16,40],freeze:4,titles:'4:4'})}
   /* ---- 갑지 ---- */
   var K=[],KM=[],ref=function(r){var i=CO?CO.rows.indexOf(r):-1;return i<0?null:{a:q(WG)+X.a(i),b:q(WG)+X.b(i)}};
   K.push([{v:'설 계 변 경 갑 지',s:{b:true,sz:20,al:'center'}}]);KM.push('A1:E1');var kht={1:40};K.push([]);
-  var info=[['공 사 명',p.name],['변경 회차','제'+Rd.no+'회 '+(Rd.title||'')],['변경 일자',Rd.date||''],['변경 사유',Rd.reason||'']];info.forEach(function(x){K.push([{v:x[0],s:H},{v:x[1],s:{bd:true,wrap:true}},{v:'',s:T1},{v:'',s:T1},{v:'',s:T1}]);KM.push('B'+K.length+':E'+K.length)});kht[K.length]=40;K.push([]);
+  var info=[['공 사 명',p.name],['변경 회차',/^\s*제?\d+\s*회/.test(Rd.title||'')?Rd.title:'제'+Rd.no+'회 '+(Rd.title||'')],['변경 일자',Rd.date||''],['변경 사유',Rd.reason||'']];info.forEach(function(x){K.push([{v:x[0],s:H},{v:x[1],s:{bd:true,wrap:true}},{v:'',s:T1},{v:'',s:T1},{v:'',s:T1}]);KM.push('B'+K.length+':E'+K.length)});kht[K.length]=40;K.push([]);
   K.push(['구분','당초','변경','증감','비고'].map(function(v){return {v:v,s:H}}));
   var kl=function(nm,a,b,rf,note,bold){var n=K.length+1,st=bold?{b:true,bd:true,nf:'#,##0',fill:'FFF8E6'}:N1;K.push([{v:nm,s:bold?SL1:{bd:true,al:'center'}},{v:a,f:rf&&rf.a,s:Object.assign({},st,{color:RED})},{v:b,f:rf&&rf.b,s:st},{v:b-a,f:'C'+n+'-B'+n,s:DN},{v:note||'',s:T1}])};
   if(CO){if(CO.all)kl('총 공 사 비',CO.all.a,CO.all.b,ref(CO.all),'부가세 포함',true);if(CO.con)kl('도급예정액',CO.con.a,CO.con.b,ref(CO.con),'부가세 포함, 천원 미만 절사',true);
@@ -9642,7 +9643,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='9.6.1';
+var APP_VERSION='9.6.2';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
