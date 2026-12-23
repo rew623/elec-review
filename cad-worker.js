@@ -99,11 +99,48 @@ function cadParse(db,name,tick){
   var I2=ins.map(function(o){var r={n:o.n,l:layers[o.l].n,li:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at||{},r:-o.r,h:o.h,p:o.p};if(o.bb){r.bb=[tx(o.bb[0]),ty(o.bb[3]),tx(o.bb[2]),ty(o.bb[1])];r.sn=o.sn;r.s0=o.s0}return r});
   return {v:2,name:name,nseg:n,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:H*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[db.header&&db.header.INSUNITS]||'mm(가정)',L:layers,layers:layers.map(function(l){return l.n})};
 }
+/* DXF는 바로 읽는다(판독기의 DXF 읽기는 물체 수의 제곱으로 느려져 5MB만 돼도 멈춘다). 판독기와 같은 모양(tables·entities)으로 만들어 cadParse에 넘긴다 */
+function dxfDb(u8){
+  var hd='',i;for(i=0;i<Math.min(u8.length,6000);i++)hd+=String.fromCharCode(u8[i]);if(/^AutoCAD Binary DXF/.test(hd))return null;
+  var ver=(hd.match(/\$ACADVER\s+1\s+(AC\d+)/)||[])[1]||'AC1009',s=new TextDecoder(ver>='AC1021'?'utf-8':'euc-kr').decode(u8),p=0,c=0,v='',D=Math.PI/180;
+  function nx(){var e=s.indexOf('\n',p);if(e<0)return false;c=parseInt(s.slice(p,e),10);p=e+1;e=s.indexOf('\n',p);if(e<0)e=s.length;v=s.slice(p,s.charCodeAt(e-1)===13?e-1:e);p=e+1;return true}
+  function U(t){return String(t).replace(/\\U\+([0-9A-Fa-f]{4})/g,function(_,h){return String.fromCharCode(parseInt(h,16))})}
+  function rec(){var r={t:v.trim(),g:[]};while(nx()&&c!==0)r.g.push(c,v);if(c!==0)c=-1;return r}
+  function one(r){var o={};for(var j=0;j<r.g.length;j+=2)if(o[r.g[j]]===undefined)o[r.g[j]]=r.g[j+1];return o}
+  function pt(o,a){return {x:+o[a]||0,y:+o[a+10]||0}}
+  function vtx(g,a,b){/* 되풀이되는 점 목록 */var L=[],q=null;for(var j=0;j<g.length;j+=2){var k=g[j],n=+g[j+1];if(k===a){q={x:n,y:0};L.push(q)}else if(!q)continue;else if(k===a+10)q.y=n;else if(b&&k===40)q.startWidth=n;else if(b&&k===41)q.endWidth=n;else if(b&&k===42)q.bulge=n}return L}
+  function ent(r){var t=r.t,o=one(r),e={type:t,layer:U(o[8]||'0').trim(),handle:o[5]};if(o[62]!=null)e.colorIndex=+o[62];if(+o[60]===1)e.isVisible=false;if(+o[67]===1)e._ps=1;if(o[230]!=null)e.extrusionDirection={z:+o[230]};
+    if(t==='LINE'){e.startPoint=pt(o,10);e.endPoint=pt(o,11)}
+    else if(t==='LWPOLYLINE'){e.flag=+o[70]||0;e.constantWidth=+o[43]||0;e.vertices=vtx(r.g,10,true)}
+    else if(t==='POLYLINE'){var f=+o[70]||0,w0=+o[40]||0,w1=+o[41]||0;e.type='POLYLINE2D';e.flag=f;e.vertices=[];if(f&80)e.isVisible=false;while(v.trim()==='VERTEX'&&c===0){var q=one(rec());if((+q[70]||0)&16)continue;e.vertices.push({x:+q[10]||0,y:+q[20]||0,startWidth:q[40]!=null?+q[40]:w0,endWidth:q[41]!=null?+q[41]:w1,bulge:+q[42]||0})}if(c===0&&v.trim()==='SEQEND')rec()}
+    else if(t==='CIRCLE'||t==='ARC'){e.center=pt(o,10);e.radius=+o[40]||0;e.startAngle=(+o[50]||0)*D;e.endAngle=(+o[51]||0)*D}
+    else if(t==='ELLIPSE'){e.center=pt(o,10);e.majorAxisEndPoint=pt(o,11);e.axisRatio=+o[40]||1;e.startAngle=+o[41]||0;e.endAngle=o[42]!=null?+o[42]:2*Math.PI}
+    else if(t==='SPLINE'){e.controlPoints=vtx(r.g,10);e.fitPoints=vtx(r.g,11)}
+    else if(t==='SOLID'||t==='3DFACE'||t==='TRACE'){if(t==='TRACE')e.type='SOLID';e.corner1=pt(o,10);e.corner2=pt(o,11);e.corner3=pt(o,12);if(o[13]!=null)e.corner4=pt(o,13)}
+    else if(t==='HATCH'){e.solidFill=+o[70]||0;e.boundaryPaths=[];var on=false,B=null,g=r.g;for(var j=0;j<g.length;j+=2){var k=g[j],n=+g[j+1];if(k===91)on=true;else if(!on)continue;else if(k===75)break;else if(k===92){B={vertices:[]};e.boundaryPaths.push(B)}else if(!B)continue;else if(k===10)B.vertices.push({x:n,y:0});else if(k===20&&B.vertices.length)B.vertices[B.vertices.length-1].y=n}}
+    else if(t==='TEXT'){e.text=U(o[1]||'');e.startPoint=pt(o,10);if(o[11]!=null)e.endPoint=pt(o,11);e.textHeight=+o[40]||1;e.rotation=(+o[50]||0)*D;e.xScale=+o[41]||1;e.halign=+o[72]||0;e.valign=+o[73]||0}
+    else if(t==='MTEXT'){var tx='';for(var j4=0;j4<r.g.length;j4+=2)if(r.g[j4]===3||r.g[j4]===1)tx+=r.g[j4+1];e.text=U(tx);e.insertionPoint=pt(o,10);e.textHeight=+o[40]||1;e.attachmentPoint=+o[71]||1;if(o[11]!=null)e.direction=pt(o,11);else e.rotation=(+o[50]||0)*D}
+    else if(t==='INSERT'){e.name=U(o[2]||'').trim();e.insertionPoint=pt(o,10);e.xScale=+o[41]||1;e.yScale=+o[42]||1;e.rotation=(+o[50]||0)*D;e.columnCount=+o[70]||1;e.rowCount=+o[71]||1;e.columnSpacing=+o[44]||0;e.rowSpacing=+o[45]||0;if(+o[66]===1){e.attribs=[];while(c===0&&v.trim()==='ATTRIB'){var a=one(rec());e.attribs.push({tag:U(a[2]||''),flags:+a[70]||0,text:{text:U(a[1]||''),startPoint:pt(a,10),textHeight:+a[40]||1,rotation:(+a[50]||0)*D}})}if(c===0&&v.trim()==='SEQEND')rec()}}
+    else if(t==='DIMENSION')e.name=U(o[2]||'').trim();
+    return e}
+  var db={header:{},tables:{LAYER:{entries:[]},BLOCK_RECORD:{entries:[]}},entities:[]},sec='',B=null;if(!nx())return null;while(c!==0&&nx());
+  while(c===0){var t=v.trim();if(t==='EOF')break;
+    if(sec==='ENTITIES'&&t!=='ENDSEC'){var e=ent(rec());if(!e._ps)db.entities.push(e);continue}
+    if(sec==='BLOCKS'&&B&&t!=='ENDBLK'&&t!=='ENDSEC'){B.entities.push(ent(rec()));continue}
+    var r=rec();
+    if(t==='SECTION'){sec=(r.g[1]||'').trim();if(sec==='HEADER')for(i=0;i<r.g.length;i+=2)if(r.g[i]===9&&r.g[i+1].trim()==='$INSUNITS')db.header.INSUNITS=+r.g[i+3]}
+    else if(t==='ENDSEC')sec='';
+    else if(sec==='TABLES'&&t==='LAYER'){var o=one(r);db.tables.LAYER.entries.push({name:U(o[2]||'0').trim(),colorIndex:+o[62]||7,frozen:!!((+o[70]||0)&1),plotFlag:o[290]!=null?+o[290]:1})}
+    else if(sec==='BLOCKS'&&t==='BLOCK'){var b=one(r);B={name:U(b[2]||'').trim(),basePoint:pt(b,10),entities:[]};db.tables.BLOCK_RECORD.entries.push(B)}
+    else if(t==='ENDBLK')B=null}
+  return db.entities.length?db:null;
+}
 self.onmessage=async function(e){
   const d=e.data;
   /* 미리 띄우기: 파일 고르는 동안 판독기(8MB WebAssembly)를 먼저 준비해 둔다 */
   if(d&&d.warm){try{if(!LIB){M=await import(BASE+'/dist/libredwg-web.js');LIB=await M.LibreDwg.create(BASE+'/wasm')}postMessage({type:'warm'})}catch(x){}return}
   try{
+    if(d.isDxf){say('DXF 읽는 중…',20);let dx=null;try{dx=dxfDb(new Uint8Array(d.buf))}catch(x){}if(dx){say('선·블록 펼치는 중…',70);const C=cadParse(dx,d.name);postMessage({type:'done',C:C},[C.pts.buffer,C.lens.buffer,C.lay.buffer,C.col.buffer,C.tri.buffer,C.triL.buffer,C.triC.buffer]);return}}
     say('판독기 준비 중… (처음 한 번은 약 8MB를 내려받아요)',5);
     if(!LIB){M=await import(BASE+'/dist/libredwg-web.js');LIB=await M.LibreDwg.create(BASE+'/wasm')}
     say('파일 해석 중… (큰 파일은 몇십 초 걸려요)',20);
