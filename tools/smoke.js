@@ -13,7 +13,7 @@ const VIEWS = [
   ['tablet', { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, hasTouch: true }],
   ['pc', { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 }],
   ['wide', { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }],
-];
+].filter((v) => !process.env.ONLY || process.env.ONLY.split(',').includes(v[0])); // ONLY=phone 처럼 하나만(나눠서 동시에 돌릴 때, OUT도 따로)
 fs.mkdirSync(OUT, { recursive: true });
 const report = [];
 const log = (s) => { report.push(s); console.log(s); };
