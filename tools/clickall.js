@@ -1,7 +1,7 @@
 // 버튼 전부 눌러 보기 (Playwright) — 탭마다 보이는 버튼을 하나씩 눌러 자바스크립트 오류가 나는지 본다.
 // 지우기·키·외부 연결처럼 되돌리기 어렵거나 밖으로 나가는 버튼은 건너뛴다. 창(시트)이 열리면 그 안 버튼도 한 번 눌러 본다.
 //   cd 저장소 && python3 -m http.server 8767 &
-//   NODE_PATH=$(npm root -g) node tools/clickall.js [도면.pdf] [내역.xlsx]   (VW=390 이면 폰 크기)
+//   NODE_PATH=$(npm root -g) node tools/clickall.js [도면.pdf] [내역.xlsx]   (VW=390 이면 폰 크기, PART=1/4 이면 탭 나눠 돌리기)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const URL0 = process.env.URL || 'http://localhost:8767/index.html';
@@ -23,14 +23,16 @@ const SKIP = /삭제|지우기|비우기|모두 지우|키 |API 키|설치|업�
     await pg.evaluate(async ([pdf, xl]) => {
       const A = window.__app, S = A.S, bin = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
       const xr = xl ? await A.fileRec(new File([bin(xl)], '내역서.xlsx')) : null;
-      S.projs = [{ id: 'p1', name: '사내초 증개축 전기공사', ts: Date.now(), revs: xr ? [{ id: 'r1', label: '초안', date: '2026-11-20', pdf: null, xlsx: [xr] }] : [],
-        plan: { school: '사내초등학교', year: 2026, budget: 1250000000, buildStart: '2026-12-10', buildEnd: '2027-02-28', stage: 'auto' }, sup: { chk: {}, logs: [], info: {}, docs: [] } }];
+      S.projs = [{ id: 'p1', name: '시험초 증개축 전기공사', ts: Date.now(), revs: xr ? [{ id: 'r1', label: '초안', date: '2026-11-20', pdf: null, xlsx: [xr] }] : [],
+        plan: { school: '시험초등학교', year: 2026, budget: 1250000000, buildStart: '2026-12-10', buildEnd: '2027-02-28', stage: 'auto' }, sup: { chk: {}, logs: [], info: {}, docs: [] } }];
       S.cur = { p: 'p1' }; await A.PDB.save(S.projs);
       await A.openPdf(new File([bin(pdf)], '전기.pdf', { type: 'application/pdf' }));
     }, [pdf, xl]);
     await pg.waitForFunction(() => { const S = window.__app.S; return S.pdf && S.auto && !S.auto.busy; }, null, { timeout: 240000 }).catch(() => {});
   }
-  const tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat());
+  let tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat());
+  // 나눠 돌리기: PART=1/4 이면 탭을 넷으로 나눈 첫 몫만(여러 개를 한꺼번에 띄워 빨리 끝낸다)
+  if (process.env.PART) { const [a, b2] = process.env.PART.split('/').map(Number); tabs = tabs.filter((t, i) => i % b2 === a - 1); }
   let n = 0;
   // 앱의 닫기(S.m3dClose)로 닫는다 — 사람이 ✕를 누른 것과 같게. 그래도 남은 창은 치운다.
   const closeAll = () => pg.evaluate(async () => { const S = window.__app.S; for (let k = 0; k < 3 && S.m3dClose; k++) { try { S.m3dClose(); } catch (e) {} await new Promise((r) => setTimeout(r, 50)); } document.querySelectorAll('.esheet,.cam').forEach((e) => e.remove()); S.m3dClose = null; });

@@ -55,8 +55,8 @@ function inspect() {
         await pg.evaluate(async ([pdf, xl]) => {
           const A = window.__app, S = A.S, bin = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
           const xr = xl ? await A.fileRec(new File([bin(xl)], '내역서.xlsx')) : null;
-          S.projs = [{ id: 'p1', name: '사내초 증개축 전기공사', ts: Date.now(), revs: xr ? [{ id: 'r1', label: '초안', date: '2026-11-20', pdf: null, xlsx: [xr] }] : [],
-            plan: { school: '사내초등학교', year: 2026, cat: '증개축', budget: 1250000000, fee: 39800000, designStart: '2026-09-01', designEnd: '2026-11-30', buildStart: '2026-12-10', buildEnd: '2027-02-28', stage: 'auto' },
+          S.projs = [{ id: 'p1', name: '시험초 증개축 전기공사', ts: Date.now(), revs: xr ? [{ id: 'r1', label: '초안', date: '2026-11-20', pdf: null, xlsx: [xr] }] : [],
+            plan: { school: '시험초등학교', year: 2026, cat: '증개축', budget: 1250000000, fee: 39800000, designStart: '2026-09-01', designEnd: '2026-11-30', buildStart: '2026-12-10', buildEnd: '2027-02-28', stage: 'auto' },
             sup: { chk: {}, logs: [{ id: 'l1', stage: 'start', kind: '착공계', date: '2026-12-10', title: '착공신고서 접수', memo: '', st: 'in', ts: Date.now() }], info: {}, docs: [] } }];
           S.cur = { p: 'p1' }; await A.PDB.save(S.projs);
           await A.openPdf(new File([bin(pdf)], '전기.pdf', { type: 'application/pdf' }));
