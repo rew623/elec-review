@@ -11,6 +11,7 @@ const SKIP = /삭제|지우기|비우기|모두 지우|키 |API 키|설치|업�
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const vw = +process.env.VW || 1366;
   const ctx = await b.newContext({ viewport: { width: vw, height: vw < 700 ? 844 : 800 }, serviceWorkers: 'block', permissions: ['camera', 'clipboard-read', 'clipboard-write'] });
+  await ctx.addInitScript((v) => { try { localStorage.setItem('ed-simple', v); } catch (e) {} }, process.env.SIMPLE === '1' ? '1' : '0'); // SIMPLE=1 이면 폰 간단 모드
   const pg = await ctx.newPage();
   let cur = '';
   const errs = [];
@@ -30,7 +31,7 @@ const SKIP = /삭제|지우기|비우기|모두 지우|키 |API 키|설치|업�
     }, [pdf, xl]);
     await pg.waitForFunction(() => { const S = window.__app.S; return S.pdf && S.auto && !S.auto.busy; }, null, { timeout: 240000 }).catch(() => {});
   }
-  let tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat());
+  let tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat().filter((t) => window.__app.sm.on ? /^(sm|cal|bud|qty|map|photo|pj)/.test(t) : !/^sm/.test(t)));
   // 나눠 돌리기: PART=1/4 이면 탭을 넷으로 나눈 첫 몫만(여러 개를 한꺼번에 띄워 빨리 끝낸다)
   if (process.env.PART) { const [a, b2] = process.env.PART.split('/').map(Number); tabs = tabs.filter((t, i) => i % b2 === a - 1); }
   let n = 0;

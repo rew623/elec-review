@@ -43,12 +43,13 @@ function inspect() {
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   for (const [vname, opt] of VIEWS) {
     const ctx = await browser.newContext({ ...opt, serviceWorkers: 'block', locale: 'ko-KR' });
+    await ctx.addInitScript((v) => { try { localStorage.setItem('ed-simple', v); } catch (e) {} }, process.env.SIMPLE === '1' ? '1' : '0'); // SIMPLE=1 이면 폰 간단 모드
     const pg = await ctx.newPage();
     const errs = [];
     pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
     pg.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_|net::|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text().slice(0, 160)); });
     await pg.goto(URL0); await pg.waitForTimeout(1500);
-    const tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat());
+    const tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat().filter((t) => window.__app.sm.on ? /^(sm|cal|bud|qty|map|photo|pj)/.test(t) : !/^sm/.test(t)));
     for (const state of PDF ? ['empty', 'data'] : ['empty']) {
       if (state === 'data') {
         const pdf = fs.readFileSync(PDF).toString('base64'), xl = XLSX ? fs.readFileSync(XLSX).toString('base64') : '';

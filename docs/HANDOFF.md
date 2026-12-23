@@ -67,6 +67,7 @@
 cd 저장소 && python3 -m http.server 8767 &
 NODE_PATH=$(npm root -g) node tools/smoke.js [도면.pdf] [내역.xlsx]     # 폰·태블릿·PC·와이드 × 모든 탭: 오류·가로 넘침·작은 글자·빈 화면 → /tmp/smoke/report.txt + 화면 그림
 NODE_PATH=$(npm root -g) node tools/clickall.js [도면.pdf] [내역.xlsx]  # 탭마다 버튼 전부 눌러 오류 찾기 (VW=390 이면 폰 크기)
+NODE_PATH=$(npm root -g) VW=390 node tools/backall.js                 # 창을 모두 띄워 보고 뒤로 버튼 — 맨 위 창 하나만 닫히는지(SIMPLE=1 = 폰 간단 모드, PART=1/14 = 나눠 돌리기)
 NODE_PATH=$(npm root -g) node tools/e2e.js 101 37 71                  # 실제 도면 쪽별 자동 분석 결과
 NODE_PATH=$(npm root -g) CPU=4 node tools/perf.js 도면.pdf [CAD.dxf]   # 여는 속도(처음·다시) 단계별 — CPU=4는 폰처럼. CDN이 막힌 곳은 LIBDIR=libredwg-web 패키지 폴더
 ```
