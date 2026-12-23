@@ -1417,6 +1417,35 @@ body .ovsel{background-color:var(--panel)!important;box-shadow:var(--sh1)!import
 .pm-t{overflow:auto;max-height:46vh;font:12px/1.75 'D2Coding','NanumGothicCoding',ui-monospace,Consolas,monospace;background:var(--panel);border-radius:10px;padding:10px;margin:6px 0;white-space:pre}
 .pm-n{all:unset;cursor:pointer;color:var(--accent);font-weight:700;border-radius:5px;background:rgba(49,130,246,.12);outline-offset:1px}.pm-n:hover,.pm-n:focus-visible{background:var(--accent);color:#fff}
 .ps-l{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0}.ps-r{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}.ps-r:last-child{border-bottom:0}.ps-r em{font-style:normal;color:var(--muted);font-size:12.5px}.ps-r.bad em{color:#d92d20}.ps-r span{color:var(--muted)}
+/* ---------- v11.4 PDF 자동 세기 · 도면 화면 정리 ---------- */
+#v-qty .ftools{display:none!important}
+#tb2{position:absolute;right:10px;top:10px;z-index:7;display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:18px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 22px rgba(0,12,40,.16)}
+#tb2 button{border:0;background:transparent;width:50px;min-height:50px;padding:5px 0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);font-size:11px;font-weight:600}
+#tb2 button .ico{width:20px;height:20px}#tb2 button:hover{background:var(--bg)}#tb2 button[aria-pressed="true"]{background:var(--accent);color:#fff}
+#mdBar{position:absolute;left:10px;right:76px;top:10px;z-index:7;display:flex;align-items:center;gap:10px;background:#191f28;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font-size:13px;font-weight:600;line-height:1.4;box-shadow:0 6px 22px rgba(0,12,40,.25);max-width:460px}#mdBar[hidden]{display:none}#mdBar span{flex:1;min-width:0}#mdBar button{flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:11px;min-height:38px;padding:4px 14px;font-weight:700}
+.cx-pop{position:absolute;left:12px;bottom:12px;z-index:8;width:min(400px,calc(100% - 24px));background:var(--panel);color:var(--ink);border-radius:20px;padding:12px 12px 12px 16px;box-shadow:0 10px 32px rgba(0,12,40,.22);display:grid;gap:10px}
+.pp1{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center}.pp1>i{width:10px;height:10px;border-radius:50%}.pp-t b{font-size:15px}.pp-t>b{display:block;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-t small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.pp-t small b{font-size:13px;color:var(--ink)}.pp-t input{width:100%;min-height:40px;padding:6px 12px;border-radius:11px;font-size:14px}
+.pp1>button{border:0;background:var(--bg);width:38px;height:38px;min-height:38px;padding:0;border-radius:12px}.pp2{display:flex;gap:6px}.pp2:empty{display:none}.pp2 button{min-height:42px;border-radius:12px;flex:1;padding:4px 8px;font-size:13.5px}.pp2 button[data-pp="-1"],.pp2 button[data-pp="1"]{flex:0 0 52px}
+.px-seg{margin-bottom:12px!important}.px-no{display:grid;gap:4px;padding:6px 2px 4px}.px-no b{font-size:15.5px}.px-no span{font-size:13px;color:var(--muted);line-height:1.5}.px-no button{margin-top:10px;min-height:46px}
+.px-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(12,166,120,.1);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:13px}.px-sum b{font-size:14.5px;color:#0b8f68}.px-sum span{color:var(--muted);text-align:right}.px-sum.bad{background:rgba(224,49,49,.08)}.px-sum.bad b{color:#e03131}
+.px-n{text-align:right;display:grid;justify-items:end}.px-n em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}.px-n em.ok{color:#0b8f68}.px-n em.bad{color:#e03131}
+.px-rm{display:flex;flex-wrap:wrap;gap:5px}.px-rm span{background:var(--panel);border-radius:9px;padding:4px 9px;font-size:12.5px}.px-ac{display:flex;gap:6px}.px-ac button{flex:1;min-height:42px;border-radius:12px}
+.px-df{display:grid;gap:4px;margin-bottom:10px}.px-df button{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:13px;background:rgba(224,49,49,.06);padding:9px 12px;text-align:left;min-height:52px}.px-df span{min-width:0}.px-df span b{display:block;font-size:13.5px}.px-df small{font-size:12px;color:var(--muted)}.px-df em{font-style:normal;font-size:12.5px;white-space:nowrap;color:var(--muted)}.px-df em b{color:#e03131;font-size:14px}
+.px-pr{display:grid;gap:8px;padding:8px 2px}.px-pr b{font-size:20px}.px-pr span{font-size:13px;color:var(--muted);min-height:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.px-pr>div{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.px-pr i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .2s}.px-pr button{min-height:42px;margin-top:4px}
+.px-g{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;min-height:48px}.px-g>i{width:10px;height:10px;border-radius:50%}.px-g input{min-height:38px;padding:4px 10px;border-radius:10px;font-size:13.5px;width:100%}.px-g>span{font-size:13.5px;grid-column:2}.px-g b{font-size:15px;font-variant-numeric:tabular-nums}.px-g button{min-height:38px;padding:4px 11px;border-radius:10px}
+.tl-box h4{margin:16px 0 8px;font-size:12.5px;color:var(--muted)}.tl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tl-b{display:flex;align-items:center;gap:11px;text-align:left;border:0;background:var(--bg);border-radius:16px;padding:12px;min-height:64px}.tl-b .ico{width:24px;height:24px;flex:none;color:var(--accent)}.tl-b b{display:block;font-size:13.5px;line-height:1.35}.tl-b small{display:block;font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:1px}.tl-box .cx-seg{margin-bottom:8px}
+.rv-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}.rv-m button{display:grid;align-content:center;justify-items:start;justify-content:start;gap:2px;border:0;background:var(--panel);border-radius:16px;box-shadow:var(--sh1);padding:12px 14px;text-align:left;min-height:62px}.rv-m b{display:block;font-size:14px}.rv-m small{font-size:12px;color:var(--muted)}.rv-m .bad small{color:#e03131;font-weight:600}
+#v-qty .hint:empty{display:none}#v-qty .hint{right:auto;left:10px;bottom:10px;max-width:calc(100% - 20px);background:color-mix(in srgb,var(--panel) 90%,transparent);border-radius:12px;padding:6px 12px;color:var(--ink);text-shadow:none;font-weight:600}
+@media(max-width:979px){
+ body[data-tab="qty"] header.top,body[data-tab="qty"] #status:not(.bad),body[data-tab="qty"] #pageInfo,body[data-tab="qty"] .wrap>.progress{display:none}
+ #v-qty .main{gap:10px}#v-qty .stage{position:sticky;top:46px;z-index:6;height:52vh;min-height:300px;box-shadow:0 -14px 0 var(--bg)}
+ #v-qty .bar{margin-bottom:8px}#v-qty .insp button{flex:1}
+}
+@media(max-width:380px){.tl-g{grid-template-columns:1fr}}
+body.stbig{overflow:hidden}body.stbig #v-qty .stage{position:fixed!important;inset:0;height:100%!important;z-index:70;border-radius:0;border:0}body.stbig .tabs2,body.stbig #tmBar,body.stbig .ui-fab{display:none!important}
+@media(min-width:980px){#v-qty .stage{height:calc(100vh - 232px);min-height:460px}#tb2{flex-direction:row}#mdBar{right:auto}}
+@media(max-width:700px){.toast{width:max-content}.toast.snack{width:calc(100vw - 32px);justify-content:space-between}}
+.stage[data-mode="er"] #tb2{display:none}.stage[data-mode="er"] #erPop{top:10px}
 .ck-more2{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin:6px 0 0;padding:10px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer}.ck-more2 b{color:var(--accent)}
 /* ===== v9.2 현장 지도 — 전체 화면 지도 + 아래 시트(PC는 오른쪽 판) ===== */
 body.wjfs{overflow:hidden}
@@ -1618,25 +1647,19 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
       <div class="panel autop" id="mdlPanel" hidden></div>
       <div class="panel autop" id="autoPanel"></div>
       <div class="panel autop" id="studyPanel" hidden></div>
-      <div id="manualPanels" class="manp">
+      <div id="manualPanels" class="manp" hidden>
       <div class="panel">
         <h2>직접 지정한 심벌</h2>
-        <div id="groups" class="empty">‘심벌 지정’을 누르고 도면의 심벌 하나를 네모로 드래그하면, 같은 모양을 찾아 개수를 세어 줍니다.</div>
-      </div>
-      <div class="panel">
-        <h2>수량 요약</h2>
-        <div class="tablewrap"><table class="sum" id="sum"></table></div>
-        <div class="g3" style="margin-top:8px"><button id="copyBtn" type="button">표 복사</button><button id="clearBtn" type="button">그룹 모두 지우기</button></div>
+        <div id="groups"></div>
+        <div class="g3" style="margin-top:8px"><button id="copyBtn" type="button">표 복사</button><button id="clearBtn" type="button">모두 지우기</button></div>
         <p class="note" id="copyNote"></p>
-      </div>
-      <div class="panel">
-        <h2>인식 설정</h2>
+        <div hidden><table class="sum" id="sum"></table></div>
+        <details class="cx-d"><summary>찾는 방법 조절</summary>
         <div class="g2">
           <label class="exp">오차(pt) <input id="tol" type="number" step="0.05" min="0.02" max="1" value="0.15"></label>
           <label class="exp">일치율(%) <input id="frac" type="number" step="5" min="50" max="100" value="90"></label>
           <label class="exp"><input id="rot" type="checkbox" checked> 회전·좌우반전 포함</label>
-        </div>
-        <p class="note">오차는 선 위치가 얼마나 달라도 같은 심벌로 볼지, 일치율은 지정한 모양의 선이 몇 % 이상 있어야 하는지입니다.</p>
+        </div></details>
       </div>
     </div>
     </div>
@@ -1711,6 +1734,7 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
                  · v11.1 도면 엔진·CAD 작업대: GLX(WebGL2 선 그리기 — 칸·단계 3개로 나눠 보이는 것만, 안 되면 옛 캔버스)·SegL(선 배열)·CADSAVE(IndexedDB elec-review-cad 'd:'+지문 — 다시 열기)·PGC/pgAhead(다음 쪽 미리) · cad-worker.js v2(선·글자·블록·레이어) · cx*: cxFrames(도곽→도면 한 장씩, C.fr)·cxSub(한 장만 떼기)·cxLegend(범례에서 이름)·cxCount(심벌 세기 — 범례·표·겹친 것·철거 뺌)·cxTabs(도면의 등기구 표 읽어 비교)·cxClus(스위치 구수)·cxShape(블록 아닌 심벌 모양 찾기)·cxTap/cxBox/cxPop · cxMatch·cxBoqSheet(내역과 맞추기, ed-cxmap 동기화)·cxLen(레이어 길이)·cxXlsx·cxCmp(차수 심벌 수 변화)·cxPdf/docOf(DWG를 PDF처럼 — 비교·겹치기·지적 위치·글자)
                  · v11.2 한 번에 출력·지우기: 지우기 cxEr*·er*(erTap 누르기·erBox 네모·erGo·cxClip 선 자르기, 이 기기 ed-cxer-<지문>) — 원본은 그대로, 한 장 떼기 cxSub에 반영 · 출력 plSheet(굵기 종류별·색깔별·레이어별 ed-cxplot) plPdf(직접 쓰는 PDF: 선 벡터+글자 마스크+찾기용 글자)·plDxf(R12 DXF) · cad-worker dxfDb(DXF 바로 읽기)
                  · v11.3 설계변경 자유 편집: 품목 바꾸기(data-crep — 원래 품목 0 + 신규 a.from, chgRows가 바로 아래로)·ilwiOf(내역→호표)·ilwiFromBlock 새로(비율 줄은 바탕을 확인해 이어 줌, 겹친 호표 nest) · 품셈에서 인공 pm*(pmAuto 이름으로·pmFind 찾기·pmTable 표 숫자 누르기·할증 칩) · 여러 줄 붙여넣기 chgPaste·pasteDraw · 도면 수량→설계변경 cxToChg · 묶어 삭제·%
+                 · v11.4 PDF 도면 자동 세기(px*: pxTabs 수량표 읽기 → pxTm 심벌 모양 → pxFind 같은 모양 찾기 → pxRun 표와 맞추기 / 앱 연결 pxShow·pxTap·pxAll·pxTot) · 도면 화면 정리(#tb2 단추 4개·tlSheet 도구·mdBar·INSP 3탭·v7revBar 4칸)
                  · v8.7 출장 끝 감독일지 tripDailyOffer · 받는 곳 사진 phInbox(EXIF·카톡 파일 이름 날짜 kakaoDate, 위치 없으면 phAssign 한 번) · 에듀파인 품목 엑셀 euSheet·euBook(양식 열 ed-eduup) · 지적 도면 위치 dwPick·dwBlock(it.dw) · 지적 저장 뒤 보내기 issAfterSave · 사용 기록 use*(ed-use 이 기기) · 지도 학교 배지·학교 정보 창 wjPanel
                  · v8.3 현장 지도(공사감독 — renderMap·wjSup 공종별 감독 상태·wjSiteSt·wjTripAdd 출장 담기·wjMatch·wjBld 학교 땅·건물 — data/wonju-schools.json 91교, Leaflet, 브이월드 키 ed-vwkey) · PC Claude Code 연결(ccExport CLAUDE.md·skills·_VOLT/현황.json, ccImport '_VOLT 가져오기')
                  · v8.2 도면검토 무료 Claude 왕복(clFreePrompt·clParse — docs/review-std.md 기준 문서 + 지난 교정 ed-rvnote) · 맞음/틀림 교정·교정 사례 복사(clCase)
@@ -2062,12 +2086,12 @@ function renderSumTable(){
   t.innerHTML=h;
 }
 function saveGroups(){
-  try{localStorage.setItem('dm-groups-v1',JSON.stringify(S.groups.filter(function(g){return !g.auto}).map(function(g){return {name:g.name,color:g.color,tmpl:g.tmpl,cx:g.cx,cy:g.cy,tw:g.tw,th:g.th}})))}catch(e){}
+  try{localStorage.setItem('dm-groups-v1',JSON.stringify(S.groups.filter(function(g){return !g.auto}).map(function(g){return {name:g.name,color:g.color,tmpl:g.tmpl,cx:g.cx,cy:g.cy,tw:g.tw,th:g.th,px:g.px}})))}catch(e){}
 }
 function loadGroups(){
   try{
     var raw=localStorage.getItem('dm-groups-v1');if(!raw)return;
-    JSON.parse(raw).forEach(function(o,i){S.groups.push({id:Date.now()+i,name:o.name,color:o.color,expected:'',tmpl:o.tmpl,cx:o.cx,cy:o.cy,tw:o.tw,th:o.th,hits:[],manual:[],show:true})});
+    JSON.parse(raw).forEach(function(o,i){S.groups.push({id:Date.now()+i,name:o.name,color:o.color,expected:'',px:o.px,tmpl:o.tmpl||[],cx:o.cx,cy:o.cy,tw:o.tw,th:o.th,hits:[],manual:[],show:true})});
     if(S.groups.length)S.active=S.groups[0].id;
   }catch(e){}
 }
@@ -2861,7 +2885,7 @@ function endPtr(e){
   if(S.mode==='mdl'&&!d.moved&&S.segs.length){if(!S.mdl)mdlLoad();mdlTap(d.start);return}
   if(S.mode==='mark'&&!d.moved&&S.segs.length){mkTap(d.start);return}
   if(S.mode==='align'&&!d.moved&&S.segs.length){ovTap(d.start);return}
-  if((S.mode==='pan'||S.mode==='fix')&&!d.moved&&S.segs.length){var mh=mkHit(d.start);if(mh){mkForm(mh,false);return}if(S.cad&&S.mode==='pan'&&cxTap(d.start))return}
+  if((S.mode==='pan'||S.mode==='fix')&&!d.moved&&S.segs.length){var mh=mkHit(d.start);if(mh){mkForm(mh,false);return}if(S.mode==='pan'&&(S.cad?cxTap(d.start):pxTap(d.start)))return}
   if(S.mode==='er'){var er=S.sel;S.sel=null;if(S.segs.length){if(er&&d.moved&&Math.abs(er.x1-er.x0)*S.view.z>8&&Math.abs(er.y1-er.y0)*S.view.z>8)erBox(er.x0,er.y0,er.x1,er.y1);else if(!d.moved)erTap(d.start)}draw();return}
   if(S.mode==='sel'&&S.sel){
     var q=S.sel;S.sel=null;
@@ -2906,7 +2930,7 @@ $('stageOpen').addEventListener('click',function(){$('pdfFile').click()});
 $('liteBtn').addEventListener('click',function(){liteSheet()});
 $('winBtn').addEventListener('click',function(){if(!S.pdf){toast('먼저 도면을 열어 주세요.');return}winSheet()});
 ['tol','frac','rot'].forEach(function(id){$(id).addEventListener('change',function(){S.groups.forEach(function(g){g.hits=findHits(g)});renderGroups();draw()})});
-$('clearBtn').addEventListener('click',function(){S.groups=[];S.active=null;saveGroups();renderGroups();draw()});
+$('clearBtn').addEventListener('click',function(){var k=S.groups;S.groups=k.filter(function(g){return g.auto});pxOff();saveGroups();renderGroups();draw();snack('직접 지정한 심벌을 모두 지웠어요','되돌리기',function(){S.groups=k;saveGroups();renderGroups();draw()})});
 $('copyBtn').addEventListener('click',function(){
   var rows=[['쪽','도면번호','이름','찾은 수','도면 표기','차이']];
   S.groups.forEach(function(g){var c=count(g),e=g.expected!==''?parseFloat(g.expected):'';rows.push([S.pageNum,S.pageName||'',g.name,c,e,e===''?'':c-e])});
@@ -3505,7 +3529,7 @@ function studyTopics(){
   var row=S.idx&&S.idx.filter(function(r){return r.page===S.pageNum})[0],title=(row&&row.title)||'';
   var txt=S.texts.slice(0,3000).map(function(t){return t.s}).join(' '),A=S.auto||{},on={};
   function has(re){return re.test(title)||re.test(txt)}
-  if(A.mode==='legend'||/전등|조명/.test(title)){on.light=1;on.exit=1}
+  if(A.mode==='legend'||A.mode==='px'||/전등|조명/.test(title)){on.light=1;on.exit=1}
   if(/유도등|비상조명/.test(title+' '+txt))on.exit=1;
   if(/전열|콘센트/.test(title))on.outlet=1;
   if(A.mode==='panel'||/분전반|결선도|동력반/.test(title)){on.panel=1;on.outlet=1}
@@ -3781,7 +3805,7 @@ function pageElems(){
   var st=sheetType(pageTitle()),got={},add=function(id,n,how){var g=got[id]||(got[id]={id:id,n:0,how:[]});if(n)g.n+=n;if(how&&g.how.indexOf(how)<0)g.how.push(how)};
   st.el.forEach(function(id){add(id,0,null);got[id].typ=1});
   var A=S.auto||{};
-  if(A.mode==='legend'){var lt=[];(A.items||[]).forEach(function(g){var s=(g.desc||'')+' '+(g.name||''),hit=false,n=count(g);ELEM.forEach(function(e){if(/^(led|dl|ceil|pend|wall|flood|exit)$/.test(e.id)&&e.al.test(s)){add(e.id,n,'전등표 '+g.type+'형');hit=true}});if(!hit&&(n||g.qty))lt.push((g.bare?'기호없음 ':'')+g.type+(g.desc?'('+g.desc+')':'')+' '+n+(g.qty!=null?'/표 '+g.qty:''))});
+  if(A.mode==='legend'||A.mode==='px'){var lt=[];(A.items||[]).forEach(function(g){var s=(g.desc||'')+' '+(g.name||''),hit=false,n=count(g);ELEM.forEach(function(e){if(/^(led|dl|ceil|pend|wall|flood|exit)$/.test(e.id)&&e.al.test(s)){add(e.id,n,'전등표 '+g.type+'형');hit=true}});if(!hit&&(n||g.qty))lt.push((g.bare?'기호없음 ':'')+g.type+(g.desc?'('+g.desc+')':'')+' '+n+(g.qty!=null?'/표 '+g.qty:''))});
     (A.items||[]).forEach(function(g){add('lum',count(g),null)});if(lt.length)add('lum',0,'전등표: '+lt.join(' · '))}
   if(A.mode==='panel'&&A.brk)A.brk.forEach(function(b){add(b.cat==='LEAK'?'elb':'mccb',1,'차단기 글자')});
   if(A.mode==='cable')add('fcv',(A.tags||[]).length,'간선 번호 표기');
@@ -4538,7 +4562,7 @@ setTimeout(function(){winBoot()},0);
 var SYM_KINDS=['콘센트(일반)','콘센트(접지·2구)','콘센트(방수 WP)','콘센트(바닥)','콘센트(전용)','스위치(1구)','스위치(2구)','스위치(3구)','3로 스위치','센서 스위치'];
 function grpKey(){return 'ed-grp-'+scanKey()}
 function grpLoad(){try{return JSON.parse(localStorage.getItem(grpKey())||'{}')||{}}catch(e){return {}}}
-function symGroups(){return S.groups.filter(function(g){return !g.auto&&g.tmpl&&g.tmpl.length})}
+function symGroups(){return S.groups.filter(function(g){return !g.auto&&(g.px||g.tmpl&&g.tmpl.length)})}
 function symPages(){var o=[];(S.idx||[]).forEach(function(r){var t=sheetType(r.title||'');if(t&&(t.k==='outlet'||t.k==='light'))o.push({page:r.page,k:t.k})});return o}
 function symStart(){
   closeSheet();var outl=symPages().filter(function(x){return x.k==='outlet'})[0]||symPages()[0];
@@ -9796,7 +9820,7 @@ function renderAutoPanel(){
   var box=$('autoPanel');if(!box)return;var A=S.auto,h='';
   var manualP=$('manualPanels');if(manualP)manualP.hidden=!!(A&&A.mode==='legend');
   if(!S.segs.length){box.innerHTML='<h2>자동 분석</h2><div class="empty">위에서 도면을 고르면, 그 도면 종류에 맞게 자동으로 분석합니다.<br>· 전등·전열 평면도 → 전등표를 읽어 타입별 개수<br>· 분전반 결선도 → 차단기 종류·용량별 수량<br>· 간선 평면도 → 케이블 번호를 규격별 색으로</div>';return}
-  if(!A||!A.mode){box.innerHTML='<h2>자동 분석</h2><div class="empty">이 도면에서는 전등표·차단기·간선 번호를 찾지 못했습니다. 아래 ‘심벌 지정’으로 직접 세거나 다른 도면을 고르세요.</div>';return}
+  if(!A||!A.mode){box.innerHTML='<h2>자동 분석</h2><div class="empty">이 도면에서는 전등표·차단기·간선 번호를 찾지 못했습니다. 세고 싶은 심벌을 도면에서 눌러 보세요.</div>';return}
   if(A.mode==='legend'){
     h='<h2>전등표 자동 집계 '+(A.busy?'<span class="mini">(계산 중…)</span>':'')+'</h2>';
     h+='<div class="atbl">';
@@ -9806,7 +9830,7 @@ function renderAutoPanel(){
         '<div class="aq"><b>'+n+'</b><span class="mini">/ 표 '+(g.qty==null?'-':g.qty)+'</span></div>'+stLabel(g)+
         '<div class="ab"><button type="button" data-go="'+g.id+'"'+(S.focusOnly===g.id?' class="on"':'')+'>'+(S.focusOnly===g.id?'모두 보기':'보기')+'</button><button type="button" data-as="'+g.id+'">'+(g.status==='none'?'도면에서 지정':'다시 지정')+'</button></div></div>';
     });
-    h+='</div><div class="mini" style="margin-top:8px">‘보기’를 누르면 그 타입으로 인식한 것만 도면에 남습니다(다시 누르면 모두). 틀린 동그라미는 ‘보정’ 모드에서 눌러 빼거나 더할 수 있어요. ‘지정’은 도면에서 그 심벌 하나를 네모로 감싸면 그 모양으로 다시 셉니다.</div>'+
+    h+='</div><div class="mini" style="margin-top:8px">‘보기’를 누르면 그 타입으로 인식한 것만 도면에 남습니다(다시 누르면 모두). 틀린 동그라미는 도면에서 눌러 ‘이건 빼기’, 빠진 것은 도구 › ‘빠진 것 넣기·빼기’로 고쳐요. ‘지정’은 도면에서 그 심벌 하나를 네모로 감싸면 그 모양으로 다시 셉니다.</div>'+
       '<div class="g3" style="margin-top:8px"><button type="button" id="aCopy">집계표 복사</button><button type="button" id="aAll">모두 보기</button></div>'+(A.busy?'':wireHtml()+boqHtml());
     box.innerHTML=h;
     box.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var id=+b.dataset.go;
@@ -9892,7 +9916,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='11.3.0';
+var APP_VERSION='11.4.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -10676,7 +10700,6 @@ async function rngRun(k,btn){if(!rngOf().set)rngSave(rngOf().pages,true);S.rngRe
   }catch(e){S.rngRes[k]={list:[{sev:'warn',t:'검토 중 문제가 생겼어요: '+e.message}]}}rngPaint()}
 var _renderCls10=renderCls;renderCls=function(){_renderCls10.apply(this,arguments);var v=$('v-cls');if(!v)return;var b=$('rngBox');if(!b){b=document.createElement('div');b.id='rngBox';b.className='rng';v.insertBefore(b,v.firstChild)}rngPaint()};
 /* 처음 읽은 도면이면 범위 확인 안내 */
-var _runReviewA10=runReview;runReview=function(){_runReviewA10.apply(this,arguments);try{if(!S.cad&&S.idx&&S.idx.length>2&&!rngGet()&&S.rngAsk!==scanKey()){S.rngAsk=scanKey();setTimeout(function(){snack('도면 범위(간선·분전반·전등·전열)를 확인해 주세요','범위 정하기',function(){setTab('cls')})},800)}}catch(e){}};
 /* ---- v10.0 글자만으로 읽기(좌표 표 읽기가 못 읽는 도면 — 돌려 저장한 PDF 등): 간선 케이블 목록·분전반 차단기 요약 ---- */
 function rngCables(txt){var o=[],seen={};String(txt).split('\n').forEach(function(l){var re=/(?:([A-Z])\s+)?((?:[A-Z]{1,3}-?[\w가-힣]*[\d,~]*[\w]*)?)\s*F-?CV\s*(\d+(?:\.\d+)?)\s*[°㎟]?\s*(?:sq|SQ|mm2)?\s*[x×]\s*(\d)\s*C(?:\s*[x×]\s*(\d+)\s*L)?\s*,?\s*(?:E|F-?GV|GV)\s*(\d+(?:\.\d+)?)/g,m;
   while((m=re.exec(l))){if(!m[2]){var mt=l.slice(re.lastIndex).match(/\)\s*([A-Z]{1,3}-[\w,~가-힣]+)/);if(mt)m[2]=mt[1]}var S0=+m[3],E0=+m[6],k=(m[2]||'')+'|'+S0+'|'+m[4]+'|'+E0;if(seen[k])continue;seen[k]=1;var need=S0<=16?S0:S0<=35?16:S0/2;o.push({id:m[1]||'',to:m[2]||'',s:S0,c:+m[4],l:m[5]?+m[5]:0,e:E0,need:need,ok:E0>=need-1e-9})}});return o}
@@ -11592,7 +11615,7 @@ renderCadPanel=function(){
   var R=cxRows(all),q=(S.cadQ||'').toLowerCase().replace(/\s+/g,''),lg=0,du=0,de=0;R.forEach(function(r){if(r.g===0){lg+=r.leg;du+=r.dup;de+=r.det}});
   if(q)R=R.filter(function(r){return (r.n+r.name+r.sp+r.k+r.l).toLowerCase().replace(/\s+/g,'').indexOf(q)>=0});
   if(S.cadS)h+='<div class="cx-seg w"><button type="button" data-ca="0" aria-pressed="'+(!S.cxAll)+'">이 도면</button><button type="button" data-ca="1" aria-pressed="'+!!S.cxAll+'">도면 전체 ('+N+'장)</button></div>';
-  h+='<div class="mini cx-tip">도면에서 <b>심벌을 누르면</b> 같은 것을 모두 찾아요. 블록이 아닌 심벌은 ‘심벌 지정’으로 네모를 그리세요.</div>';
+  h+='<div class="mini cx-tip">도면에서 <b>심벌을 누르면</b> 같은 것을 모두 찾아요. 안 잡히는 심벌은 도구 › ‘네모로 심벌 찾기’로 감싸세요.</div>';
   if(lg+du+de)h+='<div class="cx-ex">'+[lg?'범례 '+lg:'',du?'겹쳐 그린 것 '+du:'',de?'상세·계통도 '+de:''].filter(Boolean).join(' · ')+'개는 뺐어요</div>';
   h+='<input id="cadQ" type="search" placeholder="품목·블록 찾기" value="'+esc(S.cadQ||'')+'">';
   h+=cxTabHtml(all);var RA=R;
@@ -11982,6 +12005,366 @@ async function cxToChg(M){var p=curProj();if(!p){toast('먼저 홈에서 이 도
     /* 여러 공종에 나뉜 품목은 차이만큼 가장 많은 곳에서 더하거나 뺀다 */H.sort(function(a,b){return b.q1-a.q1});var v=Math.round((H[0].q1+x.d)*1000)/1000;if(v<0){no.push(x.b.n);return}R.items[H[0].id]=v;ok++});
   if(!ok){toast('기준 내역서에서 같은 품목을 찾지 못했어요. 이 도면의 내역서를 설계변경 기준으로 골랐는지 확인해 주세요.',5000);return}
   await PDB.save(S.projs);openChg(p,i,{only:true});setTimeout(function(){snack(ok+'개 품목의 변경 수량을 도면에서 센 수량으로 맞췄어요.'+(no.length?' (못 찾은 것 '+no.length+'개)':''),'되돌리기',function(){R.items=JSON.parse(old);PDB.save(S.projs);openChg(p,i)})},300)}
+/* ===================== v11.4 PDF 심벌 세기 — 도면 안의 표(실별 전등표·심벌 목록)에서 심벌 모양을 배우고, 평면도에서 같은 모양을 찾아 센다 =====================
+   pxPrep(선·원·글자 정리) → pxTabs(표 읽기: 'col' 실별 표 / 'row' 심벌 목록) → pxTm(칸 안의 심벌을 원·선으로) → pxFind(평면도의 원·선마다 가장 잘 맞는 심벌 하나) */
+var PX_G=4;
+function pxPrep(segs,fills,texts,pw,ph){
+  var P={pw:pw,ph:ph,L:[],C:[],T:[],hz:[],vt:[],g:{}},cur=[],hr=[];
+  segs.forEach(function(s){var p=s.p,n=p.length;
+    if(n===4){var dx=p[2]-p[0],dy=p[3]-p[1],l=Math.hypot(dx,dy);
+      if(l>=6){if(Math.abs(dy)<.15)P.hz.push([Math.min(p[0],p[2]),Math.max(p[0],p[2]),(p[1]+p[3])/2]);else if(Math.abs(dx)<.15)P.vt.push([Math.min(p[1],p[3]),Math.max(p[1],p[3]),(p[0]+p[2])/2])}
+      if(!s.dk)return;
+      if(s.lw<.08){if(l<14&&l>.02)hr.push(p);return}
+      if(l<.05)return;P.L.push({a:p[0],b:p[1],c:p[2],d:p[3],l:l,w:s.lw})}
+    else if(s.dk&&s.lw>=.08)cur.push(s)});
+  /* 네 조각 곡선으로 그린 원 */
+  var cir=pxCircles(cur);cir.C.forEach(function(c){P.C.push(c)});
+  cir.rest.forEach(function(s){var p=s.p,px=p[0],py=p[1];for(var t=1;t<=4;t++){var u=t/4,v=1-u,x=v*v*v*p[0]+3*v*v*u*p[2]+3*v*u*u*p[4]+u*u*u*p[6],y=v*v*v*p[1]+3*v*v*u*p[3]+3*v*u*u*p[5]+u*u*u*p[7],l=Math.hypot(x-px,y-py);if(l>.05)P.L.push({a:px,b:py,c:x,d:y,l:l,w:s.lw,q:1});px=x;py=y}});
+  (fills||[]).forEach(function(f){if(f.r==null||f.r<.4||f.r>30)return;var h=P.C.filter(function(c){return Math.abs(c.x-f.cx)<.2*f.r&&Math.abs(c.y-f.cy)<.2*f.r&&Math.abs(c.r-f.r)<.12*f.r})[0];if(h){if(f.filled)h.s=1}else P.C.push({x:f.cx,y:f.cy,r:f.r,w:.4,s:f.filled?1:0,f:1})});
+  P.C=pxDedup(P.C);
+  P.L.forEach(function(s,i){s.i=i;pxRas(P.g,s,i)});
+  texts.forEach(function(t){var s=String(t.s||'').trim();if(s)P.T.push({s:s,x:t.x,y:t.y,w:t.w||0,z:t.z,r:t.r||0,m:t.x+Math.cos(t.r||0)*(t.w||0)/2})});
+  P.cg={};P.C.forEach(function(c,i){c.i=i;var k=Math.floor(c.x/8)*4096+Math.floor(c.y/8);(P.cg[k]||(P.cg[k]=[])).push(c)});
+  /* 동그라미 안에 무엇이 그려졌는지: 9×9 칸 그림(채운 것·X·점·콘센트 줄무늬를 모두 구분) */
+  hr.forEach(function(p){var mx=(p[0]+p[2])/2,my=(p[1]+p[3])/2;pxCirNear(P,mx,my,6).forEach(function(c){if(Math.hypot(mx-c.x,my-c.y)<c.r)pxInk(c,p[0],p[1],p[2],p[3])})});
+  P.C.forEach(function(c){var L=pxLinesTouch(P,c.x-c.r,c.y-c.r,c.x+c.r,c.y+c.r);L.forEach(function(s){pxInk(c,s.a,s.b,s.c,s.d)});pxCirNear(P,c.x,c.y,c.r).forEach(function(o){if(o===c||o.r>=c.r*.97)return;for(var i=0;i<16;i++){var a=i*Math.PI/8,b=a+Math.PI/8;pxInk(c,o.x+o.r*Math.cos(a),o.y+o.r*Math.sin(a),o.x+o.r*Math.cos(b),o.y+o.r*Math.sin(b))}if(o.s)for(i=-3;i<=3;i++){var h=Math.sqrt(Math.max(0,1-i*i/12))*o.r;pxInk(c,o.x-h,o.y+i*o.r/3.5,o.x+h,o.y+i*o.r/3.5)}});
+    if(c.w>=.9*c.r)c.s=1;if(c.s)c.ink=PX_FULL.slice();c.ik=c.ink?c.ink.reduce(function(a,b){return a+b},0):0;if(c.ik>=PX_NF*.8)c.s=1});
+  return P}
+var PX_N=9,PX_FULL=(function(){var o=[];for(var j=0;j<9;j++)for(var i=0;i<9;i++)o.push(Math.hypot(i-4,j-4)<=4.25?1:0);return o})(),PX_NF=PX_FULL.reduce(function(a,b){return a+b},0);
+function pxInk(c,x0,y0,x1,y1){var n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/c.r*9)),I=c.ink||(c.ink=new Array(81).fill(0)),u=.88*c.r;for(var i=0;i<=n;i++){var x=x0+(x1-x0)*i/n-c.x,y=y0+(y1-y0)*i/n-c.y;if(x*x+y*y>u*u)continue;var a=Math.round(x/u*4)+4,b=Math.round(y/u*4)+4,k=b*9+a;if(PX_FULL[k])I[k]=1}}
+/* 8방향(돌리기·뒤집기) */
+function pxV(v,x,y){if(v&4)x=-x;for(var r=v&3;r>0;r--){var t=x;x=-y;y=t}return [x,y]}
+var PX_IV=[0,1,2,3,4,5,6,7].map(function(v){var o=[];for(var j=0;j<9;j++)for(var i=0;i<9;i++){var q=pxV(v,i-4,j-4);o.push((q[1]+4)*9+q[0]+4)}return o});
+/* 안쪽 그림이 얼마나 같은가: [심벌의 그림이 도면에 있는 비율, 도면 그림이 심벌에 있는 비율] */
+function pxInkCmp(a,b,v){var M=PX_IV[v],na=0,nb=0,ha=0,hb=0,W=new Array(81).fill(0);if(a)for(var i=0;i<81;i++)if(a[i])W[M[i]]=1;var nr=function(S,k){if(!S)return 0;if(S[k])return 1;var x=k%9,y=(k-x)/9;return x>0&&S[k-1]||x<8&&S[k+1]||y>0&&S[k-9]||y<8&&S[k+9]?.6:0};for(i=0;i<81;i++){if(W[i]){na++;ha+=nr(b,i)}if(b&&b[i]){nb++;hb+=nr(W,i)}}return [na?ha/na:1,nb?hb/nb:1,na,nb]}
+/* 안쪽 그림이 같은 정도 0~1 (둘 다 비었으면 1, 한쪽만 비었으면 0) */
+function pxF1(q){if(q[2]<=2&&q[3]<=2)return 1;if(q[2]<=2||q[3]<=2)return 0;return 2*q[0]*q[1]/(q[0]+q[1]||1)}
+function pxLinesTouch(P,x0,y0,x1,y1){var o=[],sn={};for(var a=Math.floor(x0/PX_G);a<=Math.floor(x1/PX_G);a++)for(var b=Math.floor(y0/PX_G);b<=Math.floor(y1/PX_G);b++){var l=P.g[a*4096+b];if(l)for(var i=0;i<l.length;i++)if(!sn[l[i]]){sn[l[i]]=1;o.push(P.L[l[i]])}}return o}
+function pxCirNear(P,x,y,r){var o=[],a0=Math.floor((x-r)/8),a1=Math.floor((x+r)/8),b0=Math.floor((y-r)/8),b1=Math.floor((y+r)/8);for(var a=a0;a<=a1;a++)for(var b=b0;b<=b1;b++){var l=P.cg[a*4096+b];if(l)for(var i=0;i<l.length;i++)if(Math.hypot(l[i].x-x,l[i].y-y)<=r)o.push(l[i])}return o}
+function pxRas(g,s,i){var n=Math.max(1,Math.ceil(s.l/PX_G*2)),k0=-1;for(var j=0;j<=n;j++){var x=s.a+(s.c-s.a)*j/n,y=s.b+(s.d-s.b)*j/n,k=Math.floor(x/PX_G)*4096+Math.floor(y/PX_G);if(k===k0)continue;k0=k;var l=g[k]||(g[k]=[]);if(l[l.length-1]!==i)l.push(i)}}
+function pxCircles(cv){var cl=[],G={},rest=[];cv.forEach(function(s){var p=s.p;if(p.length!==8)return;var mx=(p[0]+3*p[2]+3*p[4]+p[6])/8,my=(p[1]+3*p[3]+3*p[5]+p[7])/8,d=2*(p[0]*(my-p[7])+mx*(p[7]-p[1])+p[6]*(p[1]-my));if(Math.abs(d)<1e-9){rest.push(s);return}
+    var a2=p[0]*p[0]+p[1]*p[1],b2=mx*mx+my*my,c2=p[6]*p[6]+p[7]*p[7],ox=(a2*(my-p[7])+b2*(p[7]-p[1])+c2*(p[1]-my))/d,oy=(a2*(p[6]-mx)+b2*(p[0]-p[6])+c2*(mx-p[0]))/d,r=Math.hypot(p[0]-ox,p[1]-oy);if(r<.3||r>60){rest.push(s);return}
+    var ch=Math.hypot(p[6]-p[0],p[7]-p[1]),an=2*Math.asin(Math.min(1,ch/(2*r))),gx=Math.floor(ox),gy=Math.floor(oy),h=null;for(var i=gx-1;i<=gx+1&&!h;i++)for(var j=gy-1;j<=gy+1&&!h;j++){var l=G[i+','+j];if(l)for(var m=0;m<l.length;m++)if(Math.hypot(l[m].x-ox,l[m].y-oy)<.03+.03*r&&Math.abs(l[m].r-r)<.05*r){h=l[m];break}}
+    if(!h){h={x:ox,y:oy,r:r,w:s.lw,an:0,S:[]};(G[gx+','+gy]||(G[gx+','+gy]=[])).push(h);cl.push(h)}h.an+=an;h.S.push(s)});
+  var C=[];cl.forEach(function(c){if(c.an>=5.4){C.push({x:c.x,y:c.y,r:c.r,w:c.w,s:0})}else c.S.forEach(function(s){rest.push(s)})});return {C:C,rest:rest}}
+function pxDedup(C){C=C.slice().sort(function(a,b){return a.x-b.x});var o=[];C.forEach(function(c){for(var i=o.length-1;i>=0&&o[i].x>c.x-.3;i--){var q=o[i];if(Math.abs(q.y-c.y)<.3&&Math.abs(q.r-c.r)<.08*c.r){if(c.s)q.s=1;return}}o.push(c)});return o}
+/* 점(x,y) 둘레에 방향이 같은 선이 지나가는가 */
+function pxOn(P,x,y,ux,uy,tol){var a0=Math.floor((x-tol)/PX_G),a1=Math.floor((x+tol)/PX_G),b0=Math.floor((y-tol)/PX_G),b1=Math.floor((y+tol)/PX_G);for(var a=a0;a<=a1;a++)for(var b=b0;b<=b1;b++){var l=P.g[a*4096+b];if(!l)continue;for(var i=0;i<l.length;i++){var s=P.L[l[i]],sx=(s.c-s.a)/s.l,sy=(s.d-s.b)/s.l;if(Math.abs(ux*sy-uy*sx)>.22)continue;var dx=x-s.a,dy=y-s.b,t=dx*sx+dy*sy;if(t<-tol||t>s.l+tol)continue;if(Math.abs(dx*sy-dy*sx)<=tol)return true}}return false}
+function pxLinesIn(P,x0,y0,x1,y1){var o=[],sn={};for(var a=Math.floor(x0/PX_G);a<=Math.floor(x1/PX_G);a++)for(var b=Math.floor(y0/PX_G);b<=Math.floor(y1/PX_G);b++){var l=P.g[a*4096+b];if(l)for(var i=0;i<l.length;i++)if(!sn[l[i]]){sn[l[i]]=1;var s=P.L[l[i]];if(Math.min(s.a,s.c)>=x0&&Math.max(s.a,s.c)<=x1&&Math.min(s.b,s.d)>=y0&&Math.max(s.b,s.d)<=y1)o.push(s)}}return o}
+function pxUq(a,e){a.sort(function(x,y){return x-y});var o=[];a.forEach(function(v){if(!o.length||v-o[o.length-1]>e)o.push(v)});return o}
+
+/* ---------- 표 읽기 ---------- */
+function pxRows(T){var R=[];T.filter(function(t){return Math.abs(t.r)<.05}).sort(function(a,b){return a.y-b.y}).forEach(function(t){for(var i=R.length-1;i>=0&&i>R.length-5;i--)if(Math.abs(R[i].y-t.y)<1.3){R[i].t.push(t);return}R.push({y:t.y,t:[t]})});R.forEach(function(r){r.t.sort(function(a,b){return a.x-b.x})});return R}
+function pxNum(s){s=String(s).trim();if(/^[-–—]+$/.test(s))return 0;var m=s.match(/^0*(\d{1,4})\s*(EA|개|SET|조)?$/i);return m?+m[1]:null}
+var PX_TY=/^[A-Z]{1,2}['`]?\d?$/;
+function pxTabs(P){var R=pxRows(P.T),out=[],i,j;
+  /* ① 실별 표: A B C … 가 같은 간격으로 늘어선 줄 + 아래로 숫자(또는 -) 줄 */
+  R.forEach(function(r){var K=r.t.filter(function(t){return PX_TY.test(t.s)||/^[-–—]$/.test(t.s)});if(K.length<3)return;K.forEach(function(k0,st){if(!/^A\d?$/.test(k0.s)||!K[st+1]||!/^[AB]\d?$/.test(K[st+1].s))return;var g=K[st+1].m-k0.m;if(g<5||g>60)return;var run=[k0];for(i=st+1;i<K.length;i++){var q=K[i].m-run[run.length-1].m;if(q<.62*g)continue;if(q>1.45*g)break;run.push(K[i])}if(run.length<3)return;
+    var z=run[0].z,cx=run.map(function(t){return t.m}),gp=[];for(i=1;i<cx.length;i++)gp.push(cx[i]-cx[i-1]);gp.sort(function(a,b){return a-b});g=gp[gp.length>>1];
+    var col=run.map(function(t){return {t:/^[-–—]$/.test(t.s)?'':t.s,x:t.m,v:[]}}),rows=[],ly=r.y,dy=[];
+    R.forEach(function(q){if(q.y<=r.y+z*.6||q.y>r.y+420)return;var hit=0,v=col.map(function(){return null});q.t.forEach(function(t){var n=pxNum(t.s);if(n==null)return;for(var c=0;c<col.length;c++)if(Math.abs(t.m-col[c].x)<.5*g){if(v[c]==null){v[c]=n;hit++}break}});if(hit<Math.max(2,.55*col.length))return;var d=q.y-ly;if(dy.length>1&&d>2.4*dy[1])return;dy.push(d);ly=q.y;rows.push({y:q.y,v:v,lb:P.T.filter(function(t){return Math.abs(t.r)<.05&&Math.abs(t.y-q.y)<z*.42&&t.x+t.w<col[0].x-.45*g&&t.x>col[0].x-14*g}).sort(function(a,b){return a.x-b.x}).map(function(t){return t.s}).join('')})});
+    if(rows.length<2)return;
+    var tot=null;rows.forEach(function(q){q.tot=/^(합?계|합계|소계|총계|TOTAL)$/i.test(q.lb.replace(/\s/g,''));if(q.tot)tot=q});
+    /* 칸 경계와 심벌 칸 */
+    var X0=cx[0]-g/2,X1=cx[cx.length-1]+g/2,Y=pxUq(P.hz.filter(function(h){return h[2]<r.y&&h[2]>r.y-9*g&&h[1]>X0&&h[0]<X1}).map(function(h){return h[2]}),.8).filter(function(y){var c=0;P.hz.forEach(function(h){if(Math.abs(h[2]-y)<1)c+=Math.max(0,Math.min(X1,h[1])-Math.max(X0,h[0]))});return c>.8*(X1-X0)}).reverse(),cells=[];for(i=0;i+1<Y.length&&i<4;i++)if(Y[i]-Y[i+1]>3)cells.push([Y[i+1],Y[i]]);if(!cells.length)return;
+    var best=null;cells.forEach(function(ce){var n=0,bx=col.map(function(c){var b=[c.x-g/2,ce[0],c.x+g/2,ce[1]],tp=P.T.filter(function(t){return Math.abs(t.r)<.05&&t.y>ce[0]&&t.y<ce[1]&&t.m>b[0]&&t.m<b[2]&&/[가-힣]{2}|[A-Z]{3}|\d+\s*W/.test(t.s)}).map(function(t){return t.y-t.z*.95}).sort(function(p,q){return p-q})[0];if(tp&&tp-ce[0]>3)b[3]=tp+.6;if(pxCellSym(P,b,g*.85).n)n++;return b});if(!best||n>best.n)best={n:n,b:bx,ce:ce}});
+    if(!best||best.n<2)return;
+    var it=col.map(function(c,ci){var s=0;rows.forEach(function(q){if(!q.tot)s+=q.v[ci]||0});var nm=P.T.filter(function(t){return Math.abs(t.r)<.05&&Math.abs(t.m-c.x)<.62*g&&t.y>best.ce[0]&&t.y<=r.y-z*.5&&t.w<1.5*g||Math.abs(t.r)<.05&&t.y>best.ce[0]&&t.y<=r.y-z*.5&&t.w>=1.5*g&&t.x<c.x&&t.x+t.w>c.x}).sort(function(a,b){return a.y-b.y||a.x-b.x}).map(function(t){return t.w>=1.5*g?t.s.split(/\s{2,}|(?<=W)\s+(?=LED)/)[t.x>c.x-.6*g?0:1]||t.s:t.s}).join(' ');return {t:c.t,nm:nm.trim(),q:s,tot:tot?tot.v[ci]||0:null,box:best.b[ci],g:g,rm:rows.filter(function(q){return !q.tot&&q.v[ci]}).map(function(q){return [q.lb,q.v[ci]]})}});
+    var x0=Math.min.apply(null,P.T.filter(function(t){return t.y>best.ce[0]-2&&t.y<=ly+2&&t.x>col[0].x-14*g&&t.x<col[0].x}).map(function(t){return t.x}).concat([col[0].x-g/2]))-4;
+    var tl=P.T.filter(function(t){return Math.abs(t.r)<.05&&t.y<best.ce[0]+2&&t.y>best.ce[0]-16&&t.x>=x0-2&&t.x<cx[cx.length-1]&&t.s.length>3}).sort(function(a,b){return b.y-a.y})[0];
+    out.push({kind:'col',lbs:rows.map(function(q){return q.lb+(q.tot?'*':'')+'@'+q.y.toFixed(1)}),tl:tl?tl.s:'',it:it,rows:rows.length,bb:[x0,best.ce[0]-14,cx[cx.length-1]+g*.75,ly+4]})})});
+  /* ② 심벌 목록: '심벌·기호' 머리 칸 아래로 한 줄에 하나씩 */
+  R.forEach(function(r){for(i=0;i<r.t.length;i++){var t=r.t[i],e=null,s=t.s.replace(/\s/g,'');if(/^(심[벌볼]|기호|범례|SYMBOL)$/i.test(s))e=t.x+t.w;else if(/^[심기범]$/.test(s)&&r.t[i+1]&&/^[벌볼호례]$/.test(r.t[i+1].s)&&r.t[i+1].x-t.x<14*t.z)e=r.t[i+1].x+r.t[i+1].w;if(e==null)continue;
+      var mx=(t.x+e)/2,my=t.y-t.z*.35;if(out.some(function(o){return o.kind==='col'&&mx>o.bb[0]-2&&mx<o.bb[2]&&my>o.bb[1]-3&&my<o.bb[3]}))continue;
+      var vs=P.vt.filter(function(v){return v[0]<=my+1&&v[1]>=my-1}),xl=Math.max.apply(null,vs.filter(function(v){return v[2]<t.x+1}).map(function(v){return v[2]}).concat([-1])),xr=Math.min.apply(null,vs.filter(function(v){return v[2]>e-1}).map(function(v){return v[2]}).concat([1e9]));if(xl<0||xr>1e8||xr-xl>200||xr-xl<8)continue;
+      var hs=pxUq(P.hz.filter(function(h){return h[2]>my&&h[2]<my+700&&h[0]<=xl+(xr-xl)*.18&&h[1]>=xr-(xr-xl)*.18}).map(function(h){return h[2]}),.4);if(hs.length<2)continue;
+      /* 오른쪽 칸들의 머리글 */
+      var xs=pxUq(vs.map(function(v){return v[2]}).filter(function(v){return v>=xr-.5&&v<xr+700}),2),cs=[];for(j=0;j+1<xs.length;j++){var hd=r.t.concat.apply([],R.filter(function(q){return Math.abs(q.y-r.y)<t.z*.8}).map(function(q){return q.t})).filter(function(q){return q.m>xs[j]&&q.m<xs[j+1]}),h1='';var dn={};hd.forEach(function(q){if(dn[q.x+'|'+q.s])return;dn[q.x+'|'+q.s]=1;h1+=q.s});h1=h1.replace(/\s/g,'');if(!h1)break;cs.push({x0:xs[j],x1:xs[j+1],h:h1,k:/수량|신설|재설치|기존|개수|이설|철거|증설|교체/.test(h1)?'q':/높이|비고|규격|용량|LAMP/i.test(h1)?'e':'n'})}
+      /* 심벌 칸 왼쪽의 타입 칸 */
+      var lt=null,lv=pxUq(vs.map(function(v){return v[2]}).filter(function(v){return v<=xl+.5&&v>xl-220}),2);if(lv.length>1){var la=lv[lv.length-2],lh=P.T.filter(function(q){return Math.abs(q.r)<.05&&Math.abs(q.y-r.y)<t.z*.8&&q.m>la&&q.m<xl}).map(function(q){return q.s}).join('').replace(/\s/g,'');if(/TYPE|타입|구분|종류|기호|명칭|품명|NO/i.test(lh))lt=[la,xl]}
+      if(!cs.length||!lt&&!cs.some(function(c){return c.k==='n'}))continue;
+      var its=[],em=0,yl=hs[0];for(j=0;j+1<hs.length;j++){var y0=hs[j],y1=hs[j+1];if(y1-y0<4)continue;if(y1-y0>46)break;var tx=P.T.filter(function(q){var yy=q.y-q.z*.35;return Math.abs(q.r)<.05&&yy>y0&&yy<y1}),nm='',ex='',qv=[],qn=0;
+          cs.forEach(function(c){var u=tx.filter(function(q){return q.m>c.x0&&q.m<c.x1}).sort(function(a,b){return a.x-b.x}).map(function(q){return q.s}).join(' ').trim();if(c.k==='n')nm+=(nm&&u?' ':'')+u;else if(c.k==='e')ex+=(ex&&u?' ':'')+u;else{var n=pxNum(u.replace(/\s/g,''));qv.push([c.h,n]);if(n!=null)qn+=n}});
+          var ty='';if(lt){ty=tx.filter(function(q){return q.m>lt[0]&&q.m<lt[1]}).sort(function(a,b){return a.y-b.y||a.x-b.x}).map(function(q){return q.s}).join('·');if(!nm){nm=ex;ex=''}if(!nm&&ty)nm=ty}nm=nm.replace(/^[-–—\s]+$/,'').trim();if(/^\*/.test(nm))break;if(!nm){if(++em>2)break;continue}em=0;yl=y1;
+          var tg=tx.filter(function(q){return q.m>xl&&q.m<xr}).map(function(q){return q.s}).join(' ').trim();
+          its.push({t:ty,nm:nm,ex:ex,q:qv.length?qn:null,qv:qv,tag:tg,box:[xl,y0,xr,y1],g:xr-xl,row:1})}
+      if(its.length)out.push({kind:'row',lt:lt?1:0,tl:'',it:its,bb:[(lt?lt[0]:xl)-4,r.y-t.z*2,(cs[cs.length-1]||{x1:xr}).x1+4,yl+4]})}});
+  return out}
+
+/* 칸 안의 심벌: 칸 안에 있는 동그라미·선에서 시작해 맞닿은 선을 따라가며 모은다(칸 밖으로 조금 나간 것까지). 칸 테두리·이웃 칸 심벌은 빠진다 */
+function pxCellSym(P,b,maxw){var w=b[2]-b[0],h=b[3]-b[1],ex=Math.min(5,w*.32),A=pxLinesIn(P,b[0]-ex,b[1]-.1,b[2]+ex,b[3]+.4).filter(function(s){var hx=Math.abs(s.d-s.b)<.15,vx=Math.abs(s.c-s.a)<.15,mx=(s.a+s.c)/2,my=(s.b+s.d)/2;
+    if(vx&&(Math.abs(mx-b[0])<1.7||Math.abs(mx-b[2])<1.7)&&s.l>.75*h)return false;if(vx&&(Math.abs(mx-b[0])<.25||Math.abs(mx-b[2])<.25)&&Math.min(s.b,s.d)<b[1]+.5)return false;if(hx&&s.l>.8*w&&(Math.abs(my-b[1])<1.7||Math.abs(my-b[3])<1.7))return false;return true});
+  var C=P.C.filter(function(c){return c.x>b[0]&&c.x<b[2]&&c.y-c.r>b[1]-.6&&c.y+c.r<b[3]+.8&&c.r<.6*Math.min(w,h*1.4)});
+  var ds=function(x,y,s){var sx=(s.c-s.a)/s.l,sy=(s.d-s.b)/s.l,t=Math.max(0,Math.min(s.l,(x-s.a)*sx+(y-s.b)*sy));return Math.hypot(x-s.a-t*sx,y-s.b-t*sy)},tc=function(p,q){return Math.min(ds(p.a,p.b,q),ds(p.c,p.d,q),ds(q.a,q.b,p),ds(q.c,q.d,p))<.3},cc=function(c,s){var d0=ds(c.x,c.y,s),d1=Math.max(Math.hypot(s.a-c.x,s.b-c.y),Math.hypot(s.c-c.x,s.d-c.y));return d0<=c.r+.35&&d1>=c.r-.5||d1<c.r};
+  var K=[],L=[],q=A.slice(),ch=true;if(C.length){while(ch){ch=false;q=q.filter(function(s){if(C.some(function(c){return cc(c,s)})||L.some(function(o){return tc(o,s)})){L.push(s);ch=true;return false}return true})}}
+  /* 떨어진 글자 모양(3로의 3 등)이나 동그라미 없는 심벌: 칸 가운데에 있는 것만 */
+  var rest=q.filter(function(s){var mx=(s.a+s.c)/2;return mx>b[0]+.02*w&&mx<b[2]});if(rest.length){var G=[];rest.forEach(function(s){var hit=G.filter(function(g){return g.some(function(o){return tc(o,s)})}),n=[s];hit.forEach(function(g){n=n.concat(g);G.splice(G.indexOf(g),1)});G.push(n)});G.forEach(function(g){var X0=1e9,X1=-1e9;g.forEach(function(s){X0=Math.min(X0,s.a,s.c);X1=Math.max(X1,s.a,s.c)});var m=(X0+X1)/2;if(g.length===1&&(C.length||L.length)&&(m<b[0]+1.4||m>b[2]-1.4))return;if(g.length===1&&!C.length&&(m<b[0]+1.4||m>b[2]-1.4))return;if(X1-X0>1.05*w+2)return;(C.length?K:L).push.apply(C.length?K:L,g)})}
+  return {L:L,C:C,K:K,n:L.length+C.length+K.length}}
+
+/* ---------- 심벌 모양 배우기 ---------- */
+function pxTm(P,it){var s=pxCellSym(P,it.box,it.g),C=s.C.slice(),L=s.L.slice(),o={it:it,tag:it.tag||''};if(!C.length&&!L.length)return null;
+  C.sort(function(a,b){return b.r-a.r});
+  /* 채운 동그라미가 붙어 있으면 스위치 묶음(1구·2구…) */
+  if(C.length&&C[0].s){var D=C.filter(function(c){return c.s&&c.r>.85*C[0].r}),st=0;L.forEach(function(s){if(s.l>1.6*C[0].r)st+=s.l});if(D.length===C.length&&st<4*C[0].r){var G=pxGang(D)[0];o.k='dot';o.r=C[0].r;o.n=G.length;o.w=C[0].w;var cx=0,cy=0;G.forEach(function(c){cx+=c.x/G.length;cy+=c.y/G.length});o.gl=s.K.length?pxGlyph(s.K,o.r):null;return o}}
+  if(C.length){var m=C[0],R=function(x,y){return [(x-m.x)/m.r,(y-m.y)/m.r]};o.k='cir';o.r=m.r;o.w=m.w;o.ink=m.ink||null;o.ik=m.ik||0;o.S=[];o.len=0;o.rad=1;
+    L.forEach(function(s){var a=R(s.a,s.b),b=R(s.c,s.d);if(Math.hypot(a[0],a[1])<=1.02&&Math.hypot(b[0],b[1])<=1.02)return;pxSmp(o,a,b)});
+    C.slice(1).forEach(function(c){var q=R(c.x,c.y);if(Math.hypot(q[0],q[1])>1)(o.oc||(o.oc=[])).push([q[0],q[1],c.r/m.r,c.s])});return o}
+  /* 동그라미 없는 심벌(네모·선): 가장 긴 선을 기준으로 */
+  L.sort(function(a,b){return b.l-a.l});var a0=L[0];o.k='lin';o.r=a0.l;o.w=a0.w;o.S=[];o.len=0;o.rad=0;var mx=(a0.a+a0.c)/2,my=(a0.b+a0.d)/2,ux=(a0.c-a0.a)/a0.l,uy=(a0.d-a0.b)/a0.l;o.ux=ux;o.uy=uy;o.nl=L.length;
+  L.forEach(function(s){pxSmp(o,[(s.a-mx)/a0.l,(s.b-my)/a0.l],[(s.c-mx)/a0.l,(s.d-my)/a0.l])});var X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;L.forEach(function(s){X0=Math.min(X0,s.a,s.c);X1=Math.max(X1,s.a,s.c);Y0=Math.min(Y0,s.b,s.d);Y1=Math.max(Y1,s.b,s.d)});o.ct=[((X0+X1)/2-mx)/a0.l,((Y0+Y1)/2-my)/a0.l];o.bw=(X1-X0)/a0.l;o.bh=(Y1-Y0)/a0.l;return o}
+/* 선 하나를 점 여러 개(위치+방향)로 */
+function pxSmp(o,a,b){var l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.08)return;(o.G||(o.G=[])).push([a[0],a[1],b[0],b[1],l]);var n=Math.max(2,Math.min(9,Math.round(l*2.5))),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;for(var i=0;i<n;i++){var t=(i+.5)/n;o.S.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,ux,uy,l/n])}o.len+=l;o.rad=Math.max(o.rad,Math.hypot(a[0],a[1]),Math.hypot(b[0],b[1]))}
+function pxGang(D){var U=D.map(function(_,i){return i}),f=function(i){while(U[i]!==i)i=U[i];return i};for(var i=0;i<D.length;i++)for(var j=i+1;j<D.length;j++)if(Math.hypot(D[i].x-D[j].x,D[i].y-D[j].y)<1.25*(D[i].r+D[j].r))U[f(j)]=f(i);var G={};D.forEach(function(c,i){(G[f(i)]||(G[f(i)]=[])).push(c)});return Object.keys(G).map(function(k){return G[k]}).sort(function(a,b){return b.length-a.length})}
+/* 스위치 옆에 선으로 쓴 글자(3로의 3 등): 크기만 기억 */
+function pxGlyph(L,r){var X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9,n=0;L.forEach(function(s){n++;X0=Math.min(X0,s.a,s.c);X1=Math.max(X1,s.a,s.c);Y0=Math.min(Y0,s.b,s.d);Y1=Math.max(Y1,s.b,s.d)});return {n:n,w:(X1-X0)/r,h:(Y1-Y0)/r}}
+
+/* ---------- 평면도에서 찾기: 원마다 가장 잘 맞는 심벌 하나 ---------- */
+function pxFind(P,TB,TM){var ex=TB.map(function(t){return t.bb}),out=function(x,y){return !ex.some(function(b){return x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]})},H=TM.map(function(){return []});
+  var C=P.C.filter(function(c){return c.r>=.45&&c.r<=14&&out(c.x,c.y)});
+  /* 동심원은 바깥 것만 */
+  C=C.filter(function(c){return !pxCirNear(P,c.x,c.y,3.6*c.r).some(function(o){return o!==c&&o.r>1.05*c.r&&o.r<3.8*c.r&&Math.hypot(o.x-c.x,o.y-c.y)+c.r<1.12*o.r})});
+  var CT=TM.map(function(t,i){return i}).filter(function(i){return TM[i].k==='cir'});
+  C.forEach(function(c){var b=null;CT.forEach(function(i){var t=TM[i],k=c.r/t.r;if(k<.2||k>4.5)return;if(!!c.s!==t.ik>=PX_NF*.8)return;for(var v=0;v<8;v++){if(v>=4&&!t.asy)break;var q=pxInkCmp(t.ink,c.ink,v);var f1=pxF1(q);if(f1<.7)continue;var hit=0,tol0=.12*c.r;for(var j=0;j<t.S.length;j++){var s=t.S[j],a=pxV(v,s[0],s[1]),u=pxV(v,s[2],s[3]),d=Math.hypot(s[0],s[1]);if(pxOn(P,c.x+a[0]*c.r,c.y+a[1]*c.r,u[0],u[1],Math.max(.25,tol0+.02*d*c.r)))hit+=s[4]}var f=t.len?hit/t.len:1;if(f<.84)continue;var sc=3*f1+Math.min(3,t.len*f*.25);if(!b||sc>b.sc)b={sc:sc,i:i,v:v,f:f,q:q,k:k}}});
+    if(b){var t=TM[b.i];if(!t.S.length&&pxBoxed(P,c))return;H[b.i].push({x:c.x,y:c.y,r:c.r,k:b.k,v:b.v,sc:b.sc,w:c.w,q:pxF1(b.q),f:b.f})}});
+  pxDots(P,out,TM,H);pxLins(P,out,TM,H);
+  return H}
+/* 스위치: 까만 동그라미가 붙은 개수로 1구·2구…, 옆의 3은 3로 */
+function pxDots(P,out,TM,H){var DT=[];TM.forEach(function(t,i){if(t.k==='dot')DT.push(i)});if(!DT.length)return;
+  var D=P.C.filter(function(c){return c.s&&c.r>=.6&&c.r<=9&&out(c.x,c.y)&&!pxCirNear(P,c.x,c.y,3.6*c.r).some(function(o){return o!==c&&o.r>1.05*c.r&&o.r<3.8*c.r&&Math.hypot(o.x-c.x,o.y-c.y)+c.r<1.12*o.r})});
+  /* 네모 안에 든 까만 원(방습등 등)은 스위치가 아니다 */D=D.filter(function(c){return !pxBoxed(P,c)});
+  var tr=DT.map(function(i){return TM[i].r}).sort(function(a,b){return a-b})[DT.length>>1],hist=[];D.forEach(function(c){var h=hist.filter(function(q){return Math.abs(q.r-c.r)<.07*q.r})[0];if(h)h.n++;else hist.push({r:c.r,n:1})});hist=hist.filter(function(h){return h.r>=.6*tr&&h.r<=3.6*tr}).sort(function(a,b){return b.n-a.n||Math.abs(a.r-tr)-Math.abs(b.r-tr)});if(!hist.length)return;var r0=hist[0].r;D=D.filter(function(c){return Math.abs(c.r-r0)<.09*r0});
+  var gm=DT.filter(function(i){return TM[i].gl}).map(function(i){return TM[i].gl})[0];
+  pxGang(D).forEach(function(G){var n=G.length,x=0,y=0;G.forEach(function(c){x+=c.x/n;y+=c.y/n});var m3=P.T.some(function(t){return t.s==='3'&&G.some(function(c){return Math.hypot(t.m-c.x,t.y-t.z*.35-c.y)<4.2*c.r+t.z*.4})})||!!gm&&pxHasGl(P,G,r0,gm);
+    var b=null;DT.forEach(function(i){var t=TM[i];if(t.n!==n)return;if(!!t.gl!==m3&&!(t.tag&&/3/.test(t.tag)===m3))return;b=b==null?i:b});if(b==null){b=DT.filter(function(i){return TM[i].n===n&&!TM[i].gl})[0]}if(b==null)return;H[b].push({x:x,y:y,r:r0*(n>1?1.9:1.3),k:r0/tr,v:0,w:1,n:n})})}
+function pxHasGl(P,G,r,gm){var L=pxLinesIn(P,Math.min.apply(null,G.map(function(c){return c.x}))-5.5*r,Math.min.apply(null,G.map(function(c){return c.y}))-5.5*r,Math.max.apply(null,G.map(function(c){return c.x}))+5.5*r,Math.max.apply(null,G.map(function(c){return c.y}))+5.5*r).filter(function(s){return s.l<2.2*r}),S=[];L.forEach(function(s){var h=S.filter(function(g){return g.some(function(o){return Math.min(Math.hypot(o.a-s.a,o.b-s.b),Math.hypot(o.a-s.c,o.b-s.d),Math.hypot(o.c-s.a,o.d-s.b),Math.hypot(o.c-s.c,o.d-s.d))<.15*r})}),n=[s];h.forEach(function(g){n=n.concat(g);S.splice(S.indexOf(g),1)});S.push(n)});
+  return S.some(function(g){if(g.length<gm.n*.6||g.length>gm.n*1.7)return false;var q=pxGlyph(g,r),a=Math.max(q.w,q.h),b=Math.max(gm.w,gm.h);return Math.abs(a-b)<.4*b})}
+/* 동그라미 없는 심벌: 가장 긴 선과 같은 방향의 선마다 배율을 구해 나머지 선까지 맞는지 */
+function pxLins(P,out,TM,H){TM.forEach(function(t,ti){if(t.k!=='lin'||t.nl<4||t.len<2.6)return;var sn=[],C=[];
+  P.L.forEach(function(s){if(s.q||s.w<.5*t.w||s.w>2*t.w)return;var k=s.l/t.r;if(k<.2||k>9)return;var mx=(s.a+s.c)/2,my=(s.b+s.d)/2;if(!out(mx,my))return;var ux=(s.c-s.a)/s.l,uy=(s.d-s.b)/s.l;
+    for(var v=0;v<8;v++){var q=pxV(v,t.ux,t.uy);if(Math.abs(q[0]*uy-q[1]*ux)>.05)continue;var hit=0,tot=0,bad=0;for(var j=0;j<t.S.length;j++){var z=t.S[j],a=pxV(v,z[0],z[1]),u=pxV(v,z[2],z[3]);tot+=z[4];if(pxOn(P,mx+a[0]*s.l,my+a[1]*s.l,u[0],u[1],Math.max(.25,.035*s.l)))hit+=z[4];else{bad+=z[4];if(bad>.12*t.len)break}}if(bad>.12*t.len)continue;var o=pxV(v,t.ct[0],t.ct[1]);C.push({x:mx+o[0]*s.l,y:my+o[1]*s.l,r:Math.max(t.bw,t.bh)*s.l/2,k:k,v:v,f:hit/tot,w:s.w});break}});
+  C.sort(function(a,b){return b.f-a.f});C.forEach(function(c){if(!sn.some(function(o){return Math.hypot(o.x-c.x,o.y-c.y)<.5*Math.max(c.r,o.r)}))sn.push(c)});H[ti]=sn})}
+/* 배율 고르기·같은 모양끼리 묶기 */
+function pxPick(TM,H){return TM.map(function(t,i){var L=H[i];if(L.length<2||t.k==='dot')return L;var g=[];L.forEach(function(h){var q=g.filter(function(o){return Math.abs(o.k-h.k)<.06*o.k})[0];if(q)q.L.push(h);else g.push({k:h.k,L:[h]})});if(g.length<2)return L;g.sort(function(a,b){return b.L.length-a.L.length});return g[0].L})}
+/* 속 빈 원 하나짜리 심벌: 네모 안에 든 원(다른 등기구)은 뺀다 */
+function pxBoxed(P,c){var n=[0,0,0,0];[[0,-1],[0,1],[-1,0],[1,0]].forEach(function(d,i){for(var e=1;e<=1.75;e+=.15)if(pxOn(P,c.x+d[0]*c.r*e+d[1]*c.r*.7,c.y+d[1]*c.r*e+d[0]*c.r*.7,Math.abs(d[1]),Math.abs(d[0]),.12*c.r)&&pxOn(P,c.x+d[0]*c.r*e-d[1]*c.r*.7,c.y+d[1]*c.r*e-d[0]*c.r*.7,Math.abs(d[1]),Math.abs(d[0]),.12*c.r)){n[i]=1;break}});return n[0]&&n[1]||n[2]&&n[3]}
+
+/* 두 심벌이 같은 모양인가(다른 표에 또 그려 둔 것·꼬리표만 다른 것) */
+function pxSame(a,b){if(a.k!==b.k)return false;if(a.k==='dot')return a.n===b.n&&(!!a.gl||/3/.test(a.tag))===(!!b.gl||/3/.test(b.tag));
+  if(Math.abs((a.len||0)-(b.len||0))>.18*Math.max(a.len||0,b.len||0)+.4)return false;
+  var A=pxNrm(a),B=pxNrm(b);if(a.k==='cir'){if(a.ik>=PX_NF*.8!==b.ik>=PX_NF*.8)return false;if(((a.oc||[]).length>0)!==((b.oc||[]).length>0))return false}
+  for(var v=0;v<8;v++){if(a.k==='cir'&&pxF1(pxInkCmp(a.ink,b.ink,v))<.85)continue;if(pxCov(A,B,v)<.85)continue;var w=v&4?v:(4-v)&3;if(pxCov(B,A,w)<.85&&![0,1,2,3,4,5,6,7].some(function(x){return pxCov(B,A,x)>=.85}))continue;return true}return false}
+function pxNrm(t){var G=t.G||[];if(t.k==='cir')return {S:t.S,G:G,len:t.len};var m=Math.max(t.bw,t.bh),c=t.ct;return {len:t.len/m,S:t.S.map(function(s){return [(s[0]-c[0])/m*2,(s[1]-c[1])/m*2,s[2],s[3],s[4]/m]}),G:G.map(function(g){return [(g[0]-c[0])/m*2,(g[1]-c[1])/m*2,(g[2]-c[0])/m*2,(g[3]-c[1])/m*2,g[4]/m*2]})}}
+function pxCov(A,B,v){if(!A.S.length)return B.S.length?0:1;var h=0,t=0;A.S.forEach(function(s){t+=s[4];var p=pxV(v,s[0],s[1]),u=pxV(v,s[2],s[3]),d=Math.hypot(p[0],p[1]),tol=.14+.03*d;if(B.G.some(function(g){var sx=(g[2]-g[0])/g[4],sy=(g[3]-g[1])/g[4];if(Math.abs(u[0]*sy-u[1]*sx)>.25)return false;var dx=p[0]-g[0],dy=p[1]-g[1],q=dx*sx+dy*sy;return q>-tol&&q<g[4]+tol&&Math.abs(dx*sy-dy*sx)<=tol}))h+=s[4]});return t?h/t:1}
+/* 한 쪽을 센다. lib = 다른 쪽(범례·다른 표)에서 배운 심벌, zoom = 확대평면도(그려진 수가 아니라 표 수량을 쓴다) */
+function pxRun(P,lib,zoom){var TB=pxTabs(P),TM=[],mk=function(tb){tb.it.forEach(function(it){var m=pxTm(P,it);if(m){m.tb=tb;TM.push(m)}else tb.no=(tb.no||0)+1})};TB.forEach(mk);var own=TM.length;if(!own&&lib)TM=lib.slice();if(!TM.length)return {TB:TB,it:[],own:0};
+  var H=pxFind(P,TB,TM),CL=[];TM.forEach(function(t,i){var c=CL.filter(function(q){return q.m.some(function(j){return pxSame(TM[j],t)})})[0];if(c)c.m.push(i);else CL.push({m:[i]})});
+  /* 빈 원 하나짜리 심벌은 아무 원에나 맞는다 → 다른 심벌들의 배율과 비슷한 것만 */
+  var ks=[];TM.forEach(function(t,i){if(t.k==='dot'||t.k==='cir'&&(t.len>1||t.ik>4&&t.ik<PX_NF*.8))H[i].forEach(function(h){ks.push(h.k)})});ks.sort(function(a,b){return a-b});var km=ks.length?ks[ks.length>>1]:null;TM.forEach(function(t,i){if(t.k==='cir'&&t.len<=1&&t.ik<=4)H[i]=H[i].filter(function(h){return km?h.k>km*.45&&h.k<km*2.2:h.r>=1.2})});
+  var st0=P.T.filter(function(t){return /^[(\[<]?\s*(기존|철거|존치|이설|재설치|재사용|신설|교체)\s*[)\]>]?$/.test(t.s)});
+  var out=[];CL.forEach(function(c){var t0=TM[c.m[0]],L=[];c.m.forEach(function(i){H[i].forEach(function(h){if(!L.some(function(o){return Math.hypot(o.x-h.x,o.y-h.y)<.5*Math.min(o.r,h.r)}))L.push(h)})});
+    /* 크기가 여러 가지면 가장 많은 크기만 */
+    var odd=0;if(L.length>1&&t0.k!=='dot'){var g=[];L.forEach(function(h){var q=g.filter(function(o){return Math.abs(o.r-h.r)<.07*o.r})[0];if(q)q.L.push(h);else g.push({r:h.r,L:[h]})});if(g.length>1){var qc=0;if(own)c.m.forEach(function(i){qc+=TM[i].it.q||0});g.sort(function(a,b){return (qc>1&&b.L.length===qc?1:0)-(qc>1&&a.L.length===qc?1:0)||b.L.length-a.L.length});odd=L.length-g[0].L.length;L=g[0].L}}
+    /* 같은 모양이면 꼬리표(WP·EA 등)로 나눈다 */
+    var by={},ord=[];c.m.forEach(function(i){var k=(TM[i].k==='dot'?'':TM[i].tag||'').replace(/\s/g,'').toUpperCase();if(!by[k]){by[k]={k:k,m:[],L:[]};ord.push(by[k])}by[k].m.push(TM[i])});
+    var tg=ord.filter(function(o){return o.k});if(!tg.length)ord[0].L=L;else{var TT=P.T.filter(function(t){return tg.some(function(o){return o.k===t.s.replace(/\s/g,'').toUpperCase()})});L.forEach(function(h){h.tg=null});
+      TT.forEach(function(t){var b=null,bd=1e9;L.forEach(function(h){var d=Math.hypot(t.m-h.x,t.y-t.z*.35-h.y);if(d<bd){bd=d;b=h}});if(b&&bd<4.5*b.r+t.z&&(!b.tg||bd<b.td)){b.tg=t.s.replace(/\s/g,'').toUpperCase();b.td=bd}});
+      L.forEach(function(h){var o=ord.filter(function(q){return q.k===(h.tg||'')})[0];if(!o&&!h.tg&&ord.length===1&&!L.some(function(x){return x.tg}))o=ord[0];if(o)o.L.push(h);else{(c.et||(c.et=[])).push(h)}})}
+    ord.forEach(function(o){var M=o.m,ty=[],nm=[],qv=[],q=null;M.forEach(function(t){var it=t.it;if(it.t&&ty.indexOf(it.t)<0)ty.push(it.t);var n=(it.nm||'').replace(/\s+/g,' ').trim();if(n&&!nm.some(function(x){return pxKey(x)===pxKey(n)}))nm.push(n);if(!own)return;if(it.q!=null){q=(q||0)+it.q;var lb=t.tb.kind==='col'?(String(t.tb.tl).match(/[(<\[]([^)>\]]{2,14})[)>\]]/)||[])[1]||'실별 표':'';if(it.qv&&it.qv.length)it.qv.forEach(function(v){if(v[1])qv.push(v)});else if(it.q)qv.push([lb,it.q])}});
+      nm.sort(function(a,b){return b.length-a.length});out.push({ty:ty.join('·'),nm:nm[0]||'',alt:nm.slice(1),tag:o.k,q:q,qv:qv,L:o.L,k:t0.k,n:t0.n,gl:!!(t0.gl||/3/.test(t0.k==='dot'&&t0.tag||'')),odd:odd,r:t0.r,tm:M[0],ms:M,rm:M.reduce(function(a,t){return a.concat(t.it.rm||[])},[]),zoom:!!zoom,no:c.et?c.et.length:0})})});
+  /* 꼬리표(WP 등)가 옆에 적혀 있는데 일반형 모양으로 그린 것 → 그 꼬리표 품목으로 */
+  var tgs=out.filter(function(o){return o.tag&&o.k==='cir'});if(tgs.length)P.T.forEach(function(t){var s=t.s.replace(/\s/g,'').toUpperCase(),to=tgs.filter(function(o){return o.tag===s})[0];if(!to)return;var b=null,bo=null,bd=1e9;out.forEach(function(o){if(o.k==='cir')o.L.forEach(function(h){var d=Math.hypot(t.m-h.x,t.y-t.z*.35-h.y);if(d<bd){bd=d;b=h;bo=o}})});if(!b||bo===to||bo.tag||bd>4.5*b.r+t.z||pxF1(pxInkCmp(bo.tm.ink,to.tm.ink,0))<.6)return;bo.L.splice(bo.L.indexOf(b),1);to.L.push(b)});
+  /* 심벌 옆에 적힌 (기존)·(철거) */
+  if(st0.length){var A=[];out.forEach(function(o){o.L.forEach(function(h){A.push(h)})});var al=TM.some(function(t){return t.k==='cir'});st0.forEach(function(t){var b=null,bd=1e9;A.forEach(function(h){var d=Math.hypot(Math.max(0,Math.abs(t.m-h.x)-t.w*.3),t.y-t.z*.35-h.y);if(d<bd){bd=d;b=h}});if(b&&bd<2.2*b.r+t.z*1.6)b.st=t.s.replace(/[^가-힣]/g,'')});
+    out.forEach(function(o){o.ex=o.L.filter(function(h){return h.st==='기존'||h.st==='존치'||h.st==='철거'}).length})}
+  return {TB:TB,it:out,own:own,TM:TM}}
+function pxKey(s){return String(s).replace(/[\s()\[\]<>.,·\-*\/]/g,'').toUpperCase()}
+
+/* ---------- v11.4 앱 연결: 도면 한 장 자동 세기 · 전체 한 번에 · 눌러서 고르기 · 내역과 맞추기 ---------- */
+function pxCurP(){var c=S._pxP;if(c&&c.segs===S.segs)return c.P;var P=pxPrep(S.segs,S.fills,S.texts,S.pw,S.ph);S._pxP={segs:S.segs,P:P};return P}
+function pxCurTB(){var P=pxCurP();return S._pxP.TB||(S._pxP.TB=pxTabs(P))}
+function pxTitle(n){var r=(S.idx||[]).filter(function(x){return x.page===n})[0];if(r)return String(r.title||'');try{return n===S.pageNum?String(pageTitle()||''):''}catch(e){return ''}}
+function pxKind(n){var t=pxTitle(n),y=sheetType(t).k;if(/철거/.test(t))return 'demo';return y==='light'||y==='outlet'||y==='legend'?y:cxTypes(t)[0]==='light'?'light':cxTypes(t)[0]==='outlet'?'outlet':y}
+/* 셀 도면: 전등·전열 평면도(철거 도면은 뺌) */
+function pxPages(){return S.cad||!S.pdf?[]:(S.idx||[]).map(function(r){return {page:r.page,no:r.no||'',t:r.title||'',k:pxKind(r.page)}}).filter(function(x){return (x.k==='light'||x.k==='outlet')&&!/계통|결선|상세(?!.*평면)|일람|기구표/.test(x.t)})}
+function pxRunP(P,n,lib){var t=pxTitle(n);return pxRun(P,lib,/확대/.test(t)||P.T.some(function(x){return /\(\s*\d+\s*개\s*실\s*\)\s*$/.test(x.s)}))}
+/* 타입 표만 있는 도면(TYPE | 심벌 | 수량)은 전부터 쓰던 전등표 세기가 먼저 */
+function pxOld(R,T){try{return !!R.own&&R.TB.every(function(t){return t.lt})&&findLegends(T).length>0}catch(e){return false}}
+async function pxHead(n){if(n===S.pageNum&&S.segs.length)return pxCurP();var pdf=S.pdf,pg=await pdf.getPage(n),vp=pg.getViewport({scale:1}),c=PGC.L.filter(function(e){return e.pdf===pdf&&e.n===n})[0];if(c)return pxPrep(c.v.segs,c.v.fills,c.v.texts,vp.width,vp.height);var R=await pageParse(pg,vp,true,function(){return S.pdf!==pdf});return R?pxPrep(R.segs,R.fills,R.texts,vp.width,vp.height):null}
+/* 표가 없는 도면: 범례 쪽에서 배운 심벌로 */
+async function pxLib(k){if(!S.pxL||S.pxL.k!==scanKey()){var L={k:scanKey(),TM:[]},pg=(S.idx||[]).filter(function(r){return sheetType(r.title||'').k==='legend'}).slice(0,3);for(var i=0;i<pg.length;i++)try{var P=await pxHead(pg[i].page);if(P)pxTabs(P).forEach(function(tb){tb.it.forEach(function(it){var m=pxTm(P,it);if(m){m.tb=tb;L.TM.push(m)}})})}catch(e){}S.pxL=L}
+  var ok=k==='outlet'?/^콘센트$/:/^(등기구|스위치|비상조명등|유도등)$/;return S.pxL.TM.filter(function(m){return (m.k==='dot'||m.k==='cir')&&ok.test(cxKind(m.it.nm)||(m.k==='dot'?'스위치':''))})}
+function pxLab(o){return o.nm||(o.ty?o.ty+' 타입':o.tag?o.tag+' 심벌':'이름 없는 심벌')}
+function pxItKind(o,k){return cxKind(o.nm)||(o.k==='dot'?'스위치':k==='outlet'?'콘센트':k==='light'?'등기구':'')}
+function pxQv(o){var m={},r=[];(o.qv||[]).forEach(function(v){var h=String(v[0]||'').replace(/\s*(설치)?\s*수량$|\s*개수$/,'').trim();if(!v[1]||!h)return;if(m[h]==null){m[h]=0;r.push(h)}m[h]+=v[1]});return r.map(function(h){return [h,m[h]]})}
+function pxSplit(o){var r={nw:0,re:0,ol:0};if(o.q==null){r.ol=o.ex||0;r.nw=o.n-r.ol;return r}(o.qv||[]).forEach(function(v){r[/재설치|재사용|이설/.test(v[0])?'re':/기존|존치/.test(v[0])?'ol':'nw']+=v[1]||0});return r}
+function pxSt(o,n){var ex=o.ex||0;if(o.q==null)return ['',''];if(o.old)return n===o.q?['ok','표와 같음']:['un','표 수량 · 그림은 눈으로'];if(o.zoom)return n?['zo','표 수량']:['bad','표 '+o.q+' · 그림에서 못 찾음'];if(n===o.q)return ['ok','표와 같음'];if(ex&&n-ex===o.q)return ['ok','표와 같음 · 기존 '+ex+' 따로'];return ['bad','표 '+o.q+' · 차이 '+(n>o.q?'+':'')+(n-o.q)]}
+/* 한 장 */
+var _autoPage114=autoPage;autoPage=async function(){if(S.cad||!S.pdf||S.segs.length<30)return _autoPage114.apply(this,arguments);
+  var pn=S.pageNum,k=pxKind(pn),R=null,P,main=/^(light|outlet|legend)$/.test(k),here=function(){return S.pageNum===pn&&!S.pageLoading};
+  autoReset();S.auto={mode:'px',busy:true,items:[]};renderAutoPanel();await sleep0();if(!here())return;
+  try{P=pxCurP();R=pxRunP(P,pn);if(!R.own&&main&&k!=='legend'){var lib=await pxLib(k);if(!here())return;if(lib.length)R=pxRunP(P,pn,lib)}}catch(e){R=null}
+  var old=R&&pxOld(R,S.texts),good=R&&(R.own||R.it.some(function(o){return o.L.length}));
+  if(good&&main&&!old){pxShow(R);return}
+  S.auto={mode:null};await _autoPage114.apply(this,arguments);if(!here())return;
+  if(old){pxFix(R);return}
+  if(good&&!S.auto.mode&&R.it.some(function(o){return o.L.length}))pxShow(R)};
+function pxGrp(o,i){var L=o.L,r=L.length?L.map(function(h){return h.r}).sort(function(a,b){return a-b})[L.length>>1]:3;return {id:Date.now()+Math.random(),auto:true,name:pxLab(o),type:o.ty||o.tag||'',desc:o.nm,qty:o.q,status:'auto',color:AUTO_COL[i%AUTO_COL.length],expected:o.q==null?'':String(o.q),tmpl:[],cx:0,cy:0,tw:2.1*r,th:2.1*r,hits:L.map(function(h){return {x:h.x,y:h.y,off:false,st:h.st||''}}),manual:[],show:true,key:'px|'+i,pxo:{ty:o.ty,nm:o.nm,tag:o.tag,q:o.q,qv:o.qv,ex:o.ex||0,rm:o.rm,zoom:o.zoom,k:o.k,odd:o.odd,tm:pxSlim(o.tm)}}}
+function pxSlim(t){var r=function(v){return Math.round(v*100)/100};return {k:t.k,r:r(t.r),w:r(t.w||0),n:t.n,gl:t.gl||null,tag:t.tag||'',ink:t.ink||null,ik:t.ik||0,len:r(t.len||0),rad:r(t.rad||0),oc:t.oc||null,ux:t.ux,uy:t.uy,nl:t.nl,ct:t.ct,bw:t.bw,bh:t.bh,S:(t.S||[]).map(function(s){return s.map(r)}),G:(t.G||[]).map(function(s){return s.map(r)})}}
+function pxShow(R){var i=0,A={mode:'px',busy:false,items:[],rest:[],own:R.own,zoom:R.it.some(function(o){return o.zoom})};R.it.forEach(function(o){if(!o.L.length&&!o.q){if(R.own)A.rest.push(pxLab(o));return}var g=pxGrp(o,i++);S.groups.push(g);A.items.push(g)});
+  if(!A.items.length&&!A.rest.length){S.auto={mode:null}}else S.auto=A;renderAutoPanel();renderSumTable();draw();if(S.tab==='qty')setStatus('')}
+/* 전등표 세기에서 어긋난 타입만 모양 세기로 다시 */
+function pxFix(R){var A=S.auto;if(!A||A.mode!=='legend')return;var n=0;A.items.slice().forEach(function(g){if(g.bare||!g.qty||count(g)===g.qty)return;var o=R.it.filter(function(x){return x.L.length===g.qty&&String(g.type).split('·').some(function(t){return x.ty.split('·').indexOf(t)>=0})})[0];if(!o||o.q!==g.qty)return;var q=pxGrp(o,0);g.hits=q.hits;g.tw=q.tw;g.th=q.th;g.status='auto';g.note='';n++;
+    A.items.slice().forEach(function(b){if(!b.bare)return;var L=String(b.type).split('·');if(L.indexOf(g.type)<0)return;L=L.filter(function(t){return t!==g.type});b.type=L.join('·');b.qty-=g.qty;b.expected=String(b.qty);b.name='기호 없는 등기구('+b.type+' 추정)';if(!L.length){A.items.splice(A.items.indexOf(b),1);S.groups=S.groups.filter(function(x){return x!==b})}})});
+  if(n){renderAutoPanel();renderSumTable();draw()}}
+/* 심벌 그림(표 옆 작은 그림) */
+function pxThumb(cv,t){if(!t)return;var d=2,W=cv.width=cv.height=36*d,g=cv.getContext('2d'),col=getComputedStyle(document.body).color,m=t.k==='cir'?Math.max(1.25,Math.min(3.4,t.rad||1)):1;g.strokeStyle=g.fillStyle=col;g.lineWidth=1.3*d;g.translate(W/2,W/2);
+  if(t.k==='dot'){var n=Math.min(6,t.n||1),r=Math.min(5.5,15/n)*d;for(var i=0;i<n;i++){g.beginPath();g.arc((i-(n-1)/2)*r*2,0,r,0,7);g.fill()}if(t.gl||/3/.test(t.tag)){g.font='700 '+11*d+'px sans-serif';g.fillText('3',(n+.2)*r,-r*.5)}return}
+  var z=W*.42/m,ln=function(G,k,o){g.beginPath();G.forEach(function(s){g.moveTo((s[0]-o[0])*k,(s[1]-o[1])*k);g.lineTo((s[2]-o[0])*k,(s[3]-o[1])*k)});g.stroke()};
+  if(t.k==='lin'){var b=Math.max(t.bw,t.bh)||1;ln(t.G||[],W*.8/b,t.ct||[0,0]);return}
+  if(t.ink){var c=z*.88/4;for(i=0;i<81;i++)if(t.ink[i])g.fillRect((i%9-4.5)*c,(Math.floor(i/9)-4.5)*c,c+.4,c+.4)}g.beginPath();g.arc(0,0,z,0,7);g.stroke();ln(t.G||[],z,[0,0]);(t.oc||[]).forEach(function(q){g.beginPath();g.arc(q[0]*z,q[1]*z,q[2]*z,0,7);q[3]?g.fill():g.stroke()})}
+function pxThumbs(box,F){box.querySelectorAll('canvas[data-pt]').forEach(function(c){try{pxThumb(c,F(c.dataset.pt))}catch(e){}})}
+
+/* ---------- 수량 화면 ---------- */
+var _legStore114=legStore;legStore=function(){var A=S.auto;if(!A||A.mode!=='px')return _legStore114.apply(this,arguments);if(A.busy||!A.items.length||!scanKey())return;if(!LEGRES.__k||LEGRES.__k!==scanKey()){legLoad();LEGRES.__k=scanKey()}LEGRES[S.pageNum]=pxLeg(S.pageNum,A.items.map(function(g){return {ty:g.pxo.ty,tag:g.pxo.tag,nm:g.desc,q:g.qty,n:count(g)}}));try{localStorage.setItem(legKey(),JSON.stringify(LEGRES))}catch(e){}};
+function pxLeg(p,L){var t=pxTitle(p),m=t.replace(/\s+/g,'').match(/지하\d+층|\d+층|옥탑층|PIT층|지붕층/),d=mkDocNo(p);return {floor:m?floorKey(m[0]):null,pn:d.no||'',items:L.map(function(o){return {type:o.ty||o.tag||'',desc:o.nm||'',qty:o.q,n:o.n}})}}
+var _renderAutoPanel114=renderAutoPanel;renderAutoPanel=function(){var box=$('autoPanel');if(!box)return;if(S.cad){return _renderAutoPanel114.apply(this,arguments)}var A=S.auto||{},L=pxPages(),bar=S.segs.length&&L.length>1?'<div class="cx-seg w px-seg"><button type="button" data-pa="0" aria-pressed="'+!S.pxOn+'">이 도면</button><button type="button" data-pa="1" aria-pressed="'+!!S.pxOn+'">도면 전체 ('+L.length+'장)</button></div>':'';
+  if(bar&&S.pxOn){box.innerHTML=bar+pxAllHtml();pxAllBind(box)}
+  else if(A.mode==='px'){box.innerHTML=bar+pxHtml();pxBind(box);if(!A.busy)legStore()}
+  else{_renderAutoPanel114.apply(this,arguments);if(S.segs.length&&!A.mode)box.innerHTML='<div class="px-no"><b>'+(/^(light|outlet)$/.test(pxKind(S.pageNum))?'이 도면에는 수량표가 없어요':'이 도면은 자동으로 셀 것이 없어요')+'</b><span>세고 싶은 심벌을 도면에서 누르면 같은 모양을 모두 찾아요.</span></div>';if(bar)box.insertAdjacentHTML('afterbegin',bar)}
+  box.querySelectorAll('[data-pa]').forEach(function(b){b.addEventListener('click',function(){S.pxOn=b.dataset.pa==='1';renderAutoPanel();if(S.pxOn&&!S.pxBusy&&!pxAGet())pxAll()})});if(typeof renderGroups==='function'&&!S._rg){S._rg=1;try{renderGroups()}finally{S._rg=0}}};
+function pxHtml(){var A=S.auto;if(A.busy)return '<div class="px-no"><b>수량표와 심벌을 읽는 중…</b></div>';var ok=0,bad=0,zo=0,h='';A.items.forEach(function(g){var s=pxSt(g.pxo,count(g))[0];if(s==='ok')ok++;else if(s==='bad')bad++;else if(s==='zo')zo++});
+  if(!A.items.length)return '<div class="px-no"><b>범례 도면</b><span>여기 있는 심벌 '+A.rest.length+'종의 모양과 이름을 익혔어요. 수량표가 없는 도면을 셀 때 써요.</span></div>';
+  if(bad)h+='<div class="px-sum bad"><b>표와 다른 심벌 '+bad+'종</b><span>같음 '+ok+'종</span></div>';else if(zo)h+='<div class="px-sum"><b>확대도라 표 수량으로 셌어요</b><span>'+zo+'종</span></div>';else if(ok)h+='<div class="px-sum"><b>표와 그림 수량이 모두 같아요</b><span>'+ok+'종</span></div>';
+  else if(!A.own)h+='<div class="px-sum"><b>범례 심벌로 셌어요</b><span>수량표가 없는 도면이라 눈으로 한 번 봐 주세요</span></div>';
+  var I=A.items.map(function(g,i){return i}).sort(function(a,b){var x=pxSt(A.items[a].pxo,count(A.items[a]))[0]==='bad'?0:1,y=pxSt(A.items[b].pxo,count(A.items[b]))[0]==='bad'?0:1;return x-y||a-b});
+  h+='<div class="cx-l">'+I.map(function(i){var g=A.items[i],o=g.pxo,n=count(g),s=pxSt(o,n),on=S.active===g.id&&S.pxSel,qv=pxQv(o);
+    return '<div class="cx-r'+(on?' on':'')+'"><button type="button" class="cx-b" data-pg="'+i+'"><canvas data-pt="'+i+'"></canvas><span class="cx-t"><b>'+esc(pxLab(o))+'</b><small><i style="background:'+g.color+'"></i>'+esc([o.ty?o.ty+' 타입':'',o.tag,qv.map(function(v){return v[0]+' '+v[1]}).join(' · ')].filter(Boolean).join(' · ')||(o.q==null?'표 없음':'수량표 '+o.q))+'</small></span><span class="px-n"><strong>'+(o.zoom&&o.q!=null?o.q:n)+'</strong>'+(s[1]?'<em class="'+s[0]+'">'+esc(s[1])+'</em>':'')+'</span></button>'+(on?pxDet(g):'')+'</div>'}).join('')+'</div>';
+  if(A.rest.length)h+='<details class="cx-d"><summary>표에 있지만 이 도면에 없는 심벌 '+A.rest.length+'종</summary><div class="mini cx-tip">'+A.rest.map(esc).join(' · ')+'</div></details>';
+  return h}
+function pxDet(g){var o=g.pxo,n=count(g),s=pxSt(o,n),h='<div class="cx-x">';if((o.rm||[]).length)h+='<div class="px-rm">'+o.rm.slice(0,40).map(function(r){return '<span>'+esc(r[0]||'-')+' <b>'+r[1]+'</b></span>'}).join('')+'</div>';if(o.zoom)h+='<div class="mini">확대도는 방 하나만 그린 도면이라, 그림에는 '+n+'개만 있고 실제 수량은 표를 써요.</div>';if(o.odd)h+='<div class="mini">크기가 다른 비슷한 모양 '+o.odd+'개는 뺐어요.</div>';
+  return h+'<div class="px-ac"><button type="button" data-px="add">빠진 것 넣기</button>'+(s[0]==='bad'?'<button type="button" data-px="note" class="primary">의견 남기기</button>':'')+'</div></div>'}
+function pxBind(box){var A=S.auto;pxThumbs(box,function(i){return A.items[+i].pxo.tm});box.querySelectorAll('[data-pg]').forEach(function(b){b.addEventListener('click',function(){var g=A.items[+b.dataset.pg];if(S.pxSel&&S.active===g.id){pxOff();return}pxSel(g,true)})});
+  box.querySelectorAll('[data-px]').forEach(function(b){b.addEventListener('click',function(){var g=S.groups.filter(function(x){return x.id===S.active})[0];if(!g)return;if(b.dataset.px==='add'){pxPop(true);setMode('fix')}else pxNote(g)})})}
+function pxNote(g){var n=count(g),o=g.pxo,h=g.hits.filter(function(x){return !x.off})[0];cxNote(h?{b:[h.x,h.y,h.x,h.y]}:null,'수량표의 '+pxLab(o)+(o.tag?'('+o.tag+')':'')+' 수량('+o.q+'개)과 도면에 그린 수량('+n+'개'+(o.ex?', 기존 '+o.ex+'개 포함':'')+')이 다름. 표와 도면, 내역 수량을 확인하여 맞출 것.')}
+/* 고르기: 그 심벌만 도면에 남기고, 자리마다 넘겨 보기 */
+function pxSel(g,fit){S.pxNew=null;S.pxSel=true;S.active=g.id;S.pxAt=-1;S.groups.forEach(function(x){x.show=x.id===g.id});if(fit){var L=pxPts(g);if(L.length)zoomToPts(L);if(innerWidth<980&&stage.getBoundingClientRect().bottom<120)stage.scrollIntoView({block:'start'})}renderAutoPanel();pxPop();draw()}
+function pxOff(){S.pxSel=false;S.pxNew=null;S.pxAt=-1;S.active=null;S.groups.forEach(function(g){g.show=true});renderAutoPanel();pxPop();draw()}
+function pxPts(g){return g.hits.filter(function(h){return !h.off}).concat(g.manual)}
+function pxPop(hide){var o=$('pxPop'),N=S.pxNew,g=N||S.pxSel&&S.groups.filter(function(x){return x.id===S.active})[0];if(S.cad||hide||!g||S.tab!=='qty'||S.mode!=='pan'&&S.mode!=='fix'){if(o)o.remove();return}if(!o){o=document.createElement('div');o.id='pxPop';o.className='cx-pop';stage.appendChild(o);['pointerdown','wheel'].forEach(function(t){o.addEventListener(t,function(e){e.stopPropagation()})})}
+  var n=pxPts(g).length,s=g.pxo?pxSt(g.pxo,count(g)):['',''],at=S.pxAt>=0?pxPts(g)[S.pxAt]:null,ed=!g.auto;
+  o.innerHTML='<div class="pp1"><i style="background:'+g.color+'"></i><div class="pp-t">'+(ed?'<input id="ppN" value="'+esc(N?'':g.name)+'" placeholder="이름 넣기 (예: 2구 콘센트)" aria-label="심벌 이름">':'<b>'+esc(g.pxo?pxLab(g.pxo):g.name)+'</b>')+'<small>이 도면에 <b>'+n+'개</b>'+(S.pxAt>=0?' 중 '+(S.pxAt+1)+'번째':'')+(s[1]?' · '+esc(s[1]):'')+(at&&at.st?' · '+esc(at.st):'')+'</small></div><button type="button" data-pp="x" aria-label="닫기">✕</button></div><div class="pp2">'+(n>1?'<button type="button" data-pp="-1" aria-label="앞 자리">◀</button><button type="button" data-pp="1" aria-label="다음 자리">▶</button>':'')+(N?'<button type="button" class="primary" data-pp="save">세어 두기</button>':(at?'<button type="button" data-pp="cut">이건 빼기</button>':'')+(ed?'<button type="button" data-pp="del">지우기</button>':''))+'</div>';
+  var i=$('ppN');if(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(N)pxSaveNew();else i.blur()}});i.addEventListener('change',function(){if(!N){g.name=i.value.trim()||g.name;saveGroups();renderGroups()}})}
+  o.querySelectorAll('[data-pp]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var d=b.dataset.pp;if(d==='x')return pxOff();if(d==='save')return pxSaveNew();if(d==='del')return pxDel(g);var L=pxPts(g);if(d==='cut'){var h=L[S.pxAt],m=g.manual.indexOf(h);if(m>=0)g.manual.splice(m,1);else h.off=true;S.pxAt=-1;renderAutoPanel();renderGroups();pxPop();draw();snack('1개를 뺐어요','되돌리기',function(){if(m>=0)g.manual.push(h);else h.off=false;renderAutoPanel();renderGroups();pxPop();draw()});return}
+    if(!L.length)return;S.pxAt=((S.pxAt<0&&+d<0?0:S.pxAt)+ +d+L.length)%L.length;var q=L[S.pxAt];S.view.z=Math.max(S.view.z,Math.min(S.fitZ*6,60/Math.max(4,g.tw)));centerOn(q.x,q.y);pxPop();draw()})})}
+/* 도면을 눌렀을 때: 센 심벌이면 고르고, 처음 보는 심벌이면 그 자리에서 같은 모양을 찾는다 */
+function pxTap(pt){if(S.cad||!S.pdf||!S.segs.length)return false;var b=null,bd=1e9,z=S.view.z;S.groups.forEach(function(g){if(!g.show&&!S.pxSel)return;pxPts(g).forEach(function(h,i){var d=Math.hypot(h.x-pt.x,h.y-pt.y);if(d<Math.max(g.tw*.75+1,11/z)&&d<bd){bd=d;b={g:g,i:i}}})});
+  if(b){pxSel(b.g);S.pxAt=b.i;pxPop();draw();return true}
+  var t=null;try{t=pxPickAt(pt)}catch(e){}if(!t){if(S.pxSel||S.pxNew){pxOff();return true}return false}
+  var g=pxMk(t.tm,'',pt);if(!g.hits.length){if(S.pxSel||S.pxNew)pxOff();return false}S.pxSel=false;S.active=null;S.groups.forEach(function(x){x.show=false});S.pxNew=g;S.pxAt=-1;renderAutoPanel();pxPop();draw();return true}
+function pxMk(tm,name,at){var n=S.groups.filter(function(g){return !g.auto}).length+1,g={id:Date.now()+Math.random(),name:name||'심벌 '+n,color:'#e8590c',expected:'',tmpl:[],px:pxSlim(tm),cx:0,cy:0,tw:6,th:6,hits:[],manual:[],show:true};g.hits=pxHits(g);if(at)g.hits=pxOdd(g.px,g.hits,at,g.tw);return g}
+function pxHits(g){try{var P=pxCurP(),H=pxFind(P,pxCurTB(),[g.px])[0]||[];if(!H.length)return [];var C=[];H.forEach(function(h){var q=C.filter(function(o){return Math.abs(o.r-h.r)<.07*o.r})[0];if(q)q.L.push(h);else C.push({r:h.r,k:h.k,L:[h]})});C.sort(function(a,b){return (Math.abs(b.k-1)<.08?1:0)-(Math.abs(a.k-1)<.08?1:0)||b.L.length-a.L.length});g.tw=g.th=2.1*C[0].r;return C[0].L.map(function(h){return {x:h.x,y:h.y,off:false}})}catch(e){return []}}
+/* 비슷하지만 다른 심벌(선이 더 길게 뻗은 등기구 등)이 섞였으면 뺀다: 누른 심벌에 있는 짧은 선이 거의 없는 것 */
+function pxOdd(t,L,at,w){if(t.k!=='cir'||L.length<3||L.length>150)return L;var i0=-1,dm=w;L.forEach(function(h,i){var d=Math.hypot(h.x-at.x,h.y-at.y);if(d<dm){dm=d;i0=i}});if(i0<0)return L;var A=L.map(function(h){try{var q=pxPickAt({x:h.x,y:h.y},4.2);return q&&q.tm.k==='cir'?q.tm:null}catch(e){return null}}),N=[];A.forEach(function(q,i){if(q&&A[i0]&&q.len<.6*A[i0].len)N.push(i)});return N.length&&N.length<=.5*L.length?L.filter(function(h,i){return N.indexOf(i)<0}):L}
+/* 누른 자리의 심벌 한 개를 떼어 낸다: 원이 있으면 그 원과 맞닿은 짧은 선, 없으면 맞닿은 선 뭉치 */
+function pxPickAt(pt,wd){var P=pxCurP(),tol=Math.min(5,9/S.view.z),B=null,cs=P.C.filter(function(c){return c.r<15&&c.r*S.view.z>1.6&&Math.hypot(c.x-pt.x,c.y-pt.y)<c.r+tol}).sort(function(a,b){return Math.hypot(a.x-pt.x,a.y-pt.y)-a.r-Math.hypot(b.x-pt.x,b.y-pt.y)+b.r}),m=cs[0];
+  if(m){cs.forEach(function(c){if(c.r>m.r&&Math.hypot(c.x-m.x,c.y-m.y)<c.r)m=c});
+    if(m.s){var G=pxGang(P.C.filter(function(c){return c.s&&Math.abs(c.r-m.r)<.12*m.r&&Math.hypot(c.x-m.x,c.y-m.y)<16*m.r})).filter(function(g){return g.indexOf(m)>=0})[0]||[m];var gl3=P.T.some(function(t){return t.s==='3'&&G.some(function(c){return Math.hypot(t.m-c.x,t.y-t.z*.35-c.y)<4.2*c.r+t.z*.4})});return {tm:{k:'dot',r:m.r,n:G.length,w:m.w,gl:null,tag:gl3?'3':''}}}
+    var R=(wd||2.7)*m.r,L=pxLinesIn(P,m.x-R,m.y-R,m.x+R,m.y+R),X0=m.x-m.r,X1=m.x+m.r,Y0=m.y-m.r,Y1=m.y+m.r,ch=true;while(ch){ch=false;L=L.filter(function(s){var a=Math.min(s.a,s.c),b=Math.max(s.a,s.c),c=Math.min(s.b,s.d),d=Math.max(s.b,s.d);if(b<X0-.3||a>X1+.3||d<Y0-.3||c>Y1+.3)return true;X0=Math.min(X0,a);X1=Math.max(X1,b);Y0=Math.min(Y0,c);Y1=Math.max(Y1,d);ch=true;return false})}B=[X0-.5,Y0-.5,X1+.5,Y1+.5]}
+  else{var bd=tol,s0=null;pxLinesTouch(P,pt.x-tol,pt.y-tol,pt.x+tol,pt.y+tol).forEach(function(s){if(s.l>45)return;var sx=(s.c-s.a)/s.l,sy=(s.d-s.b)/s.l,t=Math.max(0,Math.min(s.l,(pt.x-s.a)*sx+(pt.y-s.b)*sy)),d=Math.hypot(pt.x-s.a-t*sx,pt.y-s.b-t*sy);if(d<bd){bd=d;s0=s}});if(!s0)return null;var K=[s0],i=0,use={};use[s0.i]=1;while(i<K.length&&K.length<120){var q=K[i++];pxLinesTouch(P,Math.min(q.a,q.c)-.3,Math.min(q.b,q.d)-.3,Math.max(q.a,q.c)+.3,Math.max(q.b,q.d)+.3).forEach(function(s){if(use[s.i]||s.l>60)return;if(Math.min(Math.hypot(s.a-q.a,s.b-q.b),Math.hypot(s.a-q.c,s.b-q.d),Math.hypot(s.c-q.a,s.d-q.b),Math.hypot(s.c-q.c,s.d-q.d))<.35){use[s.i]=1;K.push(s)}})}if(K.length<4||K.length>=120)return null;var xs=[],ys=[];K.forEach(function(s){xs.push(s.a,s.c);ys.push(s.b,s.d)});B=[Math.min.apply(null,xs)-.5,Math.min.apply(null,ys)-.5,Math.max.apply(null,xs)+.5,Math.max.apply(null,ys)+.5];if(B[2]-B[0]>50||B[3]-B[1]>50)return null}
+  var t=pxTm(P,{box:B,g:Math.max(B[2]-B[0],4),nm:'',t:''});return t?{tm:t,box:B}:null}
+function pxSaveNew(){var N=S.pxNew,i=$('ppN');if(!N)return;var v=i&&i.value.trim();if(v)N.name=v;N.color=COLORS[S.groups.filter(function(g){return !g.auto}).length%COLORS.length];S.groups.push(N);S.pxNew=null;saveGroups();S.active=N.id;S.pxSel=true;pxOff();renderGroups();snack('‘'+N.name+'’ '+count(N)+'개를 세어 두었어요','취소',function(){S.groups=S.groups.filter(function(g){return g!==N});saveGroups();renderGroups();draw()})}
+function pxDel(g){var i=S.groups.indexOf(g);S.groups.splice(i,1);saveGroups();pxOff();renderGroups();snack('‘'+g.name+'’을(를) 지웠어요','되돌리기',function(){S.groups.splice(i,0,g);saveGroups();renderGroups();draw()})}
+var _findHits114=findHits;findHits=function(g){return g&&g.px&&!S.cad?pxHits(g):_findHits114(g)};
+/* 네모로 감싸기: 같은 모양을 찾으면 세어 두고 바로 이동 상태로. 못 찾으면 아무것도 남기지 않는다 */
+var _addGrp114=addGroupFromBox;addGroupFromBox=function(x0,y0,x1,y1,name){if(S.cad||!S.pdf)return _addGrp114.apply(this,arguments);var B=[Math.min(x0,x1),Math.min(y0,y1),Math.max(x0,x1),Math.max(y0,y1)],pend=S.symPend,nm=pend||name||'',done=function(){S.symPend=null;setMode('pan')};
+  if(!pend){var h=S.groups.filter(function(g){return g.auto&&pxPts(g).some(function(p){return p.x>B[0]&&p.x<B[2]&&p.y>B[1]&&p.y<B[3]})});if(h.length===1&&(B[2]-B[0])*(B[3]-B[1])<h[0].tw*h[0].tw*14){done();pxSel(h[0]);toast('이미 센 심벌이에요: '+h[0].name+' '+count(h[0])+'개');return h[0]}}
+  var t=null,g=null;try{t=pxTm(pxCurP(),{box:B,g:B[2]-B[0],nm:'',t:''})}catch(e){}/* 네모가 심벌 끝을 조금 잘랐으면 가운데 동그라미에서 맞닿은 선까지 넓혀서 */
+  if(t&&t.k==='cir'){var m=pxCurP().C.filter(function(c){return c.x>B[0]&&c.x<B[2]&&c.y>B[1]&&c.y<B[3]}).sort(function(a,b){return b.r-a.r})[0],w=m&&pxPickAt(m);if(w&&w.tm.k==='cir'&&w.tm.len>t.len*1.1&&w.box[2]-w.box[0]<1.8*(B[2]-B[0])&&w.box[3]-w.box[1]<1.8*(B[3]-B[1])){t=w.tm;var at=m}}
+  if(t){g=pxMk(t,nm,at);if(!g.hits.length)g=null}
+  if(!g){var n0=S.groups.length,keep=S.symPend;S.symPend=null;var q=_addGrp114.call(this,x0,y0,x1,y1,nm);S.symPend=keep;if(q&&count(q)>0)g=q;S.groups.length=n0;if(!g){saveGroups();renderGroups();draw();toast('같은 모양을 찾지 못했어요. 심벌 하나가 네모 안에 다 들어오게 다시 그려 주세요.',4500);return null}}
+  done();if(pend){g.color=COLORS[S.groups.length%COLORS.length];S.groups.push(g);saveGroups();renderGroups();draw();snack('‘'+g.name+'’ '+count(g)+'개를 찾았어요','취소',function(){S.groups=S.groups.filter(function(x){return x!==g});saveGroups();renderGroups();draw()});return g}
+  S.pxSel=false;S.active=null;S.groups.forEach(function(x){x.show=false});g.color='#e8590c';g.show=true;S.pxNew=g;S.pxAt=-1;renderAutoPanel();pxPop();draw();return g};
+var _paint114=paintAuto;paintAuto=function(c,k){_paint114.apply(this,arguments);if(S.cad)return;var N=S.pxNew;if(N)N.hits.forEach(function(h){ctx.beginPath();ctx.arc(h.x,h.y,N.tw*.5+1.4,0,6.2832);ctx.strokeStyle=N.color;ctx.lineWidth=Math.max(.8,2.2/k);ctx.stroke()});var g=N||S.pxSel&&S.groups.filter(function(x){return x.id===S.active})[0],q=g&&S.pxAt>=0&&pxPts(g)[S.pxAt];if(q){ctx.beginPath();ctx.arc(q.x,q.y,g.tw*.8+7*dpr/k,0,6.2832);ctx.strokeStyle='#e03131';ctx.lineWidth=3*dpr/k;ctx.stroke()}};
+var _pageApply114=pageApply;pageApply=function(){S.pxSel=false;S.pxNew=null;S.pxAt=-1;S.groups.forEach(function(g){g.show=true});_pageApply114.apply(this,arguments);pxPop()};
+/* 직접 지정한 심벌: 이 도면에서 찾은 것만 한 줄씩, 옆의 ✕로 지우기 */
+renderGroups=function(){var box=$('groups'),pn=$('manualPanels');if(!box)return;var M=S.groups.filter(function(g){return !g.auto}),on=M.filter(function(g){return count(g)>0}),off=M.filter(function(g){return !count(g)});if(pn)pn.hidden=!!S.cad||!M.length;box.className='';
+  box.innerHTML=on.map(function(g){return '<div class="px-g"><i style="background:'+g.color+'"></i><input value="'+esc(g.name)+'" data-gn="'+g.id+'" aria-label="심벌 이름"><b>'+count(g)+'</b><button type="button" data-gg="'+g.id+'">보기</button><button type="button" data-gd="'+g.id+'" aria-label="지우기">✕</button></div>'}).join('')+(off.length?'<details class="cx-d"><summary>이 도면에 없는 것 '+off.length+'개</summary>'+off.map(function(g){return '<div class="px-g"><i style="background:'+g.color+'"></i><span>'+esc(g.name)+'</span><b>0</b><button type="button" data-gd="'+g.id+'" aria-label="지우기">✕</button></div>'}).join('')+'<button type="button" id="gOff" class="cx-more">0개인 것 모두 지우기</button></details>':'');
+  var F=function(id){return M.filter(function(g){return String(g.id)===id})[0]};box.querySelectorAll('[data-gn]').forEach(function(i){i.addEventListener('change',function(){var g=F(i.dataset.gn);g.name=i.value.trim()||g.name;saveGroups();renderSumTable()})});box.querySelectorAll('[data-gg]').forEach(function(b){b.addEventListener('click',function(){pxSel(F(b.dataset.gg),true)})});box.querySelectorAll('[data-gd]').forEach(function(b){b.addEventListener('click',function(){pxDel(F(b.dataset.gd))})});
+  var z=$('gOff');if(z)z.addEventListener('click',function(){var k=S.groups.slice();S.groups=S.groups.filter(function(g){return off.indexOf(g)<0});saveGroups();renderGroups();draw();snack(off.length+'개를 지웠어요','되돌리기',function(){S.groups=k;saveGroups();renderGroups();draw()})});renderSumTable()};
+
+/* ---------- 도면 전체 한 번에 ---------- */
+function pxKey2(){return 'ed-px-'+scanKey()}
+function pxAGet(){var k=scanKey();if(S.pxA&&S.pxA.k===k)return S.pxA;var o=null;try{o=JSON.parse(localStorage.getItem(pxKey2())||'null')}catch(e){}if(o&&o.v===1&&o.k===k)return S.pxA=o;return null}
+function pxPut(X,x,L){var E=X.pg[x.page]={no:x.no,t:x.t,k:x.k,it:[]};L.forEach(function(o){if(!o.n&&!o.q)return;var ki=pxItKind(o,x.k),c=-1;X.C.forEach(function(q,i){if(c>=0||(q.tag||'')!==(o.tag||'')||E.it.some(function(e){return e.c===i}))return;if(o.tm&&q.tm?pxSame(q.tm,o.tm):pxKey(q.nm)===pxKey(o.nm)&&(!q.ty||!o.ty||q.ty===o.ty))c=i});
+    if(c<0){c=X.C.length;X.C.push({ty:o.ty||'',nm:o.nm||'',tag:o.tag||'',kd:ki,tm:o.tm||null})}else{var q=X.C[c];if((o.nm||'').length>q.nm.length)q.nm=o.nm;if(!q.ty)q.ty=o.ty||'';if(!q.kd)q.kd=ki}
+    E.it.push({c:c,q:o.q==null?null:o.q,qv:o.qv||[],n:o.n,ex:o.ex||0,zoom:o.zoom?1:0,old:o.old?1:0,rm:(o.rm||[]).slice(0,40)})})}
+async function pxAll(){if(S.pxBusy||!S.pdf||S.cad)return;var pdf=S.pdf,L=pxPages(),cur=S.pageNum,X={v:1,k:scanKey(),C:[],pg:{},at:Date.now()},old=[],BZ;if(!L.length){toast('전등·전열 평면도로 보이는 쪽이 없어요.');return}S.pxBusy=BZ={i:0,n:L.length};pxProg();
+  try{for(var i=0;i<L.length;i++){var x=L[i];if(S.pdf!==pdf||BZ.stop)break;BZ.i=i+1;BZ.t=x.t;pxProg();await sleep0();try{var P=await pxHead(x.page);if(!P)continue;var R=pxRunP(P,x.page);if(!R.own){var lb=await pxLib(x.k);if(lb.length)R=pxRunP(P,x.page,lb)}if(pxOld(R,P.T)){old.push(x);continue}
+      pxPut(X,x,R.it.map(function(o){return {ty:o.ty,nm:o.nm,tag:o.tag,k:o.k,q:o.q,qv:o.qv,n:o.L.length,ex:o.ex,zoom:o.zoom,rm:o.rm,tm:pxSlim(o.tm)}}));X.pg[x.page].lib=R.own?0:1}catch(e){}}
+    /* 타입 표 도면은 한 장씩 열어서 */
+    for(i=0;i<old.length&&S.pdf===pdf&&!BZ.stop;i++){x=old[i];BZ.t=x.t;pxProg();if(S.pageNum!==x.page)await loadPage(x.page);var t0=Date.now();while(Date.now()-t0<60000){await new Promise(function(r){setTimeout(r,200)});var A=S.auto;if(S.pageNum===x.page&&!S.pageLoading&&A&&A.mode&&!A.busy)break}if(A&&A.items)pxPut(X,x,A.items.filter(function(g){return !g.bare&&g.qty}).map(function(g){return {ty:g.type,nm:g.desc,q:g.qty,qv:[['수량',g.qty]],n:count(g),old:1}}));if(X.pg[x.page])X.pg[x.page].old=1}
+    if(old.length&&S.pdf===pdf&&cur&&S.pageNum!==cur)await loadPage(cur)}finally{S.pxBusy=null}
+  if(S.pdf!==pdf)return;X.cut=BZ.stop?1:0;S.pxA=X;try{localStorage.setItem(pxKey2(),JSON.stringify(X))}catch(e){}
+  if(!LEGRES.__k||LEGRES.__k!==scanKey()){legLoad();LEGRES.__k=scanKey()}Object.keys(X.pg).forEach(function(p){if(!X.pg[p].old)LEGRES[p]=pxLeg(+p,X.pg[p].it.map(function(e){var c=X.C[e.c];return {ty:c.ty,tag:c.tag,nm:c.nm,q:e.q,n:e.n}}))});try{localStorage.setItem(legKey(),JSON.stringify(LEGRES))}catch(e){}
+  renderAutoPanel();if(S.tab==='sum')renderSum();if(S.tab==='qa')renderQA();if($('cbX')){closeSheet();cxBoqSheet()}}
+function pxProg(){var b=S.pxBusy,e=$('pxPr');if(!b)return;if(!e){if(S.pxOn)renderAutoPanel();e=$('pxPr')}document.querySelectorAll('.px-pr').forEach(function(q){q.querySelector('b').textContent=b.i+' / '+b.n+'장';q.querySelector('i').style.width=100*b.i/b.n+'%';var s=q.querySelector('span');if(s)s.textContent=b.t||''});var a=$('aiProg');if(a)a.textContent=b.i+' / '+b.n}
+/* 심벌마다 합계: 확대도는 표 수량, 표가 없으면 센 수 */
+function pxTot(X){return X.C.map(function(c,i){var r={i:i,c:c,sum:0,n:0,nw:0,re:0,ol:0,pg:[],bad:0};Object.keys(X.pg).map(Number).sort(function(a,b){return a-b}).forEach(function(p){X.pg[p].it.forEach(function(e){if(e.c!==i)return;var s=pxSplit(e),st=pxSt(e,e.n);r.sum+=e.q==null?e.n:Math.max(e.q,0);r.n+=(e.zoom||e.old)&&e.q!=null?e.q:e.n;r.nw+=s.nw;r.re+=s.re;r.ol+=s.ol+(e.q!=null&&st[0]==='ok'&&e.n-e.ex===e.q?e.ex:0);if(st[0]==='bad')r.bad++;r.pg.push({p:p,e:e,st:st})})});return r}).filter(function(r){return r.pg.length})}
+function pxAllHtml(){var b=S.pxBusy,X=pxAGet();if(b)return '<div class="px-pr" id="pxPr"><b>'+b.i+' / '+b.n+'장</b><span>'+esc(b.t||'')+'</span><div><i style="width:'+100*b.i/b.n+'%"></i></div><button type="button" id="pxStop">그만</button></div>';
+  if(!X)return '<div class="px-no"><b>전등·콘센트 도면을 한 번에 세요</b><span>'+pxPages().length+'장</span><button type="button" class="primary" id="pxGo">세기</button></div>';
+  var T=pxTot(X),D=[],ok=0,zo=0,un=0,h='',np=Object.keys(X.pg).length;T.forEach(function(r){r.pg.forEach(function(q){if(q.st[0]==='bad')D.push({r:r,q:q});else if(q.st[0]==='ok')ok++;else if(q.st[0]==='zo')zo++;else if(q.st[0]==='un')un++})});
+  h+='<div class="px-sum'+(D.length?' bad':'')+'">'+(D.length?'<b>표와 그림이 다른 곳 '+D.length+'곳</b><span>같은 곳 '+ok+'곳</span>':ok&&un?'<b>표와 같은 곳 '+ok+'곳</b><span>눈으로 볼 곳 '+un+'곳</span>':ok?'<b>표와 그림이 모두 같아요</b><span>'+ok+'곳'+(zo?' · 확대도 '+zo+'곳은 표 수량':'')+'</span>':'<b>'+np+'장을 셌어요</b><span>수량표가 없는 도면이에요</span>')+'</div>';if(un)h+='<div class="mini cx-tip">'+un+'곳은 기호가 서로 비슷해 그림으로는 못 가렸어요. 표 수량을 썼으니 눈으로 봐 주세요.</div>';if(X.cut)h+='<div class="mini cx-tip">중간에 멈춰서 '+np+'장만 셌어요.</div>';
+  if(D.length)h+='<div class="px-df">'+D.map(function(x){var g=X.pg[x.q.p];return '<button type="button" data-pj="'+x.q.p+'|'+x.r.i+'"><span><b>'+esc(pxLab(x.r.c))+(x.r.c.tag?' '+esc(x.r.c.tag):'')+'</b><small>'+esc((g.no?g.no+' ':'')+g.t)+'</small></span><em>표 <b>'+x.q.e.q+'</b> · 그림 <b>'+x.q.e.n+'</b></em></button>'}).join('')+'</div>';
+  var ko={};CX_KO.forEach(function(k,i){ko[k]=i});T.sort(function(a,b){return (ko[a.c.kd]==null?99:ko[a.c.kd])-(ko[b.c.kd]==null?99:ko[b.c.kd])||b.sum-a.sum});var k0=null;
+  h+='<div class="cx-l">'+T.map(function(r){var t='';if(r.c.kd!==k0){k0=r.c.kd;var s=0;T.forEach(function(x){if(x.c.kd===k0)s+=x.sum});t='<div class="cx-kh"><i style="background:'+cxCol(k0)+'"></i>'+esc(k0||'그 밖')+'<b>'+s.toLocaleString()+'</b></div>'}var on=S.pxC===r.i,sp=[(r.re||r.ol)&&r.nw?'신설 '+r.nw:'',r.re?'재설치 '+r.re:'',r.ol?'기존 '+r.ol:''].filter(Boolean).join(' · ');
+    return t+'<div class="cx-r'+(on?' on':'')+'"><button type="button" class="cx-b" data-pc="'+r.i+'"><canvas data-pt="'+r.i+'"></canvas><span class="cx-t"><b>'+esc(pxLab(r.c))+'</b><small>'+esc([r.c.ty?r.c.ty+' 타입':'',r.c.tag,sp||r.pg.length+'장'].filter(Boolean).join(' · '))+'</small></span><span class="px-n"><strong>'+r.sum.toLocaleString()+'</strong>'+(r.bad?'<em class="bad">다름 '+r.bad+'곳</em>':'')+'</span></button>'+(on?'<div class="cx-x"><div class="cx-by">'+r.pg.map(function(q){var g=X.pg[q.p];return '<button type="button" data-pj="'+q.p+'|'+r.i+'"'+(S.pageNum===q.p?' class="on"':'')+'><span>'+esc((g.no?g.no+' ':'')+g.t)+(q.st[0]==='bad'?' <small>'+esc(q.st[1])+'</small>':q.st[1]&&q.st[0]!=='ok'?' <small>'+esc(q.st[1])+'</small>':'')+'</span><b>'+(q.e.q==null?q.e.n:q.e.q)+'</b></button>'}).join('')+'</div></div>':'')+'</div>'}).join('')+'</div>';
+  return h+'<div class="cx-act"><button type="button" class="primary" id="pxBoq">내역과 맞추기</button><button type="button" id="pxXl">엑셀로 받기</button></div><button type="button" class="cx-more" id="pxGo">다시 세기</button>'}
+function pxAllBind(box){var X=pxAGet();if(X)pxThumbs(box,function(i){return (X.C[+i]||{}).tm});var on=function(id,f){var e=$(id);if(e)e.addEventListener('click',function(){f(e)})};on('pxGo',function(){pxAll()});on('pxStop',function(e){if(S.pxBusy){S.pxBusy.stop=1;e.textContent='멈추는 중…'}});on('pxBoq',function(){cxBoqSheet()});on('pxXl',function(e){busyBtn(e,pxXlsx())});
+  box.querySelectorAll('[data-pc]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.pc;S.pxC=S.pxC===i?null:i;renderAutoPanel()})});box.querySelectorAll('[data-pj]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.pj.split('|');pxGo(+a[0],X.C[+a[1]])})})}
+/* 그 도면으로 가서 그 심벌을 골라 둔다 */
+async function pxGo(p,c){if(S.tab!=='qty')setTab('qty');if(S.pageNum!==p)await loadPage(p);for(var i=0;i<100;i++){if(S.pageNum===p&&S.auto&&!S.auto.busy&&(S.auto.mode||i>12))break;await new Promise(function(r){setTimeout(r,80)})}if(S.pageNum!==p||!S.auto.items)return;var g=S.auto.items.filter(function(x){return x.pxo?(x.pxo.tag||'')===(c.tag||'')&&(c.tm&&x.pxo.tm?pxSame(c.tm,x.pxo.tm):x.desc===c.nm):x.type===c.ty&&x.desc===c.nm})[0];S.pxOn=false;if(g)pxSel(g,true);else renderAutoPanel()}
+async function pxXlsx(){var X=pxAGet(),T=pxTot(X),a=[],b=[],c=[];T.forEach(function(r){a.push([r.c.kd,r.c.ty,pxLab(r.c),r.c.tag,r.sum,r.nw,r.re||'',r.ol||'',r.n,r.bad?'다름 '+r.bad+'곳':'']);r.pg.forEach(function(q){var g=X.pg[q.p];b.push([q.p,g.no,g.t,r.c.kd,r.c.ty,pxLab(r.c),r.c.tag,q.e.q==null?'':q.e.q,q.e.n,q.st[1]||'수량표 없음']);(q.e.rm||[]).forEach(function(m){c.push([g.no,g.t,m[0],r.c.ty,pxLab(r.c),m[1]])})})});b.sort(function(x,y){return x[0]-y[0]});
+  dlBlob(await xlsxBlob([xSheet('수량 합계',['종류','타입','품목','표시','수량','신설','재설치','기존','그림에서 센 수','확인'],a,'도면 수량 합계 — '+(S.file?S.file.name:''),[12,8,34,8,10,10,10,10,14,14]),xSheet('도면별',['쪽','도면번호','도면명','종류','타입','품목','표시','수량표','그림에서 센 수','결과'],b,'도면별 수량',[7,12,34,12,8,32,8,10,14,24])].concat(c.length?[xSheet('실별',['도면번호','도면명','실','타입','품목','수량'],c,'실별 수량(수량표에서 읽음)',[12,34,22,8,30,10])]:[])),'도면_수량_'+ymd()+'.xlsx')}
+/* 내역과 맞추기: CAD와 같은 창을 쓴다 */
+var _cxDrawRows114=cxDrawRows;cxDrawRows=function(){if(S.cad)return _cxDrawRows114.apply(this,arguments);var X=pxAGet();if(!X)return [];var o=[];pxTot(X).forEach(function(r){var c=r.c,b={n:'px:'+pxKey(c.ty+c.nm+c.tag),name:pxLab(c),sp:c.tag==='WP'?'방우형 WP':'',k:c.kd,tp:c.ty,ty:c.kd==='콘센트'?'outlet':'light',demo:0,src:'도면'};if(r.nw)o.push(Object.assign({sum:r.nw},b));if(r.re)o.push(Object.assign({},b,{n:b.n+'#re',name:b.name+' 재설치',sum:r.re}))});return o};
+var _cxBoq114=cxBoqSheet;cxBoqSheet=function(){if(!S.cad&&S.pdf&&!pxAGet()){if(!S.pxBusy){toast('먼저 도면을 세고 있어요. 끝나면 바로 맞춰 봐요.',4000);S.pxOn=true;renderAutoPanel();pxAll().then(function(){if(pxAGet())_cxBoq114()})}return}return _cxBoq114.apply(this,arguments)};
+var _cal114=countAllLight;countAllLight=async function(){if(S.cad||!S.pdf)return _cal114.apply(this,arguments);S.aiBusy=true;renderQA();try{await pxAll()}finally{S.aiBusy=false;renderQA()}};
+
+/* ===================== v11.4 도면 화면 정리: 단추 4개(크게·맞춤·표시·도구) + 탭 3개(수량·검토할 것·검토 표시) ===================== */
+var TLI={big:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',small:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',fit:'<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M8 12h8M8 12l2-2M8 12l2 2M16 12l-2-2M16 12l-2 2"/>',tool:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M16.75 13.5v6.5M13.5 16.75H20"/>',box:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/>',edit:'<circle cx="8" cy="12" r="4.5"/><path d="M15 12h6M18 9v6"/>',er:'<path d="m8 20-4-4 10-11 6 6-8 9zM8 20h12"/>',plot:'<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="6"/>',cut:'<rect x="4" y="3.5" width="11" height="14" rx="1.5"/><path d="M8.5 20.5H18a1.5 1.5 0 0 0 1.5-1.5V7"/>',win:'<rect x="3.5" y="5" width="9" height="14" rx="1.5"/><rect x="14.5" y="5" width="6" height="14" rx="1.5"/>',cube:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',over:'<rect x="4" y="4" width="11" height="11" rx="1.5"/><rect x="9" y="9" width="11" height="11" rx="1.5"/>',mdl:'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>'};
+function tlI(k){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+TLI[k]+'</svg>'}
+(function(){var b=document.createElement('div');b.id='tb2';b.innerHTML='<button type="button" data-tb="big" aria-label="도면 크게">'+tlI('big')+'<span>크게</span></button><button type="button" data-tb="fit" aria-label="도면 전체 맞춤">'+tlI('fit')+'<span>맞춤</span></button><button type="button" data-tb="mark" aria-pressed="false" aria-label="검토 표시 남기기">'+ico('pin')+'<span>표시</span></button><button type="button" data-tb="tool" aria-label="도구">'+tlI('tool')+'<span>도구</span></button>';stage.appendChild(b);
+  var m=document.createElement('div');m.id='mdBar';m.hidden=true;stage.appendChild(m);[b,m].forEach(function(x){['pointerdown','wheel'].forEach(function(t){x.addEventListener(t,function(e){e.stopPropagation()})})});
+  b.addEventListener('click',function(e){var q=e.target.closest('[data-tb]');if(!q)return;var k=q.dataset.tb;if(k==='big')stBig();else if(k==='fit'){fitView();draw()}else if(k==='mark')setMode(S.mode==='mark'?'pan':'mark');else tlSheet()});
+  var sp=$('studyPanel');if(sp)sp.dataset.g='guide'})();
+function stBig(off){var on=off?false:!document.body.classList.contains('stbig');document.body.classList.toggle('stbig',on);var b=document.querySelector('#tb2 [data-tb=big]');if(b)b.innerHTML=tlI(on?'small':'big')+'<span>'+(on?'작게':'크게')+'</span>';setTimeout(function(){resize();fitView();draw()},30)}
+/* 이동이 아닌 상태일 때만 위에 띠: 지금 하는 일 + 끝내기 */
+function mdBar(){var m=$('mdBar'),T={sel:'심벌 하나를 네모로 감싸세요',fix:'빠진 심벌을 누르면 더하고, 동그라미를 누르면 빼요',mark:'이상한 곳을 누르면 표시가 생겨요',mdl:'그릴 것을 고르고 도면을 누르세요',align:typeof alHint==='function'&&S.mode==='align'?alHint():''}[S.mode];if(!m)return;if(!T||!S.segs.length||S.tab!=='qty'){m.hidden=true;return}m.hidden=false;m.innerHTML='<span>'+esc(S.mode==='sel'&&S.symPend?'‘'+S.symPend+'’ 하나를 네모로 감싸세요':T)+'</span><button type="button">끝내기</button>';m.querySelector('button').addEventListener('click',function(){S.symPend=null;S.assign=null;setMode('pan')})}
+var _setMode114=setMode;setMode=function(m){var f=S.mode;_setMode114.apply(this,arguments);stage.dataset.mode=m;mdBar();var b=document.querySelector('#tb2 [data-tb=mark]');if(b)b.setAttribute('aria-pressed',m==='mark'?'true':'false');if(f==='fix'&&m==='pan'){renderAutoPanel();renderGroups()}if(!S.cad)pxPop()};
+var _modeHint114=modeHint;modeHint=function(){if(S.mode!=='pan')return '';if(S.segs.length&&(S.cad?S.cadS:S.pdf))return ls('ed-hint114')?'':'심벌을 누르면 같은 것을 모두 찾아요';return _modeHint114.apply(this,arguments)};
+function endPtrHint(){if(S.mode==='pan'&&S.segs.length&&!ls('ed-hint114')){ls('ed-hint114','1');$('hint').textContent=''}}stage.addEventListener('click',endPtrHint);
+/* 도구 모음 */
+function tlSheet(){closeSheet();var ov=document.createElement('div'),c=!!S.cad,p=!!S.pdf&&!c;ov.className='esheet';var T=function(k,i,t,s){return '<button type="button" class="tl-b" data-tl="'+k+'">'+tlI(i)+'<span><b>'+t+'</b><small>'+s+'</small></span></button>'},G=function(t,a){a=a.filter(Boolean);return a.length?'<h4>'+t+'</h4><div class="tl-g">'+a.join('')+'</div>':''};
+  ov.innerHTML='<div class="es-box tl-box" role="dialog"><div class="es-head"><div><b>도면 도구</b></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+G('세기',[T('modeSel','box','네모로 심벌 찾기','눌러서 안 잡히는 심벌을 감싸서'),S.active?T('modeFix','edit','빠진 것 넣기·빼기','고른 심벌에 더하거나 빼기'):''])+
+    '<h4>보기</h4><div class="cx-seg w">'+[['base','기본'],['dark','어둡게'],['color','컬러']].map(function(v){return '<button type="button" data-tv="'+v[0]+'" aria-pressed="'+(S.vs===v[0])+'">'+v[1]+'</button>'}).join('')+'</div><div class="tl-g">'+[T('ovBtn','over','건축도 겹쳐보기','건축 도면을 아래에 깔고 비교'),p?T('winBtn','win','새 창 비교','다른 차수를 옆 모니터에'):'',T('v3dBtn','cube','3D 조감도','벽을 세워 실 배치 보기')].filter(Boolean).join('')+'</div>'+
+    G(c?'출력·정리':'파일',[c?T('plotBtn','plot','한 번에 출력','여러 장을 PDF 하나로, 선 굵기 조절'):'',c?T('modeEr','er','지우기','선·블록·레이어를 골라서'):'',p?T('liteBtn','cut','쪽 골라내기','필요한 쪽만 가벼운 PDF로'):'',p?T('mkPdfB','plot','표시 넣은 PDF','검토 표시를 도면에 넣어 저장'):''])+G('그리기',[T('modeMdl','mdl','벽·방 그리기','도면 위에 간단한 모델링')])+'</div>';
+  document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});$('esX').addEventListener('click',closeSheet);ov.querySelectorAll('[data-tl]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.tl;closeSheet();if(k==='mkPdfB')return exportMarkedPdf();if(k==='modeSel'||k==='modeFix'){setMode(k==='modeSel'?'sel':'fix');return}var e=$(k);if(e)e.click()})});ov.querySelectorAll('[data-tv]').forEach(function(b){b.addEventListener('click',function(){setVS(b.dataset.tv);ov.querySelectorAll('[data-tv]').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})})}
+/* 아래(오른쪽) 탭 3개. 겹쳐보기·모델링은 쓸 때만 나온다 */
+INSP=[['qty','수량'],['guide','검토할 것'],['mark','검토 표시'],['ov','겹쳐보기'],['mdl','그리기']];
+var _setInsp114=setInsp;setInsp=function(g){if(g==='note')g='guide';_setInsp114.call(this,g)};
+var _renderInsp114=renderInsp;renderInsp=function(){_renderInsp114.apply(this,arguments);var b=$('inspTabs');if(!b)return;var o=b.querySelector('[data-ig=ov]');if(o&&S.insp!=='ov'&&!(S.ov&&S.ov.on))o.remove();b.querySelectorAll('[data-ig]').forEach(function(x){x.addEventListener('click',function(){S.inspU=x.dataset.ig})})};
+/* 도면을 넘기면: 세어 낸 것이 있으면 수량, 없으면 검토할 것 (사람이 고른 탭이 있으면 그대로) */
+var _autoPage114b=autoPage;autoPage=async function(){var r=await _autoPage114b.apply(this,arguments);if(S.mode==='pan'&&!S.inspU&&S.insp!=='ov')setInsp(S.cad||S.auto&&S.auto.mode||/^(light|outlet)$/.test(pxKind(S.pageNum))?'qty':'guide');mdBar();return r};
+var _renderTabs114=renderTabs;renderTabs=function(){_renderTabs114.apply(this,arguments);document.body.dataset.tab=S.tab;if(S.tab!=='qty'&&document.body.classList.contains('stbig'))stBig(true);if(tabGroup(S.tab)[0]==='rev'){var i=TAB_G.filter(function(a){return !a[3]}).map(function(a){return a[0]}).indexOf('prog');$('tabs2').querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',j===i?'true':'false')})}if(S.tab==='qty')setTimeout(function(){resize();if(S.segs.length&&!S.pxFit){S.pxFit=1;fitView()}draw()},30);mdBar()};
+/* 검토 막대: 목록 · 도면 · 검토 · 내역 (더 자세한 검토는 '검토' 안에) */
+v7revBar=function(sb){var p=curProj(),r=curRev(),sub=/^(sum|spec|cab|claude|cmp)$/;sb.innerHTML='<button type="button" class="v7-rb-back" id="v7RB" aria-label="뒤로">'+ico('back')+'<span>'+esc(p?((p.trade||'')+' '+(r?r.label:'')):'홈')+'</span></button>'+[['cls','목록'],['qty','도면'],['sum','검토'],['qa','내역']].map(function(x){return '<button type="button" aria-pressed="'+(S.tab===x[0]||x[0]==='sum'&&sub.test(S.tab))+'" data-rs="'+x[0]+'">'+x[1]+'</button>'}).join('');$('v7RB').addEventListener('click',function(){setTab(p?'pj':'home')});sb.querySelectorAll('[data-rs]').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.rs)})})};
+var REV_M=[['spec','시방·법규','없어진 기준·기준값'],['cab','간선·분전반','전압강하·보호도체·차단기'],['cmp','차수 비교','앞 차수와 바뀐 것'],['claude','Claude 2차 검토','의견 다듬기·빠진 것']];
+var _renderSum114=renderSum;renderSum=function(){_renderSum114.apply(this,arguments);var box=$('v-sum');if(!box||!S.pdf&&!S.cad)return;var X=!S.cad&&pxAGet(),L=pxPages(),n=0,t;if(X)pxTot(X).forEach(function(r){n+=r.bad});t=S.cad?'심벌 세기·내역과 맞추기':S.pxBusy?'세는 중…':X?(n?'표와 다른 곳 '+n+'곳':'표와 그림이 모두 같음'):L.length+'장 한 번에 세기';
+  var h='<div class="rv-m">'+(L.length||S.cad?'<button type="button" data-rm="qty"'+(n?' class="bad"':'')+'><b>전등·콘센트 수량</b><small>'+t+'</small></button>':'')+REV_M.map(function(m){return '<button type="button" data-rm="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>'}).join('')+'</div>';box.insertAdjacentHTML('afterbegin',h);
+  box.querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rm;if(k!=='qty')return setTab(k);S.pxOn=true;S.inspU='qty';setTab('qty');setInsp('qty');renderAutoPanel();if(!S.cad&&!pxAGet())pxAll()})})};
+/* 내역 규격에 'D TYPE'처럼 타입이 적혀 있으면 그 타입끼리. 재설치 수량은 재설치 품목하고만 */
+var _cxSim114=cxSim;cxSim=function(r,b){var v=_cxSim114.apply(this,arguments),m=(b.n+' '+(b.s||'')).match(/(?:^|[^A-Z0-9])([A-Z]{1,2}\d{0,2})\s*[-_]?\s*(?:TYPE|타입)/i);if(v>0&&m&&r.tp)v+=r.tp.toUpperCase().split('·').indexOf(m[1].toUpperCase())>=0?.35:-.6;if(/^px:.*#re$/.test(r.n)&&!/재설치|재취부|재사용/.test(b.n+(b.s||'')))v-=.6;return v};
+renderGroups();
 window.__app={chg:{open:openChg,load:chgLoadBase,of:chgOf,rows:chgRows,xlsx:chgXlsx,ilwiOf:ilwiOf,calc:ilwiCalc,from:ilwiFromBlock,paste:chgPaste,fromCad:cxToChg,rec:fileRec},CADSAVE:CADSAVE,er:{tap:function(p){return erTap(p)},box:function(a,b,c,d){return erBox(a,b,c,d)},go:function(k){return erGo(k)},undo:function(){return erUndo()},st:function(){return cxEr()}},plPdf:function(a,b){return plPdf(a,b||plCfg())},plDxf:function(a){return plDxf(a)},plSheet:function(){plSheet()},cx:{count:function(o){return cxCount(S.cad,o||{map:cxMap().m,off:cxOff()})},page:function(n){return cxPage(n)},pick:function(n){return cxPick(n)},box:function(a,b,c,d){return cxBox(a,b,c,d)},match:function(){return cxMatch()},shape:function(B){return cxShape(S.cad,B)},tap:function(p){return cxTap(p)},scan:function(){return cxScan()}},GLX:GLX,cadShow:function(a,b,c){return cadShow(a,b,c)},draw:function(){draw()},qaAddFiles:function(l){return qaAddFiles(l)},qx:function(){return S.qx},qaRes:function(){return S.qaRes},qxXlsx:function(){return qxXlsx()},docPeek:function(f){return docPeek(f)},dlvParse:function(t){return dlvParse(t)},budPayForm:function(p,k){return budPayForm(p,k)},budRows:function(p){return budRows(p)},stepUpload:function(){return stepUpload.apply(this,arguments)},stlForm:function(p){return stlForm(p)},ctApply:function(){return ctApply.apply(this,arguments)},govAmt:function(x){return govAmt(x)},bcForm:bcForm,bcParse:bcParse,bcOf:bcOf,gcProjLine:function(p){return gcProjLine(p)},wjSup:wjSup,wjSiteSt:wjSiteSt,renderMap:renderMap,wjMatch:wjMatch,wjSites:wjSites,wjLoad:wjLoad,WJ:WJ,ccSnap:ccSnap,ccImport:ccImport,ccExport:ccExport,ccClaudeMd:ccClaudeMd,ccPend:ccPend,PC:PC,subRun:subRun,subReview:subReview,ctOf:ctOf,docsOf:docsOf,fileRec:fileRec,ymd:ymd,tripSave:tripSave,tripLS:tripLS,tripMode:tripMode,tripMulti:tripMulti,issuesOf:issuesOf,issueList:issueList,issueForm:issueForm,todayItems:todayItems,projById:projById,phLoad:phLoad,PHDB:PHDB,phView:phView,exifRead:exifRead,phImport:phImport,setTab:setTab,closeSheet:closeSheet,mailForm:mailForm,mailVars:mailVars,inboxRun:inboxRun,inbStep:inbStep,inbProj:inbProj,VEXT:VEXT,g2bItem:g2bItem,govFill:govFill,govForm:govForm,govXlsx:govXlsx,govOf:govOf,phrFill:phrFill,phrGet:phrGet,draftPhotos:draftPhotos,toClaude:toClaude,formMake:formMake,formEdit:formEdit,formHtml:formHtml,formData:formData,formList:formList,tripForm:tripForm,xlsxView:xlsxView,conSummary:conSummary,chgXlsx:chgXlsx,chgBook:chgBook,xlsxBlob:xlsxBlob,chgCost:chgCost,chgLoadBase:chgLoadBase,costParse:costParse,chgEnsureMeta:chgEnsureMeta,winSheet:winSheet,nextStep:nextStep,projForm:projForm,openProj:openProj,openChg:openChg,boqItems:boqItems,boqIlwi:boqIlwi,chgOf:chgOf,chgRows:chgRows,ilwiCalc:ilwiCalc,readXlsxDom:readXlsxDom,PHDB:PHDB,cloudPush:cloudPush,backupMake:backupMake,backupRead:backupRead,backupRestore:backupRestore,cloudMerge:cloudMerge,migrate:migrate,TAB_G:TAB_G,openEdu:openEdu,korWon:korWon,renderCon:renderCon,fileRec:fileRec,PDB:PDB,pcSync:pcSync,PC:PC,ctParse:ctParse,g2bLoad:g2bLoad,openCamera:openCamera,phLoad:phLoad,renderPhoto:renderPhoto,setInsp:setInsp,specRun:specRun,specCross:specCross,aiPackFull:aiPackFull,symStart:symStart,openBird:openBird,ovFrame:ovFrame,renderHome:renderHome,pageElems:pageElems,openElem:openElem,ELEM:ELEM,SHEETS:SHEETS,sheetType:sheetType,cadShow:cadShow,qaClassify:qaClassify,readXlsx:readXlsx,qaAddFiles:qaAddFiles,qaRun:qaRun,renderCadPanel:renderCadPanel,setBOQ:function(b){BOQ=b},openCad:openCad,parseIES:parseIES,mdlLoad:mdlLoad,mdlTap:mdlTap,mdlFinish:mdlFinish,eqClear:eqClear,roomLux:roomLux,doorHit:doorHit,clash3:clash3,open3D:open3D,setMode:setMode,FLOW:FLOW,draw:function(){draw()},wireAnalyze:wireAnalyze,bareFixtures:bareFixtures,smallDots:smallDots,parseBoq:parseBoq,findCircles:findCircles,S:S,scanAll:scanAll,renderAll:renderAll,runReview:runReview,setTab:setTab,loadPage:loadPage,openPdf:openPdf,addGroupFromBox:addGroupFromBox,count:count,findHits:findHits};
 })();
 </script>
