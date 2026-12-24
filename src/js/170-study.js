@@ -145,6 +145,7 @@ function studyTopics(){
   var row=S.idx&&S.idx.filter(function(r){return r.page===S.pageNum})[0],title=(row&&row.title)||'';
   var txt=S.texts.slice(0,3000).map(function(t){return t.s}).join(' '),A=S.auto||{},on={};
   function has(re){return re.test(title)||re.test(txt)}
+  var tf={t_sys:['t_lan','t_pa','t_sec'],t_lan:['t_lan'],t_pa:['t_pa'],t_sec:['t_sec'],t_tv:['t_sec'],f_sys:['f_sys','f_det'],f_det:['f_det','f_sys'],f_exit:['exit','f_sys'],f_ext:['f_ext','f_sys']}[sheetType(title).k];if(tf)return {title:title,list:tf.map(function(id){return STUDY.filter(function(s){return s.id===id})[0]}).filter(Boolean)};
   if(A.mode==='legend'||A.mode==='px'||/전등|조명/.test(title)){on.light=1;on.exit=1}
   if(/유도등|비상조명/.test(title+' '+txt))on.exit=1;
   if(/전열|콘센트/.test(title))on.outlet=1;
@@ -163,7 +164,7 @@ function studyTopics(){
 function refChip(r){
   if(r.indexOf('Q:')===0)return '<button type="button" class="chip" data-kq="'+esc(r.slice(2))+'">'+esc(r.slice(2))+'</button>';
   var id=r.indexOf('K:')===0?r.slice(2):r,lab;
-  if(id.indexOf('L:')===0){var p=id.split(':'),nm={pv:'건축물 설비기준 규칙',sch:'학교보건법 시행규칙',en:'에너지절약설계기준',es:'전기안전관리법 시행규칙',f303:'NFTC 303',f304:'NFTC 304',f504:'NFTC 504',f602:'NFTC 602',f203:'NFTC 203',f202:'NFTC 202',re:'재생에너지법 시행령',re2:'재생에너지 설비 규정',chk:'검사·점검 고시',ew:'전기공사업법',ewd:'전기공사업법 시행령',ewr:'전기공사업법 시행규칙',pt:'전력기술관리법',ptd:'전력기술관리법 시행령',esl:'전기안전관리법',sup:'공사감리업무 수행지침',tech:'전기설비기술기준',man:'학교건축 표준업무매뉴얼',rel:'단계별 관계법령',bid:'사업발주',pum:'표준품셈',pumhs:'품셈 해설서',pumrev:'품셈 개정',pumg:'건설 품셈(공통)',puma:'건설 품셈(건축)',pumm:'건설 품셈(기계·소방)',pumu:'건설 품셈(유지관리)',proc:'공사 절차서'}[p[1]]||(/^k[dc]s\d{6}$/.test(p[1])?p[1].slice(0,3).toUpperCase()+' '+p[1].slice(3,5)+' '+p[1].slice(5,7)+' '+p[1].slice(7,9):p[1]);lab=nm+' '+p.slice(2).join(':')}
+  if(id.indexOf('L:')===0){var p=id.split(':'),nm={pv:'건축물 설비기준 규칙',sch:'학교보건법 시행규칙',en:'에너지절약설계기준',es:'전기안전관리법 시행규칙',f303:'NFTC 303',f304:'NFTC 304',f504:'NFTC 504',f602:'NFTC 602',f203:'NFTC 203',f202:'NFTC 202',f101:'NFTC 101',p102:'NFPC 102',fad:'소방시설법 시행령',fw:'소방시설공사업법',fwd:'소방시설공사업법 시행령',bt:'방송통신설비 기술기준',gt:'구내통신 기술기준(고시)',tw:'정보통신공사업법',twd:'정보통신공사업법 시행령',re:'재생에너지법 시행령',re2:'재생에너지 설비 규정',chk:'검사·점검 고시',ew:'전기공사업법',ewd:'전기공사업법 시행령',ewr:'전기공사업법 시행규칙',pt:'전력기술관리법',ptd:'전력기술관리법 시행령',esl:'전기안전관리법',sup:'공사감리업무 수행지침',tech:'전기설비기술기준',man:'학교건축 표준업무매뉴얼',rel:'단계별 관계법령',bid:'사업발주',pum:'표준품셈',pumhs:'품셈 해설서',pumrev:'품셈 개정',pumg:'건설 품셈(공통)',puma:'건설 품셈(건축)',pumm:'건설 품셈(기계·소방)',pumu:'건설 품셈(유지관리)',proc:'공사 절차서'}[p[1]]||(/^k[dc]s\d{6}$/.test(p[1])?p[1].slice(0,3).toUpperCase()+' '+p[1].slice(3,5)+' '+p[1].slice(5,7)+' '+p[1].slice(7,9):p[1]);lab=nm+' '+p.slice(2).join(':')}
   else lab='KEC '+id;
   return '<button type="button" class="chip" data-kec="'+esc(id)+'">'+esc(lab)+'</button>';
 }

@@ -275,7 +275,7 @@ function copyAllPanels(){
 /* 쪽 선택 목록 */
 function fillPageSelect(){
   var sel=$('pageSel');if(!sel||!S.idx)return;var h='';
-  CELLS.forEach(function(c){var rows=S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)===c.k});if(!rows.length)return;
+  cellsOf().forEach(function(c){var rows=S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)===c.k});if(!rows.length)return;
     h+='<optgroup label="'+esc(c.name)+'">'+rows.map(function(r){return '<option value="'+r.page+'">'+(r.no?shNo(r.no)+' ':'')+esc(r.title||(r.page+'쪽'))+'</option>'}).join('')+'</optgroup>'});
   if(S.pageNum&&!S.idx.some(function(r){return r.page===S.pageNum}))h+='<option value="'+S.pageNum+'">'+esc(S.pageName||'')+' '+S.pageNum+'쪽 (목록 읽는 중)</option>';
   sel.innerHTML=h;if(S.pageNum)sel.value=S.pageNum;

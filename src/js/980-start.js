@@ -3,7 +3,7 @@
 renderGroups();resize();draw();renderAll();
 projLoad().then(function(){if(S.tab==='home'||SM.on)renderHome()});
 function checkLib(n){
-  if(lib()){setStatus('준비됐습니다. ‘PDF 열기’를 눌러 도면 파일을 선택하세요.');return}
+  if(lib()){if(!S.file)setStatus('');return}
   if(n>0){setTimeout(function(){checkLib(n-1)},800);return}
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }

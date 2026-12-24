@@ -1406,7 +1406,7 @@ function defaultSettings(){
   return {recv:'high',kind:'기타',limits:{high:{'조명':6,'기타':8},low:{'조명':3,'기타':5}},
     distAllow:true,loadRate:100,tempF:1,groupF:1,amp:amDefault(),od:odDefault(),condFill:32,condFill1:53,condFillSame:48,len:{},cur:{},kindRow:{},trays:[]};
 }
-function shNo(n){var w=S.noW||3;return (S.noP||'E-')+String(n).replace(/^\d+$/,function(m){return m.length>=w?m:('000'+m).slice(-w)})}
+function shNo(n){var w=S.noW||3,p=S.noP||'E-';if(+n>=10000&&S.noPs){p=S.noPs[Math.floor(n/10000)]||p;n=n%10000}return p+String(n).replace(/^\d+$/,function(m){return m.length>=w?m:('000'+m).slice(-w)})}
 function sevRank(s){return s==='bad'?3:(s==='warn'?2:(s==='info'?1:0))}
 function worst(a,b){return sevRank(b)>sevRank(a)?b:a}
 function fmt(n,d){return (Math.round(n*Math.pow(10,d||0))/Math.pow(10,d||0)).toString()}
@@ -1593,9 +1593,12 @@ var CELLS=[
   {k:'12',name:'전기 일반 상세 (12xx)',rt:'참고',rv:'ref'},
   {k:'x',name:'번호를 읽지 못한 쪽',rt:'확인 필요',rv:'ref'}
 ];
+/* 통신·소방 도면은 번호가 아니라 도면 종류로 묶는다 */
+function cellsOf(){return CELLS.concat(SHEETS.filter(function(s){return /^[tf]_/.test(s.k)}).map(function(s){return {k:'s:'+s.k,name:s.nm,rt:/_sys$/.test(s.k)?'층별 대조':'수량 검토',rv:'on'}}))}
 function cellKey(no,page,title){
+  var y=title&&typeof sheetType==='function'?sheetType(title).k:'';if(/^[tf]_/.test(y))return 's:'+y;
   if(!no)return page===1?'cover':'x';
-  if(S.noW===2&&title!=null){var t=String(title).replace(/\s+/g,'');return /철거/.test(t)?'10':/제로에너지/.test(t)?'11':/수변전|변압기|수전/.test(t)?'1':/결선도|분전반/.test(t)?'2':/간선|계통도|접지/.test(t)?'3':/전열교환|환기/.test(t)?'8':/전열/.test(t)?'4':/전등|조명/.test(t)?'5':/냉난방/.test(t)?'6':/난방/.test(t)?'7':/태양광|동력|보안등|옥외/.test(t)?'9':'0'}
+  if((S.noW===2||no>=10000||S.noP&&S.noP!=='E-')&&title!=null){var t=String(title).replace(/\s+/g,'');return /철거/.test(t)?'10':/제로에너지/.test(t)?'11':/수변전|변압기|수전/.test(t)?'1':/결선도|분전반/.test(t)?'2':/간선|계통도|접지/.test(t)?'3':/전열교환|환기/.test(t)?'8':/전열/.test(t)?'4':/전등|조명/.test(t)?'5':/냉난방/.test(t)?'6':/난방/.test(t)?'7':/태양광|동력|보안등|옥외/.test(t)?'9':'0'}
   if(no<=29)return '0';
   return String(Math.floor(no/100));
 }
@@ -1629,6 +1632,47 @@ function parseListPos(items,w,h){
 }
 function normTitle(t){return String(t||'').replace(/[\s"“”'`]/g,'').replace(/[()（）\[\]]/g,'')}
 /*PURE-END*/
+/* ▶ src/js/165-head.js */
+/* ===================== 도면 머리 읽기 (hd*) — 어느 사무소 도면이든 표제란의 도면번호(E-·T-·F-·통신-·소방-…)와 도면명 =====================
+   PDF 한 쪽의 글자(T=[{s,x,y,z,w}] — 위에서 아래로, 쪽 폭 w·높이 h)만 보고 자리·크기·옆 이름표(도면번호·DWG NO…)로 점수를 매긴다.
+   옛 방식(findSheetNo·blockTitle — E-000 모양)이 읽은 쪽은 그대로 두고, 못 읽은 쪽에 쓴다. 앞글자가 여럿이면 번호 = 앞글자 차례×10000 + 번호(shNo가 되돌림) */
+var HD_NO=/^((?:[A-Z]{1,3}|전기|통신|소방|기계|건축|전|통|소))\s*([-–—.·_]?)\s*(\d{1,4})(?:\s*[-–]\s*(\d{1,2}))?$/,
+    HD_NX=/^(LP|PL|TB|IDF|MDF|CT|KS|RM|DN|SUS|CD|HI|ELP|PE|ST|PVC|FL|EL|GL|SL|CH|THK|UTP|CAT|X|Y|D|H|W|R|L|REV|V|EA|KW|KV|MCC|ACB|VCB|UPS|SPD|TR|SH|CAM|AP|SP|IP|NO|SC|SM|MM)$/,
+    HD_LB=/도\s*면\s*번\s*호|DWG\.?\s*N|DRAWING\s*N|SHEET\s*N|DRG\.?\s*N/i,HD_LT=/도\s*면\s*(명|제\s*목)|(DRAWING|SUBJECT|SHEET|DWG\.?)\s*(TITLE|NAME)/i,
+    HD_BAD=/참조|참고|연결|바랍|한다|할\s*것|하며|하고|위하여|"|“|공사명|감리|기술사/;
+/* 글자 하나씩 떨어진 것 잇기('평 면 도' → 평면도, '1 층' → 1층) */
+function hdTidy(s){s=String(s||'').replace(/\s+/g,' ').trim();s=s.replace(/(?:(?:^|(?<=\s))[가-힣]\s){2,}[가-힣](?=\s|$|[(\-–,.·])/g,function(m){return m.replace(/\s/g,'')});return s.replace(/(\d) (?=층|차|동|호)/g,'$1').replace(/\s+([)\]])/g,'$1').replace(/([(\[])\s+/g,'$1').trim()}
+/* PDF 글자 조각 → 한 덩어리 글(가까운 조각만 잇는다. 멀리 떨어진 칸은 따로) */
+function hdRuns(items,w,h){var G=[];items.forEach(function(it){var s=it.str||'';if(!s.trim())return;var t=it.transform,z=Math.hypot(t[2],t[3])||Math.hypot(t[0],t[1])||5;if(Math.abs(t[1])>Math.abs(t[0])*.2)return;G.push({s:s,x:t[4],y:h-t[5],z:z,w:it.width||s.length*z*.6})});
+  G.sort(function(a,b){return a.y-b.y||a.x-b.x});var L=[];G.forEach(function(g){for(var i=L.length-1;i>=0&&i>=L.length-8;i--)if(Math.abs(L[i].y-g.y)<Math.max(.8,.4*Math.min(L[i].z,g.z))){L[i].g.push(g);return}L.push({y:g.y,z:g.z,g:[g]})});
+  var o=[];L.forEach(function(l){l.g.sort(function(a,b){return a.x-b.x});var c=null;l.g.forEach(function(g){var one=c&&/^[가-힣]$/.test(g.s.trim())&&/(^|\s)[가-힣]$/.test(c.s),gap=c?g.x-(c.x+c.w):0;if(c&&gap<(one?3.2:1.3)*g.z&&gap>-g.z){c.s+=(gap>.28*g.z?' ':'')+g.s;c.w=g.x+g.w-c.x;c.z=Math.max(c.z,g.z)}else{c={s:g.s,x:g.x,y:l.y,z:g.z,w:g.w};o.push(c)}})});return o}
+function hdNo(T,w,h){var LB=T.filter(function(t){return HD_LB.test(t.s)}),O=[];T.forEach(function(t){if(t.s.length>26)return;var c=t.s.replace(/\s+/g,'').toUpperCase().replace(/^(도면번호|DWG\.?NO\.?|DRAWINGNO\.?|SHEETNO\.?|DRG\.?NO\.?)[:.]?/,''),m=HD_NO.exec(c);if(!m||m[3].length<2&&!m[2])return;var ex=(t.x+t.w)/w,ey=t.y/h;if(!(ex>.76||ey>.84))return;
+    var q=(ex>.86?1:ex>.78?.4:0)+(ey>.86?1:ey>.7?.4:0)+Math.min(1.2,t.z/h*45)+(m[2]?.5:0)+(m[3].length>=3?.3:0)+(/^(E|T|F|C|I|M|A|전|통|소)/.test(m[1])?.2:0);
+    LB.forEach(function(b){if(b===t){q+=1.5;return}var dx=t.x-b.x,dy=t.y-b.y;if(Math.abs(dy)<h*.014&&dx>0&&dx<w*.14||dy>0&&dy<h*.07&&Math.abs(dx)<w*.07)b._h=b._h||0,q+=1.5*(b._h++?0:1)});LB.forEach(function(b){delete b._h});
+    if(HD_NX.test(m[1])&&q<3)return;O.push({pre:m[1]+'-',num:+m[3],w:m[3].length,sub:m[4]?+m[4]:0,q:q})});
+  return O.sort(function(a,b){return b.q-a.q}).filter(function(o){return o.q>=1.4}).slice(0,4)}
+function hdTitle(T,w,h){var LB=T.filter(function(t){return HD_LT.test(t.s)&&t.s.length<30}),b=null;T.forEach(function(t){if(t.s.length>60)return;var c=t.s.replace(/\s+/g,'');if(c.length<3||!CX_T.test(c)||HD_BAD.test(t.s))return;var x=t.x/w,y=t.y/h,sc=t.z/h*100+(y>.8?1.1:0)+(x>.82?.5:0)+(/평면도|계통도|결선도|배치도|일람표|상세도/.test(c)?.6:0)-(c.length>26?.8:0)-(/^[-.\d(]/.test(c)?.25:0)+(/^(지[하상]|옥탑|옥상|PIT|\d)/.test(c)?.3:0);
+    if(LB.some(function(l){var dx=t.x-l.x,dy=t.y-l.y;return l!==t&&(Math.abs(dy)<h*.014&&dx>0&&dx<w*.2||dy>0&&dy<h*.09&&Math.abs(dx)<w*.08)}))sc+=1.2;if(!b||sc>b.sc)b={sc:sc,t:t}});if(!b)return '';
+  /* 두 줄로 나뉜 도면명: '1층 통합배선설비' 아래 '평면도' */
+  var t=b.t,s=t.s.trim();if(s.replace(/[\s\d\-(),.]/g,'').length<=6){var up=T.filter(function(u){return u!==t&&u.y<t.y&&t.y-u.y<t.z*2.6&&Math.abs(u.z-t.z)<t.z*.25&&u.x<t.x+t.w+t.z*2&&u.x+u.w>t.x-t.z*2&&/[가-힣]{2}/.test(u.s.replace(/\s/g,''))&&!HD_LT.test(u.s)&&!HD_LB.test(u.s)&&!HD_BAD.test(u.s)}).sort(function(a,c){return c.y-a.y})[0];if(up)s=up.s.trim()+' '+s}
+  return hdTidy(s.replace(/^(도\s*면\s*명|DRAWING\s*TITLE)\s*[:.]?\s*/i,'').replace(/^[\s.·\-]+/,''))}
+function hdPage(items,w,h){var T=hdRuns(items,w,h);return {nos:hdNo(T,w,h),title:hdTitle(T,w,h)}}
+/* 모든 쪽을 읽은 뒤: 가장 많은 앞글자를 기준으로 고르고, rows에 번호·제목을 넣는다. 되돌림 {pres:[앞글자…], w:자릿수} */
+function hdFix(rows){var cnt={},wc={};rows.forEach(function(r){if(r.no){cnt['E-']=(cnt['E-']||0)+1;return}if(r.hd&&r.hd.nos[0])cnt[r.hd.nos[0].pre]=(cnt[r.hd.nos[0].pre]||0)+1});var P=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});if(!P.length){rows.forEach(function(r){if(r.hd&&!r.title)r.title=r.hd.title;delete r.hd});return null}
+  var top=cnt[P[0]],ok=P.filter(function(p){return cnt[p]>=2||cnt[p]===top||rows.length<4});if(ok.indexOf('E-')<0&&cnt['E-'])ok.push('E-');rows.forEach(function(r){if(!r.hd)return;var o=!r.no&&(r.hd.nos.filter(function(n){return ok.indexOf(n.pre)>=0})[0]);if(o){r.no=ok.indexOf(o.pre)*10000+o.num;wc[o.w]=(wc[o.w]||0)+1}if(!r.title||r.title.replace(/[^가-힣]/g,'').length<3)r.title=r.hd.title;delete r.hd});
+  var w=0;Object.keys(wc).forEach(function(k){if(!w||wc[k]>wc[w])w=+k});return {pres:ok,w:w}}
+/* 도면목록표: '번호  도면명' 줄 (앞글자 무엇이든) → {번호:도면명} */
+function hdList(items,w,h,ok){var T=hdRuns(items,w,h),o={};T.forEach(function(t){var m=HD_NO.exec(t.s.replace(/\s+/g,'').toUpperCase()),i=m?ok.indexOf(m[1]+'-'):-1;if(i<0)return;var r=T.filter(function(u){return u!==t&&Math.abs(u.y-t.y)<t.z*.6&&u.x>t.x+t.w*.5&&u.x<t.x+w*.36&&/[가-힣]{2}/.test(u.s.replace(/\s/g,''))}).sort(function(a,b){return a.x-b.x})[0];if(r&&!o[i*10000+ +m[3]])o[i*10000+ +m[3]]=hdTidy(r.s)});return o}
+/* 도면 하나의 공종: 앞글자와 이름으로 ('E' 전기 · 'T' 통신 · 'F' 소방) */
+var TR_T=/통합\s*배선|통신|방송|CCTV|영상\s*(감시|정보)|구내|전화|\bLAN\b|정보\s*(통신|설비)|\bTV\b|공청|인터폰|비상벨|출입\s*통제|\bAV\b|음향|네트워크|\bAP\b|광\s*케이블|홈\s*네트워크|주차\s*관제/i,TR_F=/소방|자동\s*화재|화재\s*(탐지|감지)|감지기|유도등|시각\s*경보|비상\s*경보|비상\s*콘센트|소화|스프링클러|제연|연결\s*(송수|살수)|피난|무선\s*통신\s*보조|방화|비상조명등설비/;
+function trOf(title,no){var P=S.noPs&&no>=10000?S.noPs[Math.floor(no/10000)]:(S.noPs&&S.noPs[0])||S.noP||'',p=String(P||'').replace(/[-–]$/,'');title=String(title||'');
+  if(/^(T|TC|TE|TEL|IT|ICT|C|CT|EC|ET|통|통신)$/.test(p))return 'T';if(/^(F|FA|FE|FP|FS|FF|EF|MF|소|소방)$/.test(p))return 'F';
+  var c=title.replace(/\s+/g,' ');if(/전등|전열|간선|동력|수변전|변전|태양광|피뢰|분전반/.test(c)&&!/통신\s*간선|방송\s*간선/.test(c))return 'E';if(TR_F.test(c)&&!/비상\s*방송/.test(c))return 'F';if(TR_T.test(c))return 'T';return p&&!/^(E|EE|EL|전|전기)$/.test(p)&&p?'':'E'}
+/* 지금 연 도면 묶음의 공종: 쪽 이름들의 다수 → 사업의 공종 */
+function docTr(){if(!S.idx||!S.idx.length)return ((curProj()||{}).trade||'').charAt(0)==='통'?'T':((curProj()||{}).trade||'').charAt(0)==='소'?'F':'E';var k=(S.file?S.file.name+S.file.size:'')+S.idx.length+(S.noP||'')+(S.idx[0]&&S.idx[0].title||'');if(S._tr&&S._tr.k===k)return S._tr.v;var c={E:0,T:0,F:0};S.idx.forEach(function(r){var t=trOf(r.title,r.no);if(c[t]!=null&&r.title&&!/목록|표지|범례|시방|주기/.test(r.title))c[t]++});var v=c.E+c.T+c.F?(c.T>c.E&&c.T>=c.F?'T':c.F>c.E?'F':'E'):({'통신':'T','소방':'F'})[(curProj()||{}).trade]||trOf('',S.idx[0]&&S.idx[0].no)||'E';S._tr={k:k,v:v};return v}
+/* 다른 파일(지금 연 도면이 아닌)의 번호: 그 파일의 앞글자로 */
+function shNoA(no,an){if(!an)return shNo(no);var o=[S.noP,S.noPs,S.noW];S.noP=an.noP||'';S.noPs=an.noPs||null;S.noW=an.noW||0;try{return shNo(no)}finally{S.noP=o[0];S.noPs=o[1];S.noW=o[2]}}
+
 /* ▶ src/js/170-study.js */
 /* ---------- 검토 노트: 도면 종류별로 법규를 가공한 공부·검토·감독 자료 ----------
    ref: 'K:232.41'(KEC) · 'L:pv:제20조'(law-data.js 조문) · 'Q:낱말'(법규 검색)  /  a:1 = 앱이 자동 검토 */
@@ -1777,6 +1821,7 @@ function studyTopics(){
   var row=S.idx&&S.idx.filter(function(r){return r.page===S.pageNum})[0],title=(row&&row.title)||'';
   var txt=S.texts.slice(0,3000).map(function(t){return t.s}).join(' '),A=S.auto||{},on={};
   function has(re){return re.test(title)||re.test(txt)}
+  var tf={t_sys:['t_lan','t_pa','t_sec'],t_lan:['t_lan'],t_pa:['t_pa'],t_sec:['t_sec'],t_tv:['t_sec'],f_sys:['f_sys','f_det'],f_det:['f_det','f_sys'],f_exit:['exit','f_sys'],f_ext:['f_ext','f_sys']}[sheetType(title).k];if(tf)return {title:title,list:tf.map(function(id){return STUDY.filter(function(s){return s.id===id})[0]}).filter(Boolean)};
   if(A.mode==='legend'||A.mode==='px'||/전등|조명/.test(title)){on.light=1;on.exit=1}
   if(/유도등|비상조명/.test(title+' '+txt))on.exit=1;
   if(/전열|콘센트/.test(title))on.outlet=1;
@@ -1795,7 +1840,7 @@ function studyTopics(){
 function refChip(r){
   if(r.indexOf('Q:')===0)return '<button type="button" class="chip" data-kq="'+esc(r.slice(2))+'">'+esc(r.slice(2))+'</button>';
   var id=r.indexOf('K:')===0?r.slice(2):r,lab;
-  if(id.indexOf('L:')===0){var p=id.split(':'),nm={pv:'건축물 설비기준 규칙',sch:'학교보건법 시행규칙',en:'에너지절약설계기준',es:'전기안전관리법 시행규칙',f303:'NFTC 303',f304:'NFTC 304',f504:'NFTC 504',f602:'NFTC 602',f203:'NFTC 203',f202:'NFTC 202',re:'재생에너지법 시행령',re2:'재생에너지 설비 규정',chk:'검사·점검 고시',ew:'전기공사업법',ewd:'전기공사업법 시행령',ewr:'전기공사업법 시행규칙',pt:'전력기술관리법',ptd:'전력기술관리법 시행령',esl:'전기안전관리법',sup:'공사감리업무 수행지침',tech:'전기설비기술기준',man:'학교건축 표준업무매뉴얼',rel:'단계별 관계법령',bid:'사업발주',pum:'표준품셈',pumhs:'품셈 해설서',pumrev:'품셈 개정',pumg:'건설 품셈(공통)',puma:'건설 품셈(건축)',pumm:'건설 품셈(기계·소방)',pumu:'건설 품셈(유지관리)',proc:'공사 절차서'}[p[1]]||(/^k[dc]s\d{6}$/.test(p[1])?p[1].slice(0,3).toUpperCase()+' '+p[1].slice(3,5)+' '+p[1].slice(5,7)+' '+p[1].slice(7,9):p[1]);lab=nm+' '+p.slice(2).join(':')}
+  if(id.indexOf('L:')===0){var p=id.split(':'),nm={pv:'건축물 설비기준 규칙',sch:'학교보건법 시행규칙',en:'에너지절약설계기준',es:'전기안전관리법 시행규칙',f303:'NFTC 303',f304:'NFTC 304',f504:'NFTC 504',f602:'NFTC 602',f203:'NFTC 203',f202:'NFTC 202',f101:'NFTC 101',p102:'NFPC 102',fad:'소방시설법 시행령',fw:'소방시설공사업법',fwd:'소방시설공사업법 시행령',bt:'방송통신설비 기술기준',gt:'구내통신 기술기준(고시)',tw:'정보통신공사업법',twd:'정보통신공사업법 시행령',re:'재생에너지법 시행령',re2:'재생에너지 설비 규정',chk:'검사·점검 고시',ew:'전기공사업법',ewd:'전기공사업법 시행령',ewr:'전기공사업법 시행규칙',pt:'전력기술관리법',ptd:'전력기술관리법 시행령',esl:'전기안전관리법',sup:'공사감리업무 수행지침',tech:'전기설비기술기준',man:'학교건축 표준업무매뉴얼',rel:'단계별 관계법령',bid:'사업발주',pum:'표준품셈',pumhs:'품셈 해설서',pumrev:'품셈 개정',pumg:'건설 품셈(공통)',puma:'건설 품셈(건축)',pumm:'건설 품셈(기계·소방)',pumu:'건설 품셈(유지관리)',proc:'공사 절차서'}[p[1]]||(/^k[dc]s\d{6}$/.test(p[1])?p[1].slice(0,3).toUpperCase()+' '+p[1].slice(3,5)+' '+p[1].slice(5,7)+' '+p[1].slice(7,9):p[1]);lab=nm+' '+p.slice(2).join(':')}
   else lab='KEC '+id;
   return '<button type="button" class="chip" data-kec="'+esc(id)+'">'+esc(lab)+'</button>';
 }
@@ -2054,8 +2099,8 @@ function pageElems(){
   var st=sheetType(pageTitle()),got={},add=function(id,n,how){var g=got[id]||(got[id]={id:id,n:0,how:[]});if(n)g.n+=n;if(how&&g.how.indexOf(how)<0)g.how.push(how)};
   st.el.forEach(function(id){add(id,0,null);got[id].typ=1});
   var A=S.auto||{};
-  if(A.mode==='legend'||A.mode==='px'){var lt=[];(A.items||[]).forEach(function(g){var s=(g.desc||'')+' '+(g.name||''),hit=false,n=count(g);ELEM.forEach(function(e){if(/^(led|dl|ceil|pend|wall|flood|exit)$/.test(e.id)&&e.al.test(s)){add(e.id,n,'전등표 '+g.type+'형');hit=true}});if(!hit&&(n||g.qty))lt.push((g.bare?'기호없음 ':'')+g.type+(g.desc?'('+g.desc+')':'')+' '+n+(g.qty!=null?'/표 '+g.qty:''))});
-    (A.items||[]).forEach(function(g){add('lum',count(g),null)});if(lt.length)add('lum',0,'전등표: '+lt.join(' · '))}
+  var tf=/^[tf]_/.test(st.k);if(A.mode==='legend'||A.mode==='px'){var lt=[];(A.items||[]).forEach(function(g){var s=(g.desc||'')+' '+(g.name||''),hit=false,n=count(g);ELEM.forEach(function(e){if((tf?/^(jack|ap|tbox|spk|cctv|tvo|sbell|det|rcv|pbl|strobe|fext|hyd|exit)$/:/^(led|dl|ceil|pend|wall|flood|exit)$/).test(e.id)&&e.al.test(s)&&!(tf&&hit)){add(e.id,n,tf?s.trim()+' '+n:'전등표 '+g.type+'형');hit=true}});if(!hit&&(n||g.qty))lt.push((g.bare?'기호없음 ':'')+g.type+(g.desc?'('+g.desc+')':'')+' '+n+(g.qty!=null?'/표 '+g.qty:''))});
+    if(!tf){(A.items||[]).forEach(function(g){add('lum',count(g),null)});if(lt.length)add('lum',0,'전등표: '+lt.join(' · '))}}
   if(A.mode==='panel'&&A.brk)A.brk.forEach(function(b){add(b.cat==='LEAK'?'elb':'mccb',1,'차단기 글자')});
   if(A.mode==='cable')add('fcv',(A.tags||[]).length,'간선 번호 표기');
   if(S.wire&&S.wire.by){var L=0;Object.keys(S.wire.by).forEach(function(n){L+=S.wire.by[n].len*(S.wire.mpp||0)*n});if(L)add('hfix',0,'배선 빗금 집계 '+Math.round(L)+' m');add('cd',0,'배관(주기사항 CD관)')}
@@ -2110,7 +2155,7 @@ function renderPagePanel(){
 /* ---------- 자료 > 시공요소 사전 ---------- */
 function renderElemDict(){
   var box=$('v-elem');if(!box)return;var q=(S.elQ||'').trim(),h='';
-  h+='<div class="card"><h2>시공요소 사전</h2><div class="mini">전기 도면에 나오는 시공요소마다 내역 품목·표준품셈·시공 절차(사진)·KS·KEC 근거·검토·감독 포인트를 모았어요. 도면 유형별로 묶었습니다.</div><input type="search" id="elQ" class="fl-q" placeholder="요소 찾기 (예: 차단기, CD관, 다운라이트)" value="'+esc(q)+'" style="margin-top:8px"></div>';
+  h+='<div class="card"><h2>시공요소 사전</h2><div class="mini">전기·통신·소방 도면에 나오는 시공요소마다 내역 품목·시공·인증·근거·검토·감독 포인트를 모았어요.</div><input type="search" id="elQ" class="fl-q" placeholder="요소 찾기 (예: 차단기, UTP, 감지기)" value="'+esc(q)+'" style="margin-top:8px"></div>';
   var shown={};
   SHEETS.forEach(function(s){var ids=s.el.filter(function(id){var e=elemOf(id);return !q||(e.nm+' '+e.what+' '+e.boq.join(' ')).indexOf(q)>=0});if(!ids.length)return;
     h+='<div class="card"><h3 style="margin:0 0 6px">'+s.ic+' '+esc(s.nm)+'</h3><div class="el-grid">'+ids.map(function(id){var e=elemOf(id);shown[id]=1;return '<button type="button" class="el-chip" data-el="'+id+'">'+ecodeH(e.id)+'<b>'+esc(e.nm)+'</b></button>'}).join('')+'</div></div>'});
@@ -2142,7 +2187,7 @@ function mkSave(){try{S.mk.mt=Date.now();localStorage.setItem('ed-mk-'+mkId(),JS
 function mkHere(){return mkLoad().list.filter(function(m){return m.pg===S.pageNum})}
 function mkLv(l){for(var i=0;i<MK_LV.length;i++)if(MK_LV[i][0]===l)return MK_LV[i];return MK_LV[0]}
 function mkHit(pt){var b=null,bd=16/S.view.z;mkHere().forEach(function(m){var d=Math.hypot(m.x-pt.x,m.y-pt.y);if(d<bd){bd=d;b=m}});return b}
-function mkGuess(){var k=(pageElems().st||{}).k;return {light:'전등',outlet:'전열',power:'동력',hvac:'동력',feeder:'간선',riser:'간선',sld:'간선',panel:'분전반',earth:'접지·피뢰',weak:'약전·통신',arch:'건축 간섭'}[k]||'기타'}
+function mkGuess(){var k=(pageElems().st||{}).k;if(/^[tf]_/.test(k))return k.charAt(0)==='t'?'약전·통신':'소방';return {light:'전등',outlet:'전열',power:'동력',hvac:'동력',feeder:'간선',riser:'간선',sld:'간선',panel:'분전반',earth:'접지·피뢰',weak:'약전·통신',arch:'건축 간섭'}[k]||'기타'}
 function mkDocNo(pg){var r=S.idx&&S.idx.filter(function(x){return x.page===pg})[0];return r?{no:r.no||'',t:r.title||''}:{no:'',t:pg===S.pageNum?pageTitle():''}}
 function paintMarks(k){
   if(!S.segs.length)return;var L=mkHere();
@@ -2774,11 +2819,11 @@ function lines(items){var L=[];items.slice().sort(function(a,b){return a.y-b.y||
 
 /* ---------- 시방·주기 법규 점검 규칙 ---------- */
 var SPEC_RULES=[
- {id:'grd',re:/(특별\s*)?제\s*[123]\s*종\s*접지|[123]\s*종\s*접지|종별\s*접지/,lv:'fix',t:'종별 접지 표기(제1·2·3종·특별 제3종)',d:'2021년 KEC 시행으로 종별 접지는 없어졌어요. 계통접지 방식(TN·TT·IT), 보호도체·접지도체 굵기, 접지극 기준으로 고쳐 써야 해요.',r:['K:141','K:203.1','K:142.3.2']},
+ {id:'grd',re:/(특별\s*)?제\s*[123]\s*종\s*접지|[123]\s*종\s*접지|종별\s*접지/,lv:'fix',t:'종별 접지 표기(제1·2·3종·특별 제3종)',d:'통신설비 접지는 구내통신 기술기준(고시) 제5조의 접지저항(10 Ω 이하, 예외 100 Ω 이하)으로 적어요. 2021년 KEC 시행으로 종별 접지는 없어졌어요. 계통접지 방식(TN·TT·IT), 보호도체·접지도체 굵기, 접지극 기준으로 고쳐 써야 해요.',tr:{T:['L:gt:제5조'],F:['K:142']},r:['K:141','K:203.1','K:142.3.2']},
  {id:'jud',re:/판단\s*기준/,lv:'fix',t:'「전기설비기술기준의 판단기준」 인용',d:'판단기준은 KEC(한국전기설비규정) 시행으로 대체돼 현행 법령·행정규칙에 없어요(국가법령정보센터 확인). 근거를 KEC 조항으로 고쳐야 해요.',r:['L:tech:제1조']},
  {id:'nae',re:/내선\s*규정|내외선\s*공사|기술\s*준령/,lv:'fix',t:'내선규정 등 옛 기준 인용',d:'현행 법적 기준 체계는 전기사업법·전기안전관리법 → 전기설비기술기준(고시) → 한국전기설비규정(KEC, 2026.1.5 시행 기후에너지환경부공고 제2025-227호)이에요. 내선규정·한전 내외선 공사요령은 법적 근거가 아니므로, 시방의 근거 문구를 「전기설비기술기준 및 한국전기설비규정(KEC)」으로 고치고 세부 조항은 KEC 번호로 적도록 요청하세요.',r:['K:101','L:tech:제1조']},
  {id:'cdc',re:/((천장|천정|반자)[^\n]{0,24}(CD|합성수지))|((CD|합성수지)[^\n]{0,24}(천장|천정|반자))/,neg:/금지|불가|할\s*수\s*없|사용하지\s*않|제외|노출\s*(구간|부분)[^\n]{0,12}(HI|금속|강제|STEEL)|HI[^\n]{0,8}노출/,lv:'warn',t:'천장 안 합성수지관(CD관) 배관',d:'KEC 232.11.1의 5: 이중천장(반자 속 포함) 안에는 합성수지관(CD관 포함) 공사를 할 수 없어요(2021.7.1 개정). 슬래브 매입이면 괜찮지만, 이중천장 속 노출 배관이면 금속관·금속제 가요전선관 등으로 바꿔야 해요.',r:['K:232.11.1','K:232.2']},
- {id:'nfsc',re:/NFSC|화재안전\s*기준\s*\(?\s*NFSC/i,lv:'fix',t:'NFSC(화재안전기준) 표기',d:'2022.12부터 화재안전기준은 NFPC(성능기준)·NFTC(기술기준)로 나뉘었어요. 인용 번호를 새 기준으로 고쳐야 해요.',r:['L:f303:2.1']},
+ {id:'nfsc',re:/NFSC|화재안전\s*기준\s*\(?\s*NFSC/i,lv:'fix',t:'NFSC(화재안전기준) 표기',d:'2022.12부터 화재안전기준은 NFPC(성능기준)·NFTC(기술기준)로 나뉘었어요. 인용 번호를 새 기준으로 고쳐야 해요.',tr:{T:['L:f202:2.1'],F:['L:f203:2.1']},r:['L:f303:2.1']},
  {id:'vd',re:/전압\s*강하/,lv:'chk',t:'전압강하 기준값',d:'KEC 232.3.9: 저압 수전 조명 3%·기타 5%, 고압 이상 수전 조명 6%·기타 8%(100 m 넘는 부분은 1 m마다 0.005% 더해 최대 0.5%). 시방·계산서의 값이 이와 맞는지, 옛 내선규정 값(간선 2%·분기 2% 등)이 아닌지 확인하세요.',r:['K:232.3.9']},
  {id:'elb',re:/누전\s*차단기[^\n]*[가-힣]{2,}[^\n]*[가-힣]{2,}/,neg:/15\s*mA/i,lv:'chk',t:'누전차단기 시설 대상·정격감도전류',d:'물기 있는 곳·콘센트 회로 등 시설 대상과 정격감도전류(예: 30 mA 이하 인체감전보호용)가 KEC 211.2.4에 맞는지 확인하세요.',r:['K:211.2.4']},
  {id:'iv',re:/(^|[^A-Z0-9])H?IV\s*\d|(^|[^A-Z0-9-])CV\s*\d|(^|[^A-Z])VV\s*\d/,lv:'chk',t:'옛 전선 규격 표기(IV·HIV·CV·VV)',d:'학교 등 공공시설은 저독성 난연 전선(HFIX, F-CV 등)을 주로 써요. 도면 표기·시방·내역 규격이 서로 같은지 확인하세요.',r:[]},
@@ -3204,6 +3249,141 @@ function renderSlog(){
   $('lgCsv').addEventListener('click',function(){var R=[['일자','종류','문서번호','제목','상태','내용']].concat(L.map(function(l){return [l.date,l.kind,l.no||'',l.title,(LOG_ST.filter(function(s){return s[0]===l.st})[0]||[])[1],l.memo||'']}));var t='﻿'+R.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='감독기록_'+p.name+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)});
 }
 
+/* ▶ src/js/235-tf.js */
+/* ===================== v12.1 통신·소방 도면: 도면 종류 · 시공요소 · 검토 노트 · 자주 나오는 지적 · 시방 점검 · 자동 점검(tfChk) · 계통도 ↔ 평면도(tfSys) =====================
+   근거 글은 모두 law-data.js 원문(gt 구내통신 기술기준 고시, bt 방송통신설비 기술기준, f203·f202·f303·f304 NFTC, f101, p102 NFPC 102, fad 소방시설법 시행령 별표)에서 확인한 것만 */
+SHEETS.splice(3,0,
+ {k:'f_sys',ic:'',nm:'소방 계통도',re:/^(?!.*전관).*(자동\s*화재|화재\s*탐지|소방|소화|유도등|비상\s*방송|비상\s*조명|비상\s*경보|시각\s*경보|제연|비상\s*콘센트|무선\s*통신\s*보조).*(계통도|구성도|결선도)/,what:'수신기에서 층마다 있는 발신기·감지기로 가는 회로를 그린 도면.',look:['층별 수량이 평면도와 같은지','수신기 회로 수가 경계구역 수 이상인지','P형은 공통선 하나에 경계구역 7개 이하','감지기 회로 끝 종단저항 위치'],el:['rcv','pbl','det','fwire']},
+ {k:'t_sys',ic:'',nm:'통신 계통도',re:/(통합\s*배선|통신|방송|CCTV|영상|(^|[^A-Z])TV|(^|[^A-Z])AV|전화|네트워크|비상\s*벨|출입|시계|인터폰|정보).*(계통도|구성도|블록도|결선도)/i,what:'전화·LAN·방송·CCTV가 단자함과 랙에서 층마다 어떻게 이어지는지 그린 도면.',look:['층별 수량이 평면도와 같은지','층 사이 배관에 예비관 1공 이상(모두 2공 이상)','케이블 가닥 수가 인출구 수를 감당하는지','단자함·랙 접지'],el:['tbox','utp','fo']},
+ {k:'f_det',ic:'',nm:'자동화재탐지·경보 평면도',re:/자동\s*화재|화재\s*(탐지|감지)|감지기|시각\s*경보|비상\s*경보|경보\s*설비|^(?!.*전관).*비상\s*방송/,what:'감지기·발신기·시각경보기 배치와 회로를 그린 평면도.',look:['감지기 종류가 방 쓰임에 맞는지(주방·보일러실 정온식, 계단·복도 연기)','발신기는 층마다, 수평거리 25 m 이하','공기 나오는 곳에서 1.5 m 이상, 연기감지기는 벽·보에서 0.6 m 이상','경계구역 600 ㎡·한 변 50 m 이하'],el:['det','pbl','strobe','rcv','fwire']},
+ {k:'f_exit',ic:'',nm:'유도등·비상조명등 평면도',re:/^(?!.*전등).*(유도등|유도표지|비상\s*조명)/,what:'피난구·통로 유도등과 비상조명등 위치를 그린 도면.',look:['피난구유도등: 출입구에 인접, 바닥에서 1.5 m 이상','복도통로유도등: 모퉁이와 보행거리 20 m마다, 1 m 이하','출입구 앞 천장에 수직으로 추가한 피난구유도등과 화살표','상용전원은 전용 배선, 3선식이면 자동 점등 조건'],el:['exit','fwire']},
+ {k:'f_ext',ic:'',nm:'소화설비 평면도',re:/^(?!.*동력).*(소화|스프링클러|제연|연결\s*(송수|살수)|방화\s*셔터|비상\s*콘센트|무선\s*통신\s*보조)/,what:'소화기·옥내소화전·제연 등 소화설비 배치도.',look:['소형소화기까지 보행거리 20 m 이내, 33 ㎡ 이상 거실마다','옥내소화전 방수구까지 수평거리 25 m 이하','펌프·제어반 전원은 전용 배선, 비상전원 쪽은 내화배선'],el:['fext','hyd','fwire']},
+ {k:'t_lan',ic:'',nm:'통합배선(전화·LAN) 평면도',re:/통합\s*배선|구내\s*통신|정보\s*통신|전화|(^|[^A-Z])LAN|데이터\s*(통신|설비|배선)|무선\s*AP|네트워크|광\s*케이블/i,what:'전화·LAN 인출구, 무선 AP, 단자함과 배관·배선을 그린 평면도.',look:['인출구 수 = 계통도 = 내역','UTP 가닥 수에 맞는 배관 굵기(케이블 단면적 합계가 배관의 32 % 이하)','단자함에서 인출구까지 하나씩 직접 배선(성형배선)','전선과 6 cm 이상 떨어지거나 별도 배관·격벽'],el:['jack','utp','ap','tbox','fo']},
+ {k:'t_pa',ic:'',nm:'방송설비 평면도',re:/방송|스피커|음향/,what:'스피커·음량조절기 배치와 방송 회로를 그린 평면도.',look:['스피커 수 = 계통도 = 내역','비상방송을 겸하면 층마다 수평거리 25 m 이하','음량조절기 배선은 3선식','화재 때 다른 방송이 끊기는 구조'],el:['spk','tbox','fwire']},
+ {k:'t_sec',ic:'',nm:'CCTV·비상벨·출입통제',re:/CCTV|영상\s*(감시|정보)|감시\s*카메라|비상\s*벨|안심벨|출입\s*통제|인터폰|방범/i,what:'카메라·비상벨·출입통제 배치도.',look:['출입구·복도 끝 등 사각지대','카메라 수 = 녹화기 채널 수','비상벨이 울리는 곳(행정실·당직실) 표시','옥외 카메라 전원·접지·서지보호'],el:['cctv','sbell','utp','tbox']},
+ {k:'t_tv',ic:'',nm:'TV·AV·시계',re:/(^|[^C])TV|공청|(^|[^A-Z])AV|시청각|시계|전자\s*칠판|빔\s*프로/i,what:'TV·영상음향·시계 배선도.',look:['TV 단자 수 = 내역','증폭기·분배기 위치와 전원','전자칠판·빔프로젝터 신호선과 배관'],el:['tvo','tbox']});
+
+/* 시공요소 사전 */
+ELEM.push(
+ {id:'jack',ic:'',nm:'통신 인출구(전화·LAN)',al:/인출구|아울렛|MODULAR|모듈[러라]|전화\s*콘센트/i,what:'벽·바닥에 붙는 전화·LAN 단자(RJ45). 1구·2구, 시스템박스용이 있어요.',boq:['전화·LAN용 포트(1구·2구·시스템박스용)','박스 + 플레이트','UTP 성단(양 끝)','배관·UTP 케이블'],pum:[],pr:[],ks:[],ref:['L:gt:제31조','L:gt:제33조'],chk:['평면도 기호 수 = 계통도 = 내역','각 실마다 인출구나 실단자함으로 마무리'],site:['포트 번호표와 단자함 패치 번호가 같은지','회선 시험 성적서(배선 등급 이상)'],ph:'LAN 아울렛 시공'},
+ {id:'utp',ic:'',nm:'UTP 케이블',al:/UTP|CAT\.?\s*[3-7]/i,what:'전화·LAN·IP 카메라·무선 AP에 쓰는 4쌍 꼬임케이블.',boq:['UTP CAT.6 4P(m)','UTP 성단·도통시험','배관(합성수지관·강제전선관)'],pum:[],pr:[],ks:[],ref:['L:gt:제32조','L:gt:제28조','L:gt:제23조','L:gt:별표 6'],chk:['100 ㎒ 이상 등급(고시 제32조)','배관 안 케이블 단면적 합계 32 % 이하(고시 제28조)','전선과 6 cm(300 V 초과는 15 cm) 이상 또는 별도 배관'],site:['굽힘·당김 상태, 케이블 등급 인쇄 확인','링크 성능 시험 성적서'],ph:'UTP 케이블 포설 성단'},
+ {id:'fo',ic:'',nm:'광케이블',al:/광\s*(케이블|섬유|성단|접속|단자|인출)|OPTIC|광분배함/i,what:'건물 사이·층 사이 간선에 쓰는 광섬유케이블과 광 인출구.',boq:['광섬유케이블(코어 수)','성단·융착 접속(코어당)','광분배함·패치코드'],pum:[],pr:[],ks:[],ref:['L:gt:제32조','L:gt:별표 6'],chk:['코어 수·모드(단일·다중) = 내역','예비 코어'],site:['접속 손실 측정표','여장·굽힘 반지름'],ph:'광케이블 성단'},
+ {id:'ap',ic:'',nm:'무선 AP',al:/무선\s*AP|(^|[^A-Z])AP(?![A-Z])|와이파이|WI-?FI/i,what:'천장에 다는 무선 인터넷 중계기. 전원은 보통 UTP(PoE)로 받아요.',boq:['무선 AP(주자재 1식에 묶이는 경우가 많음)','UTP CAT.6 이상','PoE 스위치 용량'],pum:[],pr:[],ks:[],ref:['L:gt:제23조'],chk:['교실마다 위치·수량','PoE 스위치 포트·전력 여유'],site:['적합성평가(KC) 표시','실제 속도·음영 확인'],ph:'무선 AP 천장 설치'},
+ {id:'tbox',ic:'',nm:'단자함·통신 랙',al:/단자함|단자반|통신\s*랙|RACK|(^|[^A-Z])[IM]DF/i,what:'층마다 케이블을 모아 잇는 함(IDF)과 국선이 들어오는 함(MDF), 장비 랙.',boq:['단자함(크기·재질)','패치패널·110블록','접지선·접지단자','장비용 콘센트'],pum:[],pr:[],ks:[],ref:['L:gt:제29조','L:gt:제30조','L:gt:별표 5','L:gt:제5조'],chk:['함 아래가 바닥에서 30 cm 이상','화장실·보일러실·소화호수시설 갖춘 벽장에는 두지 않음','중간단자함은 잠금장치·접지'],site:['회선 표시판·잠금장치','접지저항 측정(10 Ω 이하, 예외는 100 Ω 이하)'],ph:'통신 단자함 시공'},
+ {id:'spk',ic:'',nm:'스피커·음량조절기',al:/스피커|SPEAKER|확성기|음량\s*조절|앰프/i,what:'교내 방송용 스피커. 비상방송을 겸하면 화재안전기준을 지켜야 해요.',boq:['스피커(천장·벽·컬럼형, W)','음량조절기(ATT)','스피커단자함','배관·배선'],pum:[],pr:[],ks:[],ref:['L:f202:2.1','L:f202:2.2'],chk:['비상방송 겸용: 실내 1 W 이상(그 밖 3 W), 층마다 수평거리 25 m 이하','음량조절기는 3선식 배선','층 하나가 끊겨도 다른 층 방송에 지장 없게'],site:['화재 신호에서 방송까지 10 초 이내','다른 방송 차단 시험'],ph:'교실 스피커 설치'},
+ {id:'cctv',ic:'',nm:'CCTV 카메라·녹화기',al:/CCTV|카메라|(^|[^A-Z])[ND]VR/i,what:'돔형·고정형·회전형 카메라와 녹화기.',boq:['카메라(형태·화소)','녹화기(채널·저장 용량)','UTP·PoE 스위치','옥외함체·서지보호기'],pum:[],pr:[],ks:[],ref:['L:gt:제28조','L:gt:제23조'],chk:['카메라 수 = 녹화기 채널','출입구·복도 끝 사각지대','옥외 카메라 접지·서지보호'],site:['야간 화면, 녹화 보관 일수','안내판 부착'],ph:'학교 CCTV 설치'},
+ {id:'sbell',ic:'',nm:'비상벨·출입통제·인터폰',al:/비상\s*벨|안심벨|인터폰|출입\s*통제|경광등/i,what:'화장실 비상벨, 출입문 통제, 인터폰.',boq:['비상벨(누름 단추·수신기·경광등)','출입통제기·전기정','배관·배선'],pum:[],pr:[],ks:[],ref:[],chk:['울리는 곳(행정실·당직실) 표시','출입통제 문은 화재 때 자동으로 풀리는지'],site:['칸마다 눌러 시험'],ph:'화장실 비상벨 설치'},
+ {id:'tvo',ic:'',nm:'TV·영상음향 단자',al:/TV\s*(유니트|단자|콘센트|인출)|증폭기|분배기|전자\s*칠판|빔\s*프로젝터|HDMI/i,what:'TV 단자, 전자칠판·빔프로젝터 신호선.',boq:['TV 유니트','증폭기·분배기','동축케이블·HDMI','전원 콘센트(전기공사와 겹치는지)'],pum:[],pr:[],ks:[],ref:['L:gt:제33조'],chk:['증폭기 전원이 전기 도면에 있는지','신호선 길이'],site:['단자마다 신호 세기'],ph:'교실 전자칠판 배선'},
+ {id:'det',ic:'',nm:'감지기',al:/감지기|차동식|정온식|광전식/,what:'열(차동·정온)·연기 감지기.',boq:['감지기(종류별)','박스·가요전선관','배선'],pum:[],pr:[],ks:[['KFI 형식승인','소방용품은 KS가 아니라 소방청 형식승인 대상']],ref:['L:f203:2.4','L:f203:2.1'],chk:['주방·보일러실은 정온식','계단·복도(30 m 이상)·승강로는 연기감지기','공기유입구에서 1.5 m 이상','연기감지기는 벽·보에서 0.6 m 이상'],site:['형식승인 표시','감지기 작동 시험(회로별)'],ph:'화재감지기 설치'},
+ {id:'rcv',ic:'',nm:'수신기·중계기',al:/수신기|수신반|중계기/,what:'감지기·발신기 신호를 받아 경보를 울리는 반(P형·R형).',boq:['수신기(P형 회로 수·R형)','예비전원(축전지)','중계기'],pum:[],pr:[],ks:[['KFI 형식승인','']],ref:['L:f203:2.1','L:f203:2.5'],chk:['회로 수 ≥ 경계구역 수','조작 스위치 높이 0.8~1.5 m','늘 사람이 있는 곳(행정실·당직실)'],site:['예비전원·회로 도통 시험','경계구역 일람도'],ph:'화재수신기 설치'},
+ {id:'pbl',ic:'',nm:'발신기·경종·표시등',al:/발신기|경종|표시등/,what:'손으로 누르는 발신기와 벨, 위치 표시등을 한 상자에 넣은 것.',boq:['발신기 P형 1급','경종 DC24 V','표시등','(소화전함에 같이 넣는지 확인)'],pum:[],pr:[],ks:[['KFI 형식승인','']],ref:['L:f203:2.5'],chk:['층마다, 수평거리 25 m 이하','스위치 높이 0.8~1.5 m','표시등은 함 위쪽, 10 m에서 보이게'],site:['경종 1 m에서 90 dB 이상','눌러서 수신기 표시 확인'],ph:'발신기 세트 설치'},
+ {id:'strobe',ic:'',nm:'시각경보기',al:/시각\s*경보/,what:'소리를 듣기 어려운 사람에게 빛으로 화재를 알리는 장치.',boq:['시각경보기(cd)','전원반(필요하면)','배선'],pum:[],pr:[],ks:[['KFI 성능인증','']],ref:['L:f203:2.5','L:fad:별표 4(2)'],chk:['바닥에서 2~2.5 m(천장이 2 m 이하면 천장에서 0.15 m 이내)','복도·통로·공용 거실(강의실·식당 등)'],site:['동시 점멸 확인'],ph:'시각경보기 설치'},
+ {id:'fext',ic:'',nm:'소화기',al:/소화기/,what:'분말(ABC) 소화기와 받침대·표지.',boq:['소화기 3.3 ㎏','받침대·표지','자동확산소화기(전기실·분전반 등)'],pum:[],pr:[],ks:[['KFI 형식승인','']],ref:['L:f101:2.1','L:f101:2.2'],chk:['보행거리 20 m 이내(대형 30 m)','33 ㎡ 이상 거실마다','높이 1.5 m 이하'],site:['제조일·압력 확인','축광식 표지'],ph:'소화기 표지 설치'},
+ {id:'hyd',ic:'',nm:'옥내소화전',al:/옥내\s*소화전|소화전함/,what:'층마다 벽에 있는 소화전함(호스·노즐·방수구).',boq:['소화전함(성능인증)','앵글밸브·호스·노즐','펌프·제어반(전기 배선 겹침 확인)'],pum:[],pr:[],ks:[['KFI 성능인증','소화전함']],ref:['L:p102:제7조','L:p102:제10조','L:fad:별표 4(1)'],chk:['수평거리 25 m 이하','방수구 높이 1.5 m 이하','위치·기동 표시등'],site:['방수압 0.17 ㎫ 이상','펌프 자동 기동'],ph:'옥내소화전 설치'},
+ {id:'fwire',ic:'',nm:'소방 배선(내화·내열)',al:/FR-?[38]|내화\s*(전선|배선|케이블)|내열\s*(전선|배선)/i,what:'불이 나도 한동안 버티는 전선과 배선.',boq:['내화전선(FR-8 등)','배관·지지','단말·접속재'],pum:[],pr:[],ks:[],ref:['L:p102:제10조','L:f203:2.5','L:f202:2.2'],chk:['전원회로는 내화배선, 그 밖은 내화 또는 내열배선','다른 전선과 별도 배관(60 V 미만 약전 예외)'],site:['전선 인쇄 규격','관통부 내화충전'],ph:'소방용 내화전선 포설'});
+Object.assign(ECODE,{jack:'LAN',utp:'UTP',fo:'FO',ap:'AP',tbox:'IDF',spk:'SPK',cctv:'CAM',sbell:'BEL',tvo:'TV',det:'DET',rcv:'RCV',pbl:'PBL',strobe:'VIS',fext:'EXT',hyd:'HYD',fwire:'FR'});
+
+/* 검토 노트 */
+STUDY.push(
+ {id:'t_lan',ic:'',t:'통합배선(전화·LAN)',why:'구내통신 배관·배선은 「접지설비·구내통신설비·선로설비 및 통신공동구등에 대한 기술기준」(고시)이 정해요.',
+  chk:[{t:'인출구 수: 계통도 = 평면도 = 내역',a:1,d:'앱이 평면도 기호를 세고, 계통도의 층별 숫자와 맞춰 봐요.'},
+   {t:'배관 굵기: 안에 든 케이블 단면적 합계가 배관 단면적의 32 % 이하',a:1,d:'도면의 "UTP … (CD 16C)" 표기를 읽어 계산해요. UTP CAT.6 바깥지름은 6.2 ㎜로 봤어요(제품마다 조금 달라요).',r:['L:gt:제28조']},
+   {t:'층 사이 배관은 예비관 1공 이상 포함해 2공 이상(트레이·덕트는 여유 공간)',r:['L:gt:제28조']},
+   {t:'배관 굽힘은 한 구간에 3곳 이내, 합계 180° 이내, 반지름은 안지름의 6배 이상',d:'넘으면 접속함(풀박스)이 있어야 해요.',r:['L:gt:제28조','L:gt:제30조']},
+   {t:'전선과 6 cm 이상(300 V 초과는 15 cm), 같은 관·덕트·트레이면 난연 격벽',r:['L:gt:제23조']},
+   {t:'층단자함에서 인출구까지 하나씩 직접(성형배선), 100 ㎒ 이상 케이블',r:['L:gt:제33조','L:gt:제32조']},
+   {t:'접지: 10 Ω 이하(보호기 없는 단자함 등은 100 Ω 이하), 접지선 2.6 ㎜ 이상(100 Ω이면 1.6 ㎜)',d:'제3종 접지 같은 옛 표기는 고쳐야 해요.',r:['L:gt:제5조']},
+   {t:'국선단자함: 바닥에서 30 cm 이상, 화장실·보일러실·분진 있는 곳 금지',r:['L:gt:제29조','L:gt:별표 4']}],
+  site:['UTP 등급 인쇄(CAT.6)와 승인서가 같은지','링크 성능 시험 성적서(별표 6)','포트 번호표·패치패널 번호','단자함 잠금장치와 접지저항'],ph:['UTP 성단 시공','통신 단자함 시공']},
+ {id:'t_pa',ic:'',t:'방송설비(비상방송 겸용)',why:'교내 방송이 비상방송을 겸하면 NFTC 202를 지켜야 해요. 연면적 3,500 ㎡ 이상이면 비상방송 대상이에요.',
+  chk:[{t:'스피커 수: 계통도 = 평면도 = 내역',a:1},
+   {t:'확성기는 층마다, 층의 각 부분에서 수평거리 25 m 이하',r:['L:f202:2.1']},
+   {t:'음성입력 3 W 이상(실내는 1 W 이상)',r:['L:f202:2.1']},
+   {t:'음량조절기를 두면 배선은 3선식',r:['L:f202:2.1']},
+   {t:'화재 때 비상경보 말고 다른 방송은 끊기고, 10초 안에 자동 방송',r:['L:f202:2.1']},
+   {t:'층 하나의 배선이 끊기거나 합선돼도 다른 층 방송에 지장 없게',r:['L:f202:2.2']},
+   {t:'비상방송 설치 대상인지(연면적 3,500 ㎡ 이상 등)',r:['L:fad:별표 4(2)']}],
+  site:['층별 단선·단락 시험','자동화재탐지설비와 연동 시험'],ph:['비상방송 스피커 설치']},
+ {id:'t_sec',ic:'',t:'CCTV·비상벨·TV',why:'법으로 정한 숫자는 적고, 사각지대·전원·배관이 빠지기 쉬워요.',
+  chk:[{t:'카메라·비상벨·TV 단자 수: 계통도 = 평면도 = 내역(주자재 1식이면 관급·견적 명세)',a:1},
+   {t:'출입구·복도 끝·계단·옥외 사각지대'},{t:'카메라 수와 녹화기 채널·PoE 스위치 포트 여유'},
+   {t:'배관은 케이블 단면적 합계 32 % 이하',a:1,r:['L:gt:제28조']},
+   {t:'옥외 카메라·함체 접지와 서지보호',r:['L:bt:제7조','L:gt:제5조']},
+   {t:'비상벨이 울리는 곳과 표시(경광등) 위치'}],
+  site:['화면·녹화·보관 일수 확인','비상벨 칸마다 시험'],ph:['학교 CCTV 설치']},
+ {id:'f_det',ic:'',t:'자동화재탐지·시각경보',why:'학교(교육연구시설)는 연면적 2,000 ㎡ 이상이면 모든 층에 자동화재탐지설비가 있어야 해요. 위치·종류는 NFTC 203이 정해요.',
+  chk:[{t:'감지기 수: 계통도 = 평면도 = 내역',a:1},
+   {t:'주방·보일러실은 정온식 감지기',a:1,d:'조리실·보일러실 이름 가까이에 차동식이 있으면 알려 드려요.',r:['L:f203:2.4']},
+   {t:'계단·복도(30 m 이상)·승강로, 기숙사 등 자는 방은 연기감지기',r:['L:f203:2.4']},
+   {t:'연기감지기: 복도 보행거리 30 m마다(3종 20 m), 계단 수직거리 15 m마다(3종 10 m)',r:['L:f203:2.4']},
+   {t:'공기 나오는 곳에서 1.5 m 이상, 연기감지기는 벽·보에서 0.6 m 이상',r:['L:f203:2.4']},
+   {t:'경계구역: 600 ㎡ 이하, 한 변 50 m 이하',r:['L:f203:2.1']},
+   {t:'발신기: 층마다, 수평거리 25 m 이하, 높이 0.8~1.5 m',r:['L:f203:2.5']},
+   {t:'시각경보기: 2~2.5 m, 복도·공용 거실',d:'별표 4는 교육연구시설 중 도서관을 시각경보기 대상으로 들어요. 다른 법(장애인등편의법)으로 필요한지도 확인하세요.',r:['L:f203:2.5','L:fad:별표 4(2)']}],
+  site:['회로별 작동 시험·도통 시험','감지기 형식승인 표시','발신기 높이 실측'],ph:['차동식 감지기 설치','발신기 세트 설치']},
+ {id:'f_sys',ic:'',t:'수신기·소방 배선',why:'수신기 회로 수와 소방 배선(내화·내열)은 완공검사 때 꼭 보는 항목이에요.',
+  chk:[{t:'수신기 회로 수 ≥ 경계구역 수',a:1,r:['L:f203:2.1']},
+   {t:'P형은 공통선 하나에 경계구역 7개 이하, 감지기 회로는 송배선식·종단저항',r:['L:f203:2.5']},
+   {t:'전원회로는 내화배선, 그 밖은 내화 또는 내열배선',r:['L:f203:2.5','L:p102:제10조']},
+   {t:'소방 배선은 다른 전선과 별도의 관·덕트(60 V 미만 약전 예외)',r:['L:f203:2.5']},
+   {t:'감시 60분 뒤 10분 이상 경보할 수 있는 예비전원',r:['L:f203:2.5']},
+   {t:'설치 대상과 면제(별표 4·5)에 맞는지',r:['L:fad:별표 4(2)','L:fad:별표 5']}],
+  site:['절연저항(직류 250 V, 0.1 ㏁ 이상)','개폐기 "자동화재탐지설비용" 표지'],ph:['화재수신기 결선']},
+ {id:'f_ext',ic:'',t:'소화기·옥내소화전',why:'연면적 33 ㎡ 이상이면 소화기, 3,000 ㎡ 이상이면 옥내소화전 대상이에요.',
+  chk:[{t:'소화기 수·소화전함 수: 평면도 = 내역',a:1},
+   {t:'소형소화기 보행거리 20 m 이내, 33 ㎡ 이상 거실마다',r:['L:f101:2.1']},
+   {t:'옥내소화전 방수구: 층마다, 수평거리 25 m 이하, 높이 1.5 m 이하',r:['L:p102:제7조']},
+   {t:'학교는 동결 우려가 있으면 기동스위치를 소화전함 안에 둘 수 있음(수동기동)',r:['L:p102:제5조']},
+   {t:'펌프·제어반 배선: 비상전원 쪽 내화배선, 상용전원·표시등 회로 내화 또는 내열배선',r:['L:p102:제10조']}],
+  site:['방수압 0.17 ㎫ 이상·방수량 130 L/분','소화기 축광식 표지'],ph:['옥내소화전 함 설치']});
+Object.assign(COMMON,{
+ t_lan:[['계통도의 층별 인출구 수와 평면도가 다름','약전·통신'],['배관에 UTP가 너무 많음(단면적 합계 32 % 초과)','약전·통신','L:gt:제28조'],['층 사이 배관에 예비관이 없음','약전·통신','L:gt:제28조'],['통신 접지를 제3종 접지로 적음','표기 오류','L:gt:제5조'],['무선 AP·카메라 전원(PoE) 용량 표기 누락','약전·통신']],
+ t_pa:[['비상방송 겸용인데 음량조절기 배선이 3선식이 아님','약전·통신','L:f202:2.1'],['계통도 스피커 수와 평면도 수가 다름','약전·통신'],['화장실·계단 등 스피커 누락(수평거리 25 m)','약전·통신','L:f202:2.1']],
+ t_sec:[['카메라 수와 녹화기 채널 수가 맞지 않음','약전·통신'],['옥외 카메라 접지·서지보호 누락','약전·통신','L:bt:제7조'],['비상벨 수신 장소 표시 누락','약전·통신']],
+ f_det:[['조리실·보일러실 감지기가 정온식이 아님','소방','L:f203:2.4'],['감지기가 급기구·에어컨과 1.5 m 안에 있음','소방','L:f203:2.4'],['계단·복도 연기감지기 간격 초과','소방','L:f203:2.4'],['계통도 감지기 수와 평면도 수가 다름','소방']],
+ f_sys:[['수신기 회로 수가 경계구역 수보다 적음','소방','L:f203:2.1'],['공통선 하나에 경계구역 8개 이상','소방','L:f203:2.5'],['화재안전기준을 옛 이름(NFSC)으로 적음','표기 오류'],['소방 배선을 일반 전선으로 표기','소방','L:p102:제10조']],
+ f_ext:[['소화기 보행거리 20 m 초과','소방','L:f101:2.1'],['소화전함과 발신기 위치가 전기·건축 도면과 다름','건축 간섭'],['펌프 제어반 전원이 전용 회로가 아님','소방','L:p102:제8조']]});
+/* 시방·주기 점검 */
+SPEC_RULES.push(
+ {id:'cat3',re:/CAT(EGORY)?\.?\s*3(?!\d|\s*[-~]\s*\d)/i,lv:'fix',t:'CAT.3 케이블 표기',d:'건물 안 통신선은 100 ㎒ 이상(CAT.5e 이상) 꼬임케이블·광·동축케이블이어야 해요.',r:['L:gt:제32조']},
+ {id:'tmix',re:/(통신|UTP|방송)[^\n]{0,24}(전력|전선|강전)[^\n]{0,16}(같은|동일|공용|혼용)[^\n]{0,12}(관|배관|덕트|트레이|풀\s*박스)/i,neg:/금지|불가|분리|격벽|않/,lv:'chk',t:'통신선과 전선을 같은 관·트레이에',d:'같은 관·덕트·트레이에 넣으려면 난연 격벽으로 나눠야 해요. 따로 배관하면 거리 규정이 풀려요.',r:['L:gt:제23조']},
+ {id:'fwir',re:/(소방|비상\s*방송|유도등|감지기|수신기|소화전|경종)[^\n]{0,40}(HFIX|CV|IV)(?![A-Z])/,neg:/내화|내열|FR-?[38]/,lv:'chk',t:'소방 회로 배선 종류',d:'전원회로는 내화배선, 감지기 회로를 뺀 그 밖의 배선도 내화 또는 내열배선이어야 해요. 관에 넣어 내화구조에 묻는 방법 등 조건을 확인하세요.',r:['L:f203:2.5','L:p102:제10조']});
+/* ▶ src/js/236-fs-need.js */
+/* ===================== v12.1 소방시설 설치 대상 — 건물 규모만 넣으면 소방시설법 시행령 별표 4(교육연구시설·유치원)로 있어야 할 설비를 알려 준다 =====================
+   o = {use 쓰임, ga 연면적, up 지상층수, dn 지하층수, da 지하·무창층 바닥(가장 넓은 층), hi 4층 이상 층 바닥(가장 넓은 층), pk 지하주차장, kit 급식실} */
+var FS_U=[['sch','교사동'],['dorm','기숙사'],['camp','합숙소'],['lib','도서관'],['kid','유치원']];
+function fsNeed(o){var R=[],ga=+o.ga||0,up=+o.up||0,dn=+o.dn||0,da=+o.da||0,hi=up>=4?+o.hi||0:0,pk=+o.pk||0,u=o.use||'sch',kid=u==='kid',f=function(n){return n.toLocaleString()+' ㎡'},add=function(n,all,why,r,re,x){R.push({n:n,all:all,why:why,r:r,re:re,x:x||''})},A1='L:fad:별표 4(1)',A2='L:fad:별표 4(2)',A3='L:fad:별표 4(3)',A5='L:fad:별표 4(5)';
+  if(ga>=33)add('소화기','각 층','연면적 33 ㎡ 이상',A1,/소화기/);
+  if(o.kit)add('상업용 주방자동소화장치','조리실','집단급식소의 후드·덕트 있는 주방',A1,/자동\s*소화\s*장치/);
+  if(ga>=3000)add('옥내소화전','모든 층','연면적 3,000 ㎡ 이상',A1,/옥내\s*소화전|소화전함/);else if(da>=600)add('옥내소화전','모든 층','지하·무창층 바닥 600 ㎡ 이상',A1,/옥내\s*소화전|소화전함/);else if(hi>=600)add('옥내소화전','모든 층','4층 이상 층 바닥 600 ㎡ 이상',A1,/옥내\s*소화전|소화전함/);
+  var sp=up>=6?['모든 층','6층 이상']:u==='dorm'&&ga>=5000?['모든 층','기숙사 연면적 5,000 ㎡ 이상']:kid&&ga>=600?['모든 층','유치원 바닥면적 합계 600 ㎡ 이상']:da>=1000||hi>=1000?['그 층','지하·무창층이나 4층 이상 층 바닥 1,000 ㎡ 이상']:null;if(sp)add('스프링클러',sp[0],sp[1],A1,/스프링클러|헤드/);
+  else if(u==='camp'&&ga>=100)add('간이스프링클러','모든 층','합숙소 연면적 100 ㎡ 이상',A1,/스프링클러/);else if(kid&&ga>=300)add('간이스프링클러','모든 층','유치원 바닥면적 합계 300~600 ㎡',A1,/스프링클러/);
+  var fa=kid&&ga>=400?'유치원 연면적 400 ㎡ 이상':!kid&&ga>=2000?'교육연구시설 연면적 2,000 ㎡ 이상':up>=6?'6층 이상':pk>=200?'지하주차장 200 ㎡ 이상':'';
+  if(fa)add('자동화재탐지설비','모든 층',fa,A2,/자동\s*화재|감지기|수신기/);
+  else{if((u==='dorm'||u==='camp')&&ga)add('단독경보형 감지기','각 방','기숙사·합숙소 연면적 2,000 ㎡ 미만',A2,/단독\s*경보/);if(kid&&ga)add('단독경보형 감지기','각 방','유치원 연면적 400 ㎡ 미만',A2,/단독\s*경보/);if(ga>=400||da>=150)add('비상경보설비','모든 층',ga>=400?'연면적 400 ㎡ 이상':'지하·무창층 바닥 150 ㎡ 이상',A2,/비상\s*경보|비상벨/)}
+  if(fa&&(u==='lib'||kid))add('시각경보기','공용 부분',u==='lib'?'도서관(자동화재탐지설비 대상)':'노유자 시설(자동화재탐지설비 대상)',A2,/시각\s*경보/);
+  if(ga>=3500||up>=11||dn>=3)add('비상방송설비','모든 층',ga>=3500?'연면적 3,500 ㎡ 이상':up>=11?'11층 이상':'지하 3층 이상',A2,/비상\s*방송|전관\s*방송|스피커/);
+  add('유도등','피난구·통로','모든 건물',A3,/유도등/);
+  if(up+dn>=5&&ga>=3000)add('비상조명등','모든 층','지하 포함 5층 이상 + 연면적 3,000 ㎡ 이상',A3,/비상\s*조명/,'학교 거실과 유도등이 비추는 범위는 빠질 수 있어요');else if(da>=450)add('비상조명등','그 층','지하·무창층 바닥 450 ㎡ 이상',A3,/비상\s*조명/);
+  if(up>=3)add('피난기구(완강기 등)',up>10?'3~10층':'3층 이상 층','지상 3층 이상',A3,/완강기|피난\s*기구|구조대/);
+  if(ga>=5000)add('상수도소화용수설비','대지','연면적 5,000 ㎡ 이상','L:fad:별표 4(4)',/소화\s*용수|옥외\s*소화전/);
+  if(up>=5&&ga>=6000||up+dn>=7)add('연결송수관설비','모든 층',up>=5&&ga>=6000?'5층 이상 + 연면적 6,000 ㎡ 이상':'지하 포함 7층 이상',A5,/연결\s*송수/);
+  if(dn&&da>=(kid?150:700))add('연결살수설비','지하층',kid?'지하층 바닥 150 ㎡ 이상':'학교 지하층 바닥 700 ㎡ 이상',A5,/연결\s*살수/);
+  if(up>=11)add('비상콘센트','11층 이상','11층 이상',A5,/비상\s*콘센트/);if(da>=3000)add('무선통신보조설비','지하층','지하층 바닥 합계 3,000 ㎡ 이상',A5,/무선\s*통신\s*보조/);
+  return R}
+var FSN={};
+async function fsSheet(r){var p=curProj(),o=FSN.o||(FSN.o={use:'sch'}),B=[],tx='',ov;if(!r&&p)try{r=wjMatch(p)}catch(e){}
+  if(r)try{B=(await wjSchool(r)).B.filter(function(b){return b.fa>=33}).slice(0,10)}catch(e){}
+  if(docTr()==='F'&&(S.pdf||S.cad)&&S.idx)try{tx=S.idx.map(function(x){return x.title||''}).join('\n')+'\n'+(await allText()).map(function(x){return lines(x.items).map(function(l){return l.s}).join('\n')}).join('\n')}catch(e){}
+  var F=[['ga','연면적(㎡)'],['up','지상 층수'],['dn','지하 층수'],['da','지하·무창층 바닥(㎡)'],['hi','4층 이상 층 바닥(㎡)'],['pk','지하주차장(㎡)']];
+  ov=budSheet('<div class="es-head"><span class="es-ic">'+ico('flag')+'</span><div><b>있어야 할 소방시설</b><div class="mini">소방시설법 시행령 별표 4 · 신축·증축 때 지금 기준으로</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+
+    (B.length?'<div class="mini">'+esc(r.name||'')+' 건물에서 고르기</div><div class="chips fs-b">'+B.map(function(b,i){return '<button type="button" class="chip" data-fb="'+i+'">'+esc(b.n||'건물')+' <span class="mini">'+Math.round(b.fa).toLocaleString()+'㎡·'+(b.up||'?')+'층</span></button>'}).join('')+'</div>':'')+
+    '<div class="cx-seg w" id="fsU">'+FS_U.map(function(u){return '<button type="button" data-fu="'+u[0]+'">'+u[1]+'</button>'}).join('')+'</div><div class="bd-fs">'+F.map(function(x){return '<label class="bd-f">'+x[1]+'<input type="number" inputmode="decimal" min="0" data-fi="'+x[0]+'"></label>'}).join('')+'</div><label class="exp"><input type="checkbox" id="fsK"> 급식실(조리실)이 있어요</label><div id="fsR"></div>');
+  var paint=function(){ov.querySelectorAll('[data-fu]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.fu===o.use))});ov.querySelectorAll('[data-fi]').forEach(function(i){if(document.activeElement!==i)i.value=o[i.dataset.fi]||''});$('fsK').checked=!!o.kit;var L=fsNeed(o);
+    $('fsR').innerHTML=!+o.ga?'<div class="mini cx-tip">연면적과 층수를 넣으면 바로 나와요.</div>':'<div class="fs-l">'+L.map(function(x){var has=tx?x.re.test(tx):null;return '<div class="fs-i'+(has===false?' no':'')+'"><div><b>'+esc(x.n)+'</b><small>'+esc(x.all+' · '+x.why)+(x.x?'<br>'+esc(x.x):'')+'</small></div>'+(has==null?'':'<em>'+(has?'도면에 있음':'도면에서 못 찾음')+'</em>')+'<button type="button" class="chip" data-kec="'+esc(x.r)+'">근거</button></div>'}).join('')+'</div><div class="mini cx-tip">기존 건물은 지을 때 기준이 적용될 수 있어요. 최종은 관할 소방서 협의로 정해요.</div>';
+    $('fsR').querySelectorAll('[data-kec]').forEach(function(b){b.addEventListener('click',function(){closeSheet();openKEC(b.dataset.kec)})})};
+  ov.querySelectorAll('[data-fb]').forEach(function(b){b.addEventListener('click',function(){var x=B[+b.dataset.fb];FSN.o=o={use:/기숙/.test(x.n+x.use)?'dorm':/합숙/.test(x.n+x.use)?'camp':/유치원/.test(x.n+x.use)?'kid':/도서관/.test(x.n)?'lib':'sch',ga:Math.round(x.fa),up:x.up||'',dn:x.dn||'',kit:/급식|식당/.test(x.n+x.use)};paint()})});
+  ov.querySelectorAll('[data-fu]').forEach(function(b){b.addEventListener('click',function(){o.use=b.dataset.fu;paint()})});ov.querySelectorAll('[data-fi]').forEach(function(i){i.addEventListener('input',function(){o[i.dataset.fi]=i.value;paint()})});$('fsK').addEventListener('change',function(){o.kit=$('fsK').checked;paint()});paint()}
 /* ▶ src/js/240-docs.js */
 /* ===================== v3.1 문서함(사업별 자동 분류·드라이브 폴더) · 사용성 다듬기(하단 탭바·스낵바 되돌리기·버튼 로딩·카메라 버튼) ===================== */
 var DOC_CATS=[['contract','계약서',/계약서|계약\s*체결|수의\s*계약|표준\s*계약|용역\s*계약|공사\s*계약|계약\s*내역/],['change','설계변경',/설계\s*변경|설변|변경\s*(도면|내역|설계)/],['gov','관급자재 발주내역서',/관급/],['settle','준공정산',/정산/],['done','준공계·준공검사',/준공\s*(계|신고|검사|도면|사진)|준공계/],['start','착공계',/착공/],['silj','실정보고',/실정/],['trip','출장보고',/출장|복명/],['gisung','기성',/기성/],['mat','자재승인·검수',/자재\s*(승인|공급원|검수)|승인\s*요청|시험\s*성적|납품\s*실적/],['test','시험·검사',/사용전\s*검사|절연\s*저항|접지\s*저항|검측|검사\s*(요청|결과)/],['order','공사 발주 도면·내역서',/발주|입찰|도급|공사\s*내역|산출\s*내역/],['deliv','설계 납품 도면·내역서',/납품|실시\s*설계|설계\s*도서|설계\s*내역|설계\s*설명서|시방/],['etc','기타',/$^/]];
@@ -6128,7 +6308,7 @@ setTimeout(function(){try{Object.assign(window.__app||{},{siParse:siParse,siList
    PC(1100px↑) 왼쪽 메뉴 #v9side — 빠른 일(출장 시작·서류 넣기·새 사업) / 업무(오늘·사업·달력·현장 지도·사진·서류·예산·발주) / 도구(자료실·더보기) / 진행 중 사업 바로가기.
    도면·검토 화면에서는 아이콘만(body.v9-mini) 남겨 도면을 넓게. 폰은 떠 있는 아래 메뉴, 태블릿은 위 알약 메뉴. */
 var APP_NAME='공감';
-var V9I={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
+var V9I={fire:'<path d="M12 3c.6 3.2 5 5 5 10a5 5 0 0 1-10 0c0-1.7.7-2.9 1.7-3.9.2 1.4.9 2.1 1.7 2.4C10.200 8.500 10.500 5.500 12 3z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
   biz:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.5h18M9 9.5V20"/>',
   cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   map:'<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
@@ -6393,8 +6573,8 @@ function scanCacheKey(){return S.fileFp?'fp:'+S.fileFp:scanKey()}
 function lastPageKey(){return 'ed-last-'+scanKey()}
 async function scanAll(){
   try{var sv=await SCANSAVE.get(scanCacheKey());
-    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===4&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages){
-      S.idx=sv.rows;S.an=sv.an;S.noW=sv.an.noW||0;S.rev=null;S.autoOpened=true;S.userPicked=false;
+    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===5&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages){
+      S.idx=sv.rows;S.an=sv.an;S.noW=sv.an.noW||0;S.noP=sv.an.noP||'';S.noPs=sv.an.noPs||null;S.rev=null;S.autoOpened=true;S.userPicked=false;
       if(S.an.supply&&S.an.supply.kv&&!S.set.recvManual)S.set.recv=S.an.supply.kv>=1?'high':'low';
       loadIn();setProg(1);setStatus('저장해 둔 분석 결과를 불러왔습니다 · '+S.file.name+' · '+S.an.pages+'쪽');
       runReview();fillPageSelect();
@@ -6404,8 +6584,8 @@ async function scanAll(){
       return;
     }
   }catch(e){}
-  var pdf=S.pdf,n=pdf.numPages,rows=[],LT={},panels=[],scheds=[],trays={},supply={kv:0,kva:0,kvs:{},tr:[]},textPages=0;
-  S.noW=0;S.idx=null;S.rev=null;S.autoOpened=false;S.userPicked=false;S.an={sched:[],schedPage:0,panels:[],supply:null,textPages:0,pages:n};
+  var pdf=S.pdf,n=pdf.numPages,rows=[],LT={},panels=[],scheds=[],trays={},supply={kv:0,kva:0,kvs:{},tr:[]},textPages=0,lst=[];
+  S.noW=0;S.noP='';S.noPs=null;S.idx=null;S.rev=null;S.autoOpened=false;S.userPicked=false;S.an={sched:[],schedPage:0,panels:[],supply:null,textPages:0,pages:n};
   renderAll();
   for(var p=1;p<=n;p++){
     if(pdf!==S.pdf)return;
@@ -6415,7 +6595,7 @@ async function scanAll(){
     if(it.length>30)textPages++;
     var no=findSheetNo(it,vp.width,vp.height),no2=no?0:findSheetNo2(it,vp.width,vp.height);if(!no&&no2){no=no2;S.noW=2}
     var ttl=no?blockTitle(it,vp.width,vp.height):'';if(no2){ttl=cleanTitle(ttl);if(ttl.replace(/[^가-힣]/g,'').length<3){ttl=cleanTitle(blockTitle2(it,vp.width,vp.height));var fb=1}}
-    rows.push({page:p,no:no,title:ttl,fb:typeof fb!=='undefined'&&fb?1:0});var fb=0;
+    rows.push({page:p,no:no,title:ttl,fb:typeof fb!=='undefined'&&fb?1:0});var fb=0;if(!no||ttl.replace(/[^가-힣]/g,'').length<3)rows[rows.length-1].hd=hdPage(it,vp.width,vp.height);if(p<=6)lst.push([it,vp.width,vp.height]);
     if(p===6&&!S.segs.length&&!S.userPicked&&!S.autoOpened){
       var nos=Object.keys(LT).map(Number).sort(function(a,b){return a-b}),tgt=nos.filter(function(k){return k>=500&&k<600&&/전등/.test(LT[k])&&/평면도/.test(LT[k])&&!/확대|PIT/.test(LT[k])})[0];
       var off=rows.filter(function(r){return r.no===nos[0]})[0];
@@ -6438,6 +6618,8 @@ async function scanAll(){
     try{pg.cleanup()}catch(e){}
     if(p%8===0){if(!S.rev){S.idx=rows.slice();fillPageSelect()}await new Promise(function(r){setTimeout(r,0)})}
   }
+  /* E-000 모양이 아닌 도면번호(T-·F-·통신-…)와 도면명 */
+  var hf=hdFix(rows);if(hf){if(hf.pres.length>1||hf.pres[0]!=='E-'){S.noP=hf.pres[0];S.noPs=hf.pres;if(hf.w)S.noW=hf.w}if(!Object.keys(LT).length||hf.pres[0]!=='E-')lst.forEach(function(a){if(!/도면목록|목록표/.test(a[0].map(function(x){return x.str}).join('').replace(/\s+/g,'')))return;var L=hdList(a[0],a[1],a[2],hf.pres);for(var k in L)if(!LT[k])LT[k]=L[k]})}
   rows.forEach(function(r){
     if(!r.no)return;var lt=LT[r.no]||'';r.listTitle=lt;
     if(lt&&(!r.title||r.fb)){r.title=lt}
@@ -6453,7 +6635,7 @@ async function scanAll(){
   if(supply.kv&&!S.set.recvManual)S.set.recv=supply.kv>=1?'high':'low';
   loadIn();
   setProg(1);setStatus('분석 완료 · '+S.file.name+' · '+n+'쪽');
-  try{S.an.noW=S.noW||0;SCANSAVE.put({ver:4,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).catch(function(){})}catch(e){}
+  try{S.an.noW=S.noW||0;S.an.noP=S.noP;S.an.noPs=S.noPs;SCANSAVE.put({ver:5,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).catch(function(){})}catch(e){}
   runReview();
   fillPageSelect();
   var first=rows.filter(function(r){return cellKey(r.no,r.page,r.title)==='5'&&/평면도/.test(r.title||'')&&!/확대|PIT/.test(r.title||'')})[0]||rows.filter(function(r){return r.no})[0];
@@ -6559,7 +6741,7 @@ function renderCls(){
   $('clsInfo').textContent=S.idx.length+'쪽 · '+S.idx.filter(function(r){return r.no}).length+'개 도면번호';
   var mism=S.idx.filter(function(r){return r.diff}).length;
   $('clsNote').textContent=(mism?'쪽의 도면명이 도면목록표와 다른 도면 '+mism+'개는 주황색으로 표시했습니다. ':'')+'번호·도면명은 각 쪽 표제란에서 읽었습니다.';
-  CELLS.forEach(function(c){
+  cellsOf().forEach(function(c){
     var rows=S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)===c.k});
     if(!rows.length)return;
     var shown=q?rows.filter(function(r){return (String(r.no)+' '+r.title+' p'+r.page).toLowerCase().indexOf(q)>=0}):rows;
@@ -6743,6 +6925,8 @@ $('clsFind').addEventListener('input',renderCls);
 
 /* ---------- KEC 검색 (원문 내장, 인터넷 불필요) ---------- */
 var KEC=null,KEC_LOADING=null;
+var KEC_QTF={T:[['L:gt:제28조','배관 32 %·예비관·굽힘'],['L:gt:제5조','통신 접지저항'],['L:gt:제23조','전선과의 거리'],['L:gt:제29조','국선단자함'],['L:gt:제30조','중간단자함'],['L:gt:제32조','케이블 등급'],['L:gt:제33조','구내배선(성형)'],['L:f202:2.1','비상방송 스피커'],['L:twd:제8조','감리 대상'],['L:twd:제34조','기술자 배치'],['L:twd:제35조','사용전검사 대상'],['L:twd:제37조','하자담보 기간'],['L:twd:제25조','분리도급 예외'],['L:twd:별표 1','공사의 종류']],
+  F:[['L:fad:별표 4(2)','경보설비 설치 대상'],['L:fad:별표 4(1)','소화설비 설치 대상'],['L:fad:별표 4(3)','유도등·비상조명 대상'],['L:fad:별표 5','설치 면제'],['L:f203:2.4','감지기'],['L:f203:2.1','경계구역·수신기'],['L:f203:2.5','발신기·시각경보·배선'],['L:f303:2.2','피난구유도등'],['L:f303:2.3','통로유도등'],['L:f202:2.1','비상방송'],['L:f101:2.1','소화기'],['L:p102:제7조','옥내소화전'],['L:p102:제10조','내화·내열배선'],['L:fwd:제4조','착공신고 대상'],['L:fwd:별표 2','기술자 배치'],['L:fwd:제6조','하자보수 기간'],['L:fwd:제10조','감리 대상']]};
 var KEC_QUICK=[['L:pv:제20조','피뢰설비'],['L:sch:별표 2','교실 조도'],['L:en:제10조','에너지 전기부문'],['L:f303:2.2','유도등'],['L:f304:2.1','비상조명등'],['L:f504:2.1','비상콘센트'],['232.3.9','전압강하'],['142.3.2','보호도체'],['212.4.1','과부하 보호 협조'],['232.5','허용전류'],['232.41','케이블트레이공사'],['211.2.4','누전차단기'],['234.5','콘센트'],['142','접지시스템'],['151','피뢰시스템'],['522','태양광설비']];
 function loadKEC(){
   if(KEC)return Promise.resolve(KEC);
@@ -6785,15 +6969,15 @@ function hl(text,terms){
 function renderKEC(){
   var box=$('v-kec');
   if(!$('kecQ')){
-    box.innerHTML='<div class="card"><h2>KEC·전기 관련 법규 검색</h2><div class="mini" id="kecVer">원문을 여는 중…</div>'+
-      '<div class="cls-top" style="margin-top:10px"><input id="kecQ" type="text" placeholder="조항번호(232.3.9) 또는 낱말(전압강하, 피뢰, 유도등, 조도)" aria-label="KEC 검색"></div>'+
+    box.innerHTML='<div class="card"><h2>전기·통신·소방 법규 검색</h2><div class="mini" id="kecVer">원문을 여는 중…</div>'+
+      '<div class="cls-top" style="margin-top:10px"><input id="kecQ" type="text" placeholder="조항번호(232.3.9)나 낱말(전압강하, 감지기, 통신 접지)" aria-label="KEC 검색"></div>'+
       '<div class="chips" id="kecSrc" style="margin-top:8px"><button type="button" class="chip" data-src="all">전체</button><button type="button" class="chip" data-src="kec">KEC만</button><button type="button" class="chip" data-src="law">법령·기준만</button></div>'+
-      '<div class="chips" id="kecQuick" style="margin-top:8px"></div></div><div id="kecOut"></div>';
+      '<div class="cx-seg" id="kecQt" role="group" aria-label="자주 보는 조항" style="margin-top:10px"><button type="button" data-qt="E">전기</button><button type="button" data-qt="T">통신</button><button type="button" data-qt="F">소방</button></div><div class="chips" id="kecQuick" style="margin-top:8px"></div></div><div id="kecOut"></div>';
     S.kSrc=S.kSrc||'all';
     $('kecSrc').querySelectorAll('[data-src]').forEach(function(b){b.addEventListener('click',function(){S.kSrc=b.dataset.src;markSrc();S.kSel=null;kecResults()})});
     $('kecQ').addEventListener('input',function(){S.kSel=null;S.kq=this.value;kecResults()});
-    $('kecQuick').innerHTML=KEC_QUICK.map(function(q){return '<button type="button" class="chip" data-kec="'+esc(q[0])+'">'+(q[0].indexOf('L:')===0?'':q[0]+' ')+q[1]+'</button>'}).join('');
-    bindJumps($('kecQuick'));
+    var qk=function(t){S.kQk=t;var G=$('kecQt');if(G)G.querySelectorAll('[data-qt]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.qt===t)});$('kecQuick').innerHTML=(t==='E'?KEC_QUICK:KEC_QTF[t]).map(function(q){return '<button type="button" class="chip" data-kec="'+esc(q[0])+'">'+(q[0].indexOf('L:')===0?'':q[0]+' ')+q[1]+'</button>'}).join('');bindJumps($('kecQuick'))};
+    $('kecQt').querySelectorAll('[data-qt]').forEach(function(b){b.addEventListener('click',function(){qk(b.dataset.qt)})});qk(S.kQk||docTr());
   }
   loadKEC().then(function(d){
     var nk=d.c.filter(function(c){return !c.law}).length;
@@ -6807,7 +6991,7 @@ function kdate(v){v=String(v||'');return v.length===8?v.slice(0,4)+'.'+v.slice(4
 function markSrc(){var b=$('kecSrc');if(b)b.querySelectorAll('[data-src]').forEach(function(x){x.classList.toggle('on',x.dataset.src===S.kSrc)})}
 function kecTerms(q){return q.toLowerCase().split(/\s+/).filter(Boolean).map(function(t){return t})}
 function kecResults(){
-  var out=$('kecOut'),q=($('kecQ').value||'').trim();if(!KEC)return;
+  var out=$('kecOut'),q=($('kecQ').value||'').trim();$('v-kec').classList.remove('k-sel');if(!KEC)return;
   if(!q){out.innerHTML='<div class="card empty2">위 칸에 조항번호나 낱말을 넣거나, 자주 보는 조항을 누르세요.<br><span class="mini">여러 낱말은 띄어 쓰면 모두 들어간 조항만 찾습니다. 수식·그림은 원문에서 빠질 수 있으니 원문 쪽 번호로 확인하세요.</span></div>';return}
   var res=[];
   if(/^\d{3}(\.\d+)*$/.test(q)){
@@ -6834,6 +7018,7 @@ function kecResults(){
   out.querySelectorAll('[data-k]').forEach(function(b){b.addEventListener('click',function(){navPush();S.kSel=b.dataset.k;kecDetail(b.dataset.k)})});
 }
 function kecDetail(n){
+  $('v-kec').classList.add('k-sel');
   var out=$('kecOut'),i=KEC.idx[n];
   if(i==null){var alt=KEC.c.filter(function(c){return c.n.indexOf(n+'.')===0})[0];if(alt)i=KEC.idx[alt.n]}
   if(i==null){out.innerHTML='<div class="card empty2">'+esc(n)+' 조항을 찾지 못했습니다.</div>';return}
@@ -7687,7 +7872,7 @@ function copyAllPanels(){
 /* 쪽 선택 목록 */
 function fillPageSelect(){
   var sel=$('pageSel');if(!sel||!S.idx)return;var h='';
-  CELLS.forEach(function(c){var rows=S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)===c.k});if(!rows.length)return;
+  cellsOf().forEach(function(c){var rows=S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)===c.k});if(!rows.length)return;
     h+='<optgroup label="'+esc(c.name)+'">'+rows.map(function(r){return '<option value="'+r.page+'">'+(r.no?shNo(r.no)+' ':'')+esc(r.title||(r.page+'쪽'))+'</option>'}).join('')+'</optgroup>'});
   if(S.pageNum&&!S.idx.some(function(r){return r.page===S.pageNum}))h+='<option value="'+S.pageNum+'">'+esc(S.pageName||'')+' '+S.pageNum+'쪽 (목록 읽는 중)</option>';
   sel.innerHTML=h;if(S.pageNum)sel.value=S.pageNum;
@@ -7712,7 +7897,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
   });
 })();
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름: 새 버전을 뒤에서 받아 둠 → 쓰는 중이면 위에 막대, 앱을 새로 켰고 창이 하나뿐이면 저절로 바뀜(ed-upd='ask'면 묻기만) → 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.0.0';
+var APP_VERSION='12.1.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -8366,7 +8551,11 @@ var RNG=[
  {k:'trunk',nm:'간선',c:'#e8590c',from:['riser','feeder','sld'],d:'간선표·계통도 — 케이블 허용전류↔차단기, 전압강하, 보호도체'},
  {k:'panel',nm:'분전반',c:'#7048e8',from:['panel'],d:'결선도 — 분기 차단기↔전선, 누전차단기, 회로 수'},
  {k:'light',nm:'전등',c:'#f59f00',from:['light'],d:'평면도 — 등기구 세기(전등표 타입별) → 내역 대조'},
- {k:'outlet',nm:'전열',c:'#1c7ed6',from:['outlet'],d:'평면도 — 콘센트·스위치 세기, 물기 있는 곳 방수형, 누전차단기'}];
+ {k:'outlet',nm:'전열',c:'#1c7ed6',from:['outlet'],d:'평면도 — 콘센트·스위치 세기, 물기 있는 곳 방수형, 누전차단기'},
+ {k:'t_sys',tr:'T',nm:'통신 계통도',c:'#0b7285',from:['t_sys'],d:'계통도 — 층별 수량 ↔ 평면도, 케이블·배관, 단자함'},{k:'t_lan',tr:'T',nm:'통합배선',c:'#1098ad',from:['t_lan'],d:'전화·LAN·AP 인출구, UTP 배관 충전율, 단자함'},{k:'t_pa',tr:'T',nm:'방송',c:'#2b8a3e',from:['t_pa'],d:'스피커·음량조절기, 비상방송 겸용 기준'},{k:'t_sec',tr:'T',nm:'CCTV·비상벨',c:'#5f3dc4',from:['t_sec','t_tv'],d:'카메라·비상벨·TV·출입통제 위치와 배관'},
+ {k:'f_sys',tr:'F',nm:'소방 계통도',c:'#c92a2a',from:['f_sys'],d:'계통도 — 층별 수량 ↔ 평면도, 수신기 회로 수, 배선'},{k:'f_det',tr:'F',nm:'감지·경보',c:'#e03131',from:['f_det'],d:'감지기 종류·위치, 발신기, 시각경보기'},{k:'f_exit',tr:'F',nm:'유도등',c:'#0ca678',from:['f_exit'],d:'유도등·비상조명등 위치와 간격'},{k:'f_ext',tr:'F',nm:'소화',c:'#a61e4d',from:['f_ext'],d:'소화기·옥내소화전 위치와 간격'}];
+/* 화면에 보일 범위: 이 도면 묶음의 공종 + 실제로 쪽이 있는 것 */
+function rngL(){var t=docTr();return RNG.filter(function(g){return (g.tr||'E')===t||rngPages(g.k).length})}
 function rngKey(){return 'ed-rng-'+scanKey()}
 function rngGet(){try{var v=JSON.parse(localStorage.getItem(rngKey())||'null');return v&&v.pages?v:null}catch(e){return null}}
 function rngGuess(){var o={};(S.idx||[]).forEach(function(r){var t=sheetType(r.title||'');RNG.forEach(function(g){if(t&&g.from.indexOf(t.k)>=0&&!/확대|상세/.test(r.title||'')||(t&&g.from.indexOf(t.k)>=0&&g.k==='panel'))o[r.page]=g.k})});return o}
@@ -8435,9 +8624,9 @@ async function rngPageImg(p,re){var pg=await S.pdf.getPage(p),vp=pg.getViewport(
     var t=it.transform,w=it.width||s.length*Math.hypot(t[0],t[1]),h=Math.hypot(t[2],t[3])||Math.hypot(t[0],t[1]),ang=Math.atan2(t[1],t[0]),pts=[[0,-h*0.25],[w,-h*0.25],[w,h*1.1],[0,h*1.1]].map(function(q){var x=t[4]+q[0]*Math.cos(ang)-q[1]*Math.sin(ang),y=t[5]+q[0]*Math.sin(ang)+q[1]*Math.cos(ang);return vp.convertToViewportPoint(x,y)});
     var xs=pts.map(function(q){return q[0]}),ys=pts.map(function(q){return q[1]});g.fillRect(Math.min.apply(null,xs)-3,Math.min.apply(null,ys)-3,Math.max.apply(null,xs)-Math.min.apply(null,xs)+6,Math.max.apply(null,ys)-Math.min.apply(null,ys)+6)});
   try{pg.cleanup()}catch(e){}return await new Promise(function(r){cv.toBlob(r,'image/png')})}
-async function rngPrompt(k){var g=RNG.filter(function(x){return x.k===k})[0],re=rngMaskRe(),P=await allText(),pg=rngPages(k),rr=(S.rngRes||{})[k],sh=sheetOf({trunk:'riser',panel:'panel',light:'light',outlet:'outlet'}[k])||{look:[]},L=[];
-  L.push('학교 시설 전기공사 발주처 담당자의 도면 검토를 도와줘. 분야: '+g.nm+' ('+g.d+').');
-  L.push('근거는 한국전기설비규정(KEC, 2026.1.5 시행)·전기설비기술기준·관련 법령·NFTC로 들고, 확실하지 않으면 "확인 필요"라고 써 줘. 도면에서 읽은 글자라 표 칸이 섞였을 수 있어.');
+async function rngPrompt(k){var g=RNG.filter(function(x){return x.k===k})[0],re=rngMaskRe(),P=await allText(),pg=rngPages(k),rr=(S.rngRes||{})[k],sh=sheetOf({trunk:'riser'}[k]||k)||{look:[]},L=[],tr=g.tr||'E';
+  L.push('학교 시설 '+{E:'전기',T:'정보통신',F:'소방'}[tr]+'공사 발주처 담당자의 도면 검토를 도와줘. 분야: '+g.nm+' ('+g.d+').');
+  L.push('근거는 '+{E:'한국전기설비규정(KEC, 2026.1.5 시행)·전기설비기술기준·관련 법령·NFTC',T:'「접지설비·구내통신설비·선로설비 및 통신공동구등에 대한 기술기준」(고시)·「방송통신설비의 기술기준에 관한 규정」·정보통신공사업법령, 비상방송은 NFTC 202',F:'화재안전기술기준(NFTC)·성능기준(NFPC)·소방시설법 시행령 별표 4·5·소방시설공사업법령'}[tr]+'로 들고, 확실하지 않으면 "확인 필요"라고 써 줘. 도면에서 읽은 글자라 표 칸이 섞였을 수 있어.');
   L.push('답은 한 줄에 하나씩: "- [고칠 것|확인|참고] (쪽 번호) 내용 — 근거 조항" 꼴로만.');
   if(sh.look&&sh.look.length)L.push('','## 사람이 보는 항목',sh.look.map(function(x){return '- '+x}).join('\n'));
   if(rr&&rr.list&&rr.list.length)L.push('','## 앱이 먼저 찾은 것',rr.list.map(function(f){return '- ['+f.sev+'] '+rngMask(f.t,re)}).join('\n'));
@@ -8514,7 +8703,7 @@ var clImages=async function(pages){var out=[],re=rngMaskRe();for(var i=0;i<pages
    - Claude Code가 '_VOLT 가져오기/rng-*.json'(volt:'rng')에 쓰면 ccImport가 ed-ccrng에 두고, 그 도면을 열면 카드에 저절로(rclTake)
    - Claude 결과(앱 안·Claude 앱·Claude Code)는 도면마다 ed-rng-cl-+scanKey(동기화)에 남고, 줄마다 맞음/틀림·도면에 표시
    - 틀림 → ed-rvnote(다음 Claude 요청·PC 검토기준.md에 같이), '앱 개선 요청 복사'(rclFixText) → 개발 대화에 붙이면 자동 검토 규칙을 고침 ===================== */
-var RNG_NM={trunk:'간선',panel:'분전반',light:'전등',outlet:'전열'};
+var RNG_NM={};RNG.forEach(function(g){RNG_NM[g.k]=g.nm});
 function rclKey(){return 'ed-rng-cl-'+scanKey()}
 function rclGet(){var o=null;try{o=JSON.parse(localStorage.getItem(rclKey())||'null')}catch(e){}o=o||{};o.k=o.k||{};o.fb=o.fb||{};o.rules=o.rules||[];o.cc=o.cc||{};return o}
 function rclSave(o){o.mt=Date.now();try{localStorage.setItem(rclKey(),JSON.stringify(o))}catch(e){}if(typeof syncKick==='function')try{syncKick()}catch(e){}}
@@ -8529,7 +8718,7 @@ function rclMerge(){if(!S.file)return;rclTake();var o=rclGet();S.rngRes=S.rngRes
   R0.list=(R0.list||[]).filter(function(f){return !f.cl}).concat(L.map(function(it){return {sev:it.sev,t:it.src+': '+it.t,cl:1,cid:it.id,page:it.page,ref:it.ref,raw:it.t,src:it.src}}))})}
 function rclFbId(f){return f.cid||strHash('app|'+f.t)}
 /* 개발 대화(Claude Code)에 붙여 넣을 '앱 개선 요청' */
-function rclFixText(){var o=rclGet(),L=['# 공감 도면 범위 검토 — 앱 개선 요청 ('+ymd()+')','도면: '+(S.file?S.file.name.replace(/\.pdf$/i,''):'')+' · '+(S.idx||[]).length+'쪽','범위: '+RNG.map(function(g){return g.nm+' '+rngText(rngPages(g.k))}).join(' / '),''],F=Object.keys(o.fb).map(function(i){return o.fb[i]}),res=S.rngRes||{};
+function rclFixText(){var o=rclGet(),L=['# 공감 도면 범위 검토 — 앱 개선 요청 ('+ymd()+')','도면: '+(S.file?S.file.name.replace(/\.pdf$/i,''):'')+' · '+(S.idx||[]).length+'쪽','범위: '+rngL().map(function(g){return g.nm+' '+rngText(rngPages(g.k))}).join(' / '),''],F=Object.keys(o.fb).map(function(i){return o.fb[i]}),res=S.rngRes||{};
   L.push('## 앱 자동 검토가 틀린 것(담당자 판정)');F.filter(function(x){return x.src==='앱'&&x.v==='no'}).forEach(function(x){L.push('- ['+RNG_NM[x.k]+'] '+x.t+(x.vn?' → '+x.vn:''))});
   RNG.forEach(function(g){var A=(o.cc[g.k]||{}).app||[];A.filter(function(a){return a.v==='no'}).forEach(function(a){L.push('- ['+g.nm+'] (Claude Code 판정) '+a.t+(a.why?' → '+a.why:''))})});
   L.push('','## Claude가 찾았고 담당자가 맞다고 한 것(앱이 놓침 → 자동 규칙 후보)');F.filter(function(x){return x.src!=='앱'&&x.v==='ok'}).forEach(function(x){L.push('- ['+RNG_NM[x.k]+'] '+x.t)});
@@ -9155,12 +9344,13 @@ function cxFrames(C){
   /* 너무 작은 부스러기 틀 빼기: 가운데 크기의 1/14보다 좁은 것 */
   var ws=O.map(function(u){return u.x1-u.x0}).sort(function(a,b){return a-b}),md=ws[ws.length>>1];O=O.filter(function(u){return u.x1-u.x0>md*.22});
   O.forEach(function(u){var w=u.x1-u.x0,h=u.y1-u.y0,best=null,no='',nb=0;u.tx.forEach(function(i){var t=T[i],s=t.s.trim();if(s.length>60)return;var c=s.replace(/\s+/g,'');if(CX_T.test(c)&&c.length>=3&&!/참조|참고|연결|바랍|한다|할것|하며|하고|위하여|"|“/.test(c)){var y=(t.y-u.y0)/h,x=(t.x-u.x0)/w,sc=t.z/h*100+(y>.8?1.1:0)+(x>.82?.5:0)+(/평면도|계통도|결선도|배치도|일람표|상세도/.test(c)?.6:0)-(c.length>26?.8:0)-(/^[-.\d(]/.test(c)?.25:0)+(/^(지[하상]|옥탑|옥상|PIT|\d)/.test(c)?.3:0);if(!best||sc>best.sc)best={sc:sc,s:s,i:i}}
-      var m=c.match(/^([A-Z]{1,3})[-–.]?(\d{2,4})(-\d{1,2})?$/);if(m){var ex=(t.x-u.x0)/w,ey=(t.y-u.y0)/h,q=(ex>.8?1:0)+(ey>.85?1:0)+t.z/h*20+(/^E|^F|^T|^M/.test(m[1])?.3:0);if((ex>.8||ey>.88)&&q>nb){nb=q;no=c}}});
-    var nl=0,nt=0;u.tx.forEach(function(i){var c=T[i].s.replace(/\s+/g,'');if(CX_T.test(c)&&c.length>5)nt++;if(/^[A-Z]{1,3}[-–.]?\d{2,4}$/.test(c))nl++});
-    u.t=nt>=12&&nl>=12?'도면 목록표':best?best.s.replace(/^[\s.·\-]+/,'').replace(/\s{2,}/g,' ').trim():'';u.no=no;if(u.whole&&!u.t)u.t='전체 도면';var nm2=no.match(/^([A-Z]{1,3})[-–.]?(\d{2,4})(-\d+)?$/);u.num=nm2?+nm2[2]:null;u.w=nm2?nm2[2].length:2;u.pre=nm2?nm2[1]+'-':'';var f=(u.t.match(/(지하|지상|옥탑|옥상|PIT)?\s*(\d{1,2})?\s*층/)||[]);u.fl=/PIT/i.test(u.t)?'PIT':f[0]?(f[1]||'')+(f[2]?f[2]+'층':'층'):''});
+      var m=c.match(/^([A-Z]{1,3}|전기|통신|소방|기계|건축|전|통|소)[-–.]?(\d{2,4})(-\d{1,2})?$/);if(m){var ex=(t.x-u.x0)/w,ey=(t.y-u.y0)/h,q=(ex>.8?1:0)+(ey>.85?1:0)+t.z/h*20+(/^[EFTM전통소]/.test(m[1])?.3:0);if((ex>.8||ey>.88)&&q>nb){nb=q;no=c}}});
+    var nl=0,nt=0;u.tx.forEach(function(i){var c=T[i].s.replace(/\s+/g,'');if(CX_T.test(c)&&c.length>5)nt++;if(/^([A-Z]{1,3}|전기|통신|소방|전|통|소)[-–.]?\d{2,4}$/.test(c))nl++});
+    u.t=nt>=12&&nl>=12?'도면 목록표':best?best.s.replace(/^[\s.·\-]+/,'').replace(/\s{2,}/g,' ').trim():'';u.no=no;if(u.whole&&!u.t)u.t='전체 도면';var nm2=no.match(/^([A-Z]{1,3}|[가-힣]{1,2})[-–.]?(\d{2,4})(-\d+)?$/);u.num=nm2?+nm2[2]:null;u.w=nm2?nm2[2].length:2;u.pre=nm2?nm2[1]+'-':'';var f=(u.t.match(/(지하|지상|옥탑|옥상|PIT)?\s*(\d{1,2})?\s*층/)||[]);u.fl=/PIT/i.test(u.t)?'PIT':f[0]?(f[1]||'')+(f[2]?f[2]+'층':'층'):''});
   /* 차례: 줄(위→아래), 왼→오 */
   O.sort(function(a,b){return a.y0-b.y0});var rows=[];O.forEach(function(u){var r=rows.filter(function(r){return Math.min(r.y1,u.y1)-Math.max(r.y0,u.y0)>.5*Math.min(r.y1-r.y0,u.y1-u.y0)})[0];if(r){r.L.push(u);r.y0=Math.min(r.y0,u.y0);r.y1=Math.max(r.y1,u.y1)}else rows.push({y0:u.y0,y1:u.y1,L:[u]})});
-  var out=[];rows.forEach(function(r){r.L.sort(function(a,b){return a.x0-b.x0});r.L.forEach(function(u){out.push({x0:u.x0,y0:u.y0,x1:u.x1,y1:u.y1,t:u.t,no:u.no,fl:u.fl,num:u.num,w:u.w,pre:u.pre,tx:u.tx})})});return out}
+  var out=[];rows.forEach(function(r){r.L.sort(function(a,b){return a.x0-b.x0});r.L.forEach(function(u){out.push({x0:u.x0,y0:u.y0,x1:u.x1,y1:u.y1,t:u.t,no:u.no,fl:u.fl,num:u.num,w:u.w,pre:u.pre,tx:u.tx})})});
+  /* 한 파일에 E-·T-·F-가 섞이면 앞글자 차례×10000을 더해 번호가 겹치지 않게(shNo·S.noPs가 되돌림) */var pc={};out.forEach(function(u){if(u.pre)pc[u.pre]=(pc[u.pre]||0)+1});C.frPs=Object.keys(pc).sort(function(a,b){return pc[b]-pc[a]});out.forEach(function(u){var i=C.frPs.indexOf(u.pre);if(i>0&&u.num!=null)u.num+=i*10000});return out}
 /* 심벌: 도면 폭의 7%보다 작은 블록. 바깥 블록도 심벌이면 바깥 것만 센다 */
 var CX_ARC=/arch|건축|plan|wall|벽체|창호|door|window|가구|furn|위생|sanit|col\b|기둥|dim|치수|hatch|xref|defpoint|center|cen$|text|도면틀|office|title|^sht$|frame|form/i,
     CX_EL=/^e[-_ ]|[-_]e[-_]|esymbol|ewire|elec|전등|전열|조명|콘센트|스위치|light|lamp|tray|트레이|분전|동력|통신|방송|감지|유도|비상|소방|소화|헤드|sprink|tel|data|cctv|fire|sym\b|signal|접지|피뢰|[가-힣]{2,4}dtl/i;
@@ -9215,17 +9405,27 @@ function cxSlash(C,Y,SO,leg){var F=C.fr||[],N=C.nseg,own=new Uint8Array(N),P=C.p
   for(var i=0;i<N;i++){var m=LE[i];if(m!==4||own[i]||ak[C.lay[i]]){k+=m;continue}var x0=P[k],y0=P[k+1],x1=P[k+2],y1=P[k+3];k+=4;var dx=Math.abs(x1-x0),dy=Math.abs(y1-y0);if(dx>mw*1.1||dy>mw*1.1||dx<mw*.02||dy<mw*.02)continue;var a=Math.floor((x0+x1)/2/cs),b=Math.floor((y0+y1)/2/cs);for(var u=-1;u<2;u++)for(var v=-1;v<2;v++){var q=G[(a+u)+','+(b+v)];if(q)q.forEach(function(z){var o=C.ins[z].bb,w=o[2]-o[0],h=o[3]-o[1],e=Math.min(w,h)*.22;if(Math.min(x0,x1)<o[0]-e||Math.max(x0,x1)>o[2]+e||Math.min(y0,y1)<o[1]-e||Math.max(y0,y1)>o[3]+e)return;if(dx>w*.6&&dy>h*.6)hit[z]=1})}}
   var c={};Object.keys(hit).forEach(function(z){if(!leg[z])c[C.ins[z]._k]=(c[C.ins[z]._k]||0)+1});Object.keys(hit).forEach(function(z){var o=C.ins[z];if(c[o._k]>=3&&!cxVar(o._k))o._k=o._k+'⟨사선⟩'})}
 /* 품목 알아내기: 내가 적은 것 → 범례 → 블록에 숨은 정보(전기 적산 CAD의 NAME·SPEC) → 블록·레이어 이름 */
-var CX_K=[['배선 표시',/^we[n\d]|arrow|입상|입하|^cut\d|배관배선|output|상승.*인하/i,'#adb5bd'],['유도등',/유도등|exit|피난구|통로유도/i,'#0ca678'],['비상조명등',/비상\s*(조명|등)|emergency/i,'#0ca678'],['감지기',/감지기|detector|차동|정온|광전|연감/i,'#e03131'],['소방기구',/발신기|수신기|시각경보|경종|사이렌|소화전|헤드|sprinkler|소화기|송수구|완강기|압력스위치|템퍼|탬퍼|방화|댐퍼|기동|중계기|하향|상향식/i,'#e03131'],['통신',/전화|data|인출구|\bap\b|wifi|스피커|speaker|카메라|cctv|dome|doom|tv|통신|방송|국선|중간단자|랙|rack|허브|안테나|인터폰|호출|시계|모듈러|모듈라|빔\s*프로|잭|jack|unit/i,'#1098ad'],['스위치',/스위치|switch|(^|[^a-z])sw\d|점멸기|디머/i,'#7048e8'],['콘센트',/콘센트|콘\d구|receptacle|outlet|^co\d|^rct|콘elb|wp콘|consent/i,'#1c7ed6'],['등기구',/등기구|형광|led|다운라이트|직부|펜던트|팬던트|매입등|벽부|브라켓|투광|가로등|보안등|센서등|주방등|취침등|외등$|조명|^fl\d|^il\d|^fpl|lamp|light|등\s*($|\(|fl|el\b|led|lamp)/i,'#f08c00'],['분전반',/분전|배전|panel|^pn\d|^mdb|^lp|제어반|단자함|mof|수배전|계량기|매입함/i,'#c2255c'],['동력·기기',/선풍기|펌프|팬\b|모터|motor|에어컨|에어커텐|실외기|실내기|idu|cassete|ehp|전열교환|밸브|valve|조절기/i,'#5c7cfa'],['박스',/박스|box|^bo\d|manhole|맨홀|handhole/i,'#868e96']];
+var CX_K=[['배선 표시',/^we[n\d]|arrow|입상|입하|^cut\d|배관배선|output|상승.*인하/i,'#adb5bd'],['유도등',/유도등|exit|피난구|통로유도/i,'#0ca678'],['비상조명등',/비상\s*(조명|등)|emergency/i,'#12b886'],
+  /* 소방 */['감지기',/감지기|detector|차동|정온|광전|연감/i,'#e03131'],['소화',/소화전|소화기|헤드|sprinkler|스프링클러|송수구|방수구|완강기|압력\s*스위치|템퍼|탬퍼|알람\s*밸브|프리\s*액션|유수검지|상향식|하향식|마른모래/i,'#a61e4d'],['경보',/발신기|수신기|시각\s*경보|경종|사이렌|수신반|중계기|부수신|표시기|화재속보|속보기|표시등|경보기/i,'#f03e3e'],['제연·방화',/방화|댐퍼|제연|셔터|자동\s*폐쇄|연동\s*제어|수동\s*기동/i,'#862e9c'],
+  /* 통신 */['단자함·랙',/단자함|단자반|국선|(^|[^a-z])[mi]df([^a-z]|$)|(^|[^가-힣])랙|rack|패치|분배함|세대통합함|통합함|함체/i,'#495057'],['방송',/스피커|speaker|확성기|앰프|증폭기\(방송|마이크|음량|볼륨|어테네이터|방송/i,'#0b7285'],['CCTV',/카메라|cctv|dome|doom|(^|[^a-z])[nd]vr/i,'#5f3dc4'],['출입·비상벨',/인터폰|호출|비상\s*벨|안심벨|경광등|출입|카드\s*리더|도어\s*(락|폰)|전기정|지문|얼굴\s*인식/i,'#d6336c'],['TV·AV',/(^|[^a-z])tv|텔레비|공청|안테나|시계|빔\s*프로|프로젝터|스크린|전자칠판|hdmi|증폭기|분배기|분기기|직렬\s*단자|유니트|unit/i,'#087f5b'],['LAN·전화',/전화|data|(^|[^a-z])lan|인출구|\bap\b|wifi|와이파이|무선\s*(ap|랜)|허브|스위칭|모듈러|모듈라|잭|jack|통신|광\s*(단자|접속|케이블|outlet|소켓)|시스템\s*박스\s*\(통신/i,'#1098ad'],
+  ['스위치',/스위치|switch|(^|[^a-z])sw\d|점멸기|디머/i,'#7048e8'],['콘센트',/콘센트|콘\d구|receptacle|outlet|^co\d|^rct|콘elb|wp콘|consent/i,'#1c7ed6'],['등기구',/등기구|형광|led|다운라이트|직부|펜던트|팬던트|매입등|벽부|브라켓|투광|가로등|보안등|센서등|주방등|취침등|외등$|조명|^fl\d|^il\d|^fpl|lamp|light|등\s*($|\(|fl|el\b|led|lamp)/i,'#f08c00'],['분전반',/분전|배전|panel|^pn\d|^mdb|^lp|제어반|mof|수배전|계량기|매입함/i,'#c2255c'],['동력·기기',/선풍기|펌프|팬\b|모터|motor|에어컨|에어커텐|실외기|실내기|idu|cassete|ehp|전열교환|밸브|valve|조절기/i,'#5c7cfa'],['박스',/박스|box|^bo\d|manhole|맨홀|handhole/i,'#868e96']];
+/* v12.1 전에 손으로 고른 종류(통신·소방기구)는 이름으로 다시 */
+var CX_TK='단자함·랙|방송|CCTV|출입·비상벨|TV·AV|LAN·전화',CX_FK='감지기|경보|소화|제연·방화|유도등',CX_CNT=new RegExp('^(등기구|비상조명등|스위치|콘센트|'+CX_FK+'|'+CX_TK+')$');
+function cxKold(k,t){return k==='통신'?(new RegExp('^('+CX_TK+')$').test(cxKind(t))?cxKind(t):'LAN·전화'):k==='소방기구'?(/^(경보|소화|제연·방화)$/.test(cxKind(t))?cxKind(t):'경보'):k}
 function cxKind(s){for(var i=0;i<CX_K.length;i++)if(CX_K[i][1].test(s))return CX_K[i][0];return ''}
-function cxSp(s){return String(s||'').split(/\s+/).filter(function(x){return !/^[-–—]+$/.test(x)&&!/^\d{1,4}$/.test(x)}).join(' ').replace(/\(\s*-?\s*\)/g,'').trim()}
-function cxName(C,n,o,map){map=map||{};if(map[n]&&map[n].t)return {t:map[n].t,k:map[n].k||cxKind(map[n].t),src:'직접'};var LN=cxLegend(C).names,L=LN[n],vr=cxVar(n),n0=n;n=cxBase(n);if(L&&L.t)return {t:L.t,sp:cxSp(L.sp),k:CX_WIRE.test(L.t)?'배선 표시':cxKind(L.t)||cxKind(L.t+' '+n)||'',src:L.l?'상세도':'범례'};
+function cxSp(s){return String(s||'').split(/\s+/).filter(function(x){return !/^[-–—+=]+$/.test(x)&&!/^\d{1,4}$/.test(x)&&!/^(EA|FL|H|SET|개)$/i.test(x)}).join(' ').replace(/\(\s*-?\s*\)/g,'').trim()}
+function cxName(C,n,o,map){map=map||{};if(map[n]&&map[n].t)return {t:map[n].t,k:cxKold(map[n].k,map[n].t)||cxKind(map[n].t),src:'직접'};var LN=cxLegend(C).names,L=LN[n],vr=cxVar(n),n0=n;n=cxBase(n);if(L&&L.t)return {t:L.t,sp:cxSp(L.sp),k:CX_WIRE.test(L.t)?'배선 표시':cxKind(L.t)||cxKind(L.t+' '+n)||'',src:L.l?'상세도':'범례'};
   if(vr){var b0=cxName(C,n,o,map),ad=vr==='사선'?' — 사선 있는 것':' '+vr;return {t:(b0.t||n)+ad,sp:b0.sp,k:b0.k,src:b0.src}}
   var a=o&&o.at;if(a&&(a.NAME||a.SPEC||a.KIND)){var t=(a.NAME||'').replace(/\s*Block D(ata)?\s*$/i,'').trim(),sp=(a.SPEC||'').replace(/\.dwg$/i,'').trim();var kk=/등기구/.test(a.KIND||'')?'등기구':/^SW/.test(a.KIND||'')?'스위치':/^RCT/.test(a.KIND||'')?'콘센트':/^PAN/.test(a.KIND||'')?'분전반':/^BOX/.test(a.KIND||'')?'박스':/배선|입상|입하/.test(a.KIND||'')?'배선 표시':'';if(t||sp)if(/맨홀|핸드홀/.test(n))kk='박스';if(/^분전반 문짝|^콘센트-\(일반\)|^스위치$|^매입 개방$|^IL직부|\.dwg/i.test(t)&&/[가-힣]/.test(n)){sp='';t=n.replace(/\.dwg$/i,'')}return {t:t||sp,sp:t?sp:'',k:kk||cxKind(t+' '+n),src:'블록 정보'}}
   var nm=/^(A\$C|zw\$|\*|동적블록|_)/i.test(n)?'':n,k=cxKind(nm)||(nm?'':'');return {t:nm&&/[가-힣]{2}/.test(nm)?nm:'',k:k||(o&&CX_EL.test(o.l)&&!CX_ARC.test(o.l)?cxKind(o.l):''),src:k?'이름':''}}
 /* 도면 이름 → 종류(여럿일 수 있음) */
-var CX_ST=[['demo','철거',/철거/],['light','전등',/전등|조명/],['outlet','전열',/전열(?!교환)|콘센트/],['trunk','간선',/간선/],['power','동력',/동력/],['hvac','냉난방',/냉난방|냉방|난방|환기|에어컨|전열교환/],['tel','통신',/통신|방송|전화|정보|CCTV|TV|약전/i],['fire','소방',/소방|소화|화재|감지|유도등|비상/],['earth','접지',/접지|피뢰/],['site','옥외',/옥외|배치도|외등|보안등/]],
-    CX_HOME={'등기구':'light','스위치':'light','비상조명등':'light','콘센트':'outlet','분전반':'trunk','통신':'tel','감지기':'fire','소방기구':'fire','유도등':'fire','동력·기기':'power'};
-function cxTypes(t){var c=String(t||'').replace(/\s+/g,'');if(/철거/.test(c))return ['demo'];return CX_ST.filter(function(x){return x[2].test(c)}).map(function(x){return x[0]})}
+var CX_ST=[['demo','철거',/철거/],['light','전등',/전등|(^|[^상])조명|등기구/],['outlet','전열',/전열(?!교환)|(^|[^상])콘센트/],['trunk','간선',/간선/],['power','동력',/동력/],['hvac','냉난방',/냉난방|냉방|난방|환기|에어컨|전열교환/],
+    ['lan','통합배선',/통합배선|구내통신|전화|(^|[^A-Z])LAN|정보통신|데이터|DATA|무선AP|네트워크|광케이블/i],['pa','방송',/방송|스피커|음향/],['cctv','CCTV',/CCTV|영상감시|영상정보|감시카메라/i],['sec','출입·비상벨',/비상벨|안심벨|출입|인터폰|방범|호출/],['tv','TV·AV',/(^|[^C])TV|공청|(^|[^A-Z])AV|시청각|시계|전자칠판|빔프로/i],
+    ['fa','감지·경보',/자동화재|화재탐지|화재감지|감지기|시각경보|비상경보|경보설비|발신기/],['el','유도등',/유도등|유도표지|비상조명/],['ext','소화',/소화|스프링클러|제연|연결송수|살수|방화셔터|비상콘센트|무선통신보조/],
+    ['earth','접지',/접지|피뢰/],['site','옥외',/옥외|배치도|외등|보안등/],['tel','통신',/통신|약전|정보/],['fire','소방',/소방|화재/]],
+    CX_HOME={'등기구':'light','스위치':'light','비상조명등':'el','콘센트':'outlet','분전반':'trunk','동력·기기':'power','LAN·전화':'lan','단자함·랙':'lan','방송':'pa','CCTV':'cctv','출입·비상벨':'sec','TV·AV':'tv','감지기':'fa','경보':'fa','유도등':'el','소화':'ext','제연·방화':'ext'};
+/* 넓은 이름(통신·소방)은 자세한 것이 하나도 없을 때만 */
+function cxTypes(t){var c=String(t||'').replace(/\s+/g,'');if(/철거/.test(c))return ['demo'];var L=CX_ST.filter(function(x){return x[2].test(c)}).map(function(x){return x[0]}),d=L.filter(function(k){return k!=='tel'&&k!=='fire'});return d.length?d:L}
 function cxTn(k){var r=CX_ST.filter(function(x){return x[0]===k})[0];return r?r[1]:''}
 function cxSkip(f){var c=f.t.replace(/\s+/g,'');return /상세|범례|일람|목록|주기|기구표|시방|안내|계통|결선|단선|베이스/.test(c)&&!/평면/.test(c)}
 /* 블록별 개수. 같은 기구가 전등·전열·간선 도면에 겹쳐 그려지므로(분전반 등) 그 기구의 '대표 도면'에서만 합친다 */
@@ -9308,7 +9508,7 @@ async function cxPage(n){var C=S.cad;if(!C)return;var N=(C.fr||[]).length;n=Math
     $('pageInfo').textContent='전체 배치 · 도면 '+N+'장 · 선 '+C.nseg.toLocaleString()+'개';S.pageName='전체 배치'}
   else{var s=S.cadS=cxSub(C,n),f=C.fr[n-1];if(!s.D){s.D=[];s.grid={};s.cell=.5;s.circles=[]}pageApply(n,{width:s.pw,height:s.ph},s.segs,[],s.texts,s);S.pageName=(f.no?f.no+' ':'')+(f.t||n+'번 도면');$('pageInfo').textContent=S.pageName+' · 선 '+s.nseg.toLocaleString()+'개'}
   S.cxCt=null;S.elF=null;cxKsNext();renderCadPanel();cxPop();draw()}
-var _loadPage111=loadPage;loadPage=async function(n){if(S.cad){S.pageLoading=true;try{return await cxPage(n==null?1:n)}finally{S.pageLoading=false}}S.noP='';return _loadPage111.apply(this,arguments)};
+var _loadPage111=loadPage;loadPage=async function(n){if(S.cad){S.pageLoading=true;try{return await cxPage(n==null?1:n)}finally{S.pageLoading=false}}return _loadPage111.apply(this,arguments)};
 /* 자동 집계(전등표 모양 맞추기)는 PDF용. DWG는 블록으로 세므로 분전반·간선 쪽만 */
 var _autoPage111=autoPage;autoPage=async function(){if(!S.cad)return _autoPage111.apply(this,arguments);autoReset();try{var E0=elGet(),i0=S.pageNum-1;if(E0&&(E0.panels.some(function(q){return q.s===i0})||E0.feeds.some(function(q){return q.s===i0}))){renderAutoPanel();return}var b=pageBreakers();if(b.length>=4&&S.texts.some(function(t){return /설치위치|FROM\s*TO/.test(t.s)})){S.auto={mode:'panel',brk:b,sel:null};renderAutoPanel();draw();return}var c=pageCables();if(c&&c.tags.length>=3){S.auto=c;renderAutoPanel();draw();return}}catch(e){}renderAutoPanel()};
 var _fillPageSel111=fillPageSelect;fillPageSelect=function(){_fillPageSel111.apply(this,arguments);var s=$('pageSel');if(!s||!S.cad||!(S.cad.fr||[]).length)return;s.insertAdjacentHTML('afterbegin','<option value="0">전체 배치 보기 (도면 '+S.cad.fr.length+'장)</option>');s.value=S.pageNum||0;$('pageTotal').textContent='/ '+S.cad.fr.length};
@@ -9320,7 +9520,7 @@ function cxRows(all){var k=(all?'a':S.pageNum)+'';var c=S.cxCt||(S.cxCt={});if(c
 function cxCol(k){var r=CX_K.filter(function(x){return x[0]===k})[0];return r?r[2]:'#94a3b8'}
 function cxLab(r){return r.name||(r.k?r.k+' ':'')+(/^(A\$C|동적블록|zw\$)/.test(r.n)?'(이름 없는 심벌)':r.n)}
 function cxNow(){return S.cadPick?cxRows(!S.cadS).filter(function(r){return r.n===S.cadPick})[0]||cxRows(true).filter(function(r){return r.n===S.cadPick})[0]:null}
-var CX_KO=['등기구','비상조명등','스위치','콘센트','분전반','통신','감지기','소방기구','유도등','동력·기기','박스'];
+var CX_KO=['등기구','비상조명등','스위치','콘센트','분전반','LAN·전화','방송','CCTV','출입·비상벨','TV·AV','단자함·랙','감지기','경보','유도등','소화','제연·방화','동력·기기','박스'];
 function cxGang(r){return Object.keys(r.gang).map(function(z){return z+'구 '+r.gang[z]}).join(' · ')+' <span class="cx-gn">묶음으로 센 스위치 수</span>'}
 function cxThumb(cv,r){var C=S.cad,o=r&&r.o;if(!C||!C.segs||!C.segs.at||!o||!o.bb||o.sn==null)return;var d=2,W=cv.width=36*d,H=cv.height=36*d,g=cv.getContext('2d'),w=o.bb[2]-o.bb[0]||1,h=o.bb[3]-o.bb[1]||1,z=Math.min(W*.82/w,H*.82/h),c=S.cxCol2||(S.cxCol2=getComputedStyle(document.body).color);g.translate(W/2-(o.bb[0]+w/2)*z,H/2-(o.bb[1]+h/2)*z);g.scale(z,z);g.lineWidth=1.6*d/1.4/z;g.strokeStyle=c;g.beginPath();var n=Math.min(o.sn,1500);for(var i=0;i<n;i++){var p=C.segs.at(o.s0+i).p;g.moveTo(p[0],p[1]);if(p.length===4)g.lineTo(p[2],p[3]);else g.bezierCurveTo(p[2],p[3],p[4],p[5],p[6],p[7])}g.stroke()}
 var renderCadPanel=function(){
@@ -9487,26 +9687,49 @@ async function cxXlsx(){var C=S.cad,R=cxCount(C,{map:cxMap().m,hid:S.cadHid,off:
 /* ---------- 내역과 맞추기 ---------- */
 function cxBi(s){s=String(s||'').normalize('NFKC').toLowerCase().replace(/[\s()\[\]{}.,·*×x\-_/'"]+/g,'');var o={};for(var i=0;i<s.length-1;i++)o[s.slice(i,i+2)]=1;return o}
 function cxDice(a,b){var x=cxBi(a),y=cxBi(b),n=0,p=Object.keys(x),q=Object.keys(y);p.forEach(function(k){if(y[k])n++});return p.length+q.length?2*n/(p.length+q.length):0}
-var CX_SYN=[[/다운라이트|매입등\(원/g,'다운라이트매입등'],[/평판등|엣지등|면조명/g,'평판등면조명엣지'],[/직부/g,'직부등'],[/접지\s*2구\s*콘센트|콘센트\s*접지\s*2구|2구\s*콘센트/g,'콘센트2구접지'],[/전등스위치/g,'스위치'],[/삼로/g,'3로'],[/차동식?\s*감지기/g,'차동식스포트형감지기'],[/연기식?\s*감지기/g,'광전식연기감지기'],[/모듈러|모듈라/g,'모듈러잭인출구'],[/분전반|분전함/g,'분전반']];
+var CX_SYN=[[/다운라이트|매입등\(원/g,'다운라이트매입등'],[/평판등|엣지등|면조명/g,'평판등면조명엣지'],[/직부/g,'직부등'],[/접지\s*2구\s*콘센트|콘센트\s*접지\s*2구|2구\s*콘센트/g,'콘센트2구접지'],[/전등스위치/g,'스위치'],[/삼로/g,'3로'],[/차동식?\s*감지기/g,'차동식스포트형감지기'],[/연기식?\s*감지기/g,'광전식연기감지기'],[/modular\s*jack|모듈[러라]\s*잭?/gi,'모듈러잭'],[/system\s*box/gi,'시스템박스'],[/아울렛|아웃렛(?!\s*박스)|용\s*포트|outlet/gi,'인출구'],[/[칼컬][럼람]/g,'컬럼'],[/천정/g,'천장'],[/분전반|분전함/g,'분전반']];
 function cxSyn(s){CX_SYN.forEach(function(x){s=s.replace(x[0],x[1])});return s}
-function cxBoqRows(){var D=S.qx&&S.qx.D||{},M={},L=[];Object.keys(D).forEach(function(d){D[d].nae.forEach(function(it){if(!/개|EA|SET|조|면|대|본|등|식/i.test(it.u||'')||/^m/i.test(it.u))return;var k=it.n.replace(/\s+/g,' ').trim()+'|'+(it.s||'').replace(/\s+/g,' ').trim(),r=M[k];if(!r){r=M[k]={k:k,n:it.n,s:it.s,u:it.u,q:0,g:0,d:d,kd:cxKind(it.n)||cxKind(it.n+' '+it.s),dm:/철거/.test(it.n+it.s+it.sec)};L.push(r)}if(it.gov)r.g+=it.q;else r.q+=it.q})});return L}
+function cxTg(s){return String(s||'').replace(/\(\s*(통신|전기|소방)[^)]*\)/g,' ')}
+function cxBoqRows(){var D=S.qx&&S.qx.D||{},M={},L=[];Object.keys(D).forEach(function(d){D[d].nae.forEach(function(it){if(!/개|EA|SET|조|면|대|본|등|식/i.test(it.u||'')||/^m/i.test(it.u))return;var k=it.n.replace(/\s+/g,' ').trim()+'|'+(it.s||'').replace(/\s+/g,' ').trim(),r=M[k];if(!r){r=M[k]={k:k,n:it.n,s:it.s,u:it.u,q:0,g:0,d:d,kd:cxKind(cxTg(it.n))||cxKind(cxTg(it.n)+' '+it.s),dm:/철거/.test(it.n+it.s+it.sec)};L.push(r)}if(it.gov)r.g+=it.q;else r.q+=it.q})});return L}
 var CX_Q=[/방습|방수|방우|방진/,/벽부/,/센서/,/투광/,/펜던트|팬던트|팬단트/,/레이스웨이/,/다운라이트|다운라잇/,/매입/,/직부/,/3로|삼로/,/노출/,/유도/,/통로/,/차동/,/정온/,/연기|광전/,/스피커/,/모듈러|모듈라|MODULAR/i,/시계/,/발신기/,/수신기/,/시각/,/비상/,/소화전/,/벽부|브라켓/,/\bTV\b|유니트/i,/2구/,/1구/,/3구/,/4구/,/5구/,/6구/];
+/* v12.1 같은 종류 안의 갈래(차동·정온·연기, 피난구·통로, 천장·벽·컬럼 스피커 …): 갈래가 다르면 짝이 아니다. 내역은 규격이 정한다('연기감지기 | 연기감지기, 열감지기, 차동식스포트형' → 차동) */
+var CX_CL={'감지기':[['차동',/차동/],['정온',/정온/],['불꽃',/불꽃/],['연기',/연기|광전|이온|연감/]],'유도등':[['복합',/복합|음성|점멸/],['피난구',/피난구|비상구/],['계단',/계단/],['거실',/거실/],['객석',/객석/],['통로',/통로|복도/]],
+  '경보':[['시각',/시각/],['경종',/경종|(^|[^가-힣])벨/],['표시등',/표시등/],['수신기',/수신[기반]/],['중계기',/중계기/],['속보',/속보/],['사이렌',/사이렌/],['발신기',/발신기/]],'소화':[['소화전',/소화전/],['완강기',/완강기/],['헤드',/헤드/],['송수구',/송수구/],['자동소화',/자동\s*소화|자동확산/],['소화기',/소화기/]],
+  '방송':[['컬럼',/[컬칼][럼람]|column/i],['혼',/혼\s*(스피커|형)|horn|나팔/i],['음량',/음량|볼륨|\bATT\b|어테/i],['마이크',/마이크/],['앰프',/앰프|\bamp/i],['벽',/벽/],['천장',/천[장정]|ceiling|매입/i]],'CCTV':[['회전',/ptz|회전|스피드/i],['돔',/돔|dome/i],['고정',/고정|불릿|뷸렛|bullet|하우징|박스형/i],['녹화',/[nd]vr|녹화/i]],
+  'LAN·전화':[['광',/광/],['시스템',/시스템\s*박스|system\s*box/i],['AP',/\bap\b|무선|wi-?fi/i],['허브',/허브|스위칭/],['4구',/4\s*구/],['2구',/2\s*구/],['1구',/1\s*구/]],'TV·AV':[['HDMI',/hdmi/i],['시계',/시계/],['영사',/빔|프로젝터/],['스크린',/스크린/],['TV',/tv|텔레비|유니트|직렬/i]],
+  '출입·비상벨':[['인터폰',/인터폰|비디오\s*폰|도어\s*폰/],['경광등',/경광/],['비상벨',/비상\s*벨|안심|호출/],['출입',/출입|카드|리더|전기정/]],'단자함·랙':[['랙',/랙|rack/i],['단자함',/단자함/]]};
+function cxCls(k,n,s){if(k==='콘센트'){var z=n+' '+(s||''),q=z.match(/(\d)\s*구/);return q?(/방[수우적습]|\bWP\b/i.test(z)?'방수 ':'')+((z.match(/바닥|시스템\s*박스|레이스웨이|릴|대기전력/)||[''])[0].replace(/\s/g,'')+' '+q[1]+'구').trim():''}var L=CX_CL[k];if(!L)return '';n=cxTg(n);s=String(s||'');var h=n.replace(/\s/g,''),r=s.replace(/^\s*([^,]+),/,function(a,b){return b.replace(/\s/g,'')===h?'':a}),f=function(t){for(var i=0;i<L.length;i++)if(L[i][1].test(t))return L[i][0];return ''};return /^(감지기|경보)$/.test(k)?f(r)||f(n):f(n)||f(r)}
+/* 도면 쪽은 이름이 먼저('발신기 세트 / P형 1급, 경종, 표시등' → 발신기) */function cxClr(r){return r.k==='콘센트'?cxCls(r.k,r.name,r.sp):cxCls(r.k,r.name,'')||cxCls(r.k,'',r.sp)}
+var CX_TG=new RegExp('^('+CX_TK+')$'),CX_FG=new RegExp('^('+CX_FK+'|비상조명등)$');
+function cxSame(a,b){return CX_TG.test(a)&&CX_TG.test(b)||CX_FG.test(a)&&CX_FG.test(b)}
 function cxSim(r,b){return Math.max(cxSim1(r,b),r.alt?cxSim1({name:r.alt,sp:'',k:r.k,tp:r.tp},b):-1)}
-function cxSim1(r,b){var t=cxSyn(r.name+' '+(r.sp||'')),u=cxSyn(b.n+' '+b.s),v=cxDice(t,u)+(b.kd===r.k?.08:0),w1=(r.name+' '+r.sp).match(/(\d+)\s*W/i),w2=(b.n+' '+b.s).match(/(\d+)\s*W/i),ty=b.n.match(/["“”'‘’]\s*([A-Z]{1,2}\d?)\s*["“”'‘’]|\b([A-Z]{1,2}\d?)\s*-?\s*(?:TYPE|타입|형)/);
-  CX_Q.forEach(function(q){var a=q.test(r.name+' '+r.sp),c=q.test(b.n+' '+b.s);if(a&&!c)v-=.09;else if(c&&!a)v-=.03});if(w1&&w2)v+=w1[1]===w2[1]?.14:-.2;if(r.tp&&ty)v+=(ty[1]||ty[2])===r.tp?.22:-.12;return v}
+function cxSim1(r,b){var t=cxSyn(r.name+' '+(r.sp||'')),u=cxSyn(b.n+' '+b.s),v=cxDice(t,u)+(b.kd===r.k?.08:0)+(b.kd&&r.k&&b.kd!==r.k&&cxSame(b.kd,r.k)?-.14:0),c1=cxClr(r),c2=b.kd===r.k?cxCls(b.kd,b.n,b.s):'',w1=(r.name+' '+r.sp).match(/(\d+)\s*W/i),w2=(b.n+' '+b.s).match(/(\d+)\s*W/i),ty=b.n.match(/["“”'‘’]\s*([A-Z]{1,2}\d?)\s*["“”'‘’]|\b([A-Z]{1,2}\d?)\s*-?\s*(?:TYPE|타입|형)/);
+  CX_Q.forEach(function(q){var a=q.test(r.name+' '+r.sp),c=q.test(b.n+' '+b.s);if(a&&!c)v-=.09;else if(c&&!a)v-=.03});if(w1&&w2)v+=w1[1]===w2[1]?.14:-.2;if(r.tp&&ty)v+=(ty[1]||ty[2])===r.tp?.22:-.12;if(c1&&c2)v+=c1===c2?.2:-.4;return v}
 /* 도면 쪽 줄: ① 등기구 표가 있으면 타입별 표 합계 ② 나머지는 심벌 수(스위치는 구수별) */
-function cxDrawRows(){var C=S.cad,R=cxCount(C,{map:cxMap().m,hid:S.cadHid,off:cxOff()}).filter(function(r){return r.g===0&&r.name&&/등기구|비상조명등|스위치|콘센트|감지기|소방기구|유도등|통신/.test(r.k)}),TT={},inT={},off=cxOff();
+function cxDrawRows(){var C=S.cad,R=cxCount(C,{map:cxMap().m,hid:S.cadHid,off:cxOff()}).filter(function(r){return r.g===0&&r.name&&CX_CNT.test(r.k)}),TT={},inT={},off=cxOff();
   cxTabs(C).forEach(function(t){var f=C.fr[t.s];if(cxTypes(f.t)[0]==='demo'||off[t.s+1])return;t.col.forEach(function(c){if(!c.nm&&!c.t)return;if(c.b&&!/스위치/.test(c.nm))inT[c.b]=1;if(!c.q||/스위치|콘센트/.test(c.nm))return;var k=c.t+'|'+c.nm.replace(/(^|\s)[\ds](?=\s)/g,' ').trim(),o=TT[k]||(TT[k]={n:'표:'+k,tp:c.t,name:k.split('|')[1]||c.t+' 타입',sp:'',k:cxKind(k)||'등기구',ty:'light',sum:0,demo:0,src:'표',tb:1});o.sum+=c.q})});
   var out=Object.keys(TT).map(function(k){return TT[k]});R.forEach(function(r){if(inT[r.n]&&out.length)return;if(!r.gang){out.push(r);return}Object.keys(r.gang).forEach(function(z){out.push({n:r.n+'#'+z,name:r.name.replace(/\(?\s*1\s*~\s*\d\s*구\s*\)?/,'').trim()+' '+z+'구',sp:r.sp,k:r.k,ty:r.ty,sum:r.gang[z],demo:0,src:r.src})})});return out}/* 짝은 하나씩만(점수 높은 순). 손으로 같은 품목에 여럿을 이으면 합쳐서 비교 */
-function cxMatch(){var B=cxBoqRows().filter(function(b){return !/보강|설치비|커버|플레이트|안정기|지지|박스|행거|폐기|이설|단자함\s*설치/.test(b.n)}),mem=cxMap().b,A=cxDrawRows();
-  var X=A.filter(function(r){return r.sum}).map(function(r){var C=B.filter(function(b){return !b.dm&&(!r.k||!b.kd||b.kd===r.k||r.k==='등기구'&&/비상/.test(b.kd))}).map(function(b){return {b:b,v:cxSim(r,b)}}).sort(function(a,b){return b.v-a.v}).slice(0,8),m=mem[r.n];return {r:r,c:C,b:m&&m!=='-'?B.filter(function(b){return b.k===m})[0]||null:null,m:m}}),U={},Q=[];X.forEach(function(x){if(x.b)U[x.b.k]=1;else if(x.m!=='-')x.c.forEach(function(c){if(c.v>=.4)Q.push({x:x,b:c.b,v:c.v})})});Q.sort(function(a,b){return b.v-a.v}).forEach(function(q){if(q.x.b||U[q.b.k])return;q.x.b=q.b;U[q.b.k]=1});var S2={};X.forEach(function(x){if(x.b)S2[x.b.k]=(S2[x.b.k]||0)+x.r.sum});X.forEach(function(x){x.tot=x.b?S2[x.b.k]:x.r.sum;x.q=x.b?x.b.q||x.b.g:null;x.d=x.b?+(x.tot-x.q).toFixed(2):null});return {B:B,demo:A.filter(function(r){return !r.sum&&r.demo}),R:X}}
+function cxMatch(){var ALL=cxBoqRows(),SET=ALL.filter(function(b){return !b.dm&&/주\s*자재|주\s*장비/.test(b.n)}),B=ALL.filter(function(b){return !/보강|설치비|커버|플레이트|안정기|지지|박스|행거|폐기|이설|단자함\s*설치|주\s*자재|주\s*장비|표지|받침대|매립함|부속/.test(b.n)}),mem=cxMap().b,A=cxDrawRows();
+  /* 콘센트: 도면은 쓰임(세탁기용·정수기용)마다 나누고 내역은 구수로만 나눈 것 → 구수끼리 합쳐서 비교 */
+  var OG={};A.forEach(function(r){if(r.k!=='콘센트'||!r.sum||mem[r.n])return;var c=cxClr(r);if(c)(OG[c]||(OG[c]=[])).push(r)});Object.keys(OG).forEach(function(c){var L=OG[c],m=B.filter(function(b){return !b.dm&&b.kd==='콘센트'&&cxCls(b.kd,b.n,b.s)===c}).length;if(L.length<2||!m||m>=L.length)return;L.sort(function(a,b){return b.sum-a.sum});var g=Object.assign({},L[0],{n:'g:콘센트|'+c,name:c+' 콘센트',sp:'',sum:L.reduce(function(a,r){return a+r.sum},0),pt:L});A=A.filter(function(r){return L.indexOf(r)<0});A.push(g)});
+  var X=A.filter(function(r){return r.sum}).map(function(r){var C=B.filter(function(b){return !b.dm&&(!r.k||!b.kd||b.kd===r.k||r.k==='등기구'&&/비상/.test(b.kd)||cxSame(b.kd,r.k))}).map(function(b){return {b:b,v:cxSim(r,b)}}).sort(function(a,b){return b.v-a.v}).slice(0,8),m=mem[r.n];return {r:r,cl:cxClr(r),c:C,b:m&&m!=='-'?B.filter(function(b){return b.k===m})[0]||null:null,m:m}}),U={},Q=[];
+  X.forEach(function(x){if(x.b)U[x.b.k]=1;else if(x.m!=='-')x.c.forEach(function(c){if(c.v>=.4)Q.push({x:x,b:c.b,v:c.v})})});Q.sort(function(a,b){return b.v-a.v}).forEach(function(q){if(q.x.b||U[q.b.k])return;q.x.b=q.b;U[q.b.k]=1});
+  /* 도면에는 한 가지인데 내역은 규격별로 여러 줄(피난구 단면 18 + 양면 6) → 갈래 전체와 비교 */
+  X.forEach(function(x){if(!x.cl||x.m||!x.b||X.some(function(y){return y!==x&&y.r.k===x.r.k&&y.cl===x.cl}))return;var L=B.filter(function(b){return !b.dm&&b.kd===x.r.k&&cxCls(b.kd,b.n,b.s)===x.cl&&(b===x.b||!U[b.k])});if(L.length>1&&L.indexOf(x.b)>=0){x.bs=L;L.forEach(function(b){U[b.k]=1})}});
+  /* 발신기 세트: 내역에는 발신기·경종·표시등이 따로 */
+  X.forEach(function(x){if(x.r.k!=='경보'||!x.b||!/세트|셋트|set|종합|속보/i.test(x.r.name+x.r.sp)||x.cl!=='발신기')return;var L=B.filter(function(b){return !b.dm&&!U[b.k]&&b.kd==='경보'&&/^(경종|표시등)$/.test(cxCls(b.kd,b.n,b.s))});if(L.length){x.co=L;L.forEach(function(b){U[b.k]=1})}});
+  var S2={};X.forEach(function(x){if(x.b)S2[x.b.k]=(S2[x.b.k]||0)+x.r.sum});X.forEach(function(x){var q=function(b){return b.q||b.g};x.tot=x.b?S2[x.b.k]:x.r.sum;x.q=x.b?+(x.bs||[x.b]).reduce(function(a,b){return a+q(b)},0).toFixed(2):null;x.d=x.b?+(x.tot-x.q).toFixed(2):null;
+    /* '○○설비 주자재 1식' 안에 들어 있는 것 */if(!x.b&&x.m!=='-'&&cxSame(x.r.k,x.r.k)){var zs=SET.filter(function(b){var k=cxKind(cxTg(b.n).replace(/설비|주\s*자재|주\s*장비/g,' '));return k&&(k===x.r.k||x.r.k==='단자함·랙'&&/LAN|방송/.test(k))||/통합\s*배선/.test(b.n)&&/^(LAN·전화|단자함·랙)$/.test(x.r.k)||/스튜디오|studio/i.test(b.n)&&x.r.k==='방송'||/(^|[^a-z])av/i.test(b.n)&&x.r.k==='TV·AV'}),z=zs.filter(function(b){return x.cl&&cxCls(x.r.k,b.n,'')===x.cl})[0]||zs[0];if(z)x.set=z}});
+  return {B:B,U:U,demo:A.filter(function(r){return !r.sum&&r.demo}),R:X}}
+/* 규격에서 품명과 겹치는 앞말을 뺀 짧은 이름 */function cxBs(b){var h=b.n.replace(/\s/g,''),s=String(b.s||'').split(',').map(function(t){return t.trim()}).filter(function(t){return t&&t.replace(/\s/g,'')!==h}).slice(0,2).join(' ');return s||b.n}
 function cxBoqSheet(){closeSheet();var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});
   (function paint(){var has=S.qx&&Object.keys(S.qx.D).length,h='<div class="es-box gv-box"><div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>도면 수량 ↔ 내역서</b><div class="mini">'+(has?esc((S.qaFiles||[]).map(function(f){return f.name}).join(', ')):'내역서 엑셀을 넣으면 도면에서 센 수량과 맞춰 봐요')+'</div></div><button type="button" id="cbX">✕</button></div>';
     if(!has)h+='<label class="btn primary cx-in">내역서 엑셀 넣기<input type="file" id="cbIn" accept=".xlsx" multiple hidden></label>';
-    else{var M=cxMatch(),ok=0,df=0,nn=0;M.R.forEach(function(x){if(!x.b)nn++;else if(!x.d)ok++;else df++});var ord=function(x){return x.b?(x.d?0:1):2};M.R.sort(function(a,b){return ord(a)-ord(b)||b.r.sum-a.r.sum});
-      h+='<div class="cx-sum"><span class="bad">다름 <b>'+df+'</b></span><span class="ok">같음 <b>'+ok+'</b></span><span>짝 못 찾음 <b>'+nn+'</b></span></div><div class="mini cx-tip">짝이 틀렸으면 내역 품목을 바꿔 주세요. 고른 짝은 기억해요. 등기구 표가 있는 도면은 표의 타입별 합계로, 스위치는 구수별로 맞춰요.</div><div class="cx-m">'+
-      M.R.map(function(x,i){var q=x.q,d=x.d;return '<div class="cx-mr '+(d==null?'no':Math.abs(d)<.01?'ok':'df')+'"><div class="cx-ma"><b>'+esc(x.r.name)+'</b><small>'+esc([x.r.tp?x.r.tp+' 타입':'',x.r.sp,x.r.tb?'등기구 표 합계':x.r.ty?cxTn(x.r.ty)+' 도면':''].filter(Boolean).join(' · '))+'</small></div><div class="cx-mq"><span>도면<b>'+x.r.sum.toLocaleString()+'</b>'+(x.tot!==x.r.sum?'<small>합 '+x.tot.toLocaleString()+'</small>':'')+'</span><span>내역<b>'+(q==null?'–':q.toLocaleString())+'</b></span><em>'+(d==null?'':Math.abs(d)<.01?'같음':(d>0?'+':'')+(+d.toFixed(2)).toLocaleString())+'</em></div><select data-cb="'+i+'"><option value="-">내역에 짝 없음</option>'+x.c.concat(x.b&&!x.c.some(function(c){return c.b===x.b})?[{b:x.b}]:[]).map(function(c){return '<option value="'+esc(c.b.k)+'"'+(x.b===c.b?' selected':'')+'>'+esc(c.b.n+' '+(c.b.s||'')+' — '+(c.b.q||c.b.g)+(c.b.q?'':' (관급)'))+'</option>'}).join('')+'</select></div>'}).join('')+'</div>';
-      /* 내역에는 있는데 도면에서 못 찾은 것 */var used={};M.R.forEach(function(x){if(x.b)used[x.b.k]=1});var rest=M.B.filter(function(b){return !used[b.k]&&!b.dm&&/등기구|스위치|콘센트|감지기|소방기구|유도등|비상조명등|통신/.test(b.kd)});
+    else{var M=cxMatch(),ok=0,df=0,nn=0,ns=0;M.R.forEach(function(x){if(!x.b){if(x.set)ns++;else nn++}else if(!x.d)ok++;else df++});var ord=function(x){return x.b?(x.d?0:1):x.set?3:2};M.R.sort(function(a,b){return ord(a)-ord(b)||b.r.sum-a.r.sum});
+      h+='<div class="cx-sum"><span class="bad">다름 <b>'+df+'</b></span><span class="ok">같음 <b>'+ok+'</b></span><span>짝 못 찾음 <b>'+nn+'</b></span>'+(ns?'<span>주자재 1식에 포함 <b>'+ns+'</b></span>':'')+'</div><div class="mini cx-tip">짝이 틀렸으면 내역 품목을 바꿔 주세요. 고른 짝은 기억해요. 등기구 표가 있는 도면은 표의 타입별 합계로, 스위치는 구수별로 맞춰요.</div><div class="cx-m">'+
+      M.R.map(function(x,i){var q=x.q,d=x.d;if(!x.b&&x.r.k==='분전반')return '';return '<div class="cx-mr '+(d==null?'no':Math.abs(d)<.01?'ok':'df')+'"><div class="cx-ma"><b>'+esc(x.r.name)+'</b><small>'+esc([x.r.tp?x.r.tp+' 타입':'',x.r.sp,x.r.tb?'등기구 표 합계':x.r.ty?cxTn(x.r.ty)+' 도면':''].filter(Boolean).join(' · '))+'</small></div><div class="cx-mq"><span>도면<b>'+x.r.sum.toLocaleString()+'</b>'+(x.tot!==x.r.sum?'<small>합 '+x.tot.toLocaleString()+'</small>':'')+'</span><span>내역<b>'+(q==null?'–':q.toLocaleString())+'</b></span><em>'+(d==null?'':Math.abs(d)<.01?'같음':(d>0?'+':'')+(+d.toFixed(2)).toLocaleString())+'</em></div>'+(x.r.pt?'<div class="mini cx-tip">도면 '+x.r.pt.length+'가지를 더했어요: '+x.r.pt.map(function(r){return esc(r.name)+' '+r.sum.toLocaleString()}).join(' + ')+'</div>':'')+(x.bs?'<div class="mini cx-tip">내역 '+x.bs.length+'줄을 더했어요: '+x.bs.map(function(b){return esc(cxBs(b))+' '+(b.q||b.g).toLocaleString()}).join(' + ')+'</div>':'')+(x.co?'<div class="mini cx-tip">같이 든 품목: '+x.co.map(function(b){var z=b.q||b.g;return esc(cxCls(b.kd,'',b.s)||b.n)+' '+z.toLocaleString()+(z===x.r.sum?'':' <b class="bad">다름</b>')}).join(' · ')+'</div>':'')+(x.set?'<div class="mini cx-tip">내역에 ‘'+esc(x.set.n.trim())+' 1식’으로 묶여 있어요. 관급·견적 명세서의 수량과 맞춰 보세요.</div>':'')+'<select data-cb="'+i+'"><option value="-">내역에 짝 없음</option>'+x.c.concat(x.b&&!x.c.some(function(c){return c.b===x.b})?[{b:x.b}]:[]).map(function(c){return '<option value="'+esc(c.b.k)+'"'+(x.b===c.b?' selected':'')+'>'+esc(c.b.n+' '+(c.b.s||'')+' — '+(c.b.q||c.b.g)+(c.b.q?'':' (관급)'))+'</option>'}).join('')+'</select></div>'}).join('')+'</div>';
+      /* 내역에는 있는데 도면에서 못 찾은 것 */var used=M.U;var rest=M.B.filter(function(b){return !used[b.k]&&!b.dm&&CX_CNT.test(b.kd)});
+      var pn=M.R.filter(function(x){return !x.b&&x.r.k==='분전반'});if(pn.length)h+='<details class="cx-d"><summary>분전반 '+pn.length+'면 — 내역에 같은 이름이 없어요</summary><div class="mini">'+pn.map(function(x){return esc(x.r.name.replace(/^분전반\s*/,''))}).join(', ')+'</div></details>';
       if(M.demo.length)h+='<details class="cx-d"><summary>철거 도면에만 있는 것 '+M.demo.length+'종</summary><div class="cx-rest">'+M.demo.map(function(r){return '<div><span>'+esc(r.name)+'</span><b>'+r.demo.toLocaleString()+'</b></div>'}).join('')+'</div></details>';
       if(rest.length)h+='<details class="cx-d"><summary>내역에는 있는데 도면에서 짝을 못 찾은 품목 '+rest.length+'개</summary><div class="cx-rest">'+rest.slice(0,80).map(function(b){return '<div><span>'+esc(b.n+' '+(b.s||''))+'</span><b>'+(b.q||b.g).toLocaleString()+'</b></div>'}).join('')+'</div></details>';
       h+='<div class="g3 mk-act"><button type="button" class="primary" id="cbCp">다른 것만 글로 복사</button>'+(df?'<button type="button" id="cbCh">설계변경에 넣기</button>':'')+'<button type="button" id="cbXl">엑셀로 받기</button></div>';ov._M=M}
@@ -9527,7 +9750,7 @@ var cadShow=function(C,file,fp){
   if(S.cad)(S.cad._sub||[]).forEach(function(s){GLX.free(s._glx)}),GLX.free(S.cad._glx),S.cad._glx=null;
   Object.keys(C).forEach(function(k){if(k.charAt(0)==='_')delete C[k]});C.segs=new SegL(C);C.fr=cxFrames(C);PGC.clear();
   S.cad=C;S.cadS=null;S.cxP=[];S.cxKs={};S.cxKn={};S.cxAo=null;S.elF=null;S.cadFp=fp||null;S.fileFp=fp||'';S.cadHid={};(C.L||[]).forEach(function(l,i){if(l.hid)S.cadHid[i]=1});S.cadSolo=null;S.cadCol=ls('ed-cadcol')||'color';S.cadAk=ls('ed-cadak')||(ls('ed-caddim')==='0'?'org':'mid');S.cadDim=S.cadAk!=='org';S.rv=ls('ed-cadbg')!=='0';S.cadPick=null;S.cxShp=null;S.cxCt=null;S.cxAll=false;S.cxTab='sym';S.cadQ='';
-  S.file=file;S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr,pre={};F.forEach(function(f){if(f.pre)pre[f.pre]=(pre[f.pre]||0)+1});S.noP=Object.keys(pre).sort(function(a,b){return pre[b]-pre[a]})[0]||'';S.noW=(function(){var c={},b=0;F.forEach(function(f){if(f.num!=null)c[f.w]=(c[f.w]||0)+1});Object.keys(c).forEach(function(w){if(!b||c[w]>c[b])b=+w});return b||2})();
+  S.file=file;S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=(function(){var c={},b=0;F.forEach(function(f){if(f.num!=null)c[f.w]=(c[f.w]||0)+1});Object.keys(c).forEach(function(w){if(!b||c[w]>c[b])b=+w});return b||2})();
   S.pdf=F.length?cxPdf(C):null;S.idx=F.length?F.map(function(f,i){return {page:i+1,no:f.num||null,title:f.t||''}}):null;S.loading=false;S.auto={mode:null};S.groups=[];
   $('pageTotal').textContent='/ '+(F.length||1);$('pageNo').max=F.length||1;setTab('qty');if(typeof setInsp==='function')setInsp('qty');setMode('pan');var bb=document.querySelector('#tb2 [data-tb=bg]');if(bb)bb.setAttribute('aria-pressed',S.rv?'true':'false');
   var lp=0;try{lp=parseInt(ls(lastPageKey())||'0',10)||0}catch(e){}
@@ -9543,7 +9766,7 @@ async function cxScan(){var C=S.cad,pdf=S.pdf,n=pdf.numPages,sc=[],pn=[],tr={},s
   var bk=0;for(var q in sp0.kvs)if(sp0.kvs[q]>bk){bk=sp0.kvs[q];sp0.kv=parseFloat(q)}if(sp0.kvs[22.9])sp0.kv=22.9;sp0.kva=sp0.tr.length?Math.max.apply(null,sp0.tr):0;var b=null;sc.forEach(function(s){if(!b||s.complete>b.complete)b=s});var main=b&&b.complete>=3?b:null;
   S.an={sched:main?main.rows:[],schedPage:main?main.page:0,panels:pn,supply:sp0,textPages:tp,pages:n,trays:tr,extra:sc.filter(function(s){return s!==main}),noW:S.noW};if(sp0.kv&&!S.set.recvManual)S.set.recv=sp0.kv>=1?'high':'low';loadIn();setProg(1);runReview();fillPageSelect();if(S.tab==='qty')renderCadPanel()}
 var _scanAll111=scanAll;scanAll=async function(){if(S.cad)return cxScan();return _scanAll111.apply(this,arguments)};
-var _openPdf111=openPdf;openPdf=async function(f){if(/\.(dwg|dxf)$/i.test(f.name))return openCad(f);if(S.cad){(S.cad._sub||[]).forEach(function(s){GLX.free(s._glx)});GLX.free(S.cad._glx);S.segs=[];S.texts=[];S.idx=null}S.cadS=null;S.noP='';S.cxShp=null;S.rv=S.vs!=='base';document.body.classList.remove('cad-on');S.cad=null;cxPop();return _openPdf111.apply(this,arguments)};
+var _openPdf111=openPdf;openPdf=async function(f){if(/\.(dwg|dxf)$/i.test(f.name))return openCad(f);if(S.cad){(S.cad._sub||[]).forEach(function(s){GLX.free(s._glx)});GLX.free(S.cad._glx);S.segs=[];S.texts=[];S.idx=null}S.cadS=null;S.noP='';S.noPs=null;S.cxShp=null;S.rv=S.vs!=='base';document.body.classList.remove('cad-on');S.cad=null;cxPop();return _openPdf111.apply(this,arguments)};
 var _pdfPut111=PDFSAVE.put;PDFSAVE.put=function(f){return /\.(dwg|dxf)$/i.test(f.name)?Promise.resolve():_pdfPut111(f)};
 var _cellKey111=cellKey;cellKey=function(no,page,title){if(S.cad&&title!=null){var w=S.noW;S.noW=2;try{return _cellKey111(no||1,page,title)}finally{S.noW=w}}return _cellKey111.apply(this,arguments)};
 /* 전등·전열 도면 세기: DWG는 심벌을 이미 정확히 세어 두었다 */
@@ -10037,11 +10260,11 @@ function pxTabs(P){var R=pxRows(P.T),out=[],i,j;
       /* 심벌 칸 왼쪽의 타입 칸 */
       var lt=null,lv=pxUq(vs.map(function(v){return v[2]}).filter(function(v){return v<=xl+.5&&v>xl-220}),2);if(lv.length>1){var la=lv[lv.length-2],lh=P.T.filter(function(q){return Math.abs(q.r)<.05&&Math.abs(q.y-r.y)<t.z*.8&&q.m>la&&q.m<xl}).map(function(q){return q.s}).join('').replace(/\s/g,'');if(/TYPE|타입|구분|종류|기호|명칭|품명|NO/i.test(lh))lt=[la,xl]}
       if(!cs.length||!lt&&!cs.some(function(c){return c.k==='n'}))continue;
-      var its=[],em=0,yl=hs[0];for(j=0;j+1<hs.length;j++){var y0=hs[j],y1=hs[j+1];if(y1-y0<4)continue;if(y1-y0>46)break;var tx=P.T.filter(function(q){var yy=q.y-q.z*.35;return Math.abs(q.r)<.05&&yy>y0&&yy<y1}),nm='',ex='',qv=[],qn=0;
-          cs.forEach(function(c){var u=tx.filter(function(q){return q.m>c.x0&&q.m<c.x1}).sort(function(a,b){return a.x-b.x}).map(function(q){return q.s}).join(' ').trim();if(c.k==='n')nm+=(nm&&u?' ':'')+u;else if(c.k==='e')ex+=(ex&&u?' ':'')+u;else{var n=pxNum(u.replace(/\s/g,''));qv.push([c.h,n]);if(n!=null)qn+=n}});
+      var its=[],em=0,yl=hs[0];for(j=0;j+1<hs.length;j++){var y0=hs[j],y1=hs[j+1];if(y1-y0<4)continue;if(y1-y0>46)break;var tx=P.T.filter(function(q){var yy=q.y-q.z*.35;return Math.abs(q.r)<.05&&yy>y0&&yy<y1}),nm='',ex='',sz='',qv=[],qn=0;
+          cs.forEach(function(c){var u=tx.filter(function(q){return q.m>c.x0&&q.m<c.x1}).sort(function(a,b){return a.x-b.x}).map(function(q){return q.s}).join(' ').trim();if(c.k==='n')nm+=(nm&&u?' ':'')+u;else if(c.k==='e'){ex+=(ex&&u?' ':'')+u;if(/규격|용량|사양|형식|LAMP/i.test(c.h))sz+=(sz&&u?' ':'')+u}else{var n=pxNum(u.replace(/\s/g,''));qv.push([c.h,n]);if(n!=null)qn+=n}});
           var ty='';if(lt){ty=tx.filter(function(q){return q.m>lt[0]&&q.m<lt[1]}).sort(function(a,b){return a.y-b.y||a.x-b.x}).map(function(q){return q.s}).join('·');if(!nm){nm=ex;ex=''}if(!nm&&ty)nm=ty}nm=nm.replace(/^[-–—\s]+$/,'').trim();if(/^\*/.test(nm))break;if(!nm){if(++em>2)break;continue}em=0;yl=y1;
           var tg=tx.filter(function(q){return q.m>xl&&q.m<xr}).map(function(q){return q.s}).join(' ').trim();
-          its.push({t:ty,nm:nm,ex:ex,q:qv.length?qn:null,qv:qv,tag:tg,box:[xl,y0,xr,y1],g:xr-xl,row:1})}
+          its.push({t:ty,nm:nm,ex:ex,sz:sz===nm?'':sz,q:qv.length?qn:null,qv:qv,tag:tg,box:[xl,y0,xr,y1],g:xr-xl,row:1})}
       if(its.length)out.push({kind:'row',lt:lt?1:0,tl:'',it:its,bb:[(lt?lt[0]:xl)-4,r.y-t.z*2,(cs[cs.length-1]||{x1:xr}).x1+4,yl+4]})}});
   return out}
 
@@ -10062,10 +10285,12 @@ function pxTm(P,it){var s=pxCellSym(P,it.box,it.g),C=s.C.slice(),L=s.L.slice(),o
   if(C.length&&C[0].s){var D=C.filter(function(c){return c.s&&c.r>.85*C[0].r}),st=0;L.forEach(function(s){if(s.l>1.6*C[0].r)st+=s.l});if(D.length===C.length&&st<4*C[0].r){var G=pxGang(D)[0];o.k='dot';o.r=C[0].r;o.n=G.length;o.w=C[0].w;var cx=0,cy=0;G.forEach(function(c){cx+=c.x/G.length;cy+=c.y/G.length});o.gl=s.K.length?pxGlyph(s.K,o.r):null;return o}}
   if(C.length){var m=C[0],R=function(x,y){return [(x-m.x)/m.r,(y-m.y)/m.r]};o.k='cir';o.r=m.r;o.w=m.w;o.ink=m.ink||null;o.ik=m.ik||0;o.S=[];o.len=0;o.rad=1;
     L.forEach(function(s){var a=R(s.a,s.b),b=R(s.c,s.d);if(Math.hypot(a[0],a[1])<=1.02&&Math.hypot(b[0],b[1])<=1.02)return;pxSmp(o,a,b)});
-    C.slice(1).forEach(function(c){var q=R(c.x,c.y);if(Math.hypot(q[0],q[1])>1)(o.oc||(o.oc=[])).push([q[0],q[1],c.r/m.r,c.s])});return o}
+    C.slice(1).forEach(function(c){var q=R(c.x,c.y);if(Math.hypot(q[0],q[1])>1)(o.oc||(o.oc=[])).push([q[0],q[1],c.r/m.r,c.s])});if(!o.S.length&&pxBoxed(P,m))o.bx=1;return o}
   /* 동그라미 없는 심벌(네모·선): 가장 긴 선을 기준으로 */
   L.sort(function(a,b){return b.l-a.l});var a0=L[0];o.k='lin';o.r=a0.l;o.w=a0.w;o.S=[];o.len=0;o.rad=0;var mx=(a0.a+a0.c)/2,my=(a0.b+a0.d)/2,ux=(a0.c-a0.a)/a0.l,uy=(a0.d-a0.b)/a0.l;o.ux=ux;o.uy=uy;o.nl=L.length;
-  L.forEach(function(s){pxSmp(o,[(s.a-mx)/a0.l,(s.b-my)/a0.l],[(s.c-mx)/a0.l,(s.d-my)/a0.l])});var X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;L.forEach(function(s){X0=Math.min(X0,s.a,s.c);X1=Math.max(X1,s.a,s.c);Y0=Math.min(Y0,s.b,s.d);Y1=Math.max(Y1,s.b,s.d)});o.ct=[((X0+X1)/2-mx)/a0.l,((Y0+Y1)/2-my)/a0.l];o.bw=(X1-X0)/a0.l;o.bh=(Y1-Y0)/a0.l;return o}
+  L.forEach(function(s){pxSmp(o,[(s.a-mx)/a0.l,(s.b-my)/a0.l],[(s.c-mx)/a0.l,(s.d-my)/a0.l])});var X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;L.forEach(function(s){X0=Math.min(X0,s.a,s.c);X1=Math.max(X1,s.a,s.c);Y0=Math.min(Y0,s.b,s.d);Y1=Math.max(Y1,s.b,s.d)});o.ct=[((X0+X1)/2-mx)/a0.l,((Y0+Y1)/2-my)/a0.l];o.bw=(X1-X0)/a0.l;o.bh=(Y1-Y0)/a0.l;
+  /* 심벌 안에 글자가 든 단순한 모양(네모 AP·S, 세모 소): 찾을 때도 그 글자가 있어야 */var tk=pxTgK(o.tag);if(tk&&L.length<=6&&P.T.some(function(t){return pxTgK(t.s)===tk&&t.m>X0-.5&&t.m<X1+.5&&t.y-t.z*.35>Y0-.5&&t.y-t.z*.35<Y1+.5}))o.ti=1;return o}
+function pxTgK(s){return String(s||'').replace(/\s/g,'').toUpperCase()}
 /* 선 하나를 점 여러 개(위치+방향)로 */
 function pxSmp(o,a,b){var l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.08)return;(o.G||(o.G=[])).push([a[0],a[1],b[0],b[1],l]);var n=Math.max(2,Math.min(9,Math.round(l*2.5))),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;for(var i=0;i<n;i++){var t=(i+.5)/n;o.S.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,ux,uy,l/n])}o.len+=l;o.rad=Math.max(o.rad,Math.hypot(a[0],a[1]),Math.hypot(b[0],b[1]))}
 function pxGang(D){var U=D.map(function(_,i){return i}),f=function(i){while(U[i]!==i)i=U[i];return i};for(var i=0;i<D.length;i++)for(var j=i+1;j<D.length;j++)if(Math.hypot(D[i].x-D[j].x,D[i].y-D[j].y)<1.25*(D[i].r+D[j].r))U[f(j)]=f(i);var G={};D.forEach(function(c,i){(G[f(i)]||(G[f(i)]=[])).push(c)});return Object.keys(G).map(function(k){return G[k]}).sort(function(a,b){return b.length-a.length})}
@@ -10078,10 +10303,12 @@ function pxFind(P,TB,TM){var ex=TB.map(function(t){return t.bb}),out=function(x,
   /* 동심원은 바깥 것만 */
   C=C.filter(function(c){return !pxCirNear(P,c.x,c.y,3.6*c.r).some(function(o){return o!==c&&o.r>1.05*c.r&&o.r<3.8*c.r&&Math.hypot(o.x-c.x,o.y-c.y)+c.r<1.12*o.r})});
   var CT=TM.map(function(t,i){return i}).filter(function(i){return TM[i].k==='cir'});
-  C.forEach(function(c){var b=null;CT.forEach(function(i){var t=TM[i],k=c.r/t.r;if(k<.2||k>4.5)return;if(!!c.s!==t.ik>=PX_NF*.8)return;for(var v=0;v<8;v++){if(v>=4&&!t.asy)break;var q=pxInkCmp(t.ink,c.ink,v);var f1=pxF1(q);if(f1<.7)continue;var hit=0,tol0=.12*c.r;for(var j=0;j<t.S.length;j++){var s=t.S[j],a=pxV(v,s[0],s[1]),u=pxV(v,s[2],s[3]),d=Math.hypot(s[0],s[1]);if(pxOn(P,c.x+a[0]*c.r,c.y+a[1]*c.r,u[0],u[1],Math.max(.25,tol0+.02*d*c.r)))hit+=s[4]}var f=t.len?hit/t.len:1;if(f<.84)continue;var sc=3*f1+Math.min(3,t.len*f*.25);if(!b||sc>b.sc)b={sc:sc,i:i,v:v,f:f,q:q,k:k}}});
-    if(b){var t=TM[b.i];if(!t.S.length&&pxBoxed(P,c))return;H[b.i].push({x:c.x,y:c.y,r:c.r,k:b.k,v:b.v,sc:b.sc,w:c.w,q:pxF1(b.q),f:b.f})}});
+  C.forEach(function(c){var b=null,bc=null;CT.forEach(function(i){var t=TM[i],k=c.r/t.r;if(k<.2||k>4.5)return;if(!t.S.length){if(bc==null)bc=!!pxBoxed(P,c);if(bc!==!!t.bx)return}if(!!c.s!==t.ik>=PX_NF*.8)return;for(var v=0;v<8;v++){if(v>=4&&!t.asy)break;var q=pxInkCmp(t.ink,c.ink,v);var f1=pxF1(q);if(f1<.7)continue;var hit=0,tol0=.12*c.r;for(var j=0;j<t.S.length;j++){var s=t.S[j],a=pxV(v,s[0],s[1]),u=pxV(v,s[2],s[3]),d=Math.hypot(s[0],s[1]);if(pxOn(P,c.x+a[0]*c.r,c.y+a[1]*c.r,u[0],u[1],Math.max(.25,tol0+.02*d*c.r)))hit+=s[4]}var f=t.len?hit/t.len:1;if(f<.84)continue;var sc=3*f1+Math.min(3,t.len*f*.25);if(!b||sc>b.sc)b={sc:sc,i:i,v:v,f:f,q:q,k:k}}});
+    if(b){var t=TM[b.i];var ct=pxOc(P,c,t);if(!ct)return;H[b.i].push({x:ct[0],y:ct[1],r:ct[2],k:b.k,v:b.v,sc:b.sc,w:c.w,q:pxF1(b.q),f:b.f})}});
   pxDots(P,out,TM,H);pxLins(P,out,TM,H);
   return H}
+/* 동그라미가 셋 이상인 심벌(발신기·경종·표시등 한 상자): 나머지 동그라미도 제자리에 있어야 하고, 자리는 가운데로 */
+function pxOc(P,c,t){var o=t.oc||[];if(o.length<2)return [c.x,c.y,c.r];for(var v=0;v<8;v++){var x=0,y=0,m=0;if(o.every(function(q){var a=pxV(v,q[0],q[1]),px=c.x+a[0]*c.r,py=c.y+a[1]*c.r;x+=a[0];y+=a[1];m=Math.max(m,Math.hypot(a[0],a[1]));return pxCirNear(P,px,py,.35*c.r).some(function(z){return Math.abs(z.r-q[2]*c.r)<.15*c.r})}))return [c.x+x/(o.length+1)*c.r,c.y+y/(o.length+1)*c.r,(m/2+1)*c.r]}return null}
 /* 스위치: 까만 동그라미가 붙은 개수로 1구·2구…, 옆의 3은 3로 */
 function pxDots(P,out,TM,H){var DT=[];TM.forEach(function(t,i){if(t.k==='dot')DT.push(i)});if(!DT.length)return;
   var D=P.C.filter(function(c){return c.s&&c.r>=.6&&c.r<=9&&out(c.x,c.y)&&!pxCirNear(P,c.x,c.y,3.6*c.r).some(function(o){return o!==c&&o.r>1.05*c.r&&o.r<3.8*c.r&&Math.hypot(o.x-c.x,o.y-c.y)+c.r<1.12*o.r})});
@@ -10093,16 +10320,18 @@ function pxDots(P,out,TM,H){var DT=[];TM.forEach(function(t,i){if(t.k==='dot')DT
 function pxHasGl(P,G,r,gm){var L=pxLinesIn(P,Math.min.apply(null,G.map(function(c){return c.x}))-5.5*r,Math.min.apply(null,G.map(function(c){return c.y}))-5.5*r,Math.max.apply(null,G.map(function(c){return c.x}))+5.5*r,Math.max.apply(null,G.map(function(c){return c.y}))+5.5*r).filter(function(s){return s.l<2.2*r}),S=[];L.forEach(function(s){var h=S.filter(function(g){return g.some(function(o){return Math.min(Math.hypot(o.a-s.a,o.b-s.b),Math.hypot(o.a-s.c,o.b-s.d),Math.hypot(o.c-s.a,o.d-s.b),Math.hypot(o.c-s.c,o.d-s.d))<.15*r})}),n=[s];h.forEach(function(g){n=n.concat(g);S.splice(S.indexOf(g),1)});S.push(n)});
   return S.some(function(g){if(g.length<gm.n*.6||g.length>gm.n*1.7)return false;var q=pxGlyph(g,r),a=Math.max(q.w,q.h),b=Math.max(gm.w,gm.h);return Math.abs(a-b)<.4*b})}
 /* 동그라미 없는 심벌: 가장 긴 선과 같은 방향의 선마다 배율을 구해 나머지 선까지 맞는지 */
-function pxLins(P,out,TM,H){TM.forEach(function(t,ti){if(t.k!=='lin'||t.nl<4||t.len<2.6)return;var sn=[],C=[];
+function pxLins(P,out,TM,H){TM.forEach(function(t,ti){var tri=t.nl===3&&t.ti&&t.len>2.4;if(t.k!=='lin'||t.nl<4&&!tri||t.len<(t.nl>=8?2.45:2.6)&&!tri)return;var sn=[],C=[];
   P.L.forEach(function(s){if(s.q||s.w<.5*t.w||s.w>2*t.w)return;var k=s.l/t.r;if(k<.2||k>9)return;var mx=(s.a+s.c)/2,my=(s.b+s.d)/2;if(!out(mx,my))return;var ux=(s.c-s.a)/s.l,uy=(s.d-s.b)/s.l;
-    for(var v=0;v<8;v++){var q=pxV(v,t.ux,t.uy);if(Math.abs(q[0]*uy-q[1]*ux)>.05)continue;var hit=0,tot=0,bad=0;for(var j=0;j<t.S.length;j++){var z=t.S[j],a=pxV(v,z[0],z[1]),u=pxV(v,z[2],z[3]);tot+=z[4];if(pxOn(P,mx+a[0]*s.l,my+a[1]*s.l,u[0],u[1],Math.max(.25,.035*s.l)))hit+=z[4];else{bad+=z[4];if(bad>.12*t.len)break}}if(bad>.12*t.len)continue;var o=pxV(v,t.ct[0],t.ct[1]);C.push({x:mx+o[0]*s.l,y:my+o[1]*s.l,r:Math.max(t.bw,t.bh)*s.l/2,k:k,v:v,f:hit/tot,w:s.w});break}});
-  C.sort(function(a,b){return b.f-a.f});C.forEach(function(c){if(!sn.some(function(o){return Math.hypot(o.x-c.x,o.y-c.y)<.5*Math.max(c.r,o.r)}))sn.push(c)});H[ti]=sn})}
+    for(var v=0;v<8;v++){var q=pxV(v,t.ux,t.uy);if(Math.abs(q[0]*uy-q[1]*ux)>.05)continue;var hit=0,tot=0,bad=0;for(var j=0;j<t.S.length;j++){var z=t.S[j],a=pxV(v,z[0],z[1]),u=pxV(v,z[2],z[3]);tot+=z[4];if(pxOn(P,mx+a[0]*s.l,my+a[1]*s.l,u[0],u[1],Math.max(.25,.035*s.l)))hit+=z[4];else{bad+=z[4];if(bad>.12*t.len)break}}if(bad>.12*t.len)continue;var o=pxV(v,t.ct[0],t.ct[1]);var hx=mx+o[0]*s.l,hy=my+o[1]*s.l,hr=Math.max(t.bw,t.bh)*s.l/2;if(t.ti&&!P.T.some(function(q){return pxTgK(q.s)===pxTgK(t.tag)&&Math.min(Math.hypot(q.m-hx,q.y-q.z*.35-hy),Math.hypot(q.x-hx,q.y-hy))<hr*.95}))continue;C.push({x:hx,y:hy,r:hr,k:k,v:v,f:hit/tot,w:s.w,ln:t.len*s.l});break}});
+  C.sort(function(a,b){return b.f-a.f});C.forEach(function(c){if(!sn.some(function(o){return Math.hypot(o.x-c.x,o.y-c.y)<.5*Math.max(c.r,o.r)}))sn.push(c)});H[ti]=sn});
+  /* 같은 자리에 둘이 맞으면 선이 더 많은 것(정온식 ⊃ 차동식) */
+  TM.forEach(function(t,i){if(t.k!=='lin')return;H[i]=H[i].filter(function(h){return !TM.some(function(u,j){return j!==i&&u.k==='lin'&&H[j].some(function(o){return o.ln>h.ln*1.06&&Math.hypot(o.x-h.x,o.y-h.y)<.5*Math.max(o.r,h.r)})})})})}
 /* 배율 고르기·같은 모양끼리 묶기 */
 /* 속 빈 원 하나짜리 심벌: 네모 안에 든 원(다른 등기구)은 뺀다 */
 function pxBoxed(P,c){var n=[0,0,0,0];[[0,-1],[0,1],[-1,0],[1,0]].forEach(function(d,i){for(var e=1;e<=1.75;e+=.15)if(pxOn(P,c.x+d[0]*c.r*e+d[1]*c.r*.7,c.y+d[1]*c.r*e+d[0]*c.r*.7,Math.abs(d[1]),Math.abs(d[0]),.12*c.r)&&pxOn(P,c.x+d[0]*c.r*e-d[1]*c.r*.7,c.y+d[1]*c.r*e-d[0]*c.r*.7,Math.abs(d[1]),Math.abs(d[0]),.12*c.r)){n[i]=1;break}});return n[0]&&n[1]||n[2]&&n[3]}
 
 /* 두 심벌이 같은 모양인가(다른 표에 또 그려 둔 것·꼬리표만 다른 것) */
-function pxSame(a,b){if(a.k!==b.k)return false;if(a.k==='dot')return a.n===b.n&&(!!a.gl||/3/.test(a.tag))===(!!b.gl||/3/.test(b.tag));
+function pxSame(a,b){if(a.k!==b.k||!!a.bx!==!!b.bx)return false;var na=(a.oc||[]).length,nb=(b.oc||[]).length;if(na!==nb&&Math.max(na,nb)>1)return false;if(a.k==='dot')return a.n===b.n&&(!!a.gl||/3/.test(a.tag))===(!!b.gl||/3/.test(b.tag));
   if(Math.abs((a.len||0)-(b.len||0))>.18*Math.max(a.len||0,b.len||0)+.4)return false;
   var A=pxNrm(a),B=pxNrm(b);if(a.k==='cir'){if(a.ik>=PX_NF*.8!==b.ik>=PX_NF*.8)return false;if(((a.oc||[]).length>0)!==((b.oc||[]).length>0))return false}
   for(var v=0;v<8;v++){if(a.k==='cir'&&pxF1(pxInkCmp(a.ink,b.ink,v))<.85)continue;if(pxCov(A,B,v)<.85)continue;var w=v&4?v:(4-v)&3;if(pxCov(B,A,w)<.85&&![0,1,2,3,4,5,6,7].some(function(x){return pxCov(B,A,x)>=.85}))continue;return true}return false}
@@ -10123,7 +10352,7 @@ function pxRun(P,lib,zoom){var TB=pxTabs(P),TM=[],mk=function(tb){tb.it.forEach(
       TT.forEach(function(t){var b=null,bd=1e9;L.forEach(function(h){var d=Math.hypot(t.m-h.x,t.y-t.z*.35-h.y);if(d<bd){bd=d;b=h}});if(b&&bd<4.5*b.r+t.z&&(!b.tg||bd<b.td)){b.tg=t.s.replace(/\s/g,'').toUpperCase();b.td=bd}});
       L.forEach(function(h){var o=ord.filter(function(q){return q.k===(h.tg||'')})[0];if(!o&&!h.tg&&ord.length===1&&!L.some(function(x){return x.tg}))o=ord[0];if(o)o.L.push(h);else{(c.et||(c.et=[])).push(h)}})}
     ord.forEach(function(o){var M=o.m,ty=[],nm=[],qv=[],q=null;M.forEach(function(t){var it=t.it;if(it.t&&ty.indexOf(it.t)<0)ty.push(it.t);var n=(it.nm||'').replace(/\s+/g,' ').trim();if(n&&!nm.some(function(x){return pxKey(x)===pxKey(n)}))nm.push(n);if(!own)return;if(it.q!=null){q=(q||0)+it.q;var lb=t.tb.kind==='col'?(String(t.tb.tl).match(/[(<\[]([^)>\]]{2,14})[)>\]]/)||[])[1]||'실별 표':'';if(it.qv&&it.qv.length)it.qv.forEach(function(v){if(v[1])qv.push(v)});else if(it.q)qv.push([lb,it.q])}});
-      nm.sort(function(a,b){return b.length-a.length});out.push({ty:ty.join('·'),nm:nm[0]||'',alt:nm.slice(1),tag:o.k,q:q,qv:qv,L:o.L,k:t0.k,n:t0.n,gl:!!(t0.gl||/3/.test(t0.k==='dot'&&t0.tag||'')),odd:odd,r:t0.r,tm:M[0],ms:M,rm:M.reduce(function(a,t){return a.concat(t.it.rm||[])},[]),zoom:!!zoom,no:c.et?c.et.length:0})})});
+      nm.sort(function(a,b){return b.length-a.length});out.push({ty:ty.join('·'),nm:nm[0]||'',sp:(M.filter(function(t){return t.it.sz})[0]||{it:{}}).it.sz||'',alt:nm.slice(1),tag:o.k,q:q,qv:qv,L:o.L,k:t0.k,n:t0.n,gl:!!(t0.gl||/3/.test(t0.k==='dot'&&t0.tag||'')),odd:odd,r:t0.r,tm:M[0],ms:M,rm:M.reduce(function(a,t){return a.concat(t.it.rm||[])},[]),zoom:!!zoom,no:c.et?c.et.length:0})})});
   /* 꼬리표(WP 등)가 옆에 적혀 있는데 일반형 모양으로 그린 것 → 그 꼬리표 품목으로 */
   var tgs=out.filter(function(o){return o.tag&&o.k==='cir'});if(tgs.length)P.T.forEach(function(t){var s=t.s.replace(/\s/g,'').toUpperCase(),to=tgs.filter(function(o){return o.tag===s})[0];if(!to)return;var b=null,bo=null,bd=1e9;out.forEach(function(o){if(o.k==='cir')o.L.forEach(function(h){var d=Math.hypot(t.m-h.x,t.y-t.z*.35-h.y);if(d<bd){bd=d;b=h;bo=o}})});if(!b||bo===to||bo.tag||bd>4.5*b.r+t.z||pxF1(pxInkCmp(bo.tm.ink,to.tm.ink,0))<.6)return;bo.L.splice(bo.L.indexOf(b),1);to.L.push(b)});
   /* 심벌 옆에 적힌 (기존)·(철거) */
@@ -10136,16 +10365,22 @@ function pxKey(s){return String(s).replace(/[\s()\[\]<>.,·\-*\/]/g,'').toUpperC
 function pxCurP(){var c=S._pxP;if(c&&c.segs===S.segs)return c.P;var P=pxPrep(S.segs,S.fills,S.texts,S.pw,S.ph);S._pxP={segs:S.segs,P:P};return P}
 function pxCurTB(){var P=pxCurP();return S._pxP.TB||(S._pxP.TB=pxTabs(P))}
 function pxTitle(n){var r=(S.idx||[]).filter(function(x){return x.page===n})[0];if(r)return String(r.title||'');try{return n===S.pageNum?String(pageTitle()||''):''}catch(e){return ''}}
-function pxKind(n){var t=pxTitle(n),y=sheetType(t).k;if(/철거/.test(t))return 'demo';return y==='light'||y==='outlet'||y==='legend'?y:cxTypes(t)[0]==='light'?'light':cxTypes(t)[0]==='outlet'?'outlet':y}
-/* 셀 도면: 전등·전열 평면도(철거 도면은 뺌) */
-function pxPages(){return S.cad||!S.pdf?[]:(S.idx||[]).map(function(r){return {page:r.page,no:r.no||'',t:r.title||'',k:pxKind(r.page)}}).filter(function(x){return (x.k==='light'||x.k==='outlet')&&!/계통|결선|상세(?!.*평면)|일람|기구표/.test(x.t)})}
+function pxKind(n){var t=pxTitle(n),y=sheetType(t).k;if(/철거/.test(t))return 'demo';return y==='light'||y==='outlet'||y==='legend'?y:pxTk(cxTypes(t))||y}
+/* 심벌을 세는 도면 종류: 전등·전열·통합배선·방송·CCTV·비상벨·TV·감지기·유도등·소화 (한 장에 둘이면 첫째) */
+var PX_K=['light','outlet','lan','pa','cctv','sec','tv','fa','el','ext','tel','fire'];
+function pxTk(L){return PX_K.filter(function(k){return L.indexOf(k)>=0})[0]||''}
+/* 셀 도면: 평면도(철거 도면은 뺌) */
+function pxPages(){return S.cad||!S.pdf?[]:(S.idx||[]).map(function(r){return {page:r.page,no:r.no||'',t:r.title||'',k:pxKind(r.page)}}).filter(function(x){return PX_K.indexOf(x.k)>=0&&!/계통|구성도|결선|상세(?!.*평면)|일람|기구표|목록/.test(x.t)&&(x.k==='light'||x.k==='outlet'||/평면|배치/.test(x.t))})}
 function pxRunP(P,n,lib){var t=pxTitle(n);return pxRun(P,lib,/확대/.test(t)||P.T.some(function(x){return /\(\s*\d+\s*개\s*실\s*\)\s*$/.test(x.s)}))}
 /* 타입 표만 있는 도면(TYPE | 심벌 | 수량)은 전부터 쓰던 전등표 세기가 먼저 */
 function pxOld(R,T){try{return !!R.own&&R.TB.every(function(t){return t.lt})&&findLegends(T).length>0}catch(e){return false}}
 async function pxHead(n){if(n===S.pageNum&&S.segs.length)return pxCurP();var pdf=S.pdf,pg=await pdf.getPage(n),vp=pg.getViewport({scale:1}),c=PGC.L.filter(function(e){return e.pdf===pdf&&e.n===n})[0];if(c)return pxPrep(c.v.segs,c.v.fills,c.v.texts,vp.width,vp.height);var R=await pageParse(pg,vp,true,function(){return S.pdf!==pdf});return R?pxPrep(R.segs,R.fills,R.texts,vp.width,vp.height):null}
 /* 표가 없는 도면: 범례 쪽에서 배운 심벌로 */
-async function pxLib(k){if(!S.pxL||S.pxL.k!==scanKey()){var L={k:scanKey(),TM:[]},pg=(S.idx||[]).filter(function(r){return sheetType(r.title||'').k==='legend'}).slice(0,3);for(var i=0;i<pg.length;i++)try{var P=await pxHead(pg[i].page);if(P)pxTabs(P).forEach(function(tb){tb.it.forEach(function(it){var m=pxTm(P,it);if(m){m.tb=tb;L.TM.push(m)}})})}catch(e){}S.pxL=L}
-  var ok=k==='outlet'?/^콘센트$/:/^(등기구|스위치|비상조명등|유도등)$/;return S.pxL.TM.filter(function(m){return (m.k==='dot'||m.k==='cir')&&ok.test(cxKind(m.it.nm)||(m.k==='dot'?'스위치':''))})}
+async function pxLib(k,t){if(!S.pxL||S.pxL.k!==scanKey()){var L={k:scanKey(),TM:[]},pg=(S.idx||[]).filter(function(r){return sheetType(r.title||'').k==='legend'}).slice(0,3);
+  /* 범례 쪽이 따로 없으면 '범례·심벌' 글자가 있는 쪽에서 */if(!pg.length)try{pg=(await allText()).filter(function(x){return x.items.some(function(t){return /^(범례|심[벌볼]|기호|SYMBOL|LEGEND)$/i.test(t.s.replace(/\s/g,''))})}).slice(0,4)}catch(e){}
+  for(var i=0;i<pg.length;i++)try{var P=await pxHead(pg[i].page);if(P)pxTabs(P).forEach(function(tb){tb.it.forEach(function(it){var m=pxTm(P,it);if(m){m.tb=tb;L.TM.push(m)}})})}catch(e){}S.pxL=L}
+  var T=cxTypes(t||''),any=/^(tel|fire)$/.test(k);return S.pxL.TM.filter(function(m){var d=cxKind(m.it.nm)||(m.k==='dot'?'스위치':'');if(k==='outlet')return (m.k==='dot'||m.k==='cir')&&d==='콘센트';if(k==='light')return (m.k==='dot'||m.k==='cir')&&/^(등기구|스위치|비상조명등|유도등)$/.test(d);
+    return any?cxSame(d,k==='tel'?'방송':'감지기'):T.indexOf(CX_HOME[d])>=0})}
 function pxLab(o){return o.nm||(o.ty?o.ty+' 타입':o.tag?o.tag+' 심벌':'이름 없는 심벌')}
 function pxItKind(o,k){return cxKind(o.nm)||(o.k==='dot'?'스위치':k==='outlet'?'콘센트':k==='light'?'등기구':'')}
 function pxQv(o){var m={},r=[];(o.qv||[]).forEach(function(v){var h=String(v[0]||'').replace(/\s*(설치)?\s*수량$|\s*개수$/,'').trim();if(!v[1]||!h)return;if(m[h]==null){m[h]=0;r.push(h)}m[h]+=v[1]});return r.map(function(h){return [h,m[h]]})}
@@ -10153,16 +10388,16 @@ function pxSplit(o){var r={nw:0,re:0,ol:0};if(o.q==null){r.ol=o.ex||0;r.nw=o.n-r
 function pxSt(o,n){var ex=o.ex||0;if(o.q==null)return ['',''];if(o.old)return n===o.q?['ok','표와 같음']:['un','표 수량 · 그림은 눈으로'];if(o.zoom)return n?['zo','표 수량']:['bad','표 '+o.q+' · 그림에서 못 찾음'];if(n===o.q)return ['ok','표와 같음'];if(ex&&n-ex===o.q)return ['ok','표와 같음 · 기존 '+ex+' 따로'];return ['bad','표 '+o.q+' · 차이 '+(n>o.q?'+':'')+(n-o.q)]}
 /* 한 장 */
 var _autoPage114=autoPage;autoPage=async function(){if(S.cad||!S.pdf||S.segs.length<30)return _autoPage114.apply(this,arguments);
-  var pn=S.pageNum,k=pxKind(pn),R=null,P,main=/^(light|outlet|legend)$/.test(k),here=function(){return S.pageNum===pn&&!S.pageLoading};
+  var pn=S.pageNum,k=pxKind(pn),R=null,P,main=k==='legend'||PX_K.indexOf(k)>=0,here=function(){return S.pageNum===pn&&!S.pageLoading};
   autoReset();S.auto={mode:'px',busy:true,items:[]};renderAutoPanel();await sleep0();if(!here())return;
-  try{P=pxCurP();R=pxRunP(P,pn);if(!R.own&&main&&k!=='legend'){var lib=await pxLib(k);if(!here())return;if(lib.length)R=pxRunP(P,pn,lib)}}catch(e){R=null}
+  try{P=pxCurP();R=pxRunP(P,pn);if(!R.own&&main&&k!=='legend'){var lib=await pxLib(k,pxTitle(pn));if(!here())return;if(lib.length)R=pxRunP(P,pn,lib)}}catch(e){R=null}
   var old=R&&pxOld(R,S.texts),good=R&&(R.own||R.it.some(function(o){return o.L.length}));
   if(good&&main&&!old){pxShow(R);return}
   S.auto={mode:null};await _autoPage114.apply(this,arguments);if(!here())return;
   if(old){pxFix(R);return}
   if(good&&!S.auto.mode&&R.it.some(function(o){return o.L.length}))pxShow(R)};
 function pxGrp(o,i){var L=o.L,r=L.length?L.map(function(h){return h.r}).sort(function(a,b){return a-b})[L.length>>1]:3;return {id:Date.now()+Math.random(),auto:true,name:pxLab(o),type:o.ty||o.tag||'',desc:o.nm,qty:o.q,status:'auto',color:AUTO_COL[i%AUTO_COL.length],expected:o.q==null?'':String(o.q),tmpl:[],cx:0,cy:0,tw:2.1*r,th:2.1*r,hits:L.map(function(h){return {x:h.x,y:h.y,off:false,st:h.st||''}}),manual:[],show:true,key:'px|'+i,pxo:{ty:o.ty,nm:o.nm,tag:o.tag,q:o.q,qv:o.qv,ex:o.ex||0,rm:o.rm,zoom:o.zoom,k:o.k,odd:o.odd,tm:pxSlim(o.tm)}}}
-function pxSlim(t){var r=function(v){return Math.round(v*100)/100};return {k:t.k,r:r(t.r),w:r(t.w||0),n:t.n,gl:t.gl||null,tag:t.tag||'',ink:t.ink||null,ik:t.ik||0,len:r(t.len||0),rad:r(t.rad||0),oc:t.oc||null,ux:t.ux,uy:t.uy,nl:t.nl,ct:t.ct,bw:t.bw,bh:t.bh,S:(t.S||[]).map(function(s){return s.map(r)}),G:(t.G||[]).map(function(s){return s.map(r)})}}
+function pxSlim(t){var r=function(v){return Math.round(v*100)/100};return {k:t.k,r:r(t.r),w:r(t.w||0),n:t.n,gl:t.gl||null,tag:t.tag||'',ink:t.ink||null,ik:t.ik||0,bx:t.bx||0,ti:t.ti||0,len:r(t.len||0),rad:r(t.rad||0),oc:t.oc||null,ux:t.ux,uy:t.uy,nl:t.nl,ct:t.ct,bw:t.bw,bh:t.bh,S:(t.S||[]).map(function(s){return s.map(r)}),G:(t.G||[]).map(function(s){return s.map(r)})}}
 function pxShow(R){var i=0,A={mode:'px',busy:false,items:[],rest:[],own:R.own,zoom:R.it.some(function(o){return o.zoom})};R.it.forEach(function(o){if(!o.L.length&&!o.q){if(R.own)A.rest.push(pxLab(o));return}var g=pxGrp(o,i++);S.groups.push(g);A.items.push(g)});
   if(!A.items.length&&!A.rest.length){S.auto={mode:null}}else S.auto=A;renderAutoPanel();renderSumTable();draw();if(S.tab==='qty')setStatus('')}
 /* 전등표 세기에서 어긋난 타입만 모양 세기로 다시 */
@@ -10249,11 +10484,11 @@ var renderGroups=function(){var box=$('groups'),pn=$('manualPanels');if(!box)ret
 function pxKey2(){return 'ed-px-'+scanKey()}
 function pxAGet(){var k=scanKey();if(S.pxA&&S.pxA.k===k)return S.pxA;var o=null;try{o=JSON.parse(localStorage.getItem(pxKey2())||'null')}catch(e){}if(o&&o.v===1&&o.k===k)return S.pxA=o;return null}
 function pxPut(X,x,L){var E=X.pg[x.page]={no:x.no,t:x.t,k:x.k,it:[]};L.forEach(function(o){if(!o.n&&!o.q)return;var ki=pxItKind(o,x.k),c=-1;X.C.forEach(function(q,i){if(c>=0||(q.tag||'')!==(o.tag||'')||E.it.some(function(e){return e.c===i}))return;if(o.tm&&q.tm?pxSame(q.tm,o.tm):pxKey(q.nm)===pxKey(o.nm)&&(!q.ty||!o.ty||q.ty===o.ty))c=i});
-    if(c<0){c=X.C.length;X.C.push({ty:o.ty||'',nm:o.nm||'',tag:o.tag||'',kd:ki,tm:o.tm||null})}else{var q=X.C[c];if((o.nm||'').length>q.nm.length)q.nm=o.nm;if(!q.ty)q.ty=o.ty||'';if(!q.kd)q.kd=ki}
+    if(c<0){c=X.C.length;X.C.push({ty:o.ty||'',nm:o.nm||'',sp:o.sp||'',tag:o.tag||'',kd:ki,tm:o.tm||null})}else{var q=X.C[c];if((o.nm||'').length>q.nm.length)q.nm=o.nm;if(!q.ty)q.ty=o.ty||'';if(!q.kd)q.kd=ki}
     E.it.push({c:c,q:o.q==null?null:o.q,qv:o.qv||[],n:o.n,ex:o.ex||0,zoom:o.zoom?1:0,old:o.old?1:0,rm:(o.rm||[]).slice(0,40)})})}
-async function pxAll(){if(S.pxBusy||!S.pdf||S.cad)return;var pdf=S.pdf,L=pxPages(),cur=S.pageNum,X={v:1,k:scanKey(),C:[],pg:{},at:Date.now()},old=[],BZ;if(!L.length){toast('전등·전열 평면도로 보이는 쪽이 없어요.');return}S.pxBusy=BZ={i:0,n:L.length};pxProg();
-  try{for(var i=0;i<L.length;i++){var x=L[i];if(S.pdf!==pdf||BZ.stop)break;BZ.i=i+1;BZ.t=x.t;pxProg();await sleep0();try{var P=await pxHead(x.page);if(!P)continue;var R=pxRunP(P,x.page);if(!R.own){var lb=await pxLib(x.k);if(lb.length)R=pxRunP(P,x.page,lb)}if(pxOld(R,P.T)){old.push(x);continue}
-      pxPut(X,x,R.it.map(function(o){return {ty:o.ty,nm:o.nm,tag:o.tag,k:o.k,q:o.q,qv:o.qv,n:o.L.length,ex:o.ex,zoom:o.zoom,rm:o.rm,tm:pxSlim(o.tm)}}));X.pg[x.page].lib=R.own?0:1}catch(e){}}
+async function pxAll(){if(S.pxBusy||!S.pdf||S.cad)return;var pdf=S.pdf,L=pxPages(),cur=S.pageNum,X={v:1,k:scanKey(),C:[],pg:{},at:Date.now()},old=[],BZ;if(!L.length){toast('심벌을 셀 평면도가 보이지 않아요.');return}S.pxBusy=BZ={i:0,n:L.length};pxProg();
+  try{for(var i=0;i<L.length;i++){var x=L[i];if(S.pdf!==pdf||BZ.stop)break;BZ.i=i+1;BZ.t=x.t;pxProg();await sleep0();try{var P=await pxHead(x.page);if(!P)continue;var R=pxRunP(P,x.page);if(!R.own){var lb=await pxLib(x.k,x.t);if(lb.length)R=pxRunP(P,x.page,lb)}if(pxOld(R,P.T)){old.push(x);continue}
+      pxPut(X,x,R.it.map(function(o){return {ty:o.ty,nm:o.nm,sp:o.sp,tag:o.tag,k:o.k,q:o.q,qv:o.qv,n:o.L.length,ex:o.ex,zoom:o.zoom,rm:o.rm,tm:pxSlim(o.tm)}}));X.pg[x.page].lib=R.own?0:1}catch(e){}}
     /* 타입 표 도면은 한 장씩 열어서 */
     for(i=0;i<old.length&&S.pdf===pdf&&!BZ.stop;i++){x=old[i];BZ.t=x.t;pxProg();if(S.pageNum!==x.page)await loadPage(x.page);var t0=Date.now();while(Date.now()-t0<60000){await new Promise(function(r){setTimeout(r,200)});var A=S.auto;if(S.pageNum===x.page&&!S.pageLoading&&A&&A.mode&&!A.busy)break}if(A&&A.items)pxPut(X,x,A.items.filter(function(g){return !g.bare&&g.qty}).map(function(g){return {ty:g.type,nm:g.desc,q:g.qty,qv:[['수량',g.qty]],n:count(g),old:1}}));if(X.pg[x.page])X.pg[x.page].old=1}
     if(old.length&&S.pdf===pdf&&cur&&S.pageNum!==cur)await loadPage(cur)}finally{S.pxBusy=null}
@@ -10264,22 +10499,22 @@ function pxProg(){var b=S.pxBusy,e=$('pxPr');if(!b)return;if(!e){if(S.pxOn)rende
 /* 심벌마다 합계: 확대도는 표 수량, 표가 없으면 센 수 */
 function pxTot(X){return X.C.map(function(c,i){var r={i:i,c:c,sum:0,n:0,nw:0,re:0,ol:0,pg:[],bad:0};Object.keys(X.pg).map(Number).sort(function(a,b){return a-b}).forEach(function(p){X.pg[p].it.forEach(function(e){if(e.c!==i)return;var s=pxSplit(e),st=pxSt(e,e.n);r.sum+=e.q==null?e.n:Math.max(e.q,0);r.n+=(e.zoom||e.old)&&e.q!=null?e.q:e.n;r.nw+=s.nw;r.re+=s.re;r.ol+=s.ol+(e.q!=null&&st[0]==='ok'&&e.n-e.ex===e.q?e.ex:0);if(st[0]==='bad')r.bad++;r.pg.push({p:p,e:e,st:st})})});return r}).filter(function(r){return r.pg.length})}
 function pxAllHtml(){var b=S.pxBusy,X=pxAGet();if(b)return '<div class="px-pr" id="pxPr"><b>'+b.i+' / '+b.n+'장</b><span>'+esc(b.t||'')+'</span><div><i style="width:'+100*b.i/b.n+'%"></i></div><button type="button" id="pxStop">그만</button></div>';
-  if(!X)return '<div class="px-no"><b>전등·콘센트 도면을 한 번에 세요</b><span>'+pxPages().length+'장</span><button type="button" class="primary" id="pxGo">세기</button></div>';
+  if(!X)return '<div class="px-no"><b>평면도를 한 번에 세요</b><span>'+pxPages().length+'장</span><button type="button" class="primary" id="pxGo">세기</button></div>';
   var T=pxTot(X),D=[],ok=0,zo=0,un=0,h='',np=Object.keys(X.pg).length;T.forEach(function(r){r.pg.forEach(function(q){if(q.st[0]==='bad')D.push({r:r,q:q});else if(q.st[0]==='ok')ok++;else if(q.st[0]==='zo')zo++;else if(q.st[0]==='un')un++})});
   h+='<div class="px-sum'+(D.length?' bad':'')+'">'+(D.length?'<b>표와 그림이 다른 곳 '+D.length+'곳</b><span>같은 곳 '+ok+'곳</span>':ok&&un?'<b>표와 같은 곳 '+ok+'곳</b><span>눈으로 볼 곳 '+un+'곳</span>':ok?'<b>표와 그림이 모두 같아요</b><span>'+ok+'곳'+(zo?' · 확대도 '+zo+'곳은 표 수량':'')+'</span>':'<b>'+np+'장을 셌어요</b><span>수량표가 없는 도면이에요</span>')+'</div>';if(un)h+='<div class="mini cx-tip">'+un+'곳은 기호가 서로 비슷해 그림으로는 못 가렸어요. 표 수량을 썼으니 눈으로 봐 주세요.</div>';if(X.cut)h+='<div class="mini cx-tip">중간에 멈춰서 '+np+'장만 셌어요.</div>';
-  if(D.length)h+='<div class="px-df">'+D.map(function(x){var g=X.pg[x.q.p];return '<button type="button" data-pj="'+x.q.p+'|'+x.r.i+'"><span><b>'+esc(pxLab(x.r.c))+(x.r.c.tag?' '+esc(x.r.c.tag):'')+'</b><small>'+esc((g.no?g.no+' ':'')+g.t)+'</small></span><em>표 <b>'+x.q.e.q+'</b> · 그림 <b>'+x.q.e.n+'</b></em></button>'}).join('')+'</div>';
+  h+=tfHtml();if(D.length)h+='<div class="px-df">'+D.map(function(x){var g=X.pg[x.q.p];return '<button type="button" data-pj="'+x.q.p+'|'+x.r.i+'"><span><b>'+esc(pxLab(x.r.c))+(x.r.c.tag?' '+esc(x.r.c.tag):'')+'</b><small>'+esc((g.no?g.no+' ':'')+g.t)+'</small></span><em>표 <b>'+x.q.e.q+'</b> · 그림 <b>'+x.q.e.n+'</b></em></button>'}).join('')+'</div>';
   var ko={};CX_KO.forEach(function(k,i){ko[k]=i});T.sort(function(a,b){return (ko[a.c.kd]==null?99:ko[a.c.kd])-(ko[b.c.kd]==null?99:ko[b.c.kd])||b.sum-a.sum});var k0=null;
   h+='<div class="cx-l">'+T.map(function(r){var t='';if(r.c.kd!==k0){k0=r.c.kd;var s=0;T.forEach(function(x){if(x.c.kd===k0)s+=x.sum});t='<div class="cx-kh"><i style="background:'+cxCol(k0)+'"></i>'+esc(k0||'그 밖')+'<b>'+s.toLocaleString()+'</b></div>'}var on=S.pxC===r.i,sp=[(r.re||r.ol)&&r.nw?'신설 '+r.nw:'',r.re?'재설치 '+r.re:'',r.ol?'기존 '+r.ol:''].filter(Boolean).join(' · ');
-    return t+'<div class="cx-r'+(on?' on':'')+'"><button type="button" class="cx-b" data-pc="'+r.i+'"><canvas data-pt="'+r.i+'"></canvas><span class="cx-t"><b>'+esc(pxLab(r.c))+'</b><small>'+esc([r.c.ty?r.c.ty+' 타입':'',r.c.tag,sp||r.pg.length+'장'].filter(Boolean).join(' · '))+'</small></span><span class="px-n"><strong>'+r.sum.toLocaleString()+'</strong>'+(r.bad?'<em class="bad">다름 '+r.bad+'곳</em>':'')+'</span></button>'+(on?'<div class="cx-x"><div class="cx-by">'+r.pg.map(function(q){var g=X.pg[q.p];return '<button type="button" data-pj="'+q.p+'|'+r.i+'"'+(S.pageNum===q.p?' class="on"':'')+'><span>'+esc((g.no?g.no+' ':'')+g.t)+(q.st[0]==='bad'?' <small>'+esc(q.st[1])+'</small>':q.st[1]&&q.st[0]!=='ok'?' <small>'+esc(q.st[1])+'</small>':'')+'</span><b>'+(q.e.q==null?q.e.n:q.e.q)+'</b></button>'}).join('')+'</div></div>':'')+'</div>'}).join('')+'</div>';
+    return t+'<div class="cx-r'+(on?' on':'')+'"><button type="button" class="cx-b" data-pc="'+r.i+'"><canvas data-pt="'+r.i+'"></canvas><span class="cx-t"><b>'+esc(pxLab(r.c))+'</b><small>'+esc([r.c.ty?r.c.ty+' 타입':'',r.c.tag,r.c.sp,sp||r.pg.length+'장'].filter(Boolean).join(' · '))+'</small></span><span class="px-n"><strong>'+r.sum.toLocaleString()+'</strong>'+(r.bad?'<em class="bad">다름 '+r.bad+'곳</em>':'')+'</span></button>'+(on?'<div class="cx-x"><div class="cx-by">'+r.pg.map(function(q){var g=X.pg[q.p];return '<button type="button" data-pj="'+q.p+'|'+r.i+'"'+(S.pageNum===q.p?' class="on"':'')+'><span>'+esc((g.no?g.no+' ':'')+g.t)+(q.st[0]==='bad'?' <small>'+esc(q.st[1])+'</small>':q.st[1]&&q.st[0]!=='ok'?' <small>'+esc(q.st[1])+'</small>':'')+'</span><b>'+(q.e.q==null?q.e.n:q.e.q)+'</b></button>'}).join('')+'</div></div>':'')+'</div>'}).join('')+'</div>';
   return h+'<div class="cx-act"><button type="button" class="primary" id="pxBoq">내역과 맞추기</button><button type="button" id="pxXl">엑셀로 받기</button></div><button type="button" class="cx-more" id="pxGo">다시 세기</button>'}
-function pxAllBind(box){var X=pxAGet();if(X)pxThumbs(box,function(i){return (X.C[+i]||{}).tm});var on=function(id,f){var e=$(id);if(e)e.addEventListener('click',function(){f(e)})};on('pxGo',function(){pxAll()});on('pxStop',function(e){if(S.pxBusy){S.pxBusy.stop=1;e.textContent='멈추는 중…'}});on('pxBoq',function(){cxBoqSheet()});on('pxXl',function(e){busyBtn(e,pxXlsx())});
+function pxAllBind(box){tfBind(box);var X=pxAGet();if(X)pxThumbs(box,function(i){return (X.C[+i]||{}).tm});var on=function(id,f){var e=$(id);if(e)e.addEventListener('click',function(){f(e)})};on('pxGo',function(){pxAll()});on('pxStop',function(e){if(S.pxBusy){S.pxBusy.stop=1;e.textContent='멈추는 중…'}});on('pxBoq',function(){cxBoqSheet()});on('pxXl',function(e){busyBtn(e,pxXlsx())});
   box.querySelectorAll('[data-pc]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.pc;S.pxC=S.pxC===i?null:i;renderAutoPanel()})});box.querySelectorAll('[data-pj]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.pj.split('|');pxGo(+a[0],X.C[+a[1]])})})}
 /* 그 도면으로 가서 그 심벌을 골라 둔다 */
 async function pxGo(p,c){if(S.tab!=='qty')setTab('qty');if(S.pageNum!==p)await loadPage(p);for(var i=0;i<100;i++){if(S.pageNum===p&&S.auto&&!S.auto.busy&&(S.auto.mode||i>12))break;await new Promise(function(r){setTimeout(r,80)})}if(S.pageNum!==p||!S.auto.items)return;var g=S.auto.items.filter(function(x){return x.pxo?(x.pxo.tag||'')===(c.tag||'')&&(c.tm&&x.pxo.tm?pxSame(c.tm,x.pxo.tm):x.desc===c.nm):x.type===c.ty&&x.desc===c.nm})[0];S.pxOn=false;if(g)pxSel(g,true);else renderAutoPanel()}
 async function pxXlsx(){var X=pxAGet(),T=pxTot(X),a=[],b=[],c=[];T.forEach(function(r){a.push([r.c.kd,r.c.ty,pxLab(r.c),r.c.tag,r.sum,r.nw,r.re||'',r.ol||'',r.n,r.bad?'다름 '+r.bad+'곳':'']);r.pg.forEach(function(q){var g=X.pg[q.p];b.push([q.p,g.no,g.t,r.c.kd,r.c.ty,pxLab(r.c),r.c.tag,q.e.q==null?'':q.e.q,q.e.n,q.st[1]||'수량표 없음']);(q.e.rm||[]).forEach(function(m){c.push([g.no,g.t,m[0],r.c.ty,pxLab(r.c),m[1]])})})});b.sort(function(x,y){return x[0]-y[0]});
   dlBlob(await xlsxBlob([xSheet('수량 합계',['종류','타입','품목','표시','수량','신설','재설치','기존','그림에서 센 수','확인'],a,'도면 수량 합계 — '+(S.file?S.file.name:''),[12,8,34,8,10,10,10,10,14,14]),xSheet('도면별',['쪽','도면번호','도면명','종류','타입','품목','표시','수량표','그림에서 센 수','결과'],b,'도면별 수량',[7,12,34,12,8,32,8,10,14,24])].concat(c.length?[xSheet('실별',['도면번호','도면명','실','타입','품목','수량'],c,'실별 수량(수량표에서 읽음)',[12,34,22,8,30,10])]:[]).concat(elSheets(S.file?S.file.name.replace(/\.[^.]+$/,''):'도면'))),'도면_수량_'+ymd()+'.xlsx')}
 /* 내역과 맞추기: CAD와 같은 창을 쓴다 */
-var _cxDrawRows114=cxDrawRows;cxDrawRows=function(){if(S.cad)return _cxDrawRows114.apply(this,arguments);var X=pxAGet();if(!X)return [];var o=[];pxTot(X).forEach(function(r){var c=r.c,b={n:'px:'+pxKey(c.ty+c.nm+c.tag),name:pxLab(c),sp:c.tag==='WP'?'방우형 WP':'',k:c.kd,tp:c.ty,ty:c.kd==='콘센트'?'outlet':'light',demo:0,src:'도면'};if(r.nw)o.push(Object.assign({sum:r.nw},b));if(r.re)o.push(Object.assign({},b,{n:b.n+'#re',name:b.name+' 재설치',sum:r.re}))});return o.concat(elDrawRows())};
+var _cxDrawRows114=cxDrawRows;cxDrawRows=function(){if(S.cad)return _cxDrawRows114.apply(this,arguments);var X=pxAGet();if(!X)return [];var o=[];pxTot(X).forEach(function(r){var c=r.c,b={n:'px:'+pxKey(c.ty+c.nm+c.tag),name:pxLab(c),sp:[c.sp||'',c.tag==='WP'?'방우형 WP':''].filter(Boolean).join(' '),k:c.kd,tp:c.ty,ty:c.kd==='콘센트'?'outlet':cxSame(c.kd,c.kd)?CX_HOME[c.kd]:'light',demo:0,src:'도면'};if(r.nw)o.push(Object.assign({sum:r.nw},b));if(r.re)o.push(Object.assign({},b,{n:b.n+'#re',name:b.name+' 재설치',sum:r.re}))});return o.concat(elDrawRows())};
 var _cxBoq114=cxBoqSheet;cxBoqSheet=function(){if(!S.cad&&S.pdf&&!pxAGet()){if(!S.pxBusy){toast('먼저 도면을 세고 있어요. 끝나면 바로 맞춰 봐요.',4000);S.pxOn=true;renderAutoPanel();pxAll().then(function(){if(pxAGet())_cxBoq114()})}return}return _cxBoq114.apply(this,arguments)};
 var _cal114=countAllLight;countAllLight=async function(){if(S.cad||!S.pdf)return _cal114.apply(this,arguments);S.aiBusy=true;renderQA();try{await pxAll()}finally{S.aiBusy=false;renderQA()}};
 
@@ -10307,15 +10542,74 @@ INSP=[['qty','수량'],['guide','검토할 것'],['mark','검토 표시'],['ov',
 var _setInsp114=setInsp;setInsp=function(g){if(g==='note')g='guide';_setInsp114.call(this,g)};
 var _renderInsp114=renderInsp;renderInsp=function(){_renderInsp114.apply(this,arguments);var b=$('inspTabs');if(!b)return;var o=b.querySelector('[data-ig=ov]');if(o&&S.insp!=='ov'&&!(S.ov&&S.ov.on))o.remove();b.querySelectorAll('[data-ig]').forEach(function(x){x.addEventListener('click',function(){S.inspU=x.dataset.ig})})};
 /* 도면을 넘기면: 세어 낸 것이 있으면 수량, 없으면 검토할 것 (사람이 고른 탭이 있으면 그대로) */
-var _autoPage114b=autoPage;autoPage=async function(){var r=await _autoPage114b.apply(this,arguments);if(S.mode==='pan'&&!S.inspU&&S.insp!=='ov')setInsp(S.cad||S.auto&&S.auto.mode||/^(light|outlet)$/.test(pxKind(S.pageNum))?'qty':'guide');mdBar();return r};
+var _autoPage114b=autoPage;autoPage=async function(){var r=await _autoPage114b.apply(this,arguments);if(S.mode==='pan'&&!S.inspU&&S.insp!=='ov')setInsp(S.cad||S.auto&&S.auto.mode||PX_K.indexOf(pxKind(S.pageNum))>=0?'qty':'guide');mdBar();return r};
 /* 검토 막대: 목록 · 도면 · 검토 · 내역 (더 자세한 검토는 '검토' 안에) */
 var v7revBar=function(sb){var p=curProj(),r=curRev(),sub=/^(sum|spec|cab|claude|cmp)$/;sb.innerHTML='<button type="button" class="v7-rb-back" id="v7RB" aria-label="뒤로">'+ico('back')+'<span>'+esc(p?((p.trade||'')+' '+(r?r.label:'')):'홈')+'</span></button>'+[['cls','목록'],['qty','도면'],['sum','검토'],['qa','내역']].map(function(x){return '<button type="button" aria-pressed="'+(S.tab===x[0]||x[0]==='sum'&&sub.test(S.tab))+'" data-rs="'+x[0]+'">'+x[1]+'</button>'}).join('');$('v7RB').addEventListener('click',function(){setTab(p?'pj':'home')});sb.querySelectorAll('[data-rs]').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.rs)})})};
-var REV_M=[['spec','시방·법규','없어진 기준·기준값'],['cab','간선·분전반','전압강하·보호도체·차단기'],['cmp','차수 비교','앞 차수와 바뀐 것'],['claude','Claude 2차 검토','의견 다듬기·빠진 것']];
+var REV_M=[['spec','시방·법규','없어진 기준·기준값'],['cab','간선·분전반','전압강하·보호도체·차단기'],['fs','소방시설 대상','규모로 있어야 할 설비'],['cmp','차수 비교','앞 차수와 바뀐 것'],['claude','Claude 2차 검토','의견 다듬기·빠진 것']];
 var _renderSum114=renderSum;renderSum=function(){_renderSum114.apply(this,arguments);var box=$('v-sum');if(!box||!S.pdf&&!S.cad)return;var X=!S.cad&&pxAGet(),L=pxPages(),n=0,t;if(X)pxTot(X).forEach(function(r){n+=r.bad});t=S.cad?'심벌 세기·내역과 맞추기':S.pxBusy?'세는 중…':X?(n?'표와 다른 곳 '+n+'곳':'표와 그림이 모두 같음'):L.length+'장 한 번에 세기';
-  var h='<div class="rv-m">'+(L.length||S.cad?'<button type="button" data-rm="qty"'+(n?' class="bad"':'')+'><b>전등·콘센트 수량</b><small>'+t+'</small></button>':'')+REV_M.map(function(m){return '<button type="button" data-rm="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>'}).join('')+'</div>';box.insertAdjacentHTML('afterbegin',h);
-  box.querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rm;if(k!=='qty')return setTab(k);S.pxOn=true;S.inspU='qty';setTab('qty');setInsp('qty');renderAutoPanel();if(!S.cad&&!pxAGet())pxAll()})})};
+  var h='<div class="rv-m">'+(L.length||S.cad?'<button type="button" data-rm="qty"'+(n?' class="bad"':'')+'><b>심벌 수량</b><small>'+t+'</small></button>':'')+REV_M.filter(function(m){return m[0]==='cab'?docTr()==='E'||S.rev&&((S.rev.panels||[]).length||(S.rev.cables||[]).length):m[0]==='fs'?docTr()==='F':true}).map(function(m){return '<button type="button" data-rm="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>'}).join('')+'</div>';box.insertAdjacentHTML('afterbegin',h);
+  box.querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rm;if(k==='fs')return fsSheet();if(k!=='qty')return setTab(k);S.pxOn=true;S.inspU='qty';setTab('qty');setInsp('qty');renderAutoPanel();if(!S.cad&&!pxAGet())pxAll()})})};
 /* 내역 규격에 'D TYPE'처럼 타입이 적혀 있으면 그 타입끼리. 재설치 수량은 재설치 품목하고만 */
 var _cxSim114=cxSim;cxSim=function(r,b){var v=_cxSim114.apply(this,arguments),m=(b.n+' '+(b.s||'')).match(/(?:^|[^A-Z0-9])([A-Z]{1,2}\d{0,2})\s*[-_]?\s*(?:TYPE|타입)/i);if(v>0&&m&&r.tp)v+=r.tp.toUpperCase().split('·').indexOf(m[1].toUpperCase())>=0?.35:-.6;if(/^px:.*#re$/.test(r.n)&&!/재설치|재취부|재사용/.test(b.n+(b.s||'')))v-=.6;return v};
+/* ▶ src/js/535-tf-chk.js */
+/* ===================== v12.1 통신·소방 자동 점검 =====================
+   tfSys: 계통도의 '심벌 + 숫자(x 12 · 12EA)'를 층마다 읽어 평면도에서 센 수와 비교 → S.tfS{k,L:[{nm,fl,a 계통도,b 평면도,pa,pb,x,y}],ok}
+   tfChk(k): 통신·소방 범위 점검(배관 충전율, 수신기 회로 ↔ 경계구역, 방 이름 ↔ 감지기 종류). 결과 꼴은 rngChk와 같다 */
+var TF_NUM=/^[x×X*(]?\s*(\d{1,3})\s*(EA|개|개소|조|SET)?\s*\)?$/i;
+function tfFloor(s){s=String(s||'').replace(/\s+/g,'');if(s.length>9)return null;return /^(지상|지하|B)?\d{1,2}(층|F|FL)(통신|EPS|TPS|IDF)?$|^B\d{1,2}F?$|^(옥탑|지붕|옥상|PIT|RF|PH)\d?(층|F)?$/i.test(s)?floorKey(s.replace(/FL$/i,'F').replace(/옥상/,'지붕').replace(/^B(\d+)$/i,'B$1F').replace(/^지상/,'')):null}
+/* 층 이름이 있는 줄(띠): 긴 가로선으로 나뉘어 있으면 그 칸, 아니면 가장 가까운 층 이름 */
+function tfBand(T,hz,w){var F=T.map(function(t){return {f:tfFloor(t.s),x:t.cx,y:t.cy}}).filter(function(t){return t.f}),Y=hz.filter(function(h){return h[1]-h[0]>w*.42}).map(function(h){return h[2]}).sort(function(a,b){return a-b}),ys={};F.forEach(function(t){ys[Math.round(t.y/4)]=1});if(Object.keys(ys).length<2&&F.length!==1)return null;
+  return function(y){var a=-1e9,b=1e9;Y.forEach(function(v){if(v<y-1&&v>a)a=v;if(v>y+1&&v<b)b=v});var L=F.filter(function(t){return t.y>=a&&t.y<=b}),u={};L.forEach(function(t){u[t.f]=1});if(Object.keys(u).length===1)return L[0].f;var N=(Object.keys(u).length?L:F).slice().sort(function(p,q){return Math.abs(p.y-y)-Math.abs(q.y-y)});return N[0]&&Math.abs(N[0].y-y)<w*.2?N[0].f:null}}
+/* 심벌마다 바로 옆 숫자 하나 */
+function tfNums(Q,T,w){var N=T.map(function(t){var m=String(t.s).trim().match(TF_NUM);return m?{n:+m[1],x:t.cx,y:t.cy,z:t.z,u:m[2]||/^[x×X*(]/.test(t.s.trim())?1:0}:null}).filter(Boolean),P=[];Q.forEach(function(q,i){var r=Math.max(q.r,3);N.forEach(function(t,j){var dx=t.x-q.x,dy=t.y-q.y;if(dx<-r*1.2||dx>r+Math.max(26,t.z*7)||Math.abs(dy)>r+t.z*1.7)return;if(!t.u&&Math.hypot(dx,dy)<r*1.05)return;P.push([Math.hypot(dx,dy*1.4)-(t.u?t.z*3:0),i,j])})});P.sort(function(a,b){return a[0]-b[0]});var uq={},un={};P.forEach(function(p){if(uq[p[1]]||un[p[2]])return;uq[p[1]]=1;un[p[2]]=1;Q[p[1]].n=N[p[2]].n;Q[p[1]].u=N[p[2]].u})}
+function tfPack(Q,T,hz,w){T=T.filter(function(t){return Math.abs(t.r||0)<.05});tfNums(Q,T,w);var B=tfBand(T,hz,w),o={};if(!B)return o;Q.forEach(function(q){if(q.n==null||!q.u&&q.n>400)return;var f=B(q.y);if(!f)return;var k=q.k+'|'+f,e=o[k]||(o[k]={k:q.k,nm:q.nm,f:f,n:0,x:q.x,y:q.y});e.n+=q.n});return o}
+async function tfSys(){var k=scanKey(),out={k:k,L:[],ok:0},pl={},isS=function(t){var y=sheetType(t||'').k;return y==='t_sys'||y==='f_sys'},put=function(key,f,n,pg){if(!f)return;var e=pl[key+'|'+f]||(pl[key+'|'+f]={n:0,pg:pg});e.n+=n},cmp=function(o,pg){Object.keys(o).forEach(function(z){var a=o[z],b=pl[z];if(!b)return;if(a.n===b.n)out.ok++;else out.L.push({nm:a.nm,fl:floorName(a.f),a:a.n,b:b.n,pa:pg,pb:b.pg,x:a.x,y:a.y})})};
+  if(S.cad){var C=S.cad,F=C.fr||[],SY=F.map(function(f,i){return isS(f.t)?i:-1}).filter(function(i){return i>=0});if(!SY.length)return S.tfS=null;var R=cxCount(C,{map:cxMap().m,hid:S.cadHid,off:cxOff()}),by={},SO=cxSheetOf(C),Y=cxSyms(C),LG=cxLegend(C);R.forEach(function(r){if(r.g!==0||!cxSame(r.k,r.k))return;by[r.n]=r;Object.keys(r.by).forEach(function(s){if(s<0||r.ty&&cxTypes(F[s].t).indexOf(r.ty)<0)return;put(r.n,floorKey(F[s].t),r.by[s],+s+1)})});
+    SY.forEach(function(i){var f=F[i],z=cxSub(C,i+1),Q=[],hz=[],P=z.pts,o=0;C.ins.forEach(function(q,j){if(SO[j]!==i||!Y.sym[j]||LG.leg[j]||!by[q._k]||!q.bb)return;Q.push({k:q._k,nm:by[q._k].name,x:((q.bb[0]+q.bb[2])/2-z.x0)*z.k,y:((q.bb[1]+q.bb[3])/2-z.y0)*z.k,r:Math.max(q.bb[2]-q.bb[0],q.bb[3]-q.bb[1])/2*z.k})});if(!Q.length)return;
+      for(var s=0;s<z.nseg;s++){var m=z.lens[s];if(m===4&&Math.abs(P[o+1]-P[o+3])<.4&&Math.abs(P[o]-P[o+2])>60)hz.push([Math.min(P[o],P[o+2]),Math.max(P[o],P[o+2]),P[o+1]]);o+=m}
+      cmp(tfPack(Q,z.texts.map(function(t){return {s:t.s,z:t.z,r:t.r,cx:t.x+t.w/2,cy:t.y-t.z*.35}}),hz,CXW),i+1)})}
+  else if(S.pdf){var X=pxAGet(),pg=(S.idx||[]).filter(function(r){return isS(r.title)});if(!X||!pg.length)return S.tfS=null;await pxLib('light');var TM=S.pxL&&S.pxL.TM.filter(function(m){return cxSame(cxKind(m.it.nm),cxKind(m.it.nm))})||[];if(!TM.length)return S.tfS=null;var key=function(o){return pxKey(o.nm+(o.tag||''))};
+    Object.keys(X.pg).forEach(function(p){X.pg[p].it.forEach(function(e){var c=X.C[e.c];put(key(c),floorKey(X.pg[p].t),e.q==null?e.n:e.q,+p)})});
+    for(var i=0;i<pg.length;i++){var P=await pxHead(pg[i].page);if(!P||scanKey()!==k)continue;var R2=pxRun(P,TM,false),Q=[];if(R2.own)continue;R2.it.forEach(function(o){o.L.forEach(function(h){Q.push({k:key(o),nm:o.nm+(o.sp&&/\d\s*구/.test(o.sp)?' '+o.sp:''),x:h.x,y:h.y,r:h.r})})});cmp(tfPack(Q,P.T.map(function(t){return {s:t.s,z:t.z,r:t.r,cx:t.m,cy:t.y-t.z*.35}}),P.hz,P.pw),pg[i].page)}}
+  return S.tfS=out}
+
+/* ---- 배관 충전율: 'UTP CAT.6 4P x 4 (CD 16C)' 같은 표기. 고시 제28조 32 % 이하 ---- */
+var TF_OD=[[/F\/?UTP|S\/?FTP|STP|FTP/i,7.4],[/CAT\.?\s*6\s*A/i,7.5],[/CAT\.?\s*6/i,6.2],[/UTP|CAT\.?\s*5/i,5.4],[/(HFBT|ECX|동축|RG)[^\d]{0,4}10\s*C/i,13],[/(HFBT|ECX|동축|RG)[^\d]{0,4}7\s*C/i,10.2],[/(HFBT|ECX|동축|RG)[^\d]{0,4}5\s*C|RG-?6/i,7.7]];
+function tfPipe(s){s=String(s).normalize('NFKC');var c=s.match(/(CD|HI|PF|FEP|ELP|ST|STEEL|GW?|E|C)?\s*-?\s*(16|19|22|25|28|31|36|39|42|51|54|70|82|92|104)\s*(C|mm|호|φ|Φ|ø)(?![A-Z0-9])/i);if(!c||!/UTP|FTP|CAT\.?\s*[56]|HFBT|ECX/i.test(s))return null;var A=0,n=0,L=[],w=s.slice(0,c.index)+' '+s.slice(c.index+c[0].length);
+  w.split(/[,+&\/](?=\s*[A-Z가-힣])|\s및\s/).forEach(function(t){var o=TF_OD.filter(function(x){return x[0].test(t)})[0];if(!o)return;var m=t.replace(/\d+\s*P(air)?\b/i,'¶').match(/¶?\s*(?:[x×X*\-]\s*(\d{1,2})|\(\s*(\d{1,2})\s*(?:L|조|가닥|EA)?\s*\)|(\d{1,2})\s*(?:L|조|가닥|EA)\b)/),k=m?+(m[1]||m[2]||m[3]):1;if(k>40)return;n+=k;A+=k*Math.PI*o[1]*o[1]/4;L.push(k+'가닥(지름 '+o[1]+' ㎜)')});
+  if(!n)return null;var D=+c[2];var i0=s.search(/([FS]\/)?(UTP|S?FTP)|CAT\.?\s*[56]|HFBT|ECX/i);return {d:D,n:n,p:A/(Math.PI*D*D/4)*100,t:s.slice(Math.min(i0<0?0:i0,c.index)).trim(),l:L.join(' + ')}}
+/* ---- 방 이름과 감지기 ---- */
+var TF_HOT=/주방|조리실|급식실|보일러실|세척실|취사/;
+async function tfHot(pg){var out=[],near=function(T,q,w){var b=null,d=1e9;T.forEach(function(t){var z=Math.hypot(t.x-q.x,t.y-q.y);if(z<d){d=z;b=t}});return b&&d<w*.09?b.s:''},room=function(L){return L.filter(function(t){return /[가-힣]{2,}(실|방|당|관|장|도|단|소)\s*\d*(-\d)?$|교실|복도|계단|화장실|홀$|주방|창고/.test(t.s.replace(/\s/g,''))&&t.s.length<16}).map(function(t){return {s:t.s.replace(/\s/g,''),x:t.cx,y:t.cy}})};
+  if(S.cad){var C=S.cad,SO=cxSheetOf(C),Y=cxSyms(C),LG=cxLegend(C),R=cxCount(C,{map:cxMap().m,hid:S.cadHid,off:cxOff()}).filter(function(r){return r.k==='감지기'&&cxClr(r)==='차동'}),by={};R.forEach(function(r){by[r.n]=r});pg.forEach(function(p){var z=cxSub(C,p),T=room(z.texts.map(function(t){return {s:t.s,cx:t.x+t.w/2,cy:t.y-t.z*.35}}));if(!T.some(function(t){return TF_HOT.test(t.s)}))return;C.ins.forEach(function(q,j){if(SO[j]!==p-1||!Y.sym[j]||LG.leg[j]||!by[q._k]||!q.bb)return;var s=near(T,{x:((q.bb[0]+q.bb[2])/2-z.x0)*z.k,y:((q.bb[1]+q.bb[3])/2-z.y0)*z.k},CXW);if(TF_HOT.test(s))out.push([p,s])})})}
+  else{var TM=S.pxL&&S.pxL.TM.filter(function(m){return /차동/.test(m.it.nm)||/정온|연기|광전/.test(m.it.nm)})||[];if(TM.some(function(m){return /차동/.test(m.it.nm)}))for(var i=0;i<pg.length&&i<12;i++){var P=await pxHead(pg[i]);if(!P)continue;var T=room(P.T.map(function(t){return {s:t.s,cx:t.m,cy:t.y-t.z*.35}}));if(!T.some(function(t){return TF_HOT.test(t.s)}))continue;pxRun(P,TM,false).it.forEach(function(o){if(!/차동/.test(o.nm))return;o.L.forEach(function(h){var s=near(T,h,P.pw);if(TF_HOT.test(s))out.push([pg[i],s])})})}}
+  return out}
+async function tfChk(k){var P=await allText(),pg=rngPages(k),out=[],TX=P.filter(function(x){return pg.indexOf(x.page)>=0}).map(function(x){return {p:x.page,L:lines(x.items).map(function(l){return l.s})}}),no=TX.filter(function(x){return x.L.join('').length<40}).map(function(x){return x.p}),all=TX.map(function(x){return x.L.join('\n')}).join('\n');
+  if(no.length)out.push({sev:'warn',t:'글자를 거의 못 읽은 쪽: '+rngText(no)+' (그림으로 저장된 PDF는 자동 검토가 안 돼요)'});
+  if(/^t_/.test(k)){var ok=0,bad={},see={};TX.forEach(function(x){x.L.forEach(function(s){var q=tfPipe(s);if(!q)return;if(q.p<=32.5){ok++;return}var e=bad[q.t]||(bad[q.t]={q:q,p:[]});if(e.p.indexOf(x.p)<0)e.p.push(x.p)})});
+    Object.keys(bad).forEach(function(s){var e=bad[s],q=e.q;if(see[s])return;see[s]=1;out.push({sev:q.p>40?'bad':'warn',t:'‘'+s.slice(0,44)+'’ — '+q.l+'을 '+q.d+'C에 넣으면 단면적 '+Math.round(q.p)+' % (32 % 이하여야 해요) — '+e.p.map(function(n){return n+'쪽'}).join(', '),page:e.p[0],ref:'구내통신 기술기준(고시) 제28조'})});
+    if(ok)out.push({sev:'ok',t:'UTP·동축 배관 표기 '+ok+'곳은 단면적 32 % 이하예요 (고시 제28조)'})}
+  if(k==='f_sys'||k==='f_det'){var FT=P.filter(function(x){return /^f_(sys|det)$/.test(sheetType(((S.idx||[]).filter(function(r){return r.page===x.page})[0]||{}).title||'').k)}),rc=[],zn=0;P.forEach(function(x){lines(x.items).forEach(function(l){var m=l.s.match(/(?:P\s*형|수신[기반])[^\n]{0,14}?(\d{1,3})\s*회\s*[로선]/)||l.s.match(/(\d{1,3})\s*회\s*[로선][^\n]{0,8}(?:P\s*형|수신[기반])/);if(m&&+m[1]>=5)rc.push(+m[1])})});
+    /* 경계구역: '경계구역 12' 글자, 또는 동그라미 안 번호가 1부터 이어지는 것 */
+    FT.forEach(function(x){lines(x.items).forEach(function(l){var m=l.s.match(/경계\s*구역\s*(?:수|번호)?\s*[:：]?\s*(?:총\s*)?(\d{1,3})(?!\d|\s*[㎡m층])/);if(m)zn=Math.max(zn,+m[1])})});var Z={};for(var i=0;i<FT.length&&i<20;i++){var z=await tfZone(FT[i].page);z.forEach(function(n){Z[n]=1})}var mx=0;while(Z[mx+1])mx++;if(mx>=3)zn=Math.max(zn,mx);
+    var r0=rc.length?Math.min.apply(null,rc):0,df=rc.filter(function(v,i,a){return a.indexOf(v)===i});if(r0&&zn&&k===(rngPages('f_sys').length?'f_sys':'f_det'))out.push(r0>=zn?{sev:'ok',t:'수신기 '+r0+'회로 ≥ 경계구역 '+zn+'개 (NFTC 203 2.2.1.1)'}:{sev:'bad',t:'수신기 '+r0+'회로인데 경계구역 번호가 '+zn+'까지 있어요',ref:'NFTC 203 2.2.1.1'});
+    if(df.length>1&&k==='f_sys')out.push({sev:'warn',t:'수신기 회로 수가 도면마다 달라요: '+df.join('회로, ')+'회로'})}
+  if(k==='f_det'){var H=await tfHot(pg),b2={};H.forEach(function(h){(b2[h[0]]||(b2[h[0]]={}))[h[1]]=1});Object.keys(b2).forEach(function(p){out.push({sev:'warn',t:Object.keys(b2[p]).join('·')+' 근처에 차동식 감지기가 있어요 — '+p+'쪽. 불을 쓰는 곳은 정온식으로',page:+p,ref:'NFTC 203 2.4.3.4'})})}
+  if(k==='t_pa'&&/음량\s*조절|\bATT\b/i.test(all)&&/비상\s*방송/.test(P.map(function(x){return lines(x.items).map(function(l){return l.s}).join('\n')}).join('\n'))&&!/3\s*선/.test(all))out.push({sev:'info',t:'비상방송을 겸하면 음량조절기 배선은 3선식이어야 해요 — 도면에 3선식 표기가 없어요',ref:'NFTC 202 2.1.1.3'});
+  return out}
+/* 동그라미 안에 든 숫자(경계구역 번호) */
+async function tfZone(n){var o=[],T,C=[];if(S.cad){var z=cxSub(S.cad,n),P=z.pts,k=0,B={};T=z.texts;for(var i=0;i<z.nseg;i++){var m=z.lens[i];if(m===8){var mx=(P[k]+P[k+6])/2,my=(P[k+1]+P[k+7])/2;C.push([P[k],P[k+1],P[k+6],P[k+7],mx,my])}k+=m}
+    /* 굽은 선 끝점이 모두 글자에서 같은 거리면 동그라미 */T.forEach(function(t){var s=t.s.trim();if(!/^\d{1,3}$/.test(s))return;var x=t.x+t.w/2,y=t.y-t.z*.35,L=C.filter(function(c){return Math.abs(c[4]-x)<t.z*2.6&&Math.abs(c[5]-y)<t.z*2.6});if(L.length<2)return;var d=[];L.forEach(function(c){d.push(Math.hypot(c[0]-x,c[1]-y),Math.hypot(c[2]-x,c[3]-y))});var a=d.reduce(function(p,q){return p+q},0)/d.length;if(a<t.z*2.4&&d.filter(function(v){return Math.abs(v-a)<t.z*.4}).length>=d.length*.8)o.push(+s)})}
+  else{var Q=await pxHead(n);if(!Q)return o;Q.T.forEach(function(t){var s=t.s.trim();if(!/^\d{1,3}$/.test(s))return;var y=t.y-t.z*.35;if(Q.C.some(function(c){return Math.hypot(c.x-t.m,c.y-y)<c.r*.45&&c.r>t.z*.6&&c.r<t.z*2.6}))o.push(+s)})}
+  return o}
+var _rngChkTf=rngChk;rngChk=async function(k){return /^[tf]_/.test(k)?tfChk(k):_rngChkTf(k)};
+/* 전체 세기가 끝나면 계통도와 맞춰 본다 */
+var _pxAllTf=pxAll;pxAll=async function(){await _pxAllTf.apply(this,arguments);try{await tfSys();if(S.tfS){if(S.pxOn)renderAutoPanel();if(S.tab==='sum')renderSum()}}catch(e){console.warn(e)}};
+/* 수량 화면에 보일 '계통도와 비교' */
+function tfHtml(){var x=S.tfS;if(!x||x.k!==scanKey()||!x.ok&&!x.L.length)return '';return '<div class="cx-tb'+(x.L.length?' bad':'')+'"><div class="cx-tbh"><b>계통도와 비교</b><span>같음 '+x.ok+(x.L.length?' · <em>다름 '+x.L.length+'</em>':'')+'</span></div>'+x.L.map(function(d){return '<div class="cx-tr"><div>'+esc(d.nm)+' '+d.fl+' — 계통도 <b>'+d.a+'</b> · 평면도 <b>'+d.b+'</b></div><button type="button" data-tfg="'+d.pa+'">계통도</button><button type="button" data-tfg="'+d.pb+'">평면도</button></div>'}).join('')+'</div>'}
+function tfBind(box){box.querySelectorAll('[data-tfg]').forEach(function(b){b.addEventListener('click',function(){loadPage(+b.dataset.tfg)})})}
+/* DWG는 전체 보기에서 처음 한 번 */
+var _renderCadTf=renderCadPanel;renderCadPanel=function(){_renderCadTf.apply(this,arguments);var box=$('cadPanel');if(!box||!S.cad||S.cxTab==='lay'||S.cadS&&!S.cxAll||!S.idx||!S.idx.some(function(r){return /^[tf]_sys$/.test(sheetType(r.title||'').k)}))return;var k=scanKey();if(!S.tfS||S.tfS.k!==k){if(S.tfB===k)return;S.tfB=k;setTimeout(function(){tfSys().then(function(){if(S.tfS&&S.cad)renderCadPanel()}).catch(function(){})},50);return}var h=tfHtml(),a=box.querySelector('.cx-act');if(h&&a){a.insertAdjacentHTML('beforebegin',h);tfBind(box)}};
 /* ▶ src/js/540-back-simple.js */
 /* ===================== v11.5 뒤로 버튼 = 맨 위에 뜬 것부터 하나씩 (2026-12 사용자: '팝업이나 활성화된 창이 있을 때 뒤로 누르면 그 창에 적용되게') =====================
    폰 뒤로 가기(popstate)·PC Esc 둘 다 bkBack 하나로. ① 떠 있는 창(BK_OV) 중 맨 위 — 창 안에서 한 단계 들어가 있으면(BK_STEP) 그 단계부터 ② 도면 위 상태(고른 심벌·표시 중·지우기·크게) ③ 사진 고르기 ④ 지도(메뉴·건물 카드·찾기·학교 시트) ⑤ 앞 화면(BK.h)
@@ -11347,8 +11641,8 @@ function prCad(C,file,fp){if(C!==S.cad){Object.keys(C).forEach(function(k){if(k.
   var F=(C.fr||[]).length?C.fr:[cxWhole(C)];if(!(C.fr||[]).length)C.fr=F;var s={k:'cad',name:file?file.name:'CAD',file:file,C:C,fp:fp||'',hid:{},pg:F.map(function(f,i){return ((f.no?f.no+' ':'')+(f.t||(F.length>1?(i+1)+'번 도면':'전체'))).trim()}),st:'ok'};
   if(C!==S.cad){C.L.forEach(function(l,i){if(l.hid)s.hid[i]=1});try{var e=JSON.parse(ls('ed-cxer-'+s.fp)||'null');if(e&&e.v===CADVER&&e.hid)s.hid=Object.assign({},e.hid)}catch(x){}}return s}
 async function prPdfSrc(s,file){var fp=await fileFp(file),cur=S.pdf&&!S.cad&&S.file&&(S.file===file||fp&&S.fileFp===fp);s.k='pdf';s.doc=cur?S.pdf:await lib().getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;s.keep=!!cur;
-  var ix=cur?S.idx:null;if(!ix&&fp)try{var v=await SCANSAVE.get('fp:'+fp);if(v&&v.key==='fp:'+fp)ix=v.idx}catch(e){}s.fp=fp;s.pg=[];s.sz={};
-  for(var i=1;i<=s.doc.numPages;i++){var r=(ix||[]).filter(function(x){return x.page===i})[0];s.pg.push(r&&(r.title||r.no)?((r.no?(typeof r.no==='number'?shNo(r.no):r.no)+' ':'')+(r.title||'')).trim():i+'쪽')}s.st='ok';return s}
+  var ix=cur?S.idx:null,an=null;if(!ix&&fp)try{var v=await SCANSAVE.get('fp:'+fp);if(v&&v.key==='fp:'+fp){ix=v.rows;an=v.an}}catch(e){}s.fp=fp;s.pg=[];s.sz={};
+  for(var i=1;i<=s.doc.numPages;i++){var r=(ix||[]).filter(function(x){return x.page===i})[0];s.pg.push(r&&(r.title||r.no)?((r.no?(typeof r.no==='number'?shNoA(r.no,an):r.no)+' ':'')+(r.title||'')).trim():i+'쪽')}s.st='ok';return s}
 function prDrop(s){PR.src=PR.src.filter(function(x){return x!==s});if(s.k==='pdf'&&s.doc&&!s.keep)try{s.doc.destroy()}catch(e){}s.gone=true}
 /* 파일 더하기: 하나씩 차례로 읽는다(한 파일이 실패해도 나머지는 계속) */
 function prAdd(files,re){var L=[].slice.call(files||[]).filter(function(f){return /\.(dwg|dxf|pdf)$/i.test(f.name)||f.type==='application/pdf'}),no=[].slice.call(files||[]).length-L.length;if(no)toast('도면(DWG·DXF·PDF)만 넣을 수 있어요. '+no+'개는 뺐어요.',3500);
@@ -11395,7 +11689,7 @@ plSheet=function(files,o){o=o||{};if(files&&!files.length&&files.length!==0)file
     else if(S.pdf&&S.file&&!S.cad){cur={id:++PR.id,name:S.file.name,file:S.file,st:'read',msg:'',pg:[],on:{}};PR.src.push(cur);V.n=S.pageNum||1}}
   closeSheet();var ov=PR.ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(e){if(e.target===ov&&!busy)closeSheet()});
   var ok=function(){return PR.src.filter(function(s){return s.st==='ok'})},pick=function(){var L=[];ok().forEach(function(s){for(var i=1;i<=s.pg.length;i++)if(s.on[i])L.push({s:s,p:i})});return L},opt=function(v,t,c){return '<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>'},wv=function(v){return (+v).toFixed(2)},cads=function(){return ok().filter(function(s){return s.k==='cad'})},it=function(){return V.s&&V.s.st==='ok'?{s:V.s,p:V.n}:null};
-  var KS=[['trunk','간선'],['panel','분전반'],['light','전등'],['outlet','전열']];
+  var KS=RNG.map(function(g){return [g.k,g.nm]});
   var name=function(){var A=ok().filter(function(s){return Object.keys(s.on).length});return A.length===1?A[0].name.replace(/\.[^.]+$/,''):'도면묶음'};
   var frame=function(){ov.innerHTML='<div class="es-box gv-box pl-box pr-box"><div class="es-head"><span class="es-ic">'+tlI('plot')+'</span><div><b>한 번에 인쇄</b><div class="mini">여러 도면·여러 파일을 골라 미리 보고 한 번에 인쇄하거나 PDF로</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div id="prSet"><div class="pl-g"><div class="pl-l"><div id="prLi"></div><label class="btn pr-add">'+ico('plus')+'<span>파일 더하기 (DWG·DXF·PDF)</span><input type="file" id="prIn" multiple accept="application/pdf,.pdf,.dwg,.dxf" hidden></label><div id="prMy"></div></div><div class="pl-m" id="prM"><canvas id="plCv" aria-label="미리 보기"></canvas><div class="mini" id="plIn"></div></div>'+
       '<div class="pl-r"><div class="pl-row"><label>종이<select id="plPa">'+['A4','B4','A3','A2','A1'].map(function(p){return opt(p,p,cfg.paper)}).join('')+'</select></label><label id="prCoL">색<select id="plCo">'+opt('bw','흑백',cfg.col)+opt('color','색 그대로',cfg.col)+'</select></label></div><label class="pl-sc" id="prRawL" hidden><input type="checkbox" id="prRaw"'+(cfg.raw?' checked':'')+'> PDF는 원래 종이 크기 그대로</label><div id="plW"></div></div></div><div class="pl-b" id="plB"></div></div><div id="prPv" hidden></div></div>';
@@ -11988,7 +12282,7 @@ var _migrateN=migrate;migrate=function(L){L=_migrateN.apply(this,arguments);L.fo
    모으는 곳 rv2List(간선·분전반 S.rev, 범위 점검 S.rngRes, 시방 S.spec, 수량 pxTot, 내역 qxRank, 규격 S.spx, 차수 비교 S.cmp). 판정은 검토 표시와 같은 자료 S.mk.q[id]='ok'|'rep'(동기화), 내역은 ed-qxv.
    '의견에'를 누르면 도면 위 검토 표시가 생김(m.q=id). 새 검사를 더하면 rv2List에 add 한 줄 */
 var RV2={k:'',busy:0,step:'',f:'all',ok:0,all:0};
-var RV2_C=['간선','분전반','전등','전열','시방','도면','내역','지난 의견'],RV2_CAT={'간선':'간선','분전반':'분전반','전등':'전등','전열':'전열','시방':'표기 오류','도면':'표기 오류','내역':'수량·내역','지난 의견':'기타'};
+var RV2_C=['간선','분전반','전등','전열','통신','소방','시방','도면','내역','지난 의견'],RV2_CAT={'간선':'간선','분전반':'분전반','전등':'전등','전열':'전열','통신':'약전·통신','소방':'소방','시방':'표기 오류','도면':'표기 오류','내역':'수량·내역','지난 의견':'기타'};
 function rv2Txt(pg){var A=S._at&&S._at.k===scanKey()?S._at.p:null;return A&&(A.filter(function(x){return x.page===pg})[0]||{}).items||null}
 function rv2Find(pg,ws){var I=rv2Txt(pg);if(!I)return null;ws=(ws||[]).filter(function(w){return w&&String(w).length>1}).map(function(w){return String(w).replace(/\s/g,'')});
   for(var k=0;k<ws.length;k++){var e=I.filter(function(t){return t.s.replace(/\s/g,'')===ws[k]})[0]||I.filter(function(t){return t.s.replace(/\s/g,'').indexOf(ws[k])>=0})[0];if(e)return {x:e.x,y:e.y}}
@@ -12005,11 +12299,12 @@ function rv2List(){var L=[],Q=rv2Q(),n0={};
     (R.trays||[]).forEach(function(o){o.findings.forEach(function(f){if(f.sev==='bad'||f.sev==='warn')add({c:'간선',s:f.sev,t:f.t,w:'트레이 '+(o.name||''),pg:0})})});
     R.cross.forEach(function(o){if(o.sev==='bad'||o.sev==='warn')add({c:o.c||'간선',s:o.sev,t:o.t,w:o.pg?'':'도면끼리 대조',pg:o.pg||0,ps:o.ps&&o.ps.length>1?o.ps:null,f:o.f||[]})});
     R.panels.forEach(function(o){o.findings.forEach(function(f){if(f.sev==='bad'||f.sev==='warn')add({c:'분전반',s:f.sev,t:f.t,w:o.name,pg:o.page,f:[o.name]})})})}
-  var nm={trunk:'간선',panel:'분전반',light:'전등',outlet:'전열'};Object.keys(nm).forEach(function(k){((S.rngRes||{})[k]||{list:[]}).list.forEach(function(x){if(x.go||x.sev==='ok')return;var un=/읽지 못했|못 읽은/.test(x.t),raw=String(x.raw||x.t),ns=(raw.match(/\d+(?=쪽)/g)||[]).map(Number),pg=x.page||ns[0]||rngPages(k)[0]||0;
+  var nm={};RNG.forEach(function(g){nm[g.k]=g.tr==='T'?'통신':g.tr==='F'?'소방':g.nm});Object.keys(nm).forEach(function(k){((S.rngRes||{})[k]||{list:[]}).list.forEach(function(x){if(x.go||x.sev==='ok')return;var un=/읽지 못했|못 읽은/.test(x.t),raw=String(x.raw||x.t),ns=(raw.match(/\d+(?=쪽)/g)||[]).map(Number),pg=x.page||ns[0]||rngPages(k)[0]||0;
     add({c:nm[k],s:un||x.sev!=='warn'&&x.sev!=='bad'?'info':x.sev,t:raw.replace(/^•\s*/,'').replace(/^\(?\s*\d{1,3}\s*쪽\s*\)?\s*/,'').replace(/(\d+)쪽/g,function(a,n){return rv2Sh(+n)}),w:x.cl?x.src:un?'앱이 못 읽음 — 눈으로 확인':'',pg:+pg,ps:ns.length>1?ns.filter(function(v,i,a){return a.indexOf(v)===i}):null,ref:x.ref||'',fr:{k:k,f:x},f:raw.match(/[A-Z]{1,3}-?\d+[\w,~]*|세탁|화장실|샤워|조리실|급식실|세척|욕실|옥외|발코니/g)||[]})})});
   if(S.spec&&S.spec.res){var by={};S.spec.res.forEach(function(o){(by[o.R.id]||(by[o.R.id]=[])).push(o)});SPEC_RULES.forEach(function(r){var l=by[r.id];if(!l)return;var ps=[];l.forEach(function(o){if(ps.indexOf(o.page)<0)ps.push(o.page)});
-    add({id:'spec-'+r.id,c:'시방',s:r.lv==='chk'?'info':r.lv==='warn'?'warn':'bad',t:r.t,q:l[0].s,d:r.d,w:l.length>1?l.length+'곳':'',pg:l[0].page,ps:ps,x:l[0].x,y:l[0].y,ref:r.r.map(rv2Law).join(', ')})})}
-  var X=!S.cad&&pxAGet();if(X)pxTot(X).forEach(function(r){r.pg.forEach(function(q){if(q.st[0]!=='bad')return;var k=X.pg[q.p].k;add({c:k==='outlet'?'전열':'전등',s:'bad',t:pxLab(r.c)+(r.c.tag?' '+r.c.tag:'')+' — 수량표 '+q.e.q+' · 도면 '+q.e.n,w:'',pg:q.p,px:r.i,f:[r.c.ty,r.c.nm]})})});
+    add({id:'spec-'+r.id,c:'시방',s:r.lv==='chk'?'info':r.lv==='warn'?'warn':'bad',t:r.t,q:l[0].s,d:r.d,w:l.length>1?l.length+'곳':'',pg:l[0].page,ps:ps,x:l[0].x,y:l[0].y,ref:(r.tr&&r.tr[docTr()]||r.r).map(rv2Law).join(', ')})})}
+  var X=!S.cad&&pxAGet();if(X)pxTot(X).forEach(function(r){r.pg.forEach(function(q){if(q.st[0]!=='bad')return;var k=X.pg[q.p].k;add({c:CX_TG.test(r.c.kd)?'통신':CX_FG.test(r.c.kd)&&k!=='light'?'소방':k==='outlet'?'전열':'전등',s:'bad',t:pxLab(r.c)+(r.c.tag?' '+r.c.tag:'')+' — 수량표 '+q.e.q+' · 도면 '+q.e.n,w:'',pg:q.p,px:r.i,f:[r.c.ty,r.c.nm]})})});
+  /* 계통도 ↔ 평면도 */if(S.tfS&&S.tfS.k===scanKey())S.tfS.L.forEach(function(x){var tr=/^f_/.test(sheetType((S.idx.filter(function(r){return r.page===x.pa})[0]||{}).title||'').k)?'소방':'통신';add({c:tr,s:'bad',t:x.nm+' '+x.fl+' — 계통도 '+x.a+' · 평면도 '+x.b,w:'계통도와 평면도 수량이 달라요',pg:x.pa,ps:[x.pa,x.pb],x:S.cad?null:x.x,y:S.cad?null:x.y,f:[x.nm]})});
   if(S.idx){S.idx.forEach(function(r){if(r.diff)add({c:'도면',s:'warn',t:'도면명이 목록표와 다름 — “'+rv2Tt(r.title)+'” / 목록표 “'+rv2Tt(r.listTitle)+'”',w:'',pg:r.page})});var no=S.idx.filter(function(r){return !r.no||!r.title});if(no.length&&no.length<S.idx.length)add({c:'도면',s:'info',t:'도면번호·도면명을 못 읽은 쪽 '+no.length+'장',w:'',pg:no[0].page,ps:no.map(function(r){return r.page})})}
   if(S.spx){var a=S.spx.filter(function(x){return x.inD&&!x.inB});if(a.length)add({c:'내역',s:'warn',t:'도면에는 있는데 내역서에 없는 규격 '+a.length+'개 — '+a.slice(0,6).map(function(x){return x.k}).join(', ')+(a.length>6?' 외':''),w:'',pg:a[0].pages[0],ps:a[0].pages.slice(0,6)})}
   if(S.qaRes)qxRank(S.qaRes).forEach(function(o){var x=o.x,lv=x.lv||o.c.lv.trim();add({id:'qx-'+x._k,c:'내역',s:lv==='bad'?'bad':lv==='warn'?'warn':'info',t:x.m||o.c.t,q2:x.a+(x.b?' → '+x.b:''),w:o.c.t+(x.w?' · '+x.w:''),won:qxWonS(x),wv:Math.abs(x.won||0),pg:0,qx:x})});
@@ -12019,7 +12314,7 @@ async function rv2Run(){var k=scanKey();if(RV2.busy||!S.pdf||!S.rev)return;RV2.k
   try{st('도면 글자 읽는 중');await allText();if(!live())return;st('시방·주기 보는 중');await specRun();if(!live())return;
     S.rngRes=S.rngRes||{};for(var i=0;i<RNG.length;i++){var g=RNG[i];if(!rngPages(g.k).length)continue;st(g.nm+' 도면 보는 중');var l=await rngChk(g.k);if(!live())return;var old=(S.rngRes[g.k]||{}).list||[];S.rngRes[g.k]={list:l.concat(old.filter(function(x){return x.ai&&!l.some(function(y){return y.t===x.t})}))}}
     if(S.qaFiles&&S.qaFiles.length){st('도면 규격 ↔ 내역 보는 중');await specCross();if(!live())return}
-    if(!S.cad&&innerWidth>=900&&pxPages().length&&!pxAGet()&&!S.pxBusy){st('전등·콘센트 세는 중');await pxAll()}
+    if(!S.cad&&innerWidth>=900&&pxPages().length&&!pxAGet()&&!S.pxBusy){st('심벌 세는 중');await pxAll()}else if((S.idx||[]).some(function(r){return /^[tf]_sys$/.test(sheetType(r.title||'').k)})){st('계통도와 평면도 맞추는 중');await tfSys()}
   }catch(e){console.warn(e);toast('검토하다 멈췄어요: '+(e&&e.message||e),5000)}finally{RV2.busy=0;RV2.step='';if(S.tab==='sum')renderSum();if(S.tab==='cls')renderCls()}}
 /* 의견 글: 앱 말투를 문서 말투로 */
 function rv2Op(x){var t=String(x.t).replace(/\s*\((?:KEC|기술기준)[^)]*\)/g,'').replace(/습니다\.?$/,'음').replace(/\.$/,''),h=x.w&&/^(간선|분전반)$/.test(x.c)?'['+x.w+'] ':'';
@@ -12112,9 +12407,9 @@ var mkReport=function(){rv2Rep()};
 
 /* ---- 목록 탭: 도면 나누기는 쪽 번호만, 결과는 '검토'에 ---- */
 var rngPaint=function(){var box=$('rngBox');if(!box)return;if(!S.idx||!S.idx.length){box.innerHTML='';return}rclMerge();var R=rngOf(),n=S.idx.length,nf=rclFixN(),op=box.querySelector('.rng-l'),op1=op&&op.open;
-  box.innerHTML='<div class="card rg2x"><div class="rg2x-h"><div><h2>도면 나누기</h2><div class="mini">도면명으로 나눴어요. 다르면 쪽 번호만 고치세요 — 검토가 이 범위대로 돌아요.</div></div>'+(R.set?'<button type="button" class="linkbtn" id="rgAuto">자동으로 되돌리기</button>':'')+'</div><div class="rg2x-g">'+RNG.map(function(g){var pg=rngPages(g.k);return '<label style="--rc:'+g.c+'"><span><i></i><b>'+g.nm+'</b><em>'+pg.length+'장</em></span><input type="text" inputmode="numeric" data-rgi="'+g.k+'" value="'+esc(rngText(pg))+'" placeholder="예: 5-8, 12" aria-label="'+g.nm+' 쪽 번호"></label>'}).join('')+'</div>'+
-    '<details class="rng-l"'+(op1?' open':'')+'><summary>쪽마다 고르기</summary><div class="rng-rows">'+S.idx.map(function(r){var k=R.pages[r.page]||'';return '<div class="rng-row"><span class="pp">'+r.page+'</span><span class="pt">'+(r.no?esc(shNo(r.no))+' ':'')+esc(r.title||'')+'</span><span class="rng-ch">'+RNG.map(function(g){return '<button type="button" data-rgp="'+r.page+'" data-rgk="'+g.k+'" aria-pressed="'+(k===g.k)+'" style="--rc:'+g.c+'">'+g.nm+'</button>'}).join('')+'</span></div>'}).join('')+'</div></details>'+
-    '<details class="rng-l"><summary>Claude로 한 번 더 보기</summary><div class="mini" style="margin:4px 0 8px">분야를 고르면 그 쪽만 공사명을 가리고 보내요. 답은 ‘검토’ 목록에 들어와요.</div><div class="rg2x-c">'+RNG.map(function(g){return '<button type="button" data-rgc="'+g.k+'"'+(rngPages(g.k).length?'':' disabled')+'>'+g.nm+'</button>'}).join('')+(pcCan()?'<button type="button" id="rgCC">PC Claude Code로 모두</button>':'')+(nf?'<button type="button" id="rgFix">앱 개선 요청 복사 ('+nf+')</button>':'')+'</div></details></div>';
+  box.innerHTML='<div class="card rg2x"><div class="rg2x-h"><div><h2>도면 나누기</h2><div class="mini">도면명으로 나눴어요. 다르면 쪽 번호만 고치세요 — 검토가 이 범위대로 돌아요.</div></div>'+(R.set?'<button type="button" class="linkbtn" id="rgAuto">자동으로 되돌리기</button>':'')+'</div><div class="rg2x-g">'+rngL().map(function(g){var pg=rngPages(g.k);return '<label style="--rc:'+g.c+'"><span><i></i><b>'+g.nm+'</b><em>'+pg.length+'장</em></span><input type="text" inputmode="numeric" data-rgi="'+g.k+'" value="'+esc(rngText(pg))+'" placeholder="예: 5-8, 12" aria-label="'+g.nm+' 쪽 번호"></label>'}).join('')+'</div>'+
+    '<details class="rng-l"'+(op1?' open':'')+'><summary>쪽마다 고르기</summary><div class="rng-rows">'+S.idx.map(function(r){var k=R.pages[r.page]||'';return '<div class="rng-row"><span class="pp">'+r.page+'</span><span class="pt">'+(r.no?esc(shNo(r.no))+' ':'')+esc(r.title||'')+'</span><span class="rng-ch">'+rngL().map(function(g){return '<button type="button" data-rgp="'+r.page+'" data-rgk="'+g.k+'" aria-pressed="'+(k===g.k)+'" style="--rc:'+g.c+'">'+g.nm+'</button>'}).join('')+'</span></div>'}).join('')+'</div></details>'+
+    '<details class="rng-l"><summary>Claude로 한 번 더 보기</summary><div class="mini" style="margin:4px 0 8px">분야를 고르면 그 쪽만 공사명을 가리고 보내요. 답은 ‘검토’ 목록에 들어와요.</div><div class="rg2x-c">'+rngL().map(function(g){return '<button type="button" data-rgc="'+g.k+'"'+(rngPages(g.k).length?'':' disabled')+'>'+g.nm+'</button>'}).join('')+(pcCan()?'<button type="button" id="rgCC">PC Claude Code로 모두</button>':'')+(nf?'<button type="button" id="rgFix">앱 개선 요청 복사 ('+nf+')</button>':'')+'</div></details></div>';
   var set=function(P,k){rngSave(P,true);runReview();S.rngRes={};RV2.k='';rngPaint()};
   var au=$('rgAuto');if(au)au.addEventListener('click',function(){var old=Object.assign({},R.pages);set(rngGuess());try{localStorage.setItem(rngKey(),JSON.stringify({pages:rngGuess(),set:false,mt:Date.now()}))}catch(e){}rngPaint();snack('도면명대로 다시 나눴어요','되돌리기',function(){set(old)})});
   box.querySelectorAll('[data-rgi]').forEach(function(inp){inp.addEventListener('change',function(){var k=inp.dataset.rgi,P=Object.assign({},R.pages),a=rngParse(inp.value,n);Object.keys(P).forEach(function(p){if(P[p]===k)delete P[p]});a.forEach(function(p){P[p]=k});setTimeout(function(){set(P)},0)})});
@@ -12526,7 +12821,7 @@ var MORE=[
   ['나라장터','공고·개찰을 찾아 사업에 연결','gavel','#0369a1',function(){GB.v='bid';GB.for=null;setTab('bid')}],['업체 명부','원주 전기·통신·소방 업체와 낙찰 공사','corp','#0f766e',function(){GB.v='crp';GB.for=null;setTab('bid')}],['업체 메일','착공·기성·준공 서류 안내','mail','#0ea5e9',function(){mrPj('어느 공사 업체에 보낼까요?',function(p){mailForm(p,'start')})}],
   ['사업 목록 넣기','엑셀 사업 목록으로 한꺼번에 만들기','biz','#7c3aed',function(){biPick()}],['지운 것 되살리기','30일 안에 지운 사진·서류·기록·사업','trash','#64748b',function(){trSheet()}]]],
  ['도면 · 서식',[['한 번에 인쇄','DWG·DXF·PDF 여러 개를 미리 보고 인쇄·PDF','pdf','#e11d48',function(){plSheet([])}],['도면만 열기','사업에 넣지 않고 PDF·DWG 보기','open','#0d9488',function(){var f=$('pdfFile');if(f)f.click()}],['서식함','기성·준공검사 조서, 준공계, 감독일지…','form','#8b5cf6',function(){mrPj('어느 공사의 서식인가요?',mrForms)}],['문장 틀','출장복명서 초안에 쓰는 말투','pen','#f59e0b',function(){phrEdit()}]]],
- ['자료',[['그림 카드','접지·차단기·감지기… 그림 한 장으로','cards','#f97316',function(){setTab('card')}],['시공요소','기구·배관·케이블별 내역·품셈·감독 포인트','bolt','#ea580c',function(){setTab('elem')}],['법규','KEC · 전기공사업법 · 소방 기준 원문','law','#475569',function(){S.kSel=null;setTab('kec')}],['검토 노트','도면 종류별로 볼 것과 근거','book','#14b8a6',function(){setTab('gd')}],['업무 흐름','설계 → 공사 → 준공 절차와 근거','flow','#6366f1',function(){setTab('flow')}]]]];
+ ['자료',[['소방시설 대상','건물 규모로 있어야 할 소방시설','fire','#e03131',function(){fsSheet()}],['그림 카드','접지·차단기·감지기… 그림 한 장으로','cards','#f97316',function(){setTab('card')}],['시공요소','기구·배관·케이블별 내역·품셈·감독 포인트','bolt','#ea580c',function(){setTab('elem')}],['법규','KEC · 통신·소방 기준 · 공사업법 원문','law','#475569',function(){S.kSel=null;setTab('kec')}],['검토 노트','도면 종류별로 볼 것과 근거','book','#14b8a6',function(){setTab('gd')}],['업무 흐름','설계 → 공사 → 준공 절차와 근거','flow','#6366f1',function(){setTab('flow')}]]]];
 /* 사업이 있어야 하는 도구: 지금 사업이 있으면 그것, 없으면 고르기 */
 function mrPj(t,f){var p=curProj();if(p&&(S.projs||[]).indexOf(p)>=0&&S.tab!=='more'){f(p);return}if(!(S.projs||[]).length){toast('먼저 사업을 하나 만들어 주세요.');return}pjPick({t:t,cur:p&&p.id},f)}
 function mrForms(p){budSheet('<div class="es-head"><div><b>서식함</b><div class="mini">'+esc(p.name)+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div id="mrF">'+formsCardHtml()+'</div>');formsBind($('mrF'),p)}
@@ -12645,7 +12940,7 @@ function setGo(k){SETV.c=k;SETV.q='';setTab('set')}
 renderGroups();resize();draw();renderAll();
 projLoad().then(function(){if(S.tab==='home'||SM.on)renderHome()});
 function checkLib(n){
-  if(lib()){setStatus('준비됐습니다. ‘PDF 열기’를 눌러 도면 파일을 선택하세요.');return}
+  if(lib()){if(!S.file)setStatus('');return}
   if(n>0){setTimeout(function(){checkLib(n-1)},800);return}
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }

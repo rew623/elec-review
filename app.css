@@ -1272,6 +1272,9 @@ body.stbig{overflow:hidden}body.stbig #v-qty .stage{position:fixed!important;ins
 @media(min-width:980px){#v-qty .stage{height:calc(100vh - 232px);min-height:460px}#tb2{flex-direction:row}#mdBar{right:auto}}
 @media(max-width:700px){.toast{width:max-content}.toast.snack{width:calc(100vw - 32px);justify-content:space-between}}
 .stage[data-mode="er"] #tb2{display:none}.stage[data-mode="er"] #erPop{top:10px}
+/* v12.1 소방시설 설치 대상 */
+.fs-l{margin:6px 0}.fs-i{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.fs-i>div{flex:1;min-width:0}.fs-i b{display:block;font-size:14px}.fs-i small{display:block;color:var(--muted);font-size:12px;line-height:1.45}.fs-i em{font-style:normal;font-size:12px;color:var(--ok);white-space:nowrap}.fs-i.no em{color:var(--bad)}.fs-b{margin:4px 0 10px}#fsU{margin-bottom:8px;flex-wrap:wrap}#kecQt{max-width:260px}
+.k-sel #kecQuick,.k-sel #kecQt,.k-sel #kecSrc{display:none}
 /* ---------- v11.5 폰 간단 모드 ---------- */
 body.smp header.top,body.smp #status:not(.bad),body.smp #privNote{display:none!important}
 #smTop{display:flex;align-items:center;gap:10px;padding:14px 2px 12px}#smTop[hidden]{display:none}#smTop b{font-size:23px;font-weight:800;letter-spacing:-.5px;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#smTop .sm-wx{flex:1;font-size:14px;color:var(--muted);white-space:nowrap}#smTop>b:only-of-type+#smM{margin-left:auto}

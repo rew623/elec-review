@@ -3,7 +3,11 @@ var RNG=[
  {k:'trunk',nm:'간선',c:'#e8590c',from:['riser','feeder','sld'],d:'간선표·계통도 — 케이블 허용전류↔차단기, 전압강하, 보호도체'},
  {k:'panel',nm:'분전반',c:'#7048e8',from:['panel'],d:'결선도 — 분기 차단기↔전선, 누전차단기, 회로 수'},
  {k:'light',nm:'전등',c:'#f59f00',from:['light'],d:'평면도 — 등기구 세기(전등표 타입별) → 내역 대조'},
- {k:'outlet',nm:'전열',c:'#1c7ed6',from:['outlet'],d:'평면도 — 콘센트·스위치 세기, 물기 있는 곳 방수형, 누전차단기'}];
+ {k:'outlet',nm:'전열',c:'#1c7ed6',from:['outlet'],d:'평면도 — 콘센트·스위치 세기, 물기 있는 곳 방수형, 누전차단기'},
+ {k:'t_sys',tr:'T',nm:'통신 계통도',c:'#0b7285',from:['t_sys'],d:'계통도 — 층별 수량 ↔ 평면도, 케이블·배관, 단자함'},{k:'t_lan',tr:'T',nm:'통합배선',c:'#1098ad',from:['t_lan'],d:'전화·LAN·AP 인출구, UTP 배관 충전율, 단자함'},{k:'t_pa',tr:'T',nm:'방송',c:'#2b8a3e',from:['t_pa'],d:'스피커·음량조절기, 비상방송 겸용 기준'},{k:'t_sec',tr:'T',nm:'CCTV·비상벨',c:'#5f3dc4',from:['t_sec','t_tv'],d:'카메라·비상벨·TV·출입통제 위치와 배관'},
+ {k:'f_sys',tr:'F',nm:'소방 계통도',c:'#c92a2a',from:['f_sys'],d:'계통도 — 층별 수량 ↔ 평면도, 수신기 회로 수, 배선'},{k:'f_det',tr:'F',nm:'감지·경보',c:'#e03131',from:['f_det'],d:'감지기 종류·위치, 발신기, 시각경보기'},{k:'f_exit',tr:'F',nm:'유도등',c:'#0ca678',from:['f_exit'],d:'유도등·비상조명등 위치와 간격'},{k:'f_ext',tr:'F',nm:'소화',c:'#a61e4d',from:['f_ext'],d:'소화기·옥내소화전 위치와 간격'}];
+/* 화면에 보일 범위: 이 도면 묶음의 공종 + 실제로 쪽이 있는 것 */
+function rngL(){var t=docTr();return RNG.filter(function(g){return (g.tr||'E')===t||rngPages(g.k).length})}
 function rngKey(){return 'ed-rng-'+scanKey()}
 function rngGet(){try{var v=JSON.parse(localStorage.getItem(rngKey())||'null');return v&&v.pages?v:null}catch(e){return null}}
 function rngGuess(){var o={};(S.idx||[]).forEach(function(r){var t=sheetType(r.title||'');RNG.forEach(function(g){if(t&&g.from.indexOf(t.k)>=0&&!/확대|상세/.test(r.title||'')||(t&&g.from.indexOf(t.k)>=0&&g.k==='panel'))o[r.page]=g.k})});return o}
@@ -72,9 +76,9 @@ async function rngPageImg(p,re){var pg=await S.pdf.getPage(p),vp=pg.getViewport(
     var t=it.transform,w=it.width||s.length*Math.hypot(t[0],t[1]),h=Math.hypot(t[2],t[3])||Math.hypot(t[0],t[1]),ang=Math.atan2(t[1],t[0]),pts=[[0,-h*0.25],[w,-h*0.25],[w,h*1.1],[0,h*1.1]].map(function(q){var x=t[4]+q[0]*Math.cos(ang)-q[1]*Math.sin(ang),y=t[5]+q[0]*Math.sin(ang)+q[1]*Math.cos(ang);return vp.convertToViewportPoint(x,y)});
     var xs=pts.map(function(q){return q[0]}),ys=pts.map(function(q){return q[1]});g.fillRect(Math.min.apply(null,xs)-3,Math.min.apply(null,ys)-3,Math.max.apply(null,xs)-Math.min.apply(null,xs)+6,Math.max.apply(null,ys)-Math.min.apply(null,ys)+6)});
   try{pg.cleanup()}catch(e){}return await new Promise(function(r){cv.toBlob(r,'image/png')})}
-async function rngPrompt(k){var g=RNG.filter(function(x){return x.k===k})[0],re=rngMaskRe(),P=await allText(),pg=rngPages(k),rr=(S.rngRes||{})[k],sh=sheetOf({trunk:'riser',panel:'panel',light:'light',outlet:'outlet'}[k])||{look:[]},L=[];
-  L.push('학교 시설 전기공사 발주처 담당자의 도면 검토를 도와줘. 분야: '+g.nm+' ('+g.d+').');
-  L.push('근거는 한국전기설비규정(KEC, 2026.1.5 시행)·전기설비기술기준·관련 법령·NFTC로 들고, 확실하지 않으면 "확인 필요"라고 써 줘. 도면에서 읽은 글자라 표 칸이 섞였을 수 있어.');
+async function rngPrompt(k){var g=RNG.filter(function(x){return x.k===k})[0],re=rngMaskRe(),P=await allText(),pg=rngPages(k),rr=(S.rngRes||{})[k],sh=sheetOf({trunk:'riser'}[k]||k)||{look:[]},L=[],tr=g.tr||'E';
+  L.push('학교 시설 '+{E:'전기',T:'정보통신',F:'소방'}[tr]+'공사 발주처 담당자의 도면 검토를 도와줘. 분야: '+g.nm+' ('+g.d+').');
+  L.push('근거는 '+{E:'한국전기설비규정(KEC, 2026.1.5 시행)·전기설비기술기준·관련 법령·NFTC',T:'「접지설비·구내통신설비·선로설비 및 통신공동구등에 대한 기술기준」(고시)·「방송통신설비의 기술기준에 관한 규정」·정보통신공사업법령, 비상방송은 NFTC 202',F:'화재안전기술기준(NFTC)·성능기준(NFPC)·소방시설법 시행령 별표 4·5·소방시설공사업법령'}[tr]+'로 들고, 확실하지 않으면 "확인 필요"라고 써 줘. 도면에서 읽은 글자라 표 칸이 섞였을 수 있어.');
   L.push('답은 한 줄에 하나씩: "- [고칠 것|확인|참고] (쪽 번호) 내용 — 근거 조항" 꼴로만.');
   if(sh.look&&sh.look.length)L.push('','## 사람이 보는 항목',sh.look.map(function(x){return '- '+x}).join('\n'));
   if(rr&&rr.list&&rr.list.length)L.push('','## 앱이 먼저 찾은 것',rr.list.map(function(f){return '- ['+f.sev+'] '+rngMask(f.t,re)}).join('\n'));
@@ -151,7 +155,7 @@ var clImages=async function(pages){var out=[],re=rngMaskRe();for(var i=0;i<pages
    - Claude Code가 '_VOLT 가져오기/rng-*.json'(volt:'rng')에 쓰면 ccImport가 ed-ccrng에 두고, 그 도면을 열면 카드에 저절로(rclTake)
    - Claude 결과(앱 안·Claude 앱·Claude Code)는 도면마다 ed-rng-cl-+scanKey(동기화)에 남고, 줄마다 맞음/틀림·도면에 표시
    - 틀림 → ed-rvnote(다음 Claude 요청·PC 검토기준.md에 같이), '앱 개선 요청 복사'(rclFixText) → 개발 대화에 붙이면 자동 검토 규칙을 고침 ===================== */
-var RNG_NM={trunk:'간선',panel:'분전반',light:'전등',outlet:'전열'};
+var RNG_NM={};RNG.forEach(function(g){RNG_NM[g.k]=g.nm});
 function rclKey(){return 'ed-rng-cl-'+scanKey()}
 function rclGet(){var o=null;try{o=JSON.parse(localStorage.getItem(rclKey())||'null')}catch(e){}o=o||{};o.k=o.k||{};o.fb=o.fb||{};o.rules=o.rules||[];o.cc=o.cc||{};return o}
 function rclSave(o){o.mt=Date.now();try{localStorage.setItem(rclKey(),JSON.stringify(o))}catch(e){}if(typeof syncKick==='function')try{syncKick()}catch(e){}}
@@ -166,7 +170,7 @@ function rclMerge(){if(!S.file)return;rclTake();var o=rclGet();S.rngRes=S.rngRes
   R0.list=(R0.list||[]).filter(function(f){return !f.cl}).concat(L.map(function(it){return {sev:it.sev,t:it.src+': '+it.t,cl:1,cid:it.id,page:it.page,ref:it.ref,raw:it.t,src:it.src}}))})}
 function rclFbId(f){return f.cid||strHash('app|'+f.t)}
 /* 개발 대화(Claude Code)에 붙여 넣을 '앱 개선 요청' */
-function rclFixText(){var o=rclGet(),L=['# 공감 도면 범위 검토 — 앱 개선 요청 ('+ymd()+')','도면: '+(S.file?S.file.name.replace(/\.pdf$/i,''):'')+' · '+(S.idx||[]).length+'쪽','범위: '+RNG.map(function(g){return g.nm+' '+rngText(rngPages(g.k))}).join(' / '),''],F=Object.keys(o.fb).map(function(i){return o.fb[i]}),res=S.rngRes||{};
+function rclFixText(){var o=rclGet(),L=['# 공감 도면 범위 검토 — 앱 개선 요청 ('+ymd()+')','도면: '+(S.file?S.file.name.replace(/\.pdf$/i,''):'')+' · '+(S.idx||[]).length+'쪽','범위: '+rngL().map(function(g){return g.nm+' '+rngText(rngPages(g.k))}).join(' / '),''],F=Object.keys(o.fb).map(function(i){return o.fb[i]}),res=S.rngRes||{};
   L.push('## 앱 자동 검토가 틀린 것(담당자 판정)');F.filter(function(x){return x.src==='앱'&&x.v==='no'}).forEach(function(x){L.push('- ['+RNG_NM[x.k]+'] '+x.t+(x.vn?' → '+x.vn:''))});
   RNG.forEach(function(g){var A=(o.cc[g.k]||{}).app||[];A.filter(function(a){return a.v==='no'}).forEach(function(a){L.push('- ['+g.nm+'] (Claude Code 판정) '+a.t+(a.why?' → '+a.why:''))})});
   L.push('','## Claude가 찾았고 담당자가 맞다고 한 것(앱이 놓침 → 자동 규칙 후보)');F.filter(function(x){return x.src!=='앱'&&x.v==='ok'}).forEach(function(x){L.push('- ['+RNG_NM[x.k]+'] '+x.t)});

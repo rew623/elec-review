@@ -218,7 +218,7 @@ function defaultSettings(){
   return {recv:'high',kind:'기타',limits:{high:{'조명':6,'기타':8},low:{'조명':3,'기타':5}},
     distAllow:true,loadRate:100,tempF:1,groupF:1,amp:amDefault(),od:odDefault(),condFill:32,condFill1:53,condFillSame:48,len:{},cur:{},kindRow:{},trays:[]};
 }
-function shNo(n){var w=S.noW||3;return (S.noP||'E-')+String(n).replace(/^\d+$/,function(m){return m.length>=w?m:('000'+m).slice(-w)})}
+function shNo(n){var w=S.noW||3,p=S.noP||'E-';if(+n>=10000&&S.noPs){p=S.noPs[Math.floor(n/10000)]||p;n=n%10000}return p+String(n).replace(/^\d+$/,function(m){return m.length>=w?m:('000'+m).slice(-w)})}
 function sevRank(s){return s==='bad'?3:(s==='warn'?2:(s==='info'?1:0))}
 function worst(a,b){return sevRank(b)>sevRank(a)?b:a}
 function fmt(n,d){return (Math.round(n*Math.pow(10,d||0))/Math.pow(10,d||0)).toString()}
@@ -405,9 +405,12 @@ var CELLS=[
   {k:'12',name:'전기 일반 상세 (12xx)',rt:'참고',rv:'ref'},
   {k:'x',name:'번호를 읽지 못한 쪽',rt:'확인 필요',rv:'ref'}
 ];
+/* 통신·소방 도면은 번호가 아니라 도면 종류로 묶는다 */
+function cellsOf(){return CELLS.concat(SHEETS.filter(function(s){return /^[tf]_/.test(s.k)}).map(function(s){return {k:'s:'+s.k,name:s.nm,rt:/_sys$/.test(s.k)?'층별 대조':'수량 검토',rv:'on'}}))}
 function cellKey(no,page,title){
+  var y=title&&typeof sheetType==='function'?sheetType(title).k:'';if(/^[tf]_/.test(y))return 's:'+y;
   if(!no)return page===1?'cover':'x';
-  if(S.noW===2&&title!=null){var t=String(title).replace(/\s+/g,'');return /철거/.test(t)?'10':/제로에너지/.test(t)?'11':/수변전|변압기|수전/.test(t)?'1':/결선도|분전반/.test(t)?'2':/간선|계통도|접지/.test(t)?'3':/전열교환|환기/.test(t)?'8':/전열/.test(t)?'4':/전등|조명/.test(t)?'5':/냉난방/.test(t)?'6':/난방/.test(t)?'7':/태양광|동력|보안등|옥외/.test(t)?'9':'0'}
+  if((S.noW===2||no>=10000||S.noP&&S.noP!=='E-')&&title!=null){var t=String(title).replace(/\s+/g,'');return /철거/.test(t)?'10':/제로에너지/.test(t)?'11':/수변전|변압기|수전/.test(t)?'1':/결선도|분전반/.test(t)?'2':/간선|계통도|접지/.test(t)?'3':/전열교환|환기/.test(t)?'8':/전열/.test(t)?'4':/전등|조명/.test(t)?'5':/냉난방/.test(t)?'6':/난방/.test(t)?'7':/태양광|동력|보안등|옥외/.test(t)?'9':'0'}
   if(no<=29)return '0';
   return String(Math.floor(no/100));
 }

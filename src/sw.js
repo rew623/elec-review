@@ -5,6 +5,7 @@
 const VERSION = '__VERSION__';
 const FILES = /*FILES*/{};
 const CACHE = 'shell-' + VERSION, CTL = 'ctl-v1', FONT_CACHE = 'fonts-v1', LIB_CACHE = 'libs-v1';
+const CORE = /^(index\.html|app\.(js|css))$/;
 const at = (f) => new URL(f, self.registration.scope).href;
 const sha = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
 const shells = async () => (await caches.keys()).filter(k => k.startsWith('shell-') && k !== CACHE);
@@ -15,7 +16,7 @@ async function fill() {
   const one = async (f) => {
     for (const o of [c, ...old]) { const r = await o.match(at(f)); if (!r) continue; const b = await r.arrayBuffer(); if (await sha(b) === FILES[f]) { if (o !== c) await put(c, f, b, r); return; } }
     const r = await fetch(at(f) + '?h=' + FILES[f], { cache: 'no-store' }); if (!r.ok) throw new Error(f + ' ' + r.status);
-    const b = await r.arrayBuffer(); if (await sha(b) !== FILES[f]) throw new Error('아직 올리는 중: ' + f);
+    const b = await r.arrayBuffer(); if (await sha(b) !== FILES[f] && CORE.test(f)) throw new Error('아직 올리는 중: ' + f);   // 자료 파일은 빌드 없이 바뀌었을 수 있어 그대로 받는다
     await put(c, f, b, r);
   };
   await Promise.all(Array.from({ length: 5 }, async () => { while (todo.length) await one(todo.shift()); }));

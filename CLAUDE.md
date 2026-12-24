@@ -14,7 +14,7 @@
   5. 화면·기능을 바꿨으면 `tools/smoke.js`·`tools/clickall.js`·`tools/backall.js`, 서비스워커를 바꿨으면 `tools/update-test.js`.
 - 모든 조각이 한 스코프(`'use strict'` 함수 하나)다. 같은 이름을 두 번 선언하면 뒤의 것이 이긴다 → 새 이름은 먼저 검색. 뒤 조각에서 앞 함수를 감쌀 때는 `var _x=x;x=function(){…_x…}`. **통째로 바꿀 때는 감싸지 말고 앞의 것을 지운다**(찌꺼기가 쌓이지 않게).
 - 맨 바깥에서 화면을 그리지 않는다. 켤 때 할 일은 `src/js/980-start.js`에.
-- 더하는 자리: 화면 → `305-tabs.js`(VIEW·TAB_G)와 `src/index.html`의 `<section>`, 도구 → `690-more-set.js`의 MORE, 설정 → 같은 파일 SET_G, 테마 색 → `130-theme.css`(색은 변수로 — 글자·바탕 색을 바로 적지 않는다), 기기에 둘 파일 → `tools/build.js`의 SHELL.
+- 더하는 자리: 화면 → `305-tabs.js`(VIEW·TAB_G)와 `src/index.html`의 `<section>`, 도구 → `690-more-set.js`의 MORE, 도면 종류 → SHEETS(통신·소방은 `235-tf.js`), 심벌 종류·갈래 → `490-cadx.js`의 CX_K·CX_CL, 설정 → 같은 파일 SET_G, 테마 색 → `130-theme.css`(색은 변수로 — 글자·바탕 색을 바로 적지 않는다), 기기에 둘 파일 → `tools/build.js`의 SHELL.
 - 새 창은 `.esheet`, 닫기 단추 id는 `esX`(다르면 `540`의 BK_OV·BK_X에 더함). 고치기는 `edDo`, 지우기는 `edRm`/`trAdd`(되돌리기·휴지통). 새 자료 종류는 `mgRows`에 한 줄, 새 동기화 키는 `SY_LS`, 기기에만 둘 키는 `BK_SECRET`. 사업 데이터 모양을 바꾸면 `DATA_VER`+`migrate`.
 - `CADPV`(CAD 판독 기억 버전)는 되도록 올리지 않는다(올리면 큰 DWG를 모두 다시 읽음).
 - `extension/`을 고치면 `volt-helper.zip`도 다시 만든다. pdf.js 두 파일은 고치지 않는다.
@@ -41,4 +41,4 @@
 - 서식·복명서·메일 틀은 사용자가 실제 예시를 주면 그것에 맞춘다. 정보통신·소방 품셈 PDF도 받으면 넣는다. 재촉하지 않는다.
 
 ## 들어 있는 자료
-`kec-data.js`(KEC 전문 2026.1.5) · `law-data.js`(전기 관련 법령·기준 21종, `tools/fetch-laws.py`로 갱신) · `kds-data.js`(KDS·KCS 32) · `pum-data.js`(전기 품셈 2026+해설) · `pum2-data.js`(건설공사 품셈 2026) · `edu-data.js`(학교건축 표준업무매뉴얼 2025 등) · `cards-data.js`(그림 카드) · `proc/`(서울시 전기공사 절차서 그림) · `data/`(나라장터·업체·학교·건물·학생 수 — GitHub Actions가 갱신) · CAD 판독기 `@mlightcad/libredwg-web@0.9.4`(GPL-3.0, jsdelivr)·three.js·Tesseract 등은 인터넷에서 받아 기기에 둠.
+`kec-data.js`(KEC 전문 2026.1.5) · `law-data.js`(전기·통신·소방 법령·기준 30종 — `tools/fetch-laws.py`(등록된 OC·IP에서만), 안 되면 법령 조회 도구로 받은 글을 `tools/law-text.py`로) · `kds-data.js`(KDS·KCS 32) · `pum-data.js`(전기 품셈 2026+해설) · `pum2-data.js`(건설공사 품셈 2026) · `edu-data.js`(학교건축 표준업무매뉴얼 2025 등) · `cards-data.js`(그림 카드) · `proc/`(서울시 전기공사 절차서 그림) · `data/`(나라장터·업체·학교·건물·학생 수 — GitHub Actions가 갱신) · CAD 판독기 `@mlightcad/libredwg-web@0.9.4`(GPL-3.0, jsdelivr)·three.js·Tesseract 등은 인터넷에서 받아 기기에 둠.

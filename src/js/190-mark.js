@@ -13,7 +13,7 @@ function mkSave(){try{S.mk.mt=Date.now();localStorage.setItem('ed-mk-'+mkId(),JS
 function mkHere(){return mkLoad().list.filter(function(m){return m.pg===S.pageNum})}
 function mkLv(l){for(var i=0;i<MK_LV.length;i++)if(MK_LV[i][0]===l)return MK_LV[i];return MK_LV[0]}
 function mkHit(pt){var b=null,bd=16/S.view.z;mkHere().forEach(function(m){var d=Math.hypot(m.x-pt.x,m.y-pt.y);if(d<bd){bd=d;b=m}});return b}
-function mkGuess(){var k=(pageElems().st||{}).k;return {light:'전등',outlet:'전열',power:'동력',hvac:'동력',feeder:'간선',riser:'간선',sld:'간선',panel:'분전반',earth:'접지·피뢰',weak:'약전·통신',arch:'건축 간섭'}[k]||'기타'}
+function mkGuess(){var k=(pageElems().st||{}).k;if(/^[tf]_/.test(k))return k.charAt(0)==='t'?'약전·통신':'소방';return {light:'전등',outlet:'전열',power:'동력',hvac:'동력',feeder:'간선',riser:'간선',sld:'간선',panel:'분전반',earth:'접지·피뢰',weak:'약전·통신',arch:'건축 간섭'}[k]||'기타'}
 function mkDocNo(pg){var r=S.idx&&S.idx.filter(function(x){return x.page===pg})[0];return r?{no:r.no||'',t:r.title||''}:{no:'',t:pg===S.pageNum?pageTitle():''}}
 function paintMarks(k){
   if(!S.segs.length)return;var L=mkHere();

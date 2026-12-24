@@ -66,8 +66,8 @@ function pageElems(){
   var st=sheetType(pageTitle()),got={},add=function(id,n,how){var g=got[id]||(got[id]={id:id,n:0,how:[]});if(n)g.n+=n;if(how&&g.how.indexOf(how)<0)g.how.push(how)};
   st.el.forEach(function(id){add(id,0,null);got[id].typ=1});
   var A=S.auto||{};
-  if(A.mode==='legend'||A.mode==='px'){var lt=[];(A.items||[]).forEach(function(g){var s=(g.desc||'')+' '+(g.name||''),hit=false,n=count(g);ELEM.forEach(function(e){if(/^(led|dl|ceil|pend|wall|flood|exit)$/.test(e.id)&&e.al.test(s)){add(e.id,n,'전등표 '+g.type+'형');hit=true}});if(!hit&&(n||g.qty))lt.push((g.bare?'기호없음 ':'')+g.type+(g.desc?'('+g.desc+')':'')+' '+n+(g.qty!=null?'/표 '+g.qty:''))});
-    (A.items||[]).forEach(function(g){add('lum',count(g),null)});if(lt.length)add('lum',0,'전등표: '+lt.join(' · '))}
+  var tf=/^[tf]_/.test(st.k);if(A.mode==='legend'||A.mode==='px'){var lt=[];(A.items||[]).forEach(function(g){var s=(g.desc||'')+' '+(g.name||''),hit=false,n=count(g);ELEM.forEach(function(e){if((tf?/^(jack|ap|tbox|spk|cctv|tvo|sbell|det|rcv|pbl|strobe|fext|hyd|exit)$/:/^(led|dl|ceil|pend|wall|flood|exit)$/).test(e.id)&&e.al.test(s)&&!(tf&&hit)){add(e.id,n,tf?s.trim()+' '+n:'전등표 '+g.type+'형');hit=true}});if(!hit&&(n||g.qty))lt.push((g.bare?'기호없음 ':'')+g.type+(g.desc?'('+g.desc+')':'')+' '+n+(g.qty!=null?'/표 '+g.qty:''))});
+    if(!tf){(A.items||[]).forEach(function(g){add('lum',count(g),null)});if(lt.length)add('lum',0,'전등표: '+lt.join(' · '))}}
   if(A.mode==='panel'&&A.brk)A.brk.forEach(function(b){add(b.cat==='LEAK'?'elb':'mccb',1,'차단기 글자')});
   if(A.mode==='cable')add('fcv',(A.tags||[]).length,'간선 번호 표기');
   if(S.wire&&S.wire.by){var L=0;Object.keys(S.wire.by).forEach(function(n){L+=S.wire.by[n].len*(S.wire.mpp||0)*n});if(L)add('hfix',0,'배선 빗금 집계 '+Math.round(L)+' m');add('cd',0,'배관(주기사항 CD관)')}
@@ -122,7 +122,7 @@ function renderPagePanel(){
 /* ---------- 자료 > 시공요소 사전 ---------- */
 function renderElemDict(){
   var box=$('v-elem');if(!box)return;var q=(S.elQ||'').trim(),h='';
-  h+='<div class="card"><h2>시공요소 사전</h2><div class="mini">전기 도면에 나오는 시공요소마다 내역 품목·표준품셈·시공 절차(사진)·KS·KEC 근거·검토·감독 포인트를 모았어요. 도면 유형별로 묶었습니다.</div><input type="search" id="elQ" class="fl-q" placeholder="요소 찾기 (예: 차단기, CD관, 다운라이트)" value="'+esc(q)+'" style="margin-top:8px"></div>';
+  h+='<div class="card"><h2>시공요소 사전</h2><div class="mini">전기·통신·소방 도면에 나오는 시공요소마다 내역 품목·시공·인증·근거·검토·감독 포인트를 모았어요.</div><input type="search" id="elQ" class="fl-q" placeholder="요소 찾기 (예: 차단기, UTP, 감지기)" value="'+esc(q)+'" style="margin-top:8px"></div>';
   var shown={};
   SHEETS.forEach(function(s){var ids=s.el.filter(function(id){var e=elemOf(id);return !q||(e.nm+' '+e.what+' '+e.boq.join(' ')).indexOf(q)>=0});if(!ids.length)return;
     h+='<div class="card"><h3 style="margin:0 0 6px">'+s.ic+' '+esc(s.nm)+'</h3><div class="el-grid">'+ids.map(function(id){var e=elemOf(id);shown[id]=1;return '<button type="button" class="el-chip" data-el="'+id+'">'+ecodeH(e.id)+'<b>'+esc(e.nm)+'</b></button>'}).join('')+'</div></div>'});
