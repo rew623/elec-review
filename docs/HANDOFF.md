@@ -1,34 +1,35 @@
 # 공감(옛 이름 VOLT) 개발 안내 (인수인계)
 
-새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-12-01, v5.3.0.
+새 세션은 `CLAUDE.md`(작업 규칙)와 이 문서를 먼저 읽고 시작한다. 마지막 정리: 2026-12-24, v12.0.
 
 ## 1. 무엇을 하는 앱인가
 - 사용자: 교육청 발주처 전기·통신·소방 담당. 폰(갤럭시, 크롬)과 PC를 같이 쓴다.
 - 흐름: 연간 사업 목록 → 설계용역 발주 → 도면검토(차수별) → Claude 2차 검토 → 공사발주 → 공사감독 → 준공·정산 → 유지관리.
 - 원칙: 도면 PDF는 기기 밖으로 보내지 않는다(예외는 CLAUDE.md의 Claude 2차 검토 규칙). 서버 없음, GitHub Pages 정적 웹앱(PWA).
 
-## 2. 배포·버전
-- 주소: https://rew623.github.io/elec-review/ (main 브랜치 루트).
-- 앱 파일을 바꾸면 `index.html`의 `APP_VERSION`과 `sw.js`의 `VERSION`을 같은 값으로 올린다. 설치된 앱에 '새 버전' 막대가 뜬다.
-- `sw.js`: 앱 파일은 설치 때 서버에서 새로 받아(`cache:'reload'`) 버전별 캐시에 담는다. 앱으로 돌아올 때마다 새 버전을 확인한다(`updateViaCache:'none'`, visibilitychange).
-- 아이콘: `icons/`(일반 192·512, 마스커블 192·512, apple-touch-icon, svg). 홈 화면 아이콘·이름 변경은 크롬이 따로 반영한다(최대 하루, 또는 다시 설치).
+## 2. 배포·버전 (v12.0부터)
+- 주소: https://rew623.github.io/elec-review/ (main 브랜치 루트, GitHub Pages).
+- 고치는 곳은 `src/`. `node tools/build.js --bump x.y.z`가 `index.html`(껍데기)·`app.css`·`app.js`·`sw.js`를 만든다. 버전은 `src/VERSION` 한 곳.
+- `sw.js`: 파일마다 내용 지문(FILES)을 적어 두고, 업데이트 때 지난 버전 캐시와 지문이 같은 파일은 다시 받지 않는다(13MB → 바뀐 것만, 보통 2~3MB·압축 0.7MB). 받은 파일의 지문이 다르면(올리는 중) 설치를 멈추고 다음에 이어서.
+- 업데이트 흐름: 뒤에서 받아 둠 → 쓰는 중이면 위에 막대 / 앱을 새로 켰고 창이 하나뿐이면 저절로 바뀜(설정 › 앱에서 끌 수 있음, `ed-upd`) → 바뀐 뒤 '새로워진 점'(`data/news.json`) 한 번 알림.
+- 새 버전이 안 열리면(오류로 화면을 못 그리면) 7초 뒤 '다시 열기 / 이전 버전으로' 안내(`src/index.html` 머리 스크립트 ↔ `src/sw.js`의 PREV·ROLLBACK — 바로 앞 버전 캐시를 하나 남겨 둠). 다음 새 버전이 오면 저절로 풀린다.
+- 앱 코드를 파일로 떼어 서비스워커에 두었더니 크롬이 번역해 둔 코드를 다시 써서 켜는 시간이 1/4로 줄었다(CPU 4배 느리게 0.9초 → 0.25초). index.html 안에 큰 스크립트를 넣지 말 것.
+- 아이콘: `icons/`(일반 192·512, 마스커블 192·512, apple-touch-icon, svg).
 
-## 3. 화면 구조 (큰 탭 › 작은 탭)
-| 큰 탭 | 작은 탭 | 주요 함수 |
-|---|---|---|
-| 홈 | 사업 현황 대시보드 / 사업 허브 | `renderDash`, `hubHead`, `renderHome`(감쌈) |
-| 도면 | 도면 작업대(캔버스 + 검사창) | `loadPage`, `paint`, `autoPage`, `renderInsp` |
-| 검토 | 종합 결과·시방·법규·간선·분전반·내역 대조·Claude 2차 검토·차수 비교 | `renderSum`, `renderSpec`, `renderCab`, `renderQA`, `renderClaude`, `renderCmp` |
-| 공사 | 공사발주·공사감독·준공·현장사진·기록·보고·사업 폴더 | `renderCon(gid)`, `renderPhoto`, `renderSlog`, `renderDocs` |
-| 자료 | 시공요소 사전·법규 검색·검토 노트·업무 흐름지도 | `renderElemDict`, `renderKEC`, `renderGuide`, `renderFlow` |
+## 3. 화면
+메뉴·화면 등록은 `src/js/305-tabs.js` 한 곳(TAB_G 묶음 · TAB_SUB 이름 · VIEW 그리기).
+| 어디서 | 메뉴 |
+|---|---|
+| 폰·태블릿(모든 기능) | 홈 · 현황(추진 사업·예산·공고/업체) · 지도 · 사진 · 서류 · 더보기 |
+| 폰 간단 모드(기본, `540`) | 오늘 · 현장 · 지도 · 사진 · 도면 · 일정, 오른쪽 위 ⋯ |
+| PC(1100px↑) 왼쪽 메뉴(`V9NAV`, `620`) | 업무 · 추진 사업(단계마다) · 나라장터 · 도구(자료실·더보기·설정) · 진행 중 사업 |
+| 사업 하나 `pj`(`610`) | 공종 탭 · 지금 할 일 · 챙길 것 · 네 단계 |
+| 검토 묶음 | 목록 `cls` · 도면 `qty` · 검토 `sum` · 내역 `qa` (자세히: 시방 `spec`·간선 `cab`·차수 비교 `cmp`·Claude `claude`) |
+- 더보기 = 일하는 도구(MORE), 설정 = 한 곳(SET_G) — 둘 다 `690-more-set.js`에 목록으로 적혀 있어 한 줄 더하면 끝. 처음 설정(`650`)은 새 기기에서 할 일.
+- 테마: `ed-ui.tm`(바탕) × `ed-ui.ac`(포인트 색). html의 `data-theme`(light/dark)·`data-tone`(paper/sun/black)·`data-ac`·`data-dk`(지금 어두운가). 색은 `src/css/130-theme.css`.
 
-탭 정의는 `TAB_G`(큰 탭)·`TAB_SUB`(작은 탭 이름), 화면 전환은 `setTab` → `renderTabs`. 화면 영역은 `<section class="view" id="v-…">`.
-
-## 4. 코드 지도 (`index.html` 한 파일)
-`index.html` 두 번째 `<script>` 맨 위에 '코드 지도' 주석이 있다. 구역마다 `/* ===== …` 또는 `/* ---------- …` 표시로 시작한다(버전 이름이 붙은 구역은 그 버전에 들어온 기능).
-- 같은 이름 `function`을 두 번 선언하면 뒤의 것이 앞의 것을 덮는다. 2026-11 점검에서 `renderSum` 두 개가 겹쳐 도면 탭 '수량 요약' 표가 안 바뀌던 버그가 있었다(→ `renderSumTable`로 분리). 새 함수를 만들 때는 이름을 먼저 검색한다.
-- 일부 함수는 뒤쪽 구역에서 감싸 고친다(`renderHome`, `renderQA`, `renderAutoPanel`, `qaAddFiles`, `addGroupFromBox`, `syncKick`). 고칠 때 감싼 쪽도 같이 본다.
-- 시험용 창구: `window.__app`(맨 끝). 점검 도구가 이걸로 상태를 만든다.
+## 4. 코드
+파일마다 하는 일과 기능별 함수 이름은 `docs/CODEMAP.md`. 모두 한 스코프라 이름이 겹치면 뒤의 것이 이긴다. 시험용 창구는 `window.__app`(990).
 
 ## 5. 데이터는 어디에 저장되나 (모두 이 기기 브라우저 안)
 | 저장소 | 내용 |
@@ -65,16 +66,18 @@
 ## 7. 점검 방법 (앱을 크게 바꾼 뒤 꼭)
 ```
 cd 저장소 && python3 -m http.server 8767 &
-NODE_PATH=$(npm root -g) node tools/lint.js index.html                 # 선언 안 된 이름·바깥에서 겹친 이름(뒤의 것이 이겨 앞 기능이 조용히 망가짐)
-NODE_PATH=$(npm root -g) node tools/smoke.js [도면.pdf] [내역.xlsx]     # 폰·태블릿·PC·와이드 × 모든 탭: 오류·가로 넘침·작은 글자·빈 화면 → /tmp/smoke/report.txt + 화면 그림
-NODE_PATH=$(npm root -g) node tools/clickall.js [도면.pdf] [내역.xlsx]  # 탭마다 버튼 전부 눌러 오류 찾기 (VW=390 이면 폰 크기)
-NODE_PATH=$(npm root -g) VW=390 node tools/backall.js                 # 창을 모두 띄워 보고 뒤로 버튼 — 맨 위 창 하나만 닫히는지(SIMPLE=1 = 폰 간단 모드, PART=1/14 = 나눠 돌리기)
-NODE_PATH=$(npm root -g) node tools/e2e.js 101 37 71                  # 실제 도면 쪽별 자동 분석 결과
-NODE_PATH=$(npm root -g) CPU=4 node tools/perf.js 도면.pdf [CAD.dxf]   # 여는 속도(처음·다시) 단계별 — CPU=4는 폰처럼. CDN이 막힌 곳은 LIBDIR=libredwg-web 패키지 폴더
+export NODE_PATH=$(npm root -g)
+node tools/build.js --check                 # 만든 파일이 src와 같은가
+node tools/lint.js                          # 선언 안 된 이름·바깥에서 겹친 이름
+node tools/dead.js                          # 안 쓰는 코드(덮어쓴 옛 판 포함) — 0이어야 함
+node tools/smoke.js [도면.pdf] [내역.xlsx]    # 폰·태블릿·PC·와이드(ONLY=phone 등) × 모든 탭: 오류·가로 넘침·작은 글자·빈 화면
+VW=390 PART=1/13 node tools/clickall.js     # 버튼 눌러 오류 찾기(같은 모양 단추는 KMAX개만), 나눠서 여러 개 동시에
+VW=390 PART=1/14 node tools/backall.js      # 뒤로 버튼 — 맨 위 창 하나만 닫히는지 (SIMPLE=1 = 간단 모드)
+node tools/update-test.js                   # 업데이트·이전 버전으로(약 1분)
+CPU=4 node tools/perf.js 도면.pdf [CAD.dxf]  # 여는 속도
 ```
-- 문법 확인: `node -e` 로 `<script>` 블록을 `new Function`에 넣어 보기(CLAUDE.md 참고), eslint `no-undef`·`no-redeclare`.
-- 시험용 도면·내역은 저장소에 넣지 않는다(`*.pdf`는 .gitignore).
-- 2026-11-30 결과: 4가지 화면 크기 × 19개 화면, 빈 앱·사업+도면 상태 모두 오류 0·가로 넘침 0, 버튼 약 770번 눌러 오류 0.
+- 앱 안을 들여다보는 시험은 `require('./tools/build.js').single()`(한 파일)로 띄우고 `window.__app={` 앞에 `window.__ev=function(s){return eval(s)};`를 넣으면 편하다.
+- 시험용 도면·내역은 저장소에 넣지 않는다.
 
 ## 7-1. 속도 기준 (2026-12-01, 폰처럼 CPU 4배 느리게)
 - 180쪽 PDF: 첫 쪽 5초, 전체 분석 25초 → 다시 열기 약 1초(분석 결과 기억). 전에 본 쪽으로 돌아가기 0.1초.

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>공감 · 학교 전기·통신·소방 공사 관리</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f2f4f6">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="application-name" content="공감">
+<meta name="apple-mobile-web-app-title" content="공감">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<script>/* 테마를 첫 그림 전에(tmApply와 같은 규칙) */
+(function(){try{var o=JSON.parse(localStorage.getItem('ed-ui')||'{}')||{},t=o.tm||'auto',H=document.documentElement,d=t==='dark'||t==='black'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches;if(t!=='auto')H.dataset.theme=d?'dark':'light';H.dataset.tone=/^(paper|sun|black)$/.test(t)?t:'';H.dataset.ac=o.ac||'blue';if(d)H.dataset.dk='1'}catch(e){}})()</script>
+<!--CSS-->
+<script>
+/* 새 버전이 안 열릴 때: 다시 열기 · 이전 버전으로(서비스워커가 남겨 둔 바로 앞 버전) */
+(function(){var er='';window.addEventListener('error',function(e){if(!window.__app&&!er&&e.message)er=e.message});
+ function msg(o){return new Promise(function(ok){var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c){ok('');return}var m=new MessageChannel();m.port1.onmessage=function(e){ok(e.data)};c.postMessage(o,[m.port2]);setTimeout(function(){ok('')},3000)})}
+ function chk(){if(window.__app)return;if(document.readyState!=='complete'){setTimeout(chk,3000);return}
+  msg({type:'PREV'}).then(function(v){if(window.__app)return;var d=document.createElement('div');d.setAttribute('style','position:fixed;inset:0;z-index:9999;background:#f2f4f6;color:#191f28;display:grid;place-items:center;padding:24px;font:16px/1.6 system-ui,sans-serif;text-align:center');
+   d.innerHTML='<div style="max-width:340px"><b style="font-size:20px">앱이 열리지 않았어요</b><p style="margin:10px 0 18px;color:#4e5968">자료는 그대로 있어요. 한 번 다시 열어 보고, 그래도 안 되면 이전 버전으로 여세요.</p><button id="btR" style="width:100%;padding:14px;border:0;border-radius:14px;background:#3182f6;color:#fff;font:700 16px system-ui">다시 열기</button>'+(v?'<button id="btP" style="width:100%;margin-top:8px;padding:14px;border:0;border-radius:14px;background:#e5e8eb;color:#333d4b;font:700 16px system-ui">이전 버전(v'+v+')으로</button>':'')+'<p id="btE" style="margin-top:16px;font-size:12px;color:#8b95a1;word-break:break-all"></p></div>';
+   document.body.appendChild(d);document.getElementById('btE').textContent='v__VERSION__ '+er;document.getElementById('btR').onclick=function(){location.reload()};var p=document.getElementById('btP');if(p)p.onclick=function(){msg({type:'ROLLBACK'}).then(function(){location.reload()})}})}
+ setTimeout(chk,7000)})();
+(function(){
+ var CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+ function load(src,ok,fail){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s)}
+ load('pdf.min.js',function(){window.__pdfWorker='pdf.worker.min.js'},function(){load(CDN+'pdf.min.js',function(){window.__pdfWorker=CDN+'pdf.worker.min.js'},function(){})});
+})();
+</script>
+</head>
+<body style="margin:0">
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor"/></svg></span><div><h1>공감</h1><div class="sub">학교 전기·통신·소방 공사 관리</div></div></div>
+    <div class="hbtns"><button type="button" class="sy-b" data-c="" data-syb="1" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.6a4.95 4.95 0 0 1-.6 9.9z"/></svg><i></i></button><button type="button" id="installBtn" hidden>앱 설치</button><button type="button" id="verBtn" class="ver" title="업데이트 확인">v</button><span class="filebtn btn primary hd-open"><svg class="ico" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>도면 열기</span><input id="pdfFile" type="file" accept="application/pdf,.pdf,.dwg,.dxf" multiple aria-label="PDF·CAD 파일 선택"></span></div>
+  </header>
+  <div class="updbar" id="updateBar" hidden>새 버전이 있습니다. <button id="updateBtn" type="button" class="primary">업데이트</button></div>
+  <div class="priv2" id="privNote" hidden>도면은 이 기기의 브라우저 안에서만 처리되고, 어디로도 전송되지 않습니다.</div>
+  <div id="status" role="status">PDF 라이브러리 확인 중…</div>
+  <div class="progress" hidden><i id="prog"></i></div>
+  <nav class="tabs2" id="tabs2" aria-label="화면 선택"></nav>
+  <nav class="tabs3" id="tabs3" aria-label="세부 화면" hidden></nav>
+  <section class="view" id="v-home"></section>
+  <section class="view" id="v-reg" hidden></section>
+  <section class="view" id="v-cal" hidden></section>
+  <section class="view" id="v-dsg" hidden></section>
+  <section class="view" id="v-pj" hidden></section>
+  <section class="view" id="v-more" hidden></section>
+  <section class="view" id="v-prog" hidden></section>
+  <section class="view" id="v-map" hidden></section>
+  <section class="view" id="v-set" hidden></section>
+  <section class="view" id="v-bud" hidden></section>
+  <section class="view" id="v-bid" hidden></section>
+  <section class="view" id="v-card" hidden></section>
+  <section class="view sm-v" id="v-smh" hidden></section>
+  <section class="view sm-v" id="v-sms" hidden></section>
+  <section class="view sm-v" id="v-smi" hidden></section>
+  <section class="view sm-v" id="v-smd" hidden></section>
+  <section class="view sm-v" id="v-smf" hidden></section>
+  <section class="view" id="v-elem" hidden></section>
+
+  <section class="view" id="v-sum"></section>
+  <section class="view" id="v-cls" hidden>
+    <div class="cls-top"><input id="clsFind" type="text" placeholder="도면번호·도면명 검색 (예: 504, 분전반, 태양광)" aria-label="도면 검색"><span class="info" id="clsInfo"></span></div>
+    <div class="cells" id="cells"></div>
+    <p class="cls-note" id="clsNote"></p>
+  </section>
+  <section class="view" id="v-cab" hidden></section>
+  <section class="view" id="v-qty" hidden>
+<div class="bar">
+    <div class="pg pgsel"><button type="button" id="pgPrev" aria-label="이전 쪽">◀</button><select id="pageSel" aria-label="도면 선택"><option value="">도면을 고르세요</option></select><button type="button" id="pgNext" aria-label="다음 쪽">▶</button></div>
+    <div class="pg">
+      <input id="pageNo" type="number" min="1" step="1" value="1" aria-label="쪽 번호" inputmode="numeric">
+      <span id="pageTotal" class="info">/ -</span>
+      <button id="goPage" class="primary" type="button">열기</button>
+    </div>
+    <span id="pageInfo" class="info grow"></span>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="작업"><button id="modePan" type="button" aria-pressed="true">이동</button><button id="modeMark" type="button" aria-pressed="false">검토 표시</button><button id="modeSel" type="button" aria-pressed="false">심벌 지정</button><button id="modeEr" type="button" aria-pressed="false" title="선·블록·레이어 지우기(원본은 그대로)">지우기</button><button id="modeFix" type="button" aria-pressed="false">보정</button><button id="modeMdl" type="button" aria-pressed="false">모델링</button></div>
+      <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-vs="base" aria-pressed="false">기본</button><button type="button" data-vs="dark" aria-pressed="false">어둡게</button><button type="button" data-vs="color" aria-pressed="false">컬러</button></div>
+      <div class="seg" role="group" aria-label="비교"><button id="ovBtn" type="button" aria-pressed="false">건축 겹쳐보기</button><button id="plotBtn" type="button" title="여러 장·여러 파일을 미리 보고 한 번에 인쇄·PDF">한 번에 인쇄</button><button id="v3dBtn" type="button">3D 조감도</button><button id="liteBtn" type="button" title="필요한 쪽만 골라 가벼운 PDF로">쪽 골라내기</button><button id="winBtn" type="button" title="두 번째 모니터에 다른 차수 도면을 띄워 비교">새 창 비교</button></div>
+      <div class="seg" role="group" aria-label="확대"><button id="zin" type="button" aria-label="확대">＋</button><button id="zout" type="button" aria-label="축소">－</button><button id="zfit" type="button">전체</button></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="hint" id="hint">PDF를 열면 여기에 도면이 표시됩니다.</div>
+      <div class="stage-empty" id="stageEmpty"><svg class="ico" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><b>도면을 열어 주세요</b><span>전기 도면 PDF·DWG·DXF를 열면 쪽마다 종류를 읽고 수량·검토 항목을 보여 줘요. 파일은 이 기기 밖으로 나가지 않아요.</span><button type="button" class="primary" id="stageOpen">도면 열기</button></div>
+    </div>
+    <div class="side">
+      <div class="panel autop" id="markPanel" hidden></div>
+      <div class="panel autop" id="ovPanel" hidden></div>
+      <div class="panel autop pagep" id="pagePanel" hidden></div>
+      <div class="panel autop" id="cadPanel" hidden></div>
+      <div class="panel autop" id="mdlPanel" hidden></div>
+      <div class="panel autop" id="autoPanel"></div>
+      <div class="panel autop" id="studyPanel" hidden></div>
+      <div id="manualPanels" class="manp" hidden>
+      <div class="panel">
+        <h2>직접 지정한 심벌</h2>
+        <div id="groups"></div>
+        <div class="g3" style="margin-top:8px"><button id="copyBtn" type="button">표 복사</button><button id="clearBtn" type="button">모두 지우기</button></div>
+        <p class="note" id="copyNote"></p>
+        <div hidden><table class="sum" id="sum"></table></div>
+        <details class="cx-d"><summary>찾는 방법 조절</summary>
+        <div class="g2">
+          <label class="exp">오차(pt) <input id="tol" type="number" step="0.05" min="0.02" max="1" value="0.15"></label>
+          <label class="exp">일치율(%) <input id="frac" type="number" step="5" min="50" max="100" value="90"></label>
+          <label class="exp"><input id="rot" type="checkbox" checked> 회전·좌우반전 포함</label>
+        </div></details>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  </section>
+  <section class="view" id="v-kec" hidden></section>
+  <section class="view" id="v-gd" hidden></section>
+  <section class="view" id="v-flow" hidden></section>
+  <section class="view" id="v-qa" hidden></section>
+  <section class="view" id="v-cmp" hidden></section>
+  <section class="view" id="v-spec" hidden></section>
+  <section class="view" id="v-claude" hidden></section>
+  <section class="view" id="v-cord" hidden></section>
+  <section class="view" id="v-site" hidden></section>
+  <section class="view" id="v-cdone" hidden></section>
+  <section class="view" id="v-photo" hidden></section>
+  <section class="view" id="v-slog" hidden></section>
+  <section class="view" id="v-docs" hidden></section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<!--JS-->
+</body>
+</html>

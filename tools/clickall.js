@@ -35,21 +35,27 @@ const SKIP = /삭제|지우기|비우기|모두 지우|키 |API 키|설치|업�
   // 나눠 돌리기: PART=1/4 이면 탭을 넷으로 나눈 첫 몫만(여러 개를 한꺼번에 띄워 빨리 끝낸다)
   if (process.env.PART) { const [a, b2] = process.env.PART.split('/').map(Number); tabs = tabs.filter((t, i) => i % b2 === a - 1); }
   let n = 0;
+  const KMAX = +process.env.KMAX || 9;
+  await pg.evaluate(() => { window.kindOf = (x) => x.className.split(' ').slice(0, 2).join('.') + '|' + Object.keys(x.dataset).join(',') + '|' + (x.id ? '#' : ''); });
+  const pick = (L, k) => { const G = {}, o = new Set(); L.forEach((x, i) => (G[x[1]] || (G[x[1]] = [])).push(i)); Object.values(G).forEach((a) => { const m = Math.min(k, a.length); for (let q = 0; q < m; q++) o.add(a[Math.floor(q * a.length / m)]); }); return o; };
   // 앱의 닫기(S.m3dClose)로 닫는다 — 사람이 ✕를 누른 것과 같게. 그래도 남은 창은 치운다.
   const closeAll = () => pg.evaluate(async () => { const S = window.__app.S; for (let k = 0; k < 3 && S.m3dClose; k++) { try { S.m3dClose(); } catch (e) {} await new Promise((r) => setTimeout(r, 50)); } document.querySelectorAll('.esheet,.cam').forEach((e) => e.remove()); S.m3dClose = null; });
   for (const t of tabs) {
     await pg.evaluate((t) => window.__app.setTab(t), t); await pg.waitForTimeout(500);
-    const labels = await pg.evaluate((t) => { const v = document.getElementById('v-' + t); return v ? [...v.querySelectorAll('button:not([disabled]),summary')].filter((x) => x.offsetParent).map((x, i) => (x.textContent || x.getAttribute('aria-label') || '').trim().slice(0, 30)) : []; }, t);
-    for (let i = 0; i < labels.length && i < 60; i++) {
-      const lab = labels[i]; if (!lab || SKIP.test(lab)) continue;
+    const labels0 = await pg.evaluate((t) => { const v = document.getElementById('v-' + t); return v ? [...v.querySelectorAll('button:not([disabled]),summary')].filter((x) => x.offsetParent).map((x, i) => [(x.textContent || x.getAttribute('aria-label') || '').trim().slice(0, 30), kindOf(x)]) : []; }, t);
+    // 같은 모양 단추(목록 줄 등)는 고르게 KMAX개만 — 모든 종류를 누르되 몇 분씩 걸리지 않게
+    const labels = pick(labels0, KMAX);
+    for (let i = 0; i < labels0.length && i < 400; i++) {
+      if (!labels.has(i)) continue; const lab = labels0[i][0]; if (!lab || SKIP.test(lab)) continue;
       cur = `${t} › ${lab}`;
       const ok = await pg.evaluate(([t, i]) => { const v = document.getElementById('v-' + t); const L = [...v.querySelectorAll('button:not([disabled]),summary')].filter((x) => x.offsetParent); if (!L[i]) return false; L[i].click(); return true; }, [t, i]).catch(() => false);
       if (!ok) continue; n++;
-      await pg.waitForTimeout(900);
+      await pg.waitForTimeout(550);
       // 창이 열렸으면 그 안 버튼도 한 번씩
-      const inner = await pg.evaluate(() => { const s = document.querySelector('.esheet'); return s ? [...s.querySelectorAll('button:not([disabled])')].map((x) => (x.textContent || '').trim().slice(0, 24)) : []; });
-      for (let j = 0; j < inner.length && j < 25; j++) {
-        if (!inner[j] || SKIP.test(inner[j]) || /저장|보관|만들기|반영|추가|확인|적용|시작/.test(inner[j])) continue;
+      const inner0 = await pg.evaluate(() => { const s = document.querySelector('.esheet'); return s ? [...s.querySelectorAll('button:not([disabled])')].map((x) => [(x.textContent || '').trim().slice(0, 24), kindOf(x)]) : []; });
+      const inOk = pick(inner0, 5), inner = inner0.map((x) => x[0]);
+      for (let j = 0; j < inner.length && j < 60; j++) {
+        if (!inOk.has(j) || !inner[j] || SKIP.test(inner[j]) || /저장|보관|만들기|반영|추가|확인|적용|시작/.test(inner[j])) continue;
         cur = `${t} › ${lab} › ${inner[j]}`;
         await pg.evaluate((j) => { const s = document.querySelector('.esheet'); const L = s ? [...s.querySelectorAll('button:not([disabled])')] : []; if (L[j]) L[j].click(); }, j).catch(() => {});
         await pg.waitForTimeout(200); n++;

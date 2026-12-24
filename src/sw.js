@@ -1,0 +1,75 @@
+/* 서비스워커 — src/sw.js를 고친다(루트의 sw.js는 tools/build.js가 만듦).
+   · FILES = 파일마다 내용 지문. 업데이트할 때 지난 버전 캐시에 같은 지문이 있으면 그대로 옮기고, 바뀐 파일만 받는다(법령·품셈 5MB를 매번 다시 받지 않게)
+   · 받은 파일의 지문이 다르면(올리는 중에 섞임) 설치를 멈추고 다음에 이어서 — 화면과 코드가 섞이지 않음
+   · 바로 앞 버전 캐시를 하나 남겨 두어, 새 버전이 안 열리면 index.html의 안내에서 '이전 버전으로'(ROLLBACK) */
+const VERSION = '__VERSION__';
+const FILES = /*FILES*/{};
+const CACHE = 'shell-' + VERSION, CTL = 'ctl-v1', FONT_CACHE = 'fonts-v1', LIB_CACHE = 'libs-v1';
+const at = (f) => new URL(f, self.registration.scope).href;
+const sha = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
+const shells = async () => (await caches.keys()).filter(k => k.startsWith('shell-') && k !== CACHE);
+const put = (c, f, b, r) => c.put(at(f), new Response(b, { headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream' } }));
+
+async function fill() {
+  const c = await caches.open(CACHE), old = await Promise.all((await shells()).map(k => caches.open(k))), todo = Object.keys(FILES);
+  const one = async (f) => {
+    for (const o of [c, ...old]) { const r = await o.match(at(f)); if (!r) continue; const b = await r.arrayBuffer(); if (await sha(b) === FILES[f]) { if (o !== c) await put(c, f, b, r); return; } }
+    const r = await fetch(at(f) + '?h=' + FILES[f], { cache: 'no-store' }); if (!r.ok) throw new Error(f + ' ' + r.status);
+    const b = await r.arrayBuffer(); if (await sha(b) !== FILES[f]) throw new Error('아직 올리는 중: ' + f);
+    await put(c, f, b, r);
+  };
+  await Promise.all(Array.from({ length: 5 }, async () => { while (todo.length) await one(todo.shift()); }));
+}
+/* 지금 보여 줄 캐시: 보통은 이 버전, '이전 버전으로'를 눌렀으면 그 버전(다음 새 버전이 오면 풀림) */
+let USE = null;
+const use = () => USE || (USE = (async () => { const r = await (await caches.open(CTL)).match(at('__use')), n = r && await r.text(); return n && await caches.has(n) ? n : CACHE; })());
+
+self.addEventListener('install', (e) => { e.waitUntil(fill()); });   // 새 버전은 기다렸다가 사용자가 누르거나(SKIP_WAITING) 앱을 새로 켤 때(SKIP_IF_ALONE) 바뀐다
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const o = (await shells()).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    for (const k of o.slice(0, -1)) await caches.delete(k);   // 바로 앞 버전 하나만 남김
+    await (await caches.open(CTL)).delete(at('__use')); USE = null;
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', (e) => {
+  const t = e.data && e.data.type, say = (v) => e.ports[0] && e.ports[0].postMessage(v);
+  if (t === 'SKIP_WAITING') self.skipWaiting();
+  if (t === 'SKIP_IF_ALONE') e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { const ok = L.length <= 1; say(ok); if (ok) self.skipWaiting(); }));
+  if (t === 'GET_VERSION') say(VERSION);
+  if (t === 'PREV') e.waitUntil(shells().then(L => say(L.map(k => k.slice(6)).pop() || '')));
+  if (t === 'ROLLBACK') e.waitUntil((async () => { const k = (await shells()).pop(); if (k) { await (await caches.open(CTL)).put(at('__use'), new Response(k)); USE = Promise.resolve(k); } say(k ? k.slice(6) : ''); })());
+  if (t === 'FORWARD') e.waitUntil((async () => { await (await caches.open(CTL)).delete(at('__use')); USE = null; say(VERSION); })());
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') { e.respondWith(staleWhileRevalidate(req, FONT_CACHE)); return; }
+  // 버전이 고정된 외부 라이브러리(CAD 판독기·3D)는 한 번 받으면 이 기기에 두고 쓴다
+  if (url.origin === 'https://cdn.jsdelivr.net' || url.origin === 'https://cdnjs.cloudflare.com') { e.respondWith(cacheFirst(req, LIB_CACHE)); return; }
+  if (url.origin !== location.origin) return;
+  // 새 버전을 받기 전까지는 설치된 버전(캐시)을 그대로 쓴다 → 화면·코드가 섞이지 않고, 인터넷이 없어도 열림
+  e.respondWith((async () => {
+    const cache = await caches.open(await use());
+    const hit = await cache.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await cache.match(at('index.html')) : null);
+    if (hit) return hit;
+    try { return await fetch(req); } catch (err) { return new Response('오프라인', { status: 503 }); }
+  })());
+});
+async function cacheFirst(req, name) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) cache.put(req, res.clone());
+  return res;
+}
+// 시간 제한: 응답을 기다리는 요청이 남아 있으면 크롬이 새 버전으로 바꾸기를 미룬다
+async function staleWhileRevalidate(req, name) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req);
+  const net = fetch(req, { signal: AbortSignal.timeout(12000) }).then(res => { if (res.ok || res.type === 'opaque') cache.put(req, res.clone()); return res; }).catch(() => hit);
+  return hit || net;
+}

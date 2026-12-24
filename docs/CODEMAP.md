@@ -1,0 +1,155 @@
+# 코드 지도
+
+`src/js/*.js`는 파일 이름 차례로 이어 붙어 한 스코프의 `app.js`가 된다(`tools/build.js`). 뒤 파일이 앞 파일의 함수를 감싸 고칠 수 있다(`var _x=x;x=function(){…_x…}`).
+번호는 차례일 뿐 — 새 기능은 비슷한 파일에 넣거나, 큰 것은 새 번호(980 앞)로 만든다.
+
+## 파일
+| 파일 | 하는 일 |
+|---|---|
+| `js/100-core.js` | 뼈대: $·S·toast, PDF 열기, 쪽 선·글자 추출, 심벌 찾기, 직접 지정 |
+| `js/110-draw.js` | 도면 그리기: GLX(WebGL2)·옛 캔버스 |
+| `js/120-qa.js` | 내역 검토 엔진 1: 산출서·집계표·내역서 읽기·맞추기 |
+| `js/130-cad-ies.js` | CAD 열기 1·등기구 배광(IES) |
+| `js/140-model.js` | 검토 모델링: 축척·장비 이격·조도·트레이·3D 보기 |
+| `js/150-input.js` | 도면 조작(손가락·마우스) |
+| `js/160-parse.js` | 도면 분석기(글자)·검토 판정·표제란·도면 분류 |
+| `js/170-study.js` | 검토 노트(STUDY) |
+| `js/180-elem.js` | 도면 세트·시공요소 사전(ELEM)·쪽마다 이 도면 |
+| `js/190-mark.js` | 검토 표시·검토 화면·건축 겹쳐보기 |
+| `js/200-insp.js` | 검사창·자주 나오는 지적·컬러 보기·3D 조감도·의견서 |
+| `js/210-ai.js` | 대조 자료·사업/차수 보관(PDB)·차수 비교·콘센트 세기 |
+| `js/220-spec.js` | 시방·법규 점검·규격 대조·Claude 2차 검토·표시 PDF |
+| `js/230-photo.js` | 공사감독 절차·사진 저장소(PHDB)·카메라·보드판·드라이브 연결·사진첩 |
+| `js/240-docs.js` | 문서함·공통 창(snack·busyBtn)·사업 단계(LIFE)·목록 가져오기 |
+| `js/250-g2b-ct.js` | 나라장터 자료·계약서 읽기·PC 폴더 |
+| `js/260-con.js` | 공사 절차(CON)·품의서(openEdu) |
+| `js/270-sync.js` | 데이터 버전·백업·드라이브·동기화(cloudSync)·가벼운 사본 |
+| `js/280-chg.js` | 설계변경·일위대가·사업↔공종·새 창 비교 |
+| `js/290-xlsx.js` | xlsx 만들기·변경내역서·출장복명서 1·서식함·문장 틀 |
+| `js/300-stage.js` | 단계 구조(v5~v7): 사업 화면·홈·더보기 뼈대·관급자재 1 |
+| `js/305-tabs.js` | **메뉴·화면 등록 한 곳**(TAB_G·TAB_SUB·VIEW·renderTabs) |
+| `js/310-inbox-mail.js` | 서류 받는 곳·업체 안내 메일 |
+| `js/320-trip-issue.js` | 출장 모드·지적사항·사진 가져오기·오늘 할 일·도면검토 Claude 왕복 |
+| `js/330-map-base.js` | 현장 지도 바탕(학교·상태·엔진)·PC Claude Code 연결·출장 막대 |
+| `js/340-budget.js` | 예산·에듀파인 엑셀·납품요구서 |
+| `js/350-cal.js` | 달력 메모·달력·음력·날씨·구글 캘린더 |
+| `js/360-ui.js` | 화면 조절·뒤로/닫기·바로 가기·공사 동·일 줄이기(감독일지·사진 받기·도면 위치)·사용 기록 |
+| `js/370-map-school.js` | 현장 지도 학교 정보·학생 수 |
+| `js/380-shell.js` | 공감 껍데기: 로고·PC 왼쪽 메뉴·홈 배치 |
+| `js/390-flow-kec.js` | 업무 흐름지도·검토 가이드·설정 저장·전체 분석·탭(renderTabs·setTab)·KEC 검색 |
+| `js/400-tray-legend.js` | 배관·트레이·범례 자동 인식·도면 자동 분석·가닥수 |
+| `js/410-xlsx-read.js` | 엑셀 읽기·산출서/집계표 비교 |
+| `js/420-boot.js` | 종료·버전·서비스워커·설치 |
+| `js/430-map-full.js` | 현장 지도 전체 화면·학교 자료(SN)·동기화 아끼기·통합정보망 SHP |
+| `js/440-neis.js` | 나이스 복무·인증서 바로 로그인 |
+| `js/450-settle-trip.js` | 준공 정산·출장복명서 |
+| `js/460-range-claude.js` | 도면 범위·Claude 주고받기·PC Claude Code·Duet |
+| `js/470-card-gov.js` | 업체 명함·관급자재·공사대장·예산 보강 |
+| `js/480-qx.js` | 내역 자동 검산(QX) |
+| `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 |
+| `js/500-el.js` | 전기 계통 읽기(EL) |
+| `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진 |
+| `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
+| `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
+| `js/540-back-simple.js` | 뒤로 버튼·사진 크게·폰 간단 모드·출장 끝·학교 연결 |
+| `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
+| `js/560-cards-nav.js` | 그림 카드·화면 전환 |
+| `js/570-map-app.js` | 현장 지도(지금 화면) |
+| `js/580-photo-find.js` | 사진 찾기 |
+| `js/590-edit-trash.js` | 고치기·지우기·휴지통·자료 정리 |
+| `js/600-print.js` | 한 번에 인쇄 |
+| `js/610-flow-pj.js` | 서류 읽기·사업 흐름(ST)·사업 화면(PJ2) |
+| `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
+| `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |
+| `js/640-review.js` | 한 번에 검토(rv2)·검토의견서 |
+| `js/650-setup.js` | 처음 설정(ST 설정) |
+| `js/660-memo.js` | 떠다니는 메모·메모 모음 |
+| `js/670-bid-corp.js` | 나라장터 조회·업체 명부 |
+| `js/680-gmail.js` | 구글 메일 |
+| `js/690-more-set.js` | **더보기(MORE)·설정(SET_G)·테마(TM·AC)** — 도구·설정을 더할 때 한 줄 |
+| `js/980-start.js` | 앱 켜기 — 모든 조각 뒤에 한 번만 그림 |
+| `js/990-test.js` | 시험용 창구 __app |
+| `css/10-base.css` | 처음 스타일·도구줄·캔버스 |
+| `css/20-card.css` | 카드형(옛 바탕) |
+| `css/30-v21.css` | v2.1~v3.1 공통·검사창·움직임 |
+| `css/40-docs-v5.css` | 문서함·v5~v6 |
+| `css/50-v7.css` | v7 새 구조·v7.1 |
+| `css/60-v8.css` | v8.5 예산·달력 메모·v8.6~8.7 지도 |
+| `css/70-v9.css` | v9 디자인·PC 왼쪽 메뉴·홈 |
+| `css/80-cal.css` | 달력 |
+| `css/90-cad.css` | 공감 세기·나라장터·메모·지우기·출력·PDF 세기 |
+| `css/100-simple.css` | 간단 모드·사진 크게·그림 카드·전환 |
+| `css/110-map.css` | 현장 지도·사진 찾기 |
+| `css/120-v118.css` | 고치기·인쇄·사업 화면·현황판·서류·출장·설정 |
+| `css/130-theme.css` | 테마 색·더보기·설정 모양 |
+
+## 기능 → 함수 이름
+아래는 기능마다 함수·저장 키 이름이다. 파일은 이름으로 검색(`grep -n "function 이름\|이름=function" src/js/*.js`).
+
+```
+VOLT 코드 지도 — 이 파일 하나에 앱 전체가 들어 있다. 찾을 때는 아래 '구역 표시'(/* ===== …)를 검색.
+   자세한 설명·데이터 저장 위치·점검 방법은 docs/HANDOFF.md.
+   [도면 엔진]   PDF 열기·쪽 추출(loadPage) → 심벌 찾기(findHits) → 그리기(paint) → 도면 분석기(글자) → 검토 판정
+                 → 범례 자동 인식(runLegend)·원형 심벌·도면 중심 자동 분석(autoPage)·배선 가닥수·산출서 비교
+   [내역]        내역 검토 엔진(readXlsx·parseBoq) · 도면·내역 대조(v2.3·v2.5·v2.6)
+   [CAD·3D]      DWG·DXF(cad-worker.js) · 배광(IES) · 검토 모델링 · 3D 보기 · 3D 조감도(openBird)
+   [검토 작업대] v2.1 검토 표시(mk*)·겹쳐보기(ov*) · v2.2 검사창·보기 방식 · 검토의견서 · v2.7~2.9 Claude 2차 검토·표시 PDF
+   [사업]        v2.4 프로젝트·차수(PDB)·차수 비교 · v4.0 대시보드(renderDash)·사업 허브(hubHead)·사업 목록 엑셀
+                 · v4.1 나라장터(g2b*)·계약서(ct*) · v4.4 에듀파인 품의서(openEdu)
+   [공사]        v4.3 공사 절차(CON·renderCon) · v3.0 감리 절차(SUP)·사진(PHDB)·보드판·카메라(openCamera)·드라이브(g*)
+                 · 기록·보고(renderSlog) · 사업 폴더(renderDocs·docPath) · 내 컴퓨터 폴더(pcSync)
+   [데이터]      v4.6 데이터 지키기: DATA_VER·migrate(옛 모양 → 새 모양), 사업 바뀐 시각 p.mt·지운 사업 ed-tomb(PDB.save 감쌈),
+                 백업 파일 .volt(backupMake·backupRead·backupRestore), 드라이브 동기화(cloudPush·cloudPull·cloudMerge, 없는 파일은 gid로 받아옴)
+   [속도]        v4.7: 분석 결과 기억(SCANSAVE·fileFp)·최근 쪽 기억(PGC·pgSnapSave)·빠른 엑셀 읽기(readXlsx)·CAD 판독기 다시 쓰기(CADIDLE)·쪽 골라 사본(liteSheet)
+   [설계변경]    v4.8: 기준 내역서(boqItems)·일위대가(boqIlwi·ilwiCalc) → 회차별 당초·변경(chgRows·openChg) → 확정 → 출장복명서(tripReport opt)·품의서(openEdu over)
+   [엑셀 만들기]  v5.2: xlsxBlob(진짜 xlsx — zipMake·XStyles·수식·병합·인쇄 설정) · xlsxTable(간단 표) · xlsxView(앱 안에서 엑셀 보기)
+   [변경내역서]  v5.2: chgBook → 갑지·원가계산서(costParse·chgCost: 요율 그대로 당초/변경)·공종별 집계표(grpClass: 순공사·관급·한전·고재)·공종별 내역서(품목마다 당초 빨강/변경 두 줄) — 수식으로 이어짐
+   [문서]        v5.2: tripForm(출장복명서 — 앞 단계 끌고 오기·사진 선택) · 서식함 FORM_DEF/formMake/formEdit(결재란·틀 ed-forms) · conSummary(절차 카드 요약)
+   [초안 쓰기]   v5.3: PHR_DEF·phrFill·draftPhotos/draftChg/draftTail·phrEdit(문장 틀) · toClaude·pasteFrom(글만 Claude 앱으로)
+   [새 구조]     v7.0: 아래 메뉴 홈·달력·사진·서류·더보기(renderTabs 새로), 사업 화면 renderPj(pjModel — 단계 카드 좌우, 할 일·버튼), 홈 renderHome7, 더보기 renderMore, 검토 위 막대 v7revBar
+   [단계 구조]   v6.0: 아래 탭 사업(현황·사업대장 renderReg·달력 renderCal)·설계(CON 'dsg' g_* — 묶음 1건, bizLead·bizDesignSync)·검토·공사·준공, 자료실 refMenu, 카메라 fabMenu·projPick
+   [사용 순서]   v5.1: USE_STG 진행 막대(flowBarHtml·flowBarRender) · 사용 순서 안내(USE_GD·flowGuide)
+   [사업·공종]   v4.9: 사업 ↔ 공종(전기·통신·소방, p.biz·p.bizName·p.trade), projForm·tradeBarHtml·nextStep(지금 할 일)·projPath(폴더)
+   [창·디자인]   v5.0: 새 창 비교(winSheet·winBoot·BroadcastChannel 'volt-win'), 탭 색 --sec(body[data-grp])
+   [현장 업무]   v8.0: 출장 모드(ed-trip·tripMode·tripMulti — 위치로 사업 자동 PHDB.meta 감쌈·geoLearn/geoNear plan.geo) · 지적사항(p.sup.issues·issueForm·issueList·issueSend·issuePrint)
+                 · v8.1 업체 제출 서류 검토(v8.3에 사업 화면 버튼·스낵바 뺌 — 함수만 남음; subReview·subRun·subPages — 빠진 서류 SUB_SYN·도장 붉은 점·날짜·업체명·금액, sendOut 보완 요청)
+                 · v8.4 지도 엔진 WJ.A(wjAdK 카카오맵 KAKAO_KEY0·wjAdL Leaflet, wjMapMake) · 출장 중 막대 tmBar · 뒤로 가기가 창·카메라부터 닫음(popstate)
+                 · v8.5 예산(plan.bud·budRows·budSum·budChecks·renderBud·budForm, 형제 공종 budSync) · 에듀파인 엑셀 eduRead(예산현액 표·원인행위·지출부·낙찰차액)·eduImport·eduMap · 납품요구서 dlvParse·dlvForm·dlvScan(sup.dlv) · 엑셀 budXlsx · 현황 탭 stat(bud·ord·map) · 달력 메모 cm*(ed-cal, renderCal 새로) · 구글 캘린더 gc*(ed-gcal) · 화면 ui*(ed-ui) · 바로 가기 ?go=
+                 · v8.6 현장 지도 공사 동·내용(plan.site 공종마다 — wjSiteForm·wjPick·wjCons 공종 색 테두리) · 학교 건물 내장 자료 data/wonju-bld.json(wjSbOf·wjSbShow — 사업노트 gwsbld, 키 없이) · 지도 사진(wjPhMarks·wjThumbs, 건물 안 사진 wjBldPop) · 1분마다 동기화 확인·사진 올리면 곧 동기화
+                 · v9.0 이름 공감(APP_NAME·V9LOGO) · 디자인 층(v9 CSS — 첫 </style> 앞 맨 뒤) · PC 왼쪽 메뉴(V9NAV·v9Side·v9SideFill, 접기 ed-v9col) · 홈 두 칸(v9HomeCols·v9CalH — 1000px↑ 가운데 달력·아래 할 일, 오른쪽 사업 목록)·한 줄 요약(.v9-hero) · 더보기 아이콘(v9MoreDeco·V9_ML)
+                 · v9.1 달력 새로(ck* — renderCal·ckMonthHtml·ckWeekHtml·ckHome·cmDay 날짜 창·빠른 넣기 cmQuick) · 음력·공휴일 계산(LU·cmHol·cmLun, 반복 cmExpand) · 날씨(wx* — 기상청 ed-g2b-key → 도우미 → Open-Meteo, ed-wx·ed-wxreg·특보 ed-wxwarn)
+                 · v9.2 현장 지도 새로(전체 화면 body.wjfs — wjfHtml 위 막대·찾기·칩·층 메뉴, 아래 시트 wjs(peek/half/full, PC는 오른쪽 판) 탭 WJT 한눈에·공사·건물·사진기록, 건물 카드 wjBldCard, wjDrawSchool) · 학교 자료 SN(사업노트 백업 .saeop에서 원주만 — snFromFile·IndexedDB meta 'sndata'·드라이브 school-data.json, 저장소엔 안 넣음) · 동기화 아끼기(syncPol ed-syncpol·bigWait·gzBlob/blobText·strHash 같으면 안 올림·syncPolSheet) · 홈 달력 월/주(ed-hcalv)
+                 · v9.3 나이스 복무 가져오기(nxSheet·nxParse·nxApply — 근무상황 엑셀·복사 → 달력 메모 src:'neis', 달력 ⋯ 메뉴·서류 받는 곳)
+                 · v9.4 나이스 복무 자동(nxa* — 공감 도우미 1.2 op 'neis' mem·caps·fetch로 로그인한 나이스 창의 조회를 배워(ed-nxauto) 날짜만 바꿔 다시 부름, 사람 고르기 ed-nxppl, nxaKick 30분마다)
+                 · v9.5 인증서 바로 로그인(gk* — 더보기 카드 gkCardHtml·gkPaint, 공감 도우미 1.3 op 'login' status·go만, 비밀번호·PIN은 확장 작은 창에만)
+                 · v9.6 준공 정산서(stl* — stlForm·stlCalc 사후정산 항목 실제 금액 → 정산 도급액·준공금, p.sup.stl, budRows 감쌈) · 출장복명서 새 서식(tripForm 바꿈, 보관본 이어서 고치기 d.tp2·docView 감쌈 — tp2Doc·tp2Html 결재란 ed-trip-sign, 1. 출장 내용 2. 조치 계획 3. 증감표, 미리 보기, Claude 무료)
+                 · v9.7 설계변경 편집(대비표 삭제 data-cdel·되살리기·일위대가 다시 고치기 V.iw.edit·계약 단가로 추가 libDraw·새 공종 gNew, chgBook '신규 일위대가' 시트 IWR 수식 연결)
+                 · v10.0 도면 범위 → 분야별 분석(rng* — RNG 간선·분전반·전등·전열, ed-rng-+scanKey 동기화, renderCls 위 #rngBox, rngChk·rngCables·rngPanelSum 글자 판독, lightPages·symPages·runReview가 범위를 따름) · 분야별 'Claude와 보기'(rngClaude·rngPrompt — 글 기본, 그림은 체크할 때만, rngMask·rngPageImg로 공사명·학교·업체·표제란 가림)
+                 · v10.1 Claude 주고받기(clGo — 키 있으면 clAsk 앱 안에서 바로·답 그 자리에 / 없으면 clHand PDF 한 개(clPdf)로 Claude 앱·공유창 + clWait 돌아오면 클립보드 저절로 붙임) · freeClaudeBox·freeClaudeBind 새로 · 복명서 사진·증감표 같이 · clImages 가림
+                 · v10.2 도면 범위 ↔ PC Claude Code(rngToCC → _VOLT/도면검토/<도면>/범위.json·분야/요청.md·n쪽.png, 스킬 volt-rng, ccImport volt:'rng' → ed-ccrng → rclTake) · Claude 결과 저장 ed-rng-cl-+scanKey(rclGet·rclPut·rclMerge) · 맞음/틀림 rclVerdict(틀림 → ed-rvnote) · 도면에 표시 rclMark · 앱 개선 요청 복사 rclFixText
+                 · v10.3 Claude Duet 맞춤(gcEvents 감쌈 — 사업 설명 gcProjLine·[공감 지적] 기한·[공감 할 일] 착공계·준공·[공감] 오늘 할 일 목록 'td', duetText 알려 줄 말, gConnect에 캘린더 권한 같이 ed-gtokcal, gcAuto 30분마다)
+                 · v10.4 업체 명함 → 업체 정보: bcForm·bcOcr(Tesseract)·bcParse·bcMerge·bcKeep(원본은 계약 절차 서류)·bcLine·사업대장 연락처
+                 · v10.5 관급자재 표·번호 자동 채움(govForm 새로·govSum 천원 올림·govEduOver·govFin 납품요구 수수료) · 공사대장 renderReg 새로(rg*) · 발주 현황 관급 줄 · 시뮬레이션 고침(boqMoney·stlBase·budSum·eduDefaults 기성/준공금)
+                 · v10.5.2 예산 원인행위 대기 중·원인행위잔액(budSum wait·avail) · 지출 넣기 budPayForm(plan.bud.pay) · 품의 후 원인행위 전 경고·오늘 할 일
+                 · v10.5.3 사업관리카드 줄 → 집행 건(budEduFor·BUD_TRW) 지출·원인행위 기준, 지출 넣기 버튼 뺌
+                 · v11.0 내역 자동 검산 QX: 품셈 표 PQT·해설 비율 PQF·pumOf(품명→품셈)·pqFit(적힌 품을 비율 곱으로 설명) · qxBuild(파일→일위대가·목록·내역·집계·원가) · qxRun(검사) · qxWon(금액 영향) · qxCard(먼저 볼 것)·qxSheet(일위대가 한 장)·qxXlsx(검토의견 엑셀) · 정상/의견서 판정 ed-qxv(동기화) · 건설공사 표준품셈 pum2-data.js
+                 · v11.1 도면 엔진·CAD 작업대: GLX(WebGL2 선 그리기 — 칸·단계 3개로 나눠 보이는 것만, 안 되면 옛 캔버스)·SegL(선 배열)·CADSAVE(IndexedDB elec-review-cad 'd:'+지문 — 다시 열기)·PGC/pgAhead(다음 쪽 미리) · cad-worker.js v2(선·글자·블록·레이어) · cx*: cxFrames(도곽→도면 한 장씩, C.fr)·cxSub(한 장만 떼기)·cxLegend(범례에서 이름)·cxCount(심벌 세기 — 범례·표·겹친 것·철거 뺌)·cxTabs(도면의 등기구 표 읽어 비교)·cxClus(스위치 구수)·cxShape(블록 아닌 심벌 모양 찾기)·cxTap/cxBox/cxPop · cxMatch·cxBoqSheet(내역과 맞추기, ed-cxmap 동기화)·cxLen(레이어 길이)·cxXlsx·cxCmp(차수 심벌 수 변화)·cxPdf/docOf(DWG를 PDF처럼 — 비교·겹치기·지적 위치·글자)
+                 · v11.2 한 번에 출력·지우기: 지우기 cxEr*·er*(erTap 누르기·erBox 네모·erGo·cxClip 선 자르기, 이 기기 ed-cxer-<지문>) — 원본은 그대로, 한 장 떼기 cxSub에 반영 · 출력 plSheet(굵기 종류별·색깔별·레이어별 ed-cxplot) plPdf(직접 쓰는 PDF: 선 벡터+글자 마스크+찾기용 글자)·plDxf(R12 DXF) · cad-worker dxfDb(DXF 바로 읽기)
+                 · v11.3 설계변경 자유 편집: 품목 바꾸기(data-crep — 원래 품목 0 + 신규 a.from, chgRows가 바로 아래로)·ilwiOf(내역→호표)·ilwiFromBlock 새로(비율 줄은 바탕을 확인해 이어 줌, 겹친 호표 nest) · 품셈에서 인공 pm*(pmAuto 이름으로·pmFind 찾기·pmTable 표 숫자 누르기·할증 칩) · 여러 줄 붙여넣기 chgPaste·pasteDraw · 도면 수량→설계변경 cxToChg · 묶어 삭제·%
+                 · v11.4 PDF 도면 자동 세기(px*: pxTabs 수량표 읽기 → pxTm 심벌 모양 → pxFind 같은 모양 찾기 → pxRun 표와 맞추기 / 앱 연결 pxShow·pxTap·pxAll·pxTot) · 도면 화면 정리(#tb2 단추 4개·tlSheet 도구·mdBar·INSP 3탭·v7revBar 4칸)
+                 · v11.5 뒤로 버튼 하나로(BK·bkTop·bkClose·bkBack — 맨 위 창부터, 새 창 종류는 BK_OV·창 안 '이전'은 BK_STEP에 더한다) · 폰 간단 모드(SM·sm*, 화면 v-smh/sms/smi/smd/smf, ed-simple) · 학교 연결 바꾸기·빼기 wjLink · 출장 끝내기 tripEnd·tripStop·tripLast · 사진 넘겨 보기·확대 phZoom
+                 · v11.6 하자 관리(df* — dfRows 담보기간 남은 공사, dfNeed 반기 정기검사, dfRec 기록, dfJoseo 조서, dfXlsx 관리부) · 계약법 기한 lawItems·지연배상금 lateMoney · 주간·월간 업무 정리(wk*) · 출장복명서 본문 tmBody(사업마다 한 덩어리)
+                 · v11.7 전기 그림 카드(crd* — 자료 › 그림 카드, 숨김 탭 card, 내용은 cards-data.js 44장, 화면 crdSvg·사진 crdPng 같은 도형 목록, 별표·메모 ed-cards), 설계변경 신규 비목 협의단가(W.mid)
+                 · v11.8 폰↔PC 동기화 새로(cloudSync·jm3 세 갈래·sySheet) · 화면 전환·자리 기억·계산 한 번만(MM) · 지도 앱처럼(MP·mp*, 간단 모드에도) · 사진 찾기·고르기(PF·pf*) · 고치기·지우기·옮기기·되돌리기(edDo·TR·mgSheet·pjPick·projDel) · 한 번에 인쇄(PR·pr*·plSheet — DWG·DXF·PDF 섞어서 미리보기)
+                 · v11.9 모의 운영으로 다듬기: 단계 모델 stOf·pjModel(공종마다)·사업 화면 renderPj(지금 할 일 한 칸+챙길 것+네 단계) / 추진 사업 현황 bd*·renderProg(전체·설계·발주·공사·준공·끝 표, BD_C 열) / 계약서 바로 반영 ctRead·ct* / 한 번에 검토·검토의견서·차수 비교 rv* / 설계변경 기준 자동 chgPickBase / 정산 계약금액 맞춤 stlBase / 창 닫으면 뒤 화면 새로 aftKick / 처음 설정 stSheet·더보기 묶음 stMore
+                 · v11.10 도면 읽기·메모: 여러 개 겹쳐 고르기 S.cxP·cxPs·cxTog·cxKind1(종류 칩)·나머지 흐리게 dimPaint(ed-cxdim) — 심벌 열쇠는 o._k(블록이름⟨옆 글자⟩, cxLegend가 붙임) / 처음 보는 심벌 cxUnk·cxNew, 빠진 곳 찍기·빼기 cxFix·cxAd(ed-cxadd-지문, 동기화) / 전기 계통 읽기 el*(순수 함수: elFeed 간선표·elPanels 결선도·elLabels·elSite·elLight·elCross 도면끼리, elAll이 한 파일 전체를 한 번 — CAD는 C._el, PDF는 elPdfLoad→S.elP) · 화면 elHtml·elGo(줄 누르면 S.elF 자리만 밝게)·elSheets 엑셀·elDrawRows 내역 대조·elDump 개선용 자료 / 떠다니는 메모 nm*(S.mk.memo)·메모 모음 nmSheet
+                 · v11.11 나라장터 조회·업체 명부·바로 보내기: 탭 'bid' renderBid(공고·개찰 gbList·gbSheet·gbFind / 업체 crpHtml·crpSheet) — 자료 모으기 gbAll(data/g2b.json + data/corps-wonju.json 낙찰 W + 낙찰 프로그램 bids.json + 지금 찾기 gbLive), 사업 맞추기 gbScore·gbAuto(저절로)·gbLink/gbUn(직접, plan.g2b·g2bHow·g2bNo·g2bSnap), 업체 crpOf(직접 plan.co → 계약 → 명함 → 낙찰), bcOf가 명부로 빈칸 채움 / 구글 메일 gmConfirm·gmSend(gmail.send, 토큰 ed-gtokgm) — 업체 안내 메일·지적사항·검토의견서 / 명부 만들기 tools/corps-build.mjs(corps.yml 월·목)
+                 · v8.7 출장 끝 감독일지 tripDailyOffer · 받는 곳 사진 phInbox(EXIF·카톡 파일 이름 날짜 kakaoDate, 위치 없으면 phAssign 한 번) · 에듀파인 품목 엑셀 euSheet·euBook(양식 열 ed-eduup) · 지적 도면 위치 dwPick·dwBlock(it.dw) · 지적 저장 뒤 보내기 issAfterSave · 사용 기록 use*(ed-use 이 기기) · 지도 학교 배지·학교 정보 창 wjPanel
+                 · v8.3 현장 지도(공사감독 — renderMap·wjSup 공종별 감독 상태·wjSiteSt·wjTripAdd 출장 담기·wjMatch·wjBld 학교 땅·건물 — data/wonju-schools.json 91교, Leaflet, 브이월드 키 ed-vwkey) · PC Claude Code 연결(ccExport CLAUDE.md·skills·_VOLT/현황.json, ccImport '_VOLT 가져오기')
+                 · v8.2 도면검토 무료 Claude 왕복(clFreePrompt·clParse — docs/review-std.md 기준 문서 + 지난 교정 ed-rvnote) · 맞음/틀림 교정·교정 사례 복사(clCase)
+                 · 받은 사진 가져오기(phImport·exifRead) · 사진 공유(phShareSet·phDayLink) · 홈 오늘 할 일(todayItems) · 말로 적기(micTo) · 무료 Claude 상자(freeClaudeBox·freeClaudeBind)
+   [자료]        시공요소 사전(ELEM) · 업무 흐름지도(FLOW) · 검토 가이드 · KEC·법령 검색
+   [뼈대]        탭(TAB_G·renderTabs·setTab) · 뒤로가기(NAV) · 공통 UI(snack·busyBtn·emptyState) · 맨 끝: APP_VERSION·서비스워커·window.__app(시험용)
+   덮어쓰기 주의: renderHome·renderQA·renderAutoPanel·qaAddFiles·addGroupFromBox·syncKick 은 뒤쪽 구역에서 감싸 고쳐 쓴다
+   (var _x0=x; x=function(){…_x0…}). 같은 이름 function 을 두 번 선언하면 뒤의 것이 이기므로 새 함수 이름은 꼭 검색해 볼 것.
+```
