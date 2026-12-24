@@ -16,7 +16,8 @@ def find(tgt,name):
     r=list(d.values())[0].get(tgt) or []
     if isinstance(r,dict):r=[r]
     key='법령명한글' if tgt=='law' else '행정규칙명'
-    ex=[i for i in r if i[key].replace(' ','')==name.replace(' ','')]
+    nz=lambda t:re.sub(r'[·ㆍ‧・･]','·',t.replace(' ',''))
+    ex=[i for i in r if nz(i[key])==nz(name)]
     cur=[i for i in ex if i.get('현행연혁구분','현행') in ('현행',None,'')] or ex
     if not cur: raise RuntimeError('not found '+name+' : '+', '.join(i[key] for i in r))
     return cur[0]
@@ -100,7 +101,18 @@ SRC=[('law','건축물의 설비기준 등에 관한 규칙','피뢰설비·비�
      ('law','전력기술관리법 시행령','설계감리·공사감리 대상, 감리원 배치기준','ptd'),
      ('law','전기안전관리법','사용전검사·정기검사·안전관리자','esl'),
      ('admrul','전력시설물 공사감리업무 수행지침','착공~준공 감리(공사감독) 업무 절차','sup'),
-     ('admrul','전기설비기술기준','저압 전로 절연저항(제52조) 등 기술기준','tech')]
+     ('admrul','전기설비기술기준','저압 전로 절연저항(제52조) 등 기술기준','tech'),
+     ('law','방송통신설비의 기술기준에 관한 규정','구내통신선로·국선·단자함·회선 수','bt'),
+     ('admrul','접지설비ㆍ구내통신설비ㆍ선로설비 및 통신공동구등에 대한 기술기준','통신 접지저항·배관 32%·단자함·구내배선','gt'),
+     ('law','정보통신공사업법','정보통신공사 도급·분리발주·감리·하자','tw'),
+     ('law','정보통신공사업법 시행령','공사 종류·감리 대상·사용전검사·하자담보','twd'),
+     ('law','소방시설 설치 및 관리에 관한 법률 시행령','소방시설 설치 대상(별표 4)·면제(별표 5)','fad'),
+     ('law','소방시설공사업법','소방공사 도급·분리발주·감리·하자','fw'),
+     ('law','소방시설공사업법 시행령','소방기술자 배치·감리·하자보수 기간','fwd'),
+     ('admrul','소화기구 및 자동소화장치의 화재안전기술기준(NFTC 101)','소화기 능력단위·보행거리','f101'),
+     ('admrul','옥내소화전설비의 화재안전기술기준(NFTC 102)','옥내소화전 · 내화·내열배선(표 2.7.2)','f102'),
+     ('admrul','스프링클러설비의 화재안전기술기준(NFTC 103)','스프링클러','f103'),
+     ('admrul','간이스프링클러설비의 화재안전기술기준(NFTC 103A)','간이스프링클러','f13a')]
 # python3 tools/fetch-laws.py tech ew  → 이 키만 새로 받아 기존 law-data.js에 합친다
 ONLY=set(sys.argv[1:])
 if ONLY:SRC=[x for x in SRC if x[3] in ONLY]
