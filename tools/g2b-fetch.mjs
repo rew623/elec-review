@@ -59,7 +59,8 @@ export async function run(fetchImpl = fetch, now = new Date()) {
   const oldest = new Date(now - days * 864e5), found = new Map();
   for (const b of prev.bids || []) if (b.ntceDt && new Date(b.ntceDt.replace(' ', 'T')) >= new Date(oldest - 30 * 864e5)) found.set(b.no, b);
   let WIN = 1, ROWS = 100, ok = false;
-  for (const [w, ep] of [[7, 'PPSSrch'], [1, 'PPSSrch'], [1, '']]) {
+  // 조달청은 한 번에 달력으로 7일까지만 받는다(8일부터 '07 입력범위값 초과', 2026-12 확인) → 6일 간격
+  for (const [w, ep] of [[6, 'PPSSrch'], [1, 'PPSSrch'], [1, '']]) {
     try { const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfoCnstwk${ep}`, { inqryDiv: 1, inqryBgnDt: ymdhm(new Date(now - w * 864e5 + 60000)), inqryEndDt: ymdhm(now), bidNtceNm: ep ? '전기' : undefined, pageNo: 1, numOfRows: ROWS }, fetchImpl);
       console.log(`조회 단위 ${w}일·${ep || '기본'} 사용(시험 ${r.total}건)`); WIN = w; ok = true; if (!ep) ENDP = ''; break; }
     catch (e) { console.log(`시험 ${w}일·${ep || '기본'} → ${e.message}`); if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; }
@@ -80,12 +81,12 @@ export async function run(fetchImpl = fetch, now = new Date()) {
   }
   // 우리 기관(감시 대상 중 '+' 없는 이름)이 낸 공고는 키워드를 가리지 않고 모두 — 공사명에 '전기'가 없어도 찾을 수 있게
   const own = insts.filter((i) => !i.includes('+'));
-  if (ENDP) for (const nm of own) for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) for (let w = 0; w < 4; w++) {
-    const end = new Date(now - w * 30 * 864e5), bgn = new Date(end - 30 * 864e5 + 60000);
+  if (ENDP) for (const nm of own) for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) for (let w = 0; w * WIN < days; w++) {
+    const end = new Date(now - w * WIN * 864e5), bgn = new Date(end - WIN * 864e5 + 60000);
     try { const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}PPSSrch`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), ntceInsttNm: nm, pageNo: 1, numOfRows: 100 }, fetchImpl);
       r.items.forEach((b) => { const x = toBid(b, kind[1]), o = found.get(x.no); if (!o || x.ord >= o.ord) { if (o && o.ord === x.ord && o.top) { x.top = o.top; x.nBid = o.nBid; } found.set(x.no, x); } });
     } catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`기관 조회 건너뜀(${kind[1]} ${w}): ${e.message}`); }
-    await sleep(250);
+    await sleep(200);
   }
   console.log(`기관 이름으로 모은 뒤 ${found.size}건`);
   // 1) 최근 3일

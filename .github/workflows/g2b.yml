@@ -18,6 +18,7 @@ jobs:
       - name: 나라장터 정보 받기
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TZ: Asia/Seoul   # 조달청 시각은 한국 시각
         run: node tools/g2b-fetch.mjs
       - name: 바뀌었으면 저장
         run: |
