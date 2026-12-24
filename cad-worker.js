@@ -14,22 +14,24 @@ function fixStr(s){
   if(_tdK)try{return _tdK.decode(u)}catch(e){}
   return s;
 }
-function mtextPlain(t){return String(t||'').replace(/\\[Pp]/g,'\n').replace(/\\[A-Za-z][^;\\{}]*;/g,'').replace(/\\[~]/g,' ').replace(/[{}]/g,'').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±')}
+/* MTEXT 꾸밈 코드: \P 줄바꿈, \L \O \K(밑줄·윗줄·취소선 — 세미콜론 없음), \S 분수(a^b → a/b), 나머지 \X…; 는 지움 */
+function mtextPlain(t){return String(t||'').replace(/\\\\/g,'\u0001').replace(/\\P/g,'\n').replace(/\\S([^;]*);/g,function(_,x){return x.replace(/[\^#]\s*/g,'/').replace(/^\/|\/$/g,'')}).replace(/\\[LlOoKk]/g,'').replace(/\\[A-Za-z][^;\\{}]*;/g,'').replace(/\\[~]/g,' ').replace(/\\([{}])/g,'$1').replace(/\u0001/g,'\\').replace(/[{}]/g,'').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±')}
 /* 2D 아핀 변환 [a,b,c,d,e,f]: x'=a x + c y + e, y'=b x + d y + f */
 function amul(m,n){return [m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]]}
 function ap(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
 function twid(s){var w=0;for(var i=0;i<s.length;i++)w+=s.charCodeAt(i)>0x2e7f?1:.62;return w}
-function cadParse(db,name,tick){
+function cadParse(db,name,CAP){CAP=CAP||3000000;
   var blocks={},recs=db.tables.BLOCK_RECORD&&db.tables.BLOCK_RECORD.entries||[];recs.forEach(function(b){blocks[b.name]=b});
   var unit={1:25.4,2:304.8,4:1,5:10,6:1000}[db.header&&db.header.INSUNITS]||1;
   /* 레이어 */
   var LN={},layers=[];function lix(n){n=String(n==null?'0':n);var i=LN[n];if(i==null){i=LN[n]=layers.length;layers.push({n:fixStr(n),c:7,hid:false})}return i}
   (db.tables.LAYER&&db.tables.LAYER.entries||[]).forEach(function(l){var o=layers[lix(l.name)];o.c=Math.abs(l.colorIndex)||7;if(o.c>255)o.c=7;o.hid=!!(l.off||l.frozen||l.colorIndex<0);o.frz=!!l.frozen;o.np=l.plotFlag===0});var L0=lix('0');
   /* 선: 실제 좌표(Float64)로 모은 뒤 화면 좌표(Float32)로 */
-  var CAP=3000000,n=0,k=0,P=new Float64Array(1<<20),LE=new Uint8Array(1<<18),LA=new Uint16Array(1<<18),CO=new Uint8Array(1<<18),over=false,texts=[],ins=[],T=[],TL=[],TC=[],cl=0,cc=7;
-  function need(m){if(k+m>P.length){var q=new Float64Array(Math.ceil(P.length*1.7));q.set(P);P=q}if(n+1>LE.length){var z=Math.ceil(LE.length*1.7),a=new Uint8Array(z),b=new Uint16Array(z),c=new Uint8Array(z);a.set(LE);b.set(LA);c.set(CO);LE=a;LA=b;CO=c}}
-  function seg(m,x0,y0,x1,y1){if(n>=CAP){over=true;return}need(4);P[k++]=m[0]*x0+m[2]*y0+m[4];P[k++]=m[1]*x0+m[3]*y0+m[5];P[k++]=m[0]*x1+m[2]*y1+m[4];P[k++]=m[1]*x1+m[3]*y1+m[5];LE[n]=4;LA[n]=cl;CO[n]=cc;n++}
-  function bez(m,p){if(n>=CAP){over=true;return}need(8);for(var i=0;i<8;i+=2){P[k++]=m[0]*p[i]+m[2]*p[i+1]+m[4];P[k++]=m[1]*p[i]+m[3]*p[i+1]+m[5]}LE[n]=8;LA[n]=cl;CO[n]=cc;n++}
+  /* 선은 Float32 + 기준점(OX,OY) — 큰 좌표에서도 0.1mm 안쪽, 메모리는 절반(1천만 선 넘는 도면까지) */
+  var OX=null,OY=0,n=0,k=0,P=new Float32Array(1<<20),LE=new Uint8Array(1<<18),LA=new Uint16Array(1<<18),CO=new Uint8Array(1<<18),over=false,texts=[],ins=[],T=[],TL=[],TC=[],cl=0,cc=7;
+  function need(m){if(k+m>P.length){var q=new Float32Array(Math.ceil(P.length*1.6));q.set(P);P=q}if(n+1>LE.length){var z=Math.ceil(LE.length*1.7),a=new Uint8Array(z),b=new Uint16Array(z),c=new Uint8Array(z);a.set(LE);b.set(LA);c.set(CO);LE=a;LA=b;CO=c}}
+  function seg(m,x0,y0,x1,y1){if(n>=CAP){over=true;return}need(4);var ax=m[0]*x0+m[2]*y0+m[4],ay=m[1]*x0+m[3]*y0+m[5];if(OX===null){if(!isFinite(ax+ay))return;OX=ax;OY=ay}P[k++]=ax-OX;P[k++]=ay-OY;P[k++]=m[0]*x1+m[2]*y1+m[4]-OX;P[k++]=m[1]*x1+m[3]*y1+m[5]-OY;LE[n]=4;LA[n]=cl;CO[n]=cc;n++}
+  function bez(m,p){if(n>=CAP){over=true;return}need(8);if(OX===null){OX=m[0]*p[0]+m[2]*p[1]+m[4];OY=m[1]*p[0]+m[3]*p[1]+m[5]}for(var i=0;i<8;i+=2){P[k++]=m[0]*p[i]+m[2]*p[i+1]+m[4]-OX;P[k++]=m[1]*p[i]+m[3]*p[i+1]+m[5]-OY}LE[n]=8;LA[n]=cl;CO[n]=cc;n++}
   function tri(m,a,b,c){if(T.length>3e6)return;[a,b,c].forEach(function(p){T.push(m[0]*p[0]+m[2]*p[1]+m[4],m[1]*p[0]+m[3]*p[1]+m[5])});TL.push(cl);TC.push(cc)}
   function fillPoly(m,v){/* 단순 다각형 채우기(귀 자르기) */
     var i,A=0;v=v.filter(function(p,j){var q=v[(j+1)%v.length];return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>1e-9});if(v.length<3||v.length>400)return;
@@ -64,8 +66,7 @@ function cadParse(db,name,tick){
         if(cw>0&&nv===2&&Math.abs(v[0].bulge)>.99&&Math.abs(v[1].bulge)>.99){/* 도넛(점) */var dx=(v[0].x+v[1].x)/2,dy=(v[0].y+v[1].y)/2,dr=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)/2+cw/2,pp=[];for(var q0=0;q0<16;q0++)pp.push([dx+dr*Math.cos(q0*Math.PI/8),dy+dr*Math.sin(q0*Math.PI/8)]);if(cw>=dr*.95)fillPoly(M,pp)}}
       else if(t==='CIRCLE'){M=ocs(m,e);arc(M,e.center.x,e.center.y,e.radius,0,2*Math.PI)}
       else if(t==='ARC'){M=ocs(m,e);arc(M,e.center.x,e.center.y,e.radius,e.startAngle,e.endAngle)}
-      else if(t==='ELLIPSE'){var c=e.center,ma=e.majorAxisEndPoint,R=Math.hypot(ma.x,ma.y),rb=R*e.axisRatio,ro=Math.atan2(ma.y,ma.x),a0=e.startAngle,a1=e.endAngle;while(a1<=a0)a1+=2*Math.PI;var nn=Math.max(8,Math.ceil((a1-a0)/(Math.PI/12))),pv=null;
-        for(var u=0;u<=nn;u++){var g=a0+(a1-a0)*u/nn,px=c.x+R*Math.cos(g)*Math.cos(ro)-rb*Math.sin(g)*Math.sin(ro),py=c.y+R*Math.cos(g)*Math.sin(ro)+rb*Math.sin(g)*Math.cos(ro);if(pv)seg(m,pv[0],pv[1],px,py);pv=[px,py]}}
+      else if(t==='ELLIPSE'){/* 원을 눌러 만든 모양 그대로 곡선 1~4개(전에는 짧은 선 24개라 선 수가 6배) */var ma=e.majorAxisEndPoint,rb=e.axisRatio*(e.extrusionDirection&&e.extrusionDirection.z<0?-1:1);arc(amul(m,[ma.x,ma.y,-ma.y*rb,ma.x*rb,e.center.x,e.center.y]),0,0,1,e.startAngle,e.endAngle)}
       else if(t==='SPLINE'){var cp=(e.fitPoints&&e.fitPoints.length?e.fitPoints:e.controlPoints)||[];for(var j2=1;j2<cp.length;j2++)seg(m,cp[j2-1].x,cp[j2-1].y,cp[j2].x,cp[j2].y)}
       else if(t==='SOLID'||t==='3DFACE'){M=ocs(m,e);var cs=[e.corner1,e.corner2,e.corner4||e.corner3,e.corner3].filter(Boolean).map(function(p){return [p.x,p.y]});if(t==='SOLID')fillPoly(M,cs);for(var j3=0;j3<cs.length;j3++){var A=cs[j3],B=cs[(j3+1)%cs.length];seg(M,A[0],A[1],B[0],B[1])}}
       else if(t==='HATCH'){if(e.solidFill)(e.boundaryPaths||[]).forEach(function(bp){var vv=bp.vertices;if(vv&&vv.length>2)fillPoly(ocs(m,e),vv.map(function(p){return [p.x,p.y]}))})}
@@ -79,7 +80,7 @@ function cadParse(db,name,tick){
           var w=ap(L,bp.x,bp.y),nm=e.name||'',o=null,n0=n,k0=k;
           if(nm&&(nm[0]!=='*'||/^\*U/i.test(nm))){o={n:nm[0]==='*'?(b?sig(b):nm):fixStr(nm),l:li,x:w[0],y:w[1],top:!!top,r:Math.atan2(L[1],L[0]),h:e.handle,p:PI};if(hasA)o.at=at;ins.push(o)}
           if(b&&b.entities&&depth<8){var pi=PI;if(o)PI=ins.length-1;walk(b.entities,L,depth+1,false,li,ci);PI=pi}
-          if(o){/* 펼친 뒤 이 블록이 차지한 자리(크기) */var x0=1e300,y0=1e300,x1=-1e300,y1=-1e300;for(var z=k0;z<k;z+=2){if(P[z]<x0)x0=P[z];if(P[z]>x1)x1=P[z];if(P[z+1]<y0)y0=P[z+1];if(P[z+1]>y1)y1=P[z+1]}if(n>n0){o.bb=[x0,y0,x1,y1];o.sn=n-n0;o.s0=n0}}
+          if(o){/* 펼친 뒤 이 블록이 차지한 자리(크기) */var x0=1e300,y0=1e300,x1=-1e300,y1=-1e300;for(var z=k0;z<k;z+=2){if(P[z]<x0)x0=P[z];if(P[z]>x1)x1=P[z];if(P[z+1]<y0)y0=P[z+1];if(P[z+1]>y1)y1=P[z+1]}if(n>n0){o.bb=[x0+OX,y0+OY,x1+OX,y1+OY];o.sn=n-n0;o.s0=n0}}
         }
       }else if(t==='DIMENSION'&&e.name&&blocks[e.name]&&depth<6)walk(blocks[e.name].entities||[],m,depth+1,false,li,ci);
       }catch(err){}
@@ -87,17 +88,17 @@ function cadParse(db,name,tick){
   }
   walk(db.entities||[],[unit,0,0,unit,0,0],0,true,L0,7);
   /* 화면 좌표: 그림이 A1 정도(약 2400pt)에 들어가게 줄이고 위아래를 뒤집는다(CAD는 y가 위로). 멀리 떨어진 부스러기는 빼고 재되, 그림 자체는 모두 남긴다 */
-  var xs=[],ys=[],off=0,st=Math.max(1,n/40000|0);for(var i=0;i<n;i++){if(i%st===0){xs.push(P[off]);ys.push(P[off+1])}off+=LE[i]}
+  if(OX===null)OX=0;var xs=[],ys=[],off=0,st=Math.max(1,n/40000|0);for(var i=0;i<n;i++){if(i%st===0){if(isFinite(P[off]+P[off+1])){xs.push(P[off]+OX);ys.push(P[off+1]+OY)}}off+=LE[i]}
   xs.sort(function(a,b){return a-b});ys.sort(function(a,b){return a-b});
   var q=function(a,p){return a.length?a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))]:0};
   var x0=q(xs,0.003),x1=q(xs,0.997),y0=q(ys,0.003),y1=q(ys,0.997),W=Math.max(1,x1-x0),H=Math.max(1,y1-y0),pad=0.03*Math.max(W,H);
   x0-=pad;y1+=pad;W+=2*pad;H+=2*pad;var f=2400/Math.max(W,H);
   function tx(x){return (x-x0)*f}function ty(y){return (y1-y)*f}
-  var pts=new Float32Array(k);for(i=0;i<k;i+=2){pts[i]=(P[i]-x0)*f;pts[i+1]=(y1-P[i+1])*f}P=null;
+  var dx0=OX-x0,dy0=y1-OY;for(i=0;i<k;i+=2){P[i]=(P[i]+dx0)*f;P[i+1]=(dy0-P[i+1])*f}var pts=P.slice(0,k);P=null;
   var tp=new Float32Array(T.length);for(i=0;i<T.length;i+=2){tp[i]=(T[i]-x0)*f;tp[i+1]=(y1-T[i+1])*f}
   var T2=texts.map(function(t){return {s:t.s,x:tx(t.X),y:ty(t.Y),r:-t.a,z:t.h*f,w:t.W*f,l:t.l,c:t.c,xs:t.xs}});
   var I2=ins.map(function(o){var r={n:o.n,l:layers[o.l].n,li:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at||{},r:-o.r,h:o.h,p:o.p};if(o.bb){r.bb=[tx(o.bb[0]),ty(o.bb[3]),tx(o.bb[2]),ty(o.bb[1])];r.sn=o.sn;r.s0=o.s0}return r});
-  return {v:2,name:name,nseg:n,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:H*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[db.header&&db.header.INSUNITS]||'mm(가정)',L:layers,layers:layers.map(function(l){return l.n})};
+  return {v:2,cap:CAP,name:name,nseg:n,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:H*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[db.header&&db.header.INSUNITS]||'mm(가정)',L:layers,layers:layers.map(function(l){return l.n})};
 }
 /* DXF는 바로 읽는다(판독기의 DXF 읽기는 물체 수의 제곱으로 느려져 5MB만 돼도 멈춘다). 판독기와 같은 모양(tables·entities)으로 만들어 cadParse에 넘긴다 */
 function dxfDb(u8){
@@ -140,7 +141,7 @@ self.onmessage=async function(e){
   /* 미리 띄우기: 파일 고르는 동안 판독기(8MB WebAssembly)를 먼저 준비해 둔다 */
   if(d&&d.warm){try{if(!LIB){M=await import(BASE+'/dist/libredwg-web.js');LIB=await M.LibreDwg.create(BASE+'/wasm')}postMessage({type:'warm'})}catch(x){}return}
   try{
-    if(d.isDxf){say('DXF 읽는 중…',20);let dx=null;try{dx=dxfDb(new Uint8Array(d.buf))}catch(x){}if(dx){say('선·블록 펼치는 중…',70);const C=cadParse(dx,d.name);postMessage({type:'done',C:C},[C.pts.buffer,C.lens.buffer,C.lay.buffer,C.col.buffer,C.tri.buffer,C.triL.buffer,C.triC.buffer]);return}}
+    if(d.isDxf){say('DXF 읽는 중…',20);let dx=null;try{dx=dxfDb(new Uint8Array(d.buf))}catch(x){}if(dx){say('선·블록 펼치는 중…',70);const C=cadParse(dx,d.name,d.cap);postMessage({type:'done',C:C},[C.pts.buffer,C.lens.buffer,C.lay.buffer,C.col.buffer,C.tri.buffer,C.triL.buffer,C.triC.buffer]);return}}
     say('판독기 준비 중… (처음 한 번은 약 8MB를 내려받아요)',5);
     if(!LIB){M=await import(BASE+'/dist/libredwg-web.js');LIB=await M.LibreDwg.create(BASE+'/wasm')}
     say('파일 해석 중… (큰 파일은 몇십 초 걸려요)',20);
@@ -150,7 +151,7 @@ self.onmessage=async function(e){
     say('도면 데이터 정리 중…',45);
     let db;try{db=LIB.convert(dwg)}finally{try{LIB.dwg_free(dwg)}catch(x){}}
     say('선·블록 펼치는 중…',85);
-    const C=cadParse(db,d.name);db=null;
+    const C=cadParse(db,d.name,d.cap);db=null;
     postMessage({type:'done',C:C},[C.pts.buffer,C.lens.buffer,C.lay.buffer,C.col.buffer,C.tri.buffer,C.triL.buffer,C.triC.buffer]);
   }catch(err){
     const m=String(err&&err.message||err);
