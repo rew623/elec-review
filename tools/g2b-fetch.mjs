@@ -78,6 +78,16 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     }
     return true;
   }
+  // 우리 기관(감시 대상 중 '+' 없는 이름)이 낸 공고는 키워드를 가리지 않고 모두 — 공사명에 '전기'가 없어도 찾을 수 있게
+  const own = insts.filter((i) => !i.includes('+'));
+  if (ENDP) for (const nm of own) for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) for (let w = 0; w < 4; w++) {
+    const end = new Date(now - w * 30 * 864e5), bgn = new Date(end - 30 * 864e5 + 60000);
+    try { const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}PPSSrch`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), ntceInsttNm: nm, pageNo: 1, numOfRows: 100 }, fetchImpl);
+      r.items.forEach((b) => { const x = toBid(b, kind[1]), o = found.get(x.no); if (!o || x.ord >= o.ord) { if (o && o.ord === x.ord && o.top) { x.top = o.top; x.nBid = o.nBid; } found.set(x.no, x); } });
+    } catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`기관 조회 건너뜀(${kind[1]} ${w}): ${e.message}`); }
+    await sleep(250);
+  }
+  console.log(`기관 이름으로 모은 뒤 ${found.size}건`);
   // 1) 최근 3일
   for (let end = new Date(now); end > new Date(now - 3 * 864e5); end = new Date(end - WIN * 864e5)) if (!(await grab(new Date(end - WIN * 864e5 + 60000), end))) break;
   // 2) 거슬러 채우기
@@ -99,7 +109,7 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     try {
       const r = await api('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt', { bidNtceNo: b.no, bidNtceOrd: b.ord, pageNo: 1, numOfRows: 100 }, fetchImpl);
       const L = r.items.sort((a, c) => (+a.opengRank || 999) - (+c.opengRank || 999));
-      if (L.length) { b.nBid = L.length; b.top = L.slice(0, 5).map((x) => ({ rank: +x.opengRank || null, name: x.prcbdrNm, amt: +x.bidprcAmt || 0, rate: x.bidprcrt || '', note: x.rmrk || x.opengRsltDivNm || '' })); got++; }
+      if (L.length) { b.nBid = L.length; b.top = L.slice(0, 5).map((x) => ({ rank: +x.opengRank || null, name: x.prcbdrNm, biz: x.prcbdrBizno || '', amt: +x.bidprcAmt || 0, rate: x.bidprcrt || '', note: x.rmrk || x.opengRsltDivNm || '' })); got++; }
       delete b.err;
     } catch (e) { b.err = e.message; if (/LIMITED|한도/.test(e.message)) break; }
     await sleep(200);

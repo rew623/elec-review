@@ -49,7 +49,7 @@ function inspect() {
     pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
     pg.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_|net::|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text().slice(0, 160)); });
     await pg.goto(URL0); await pg.waitForTimeout(1500);
-    const tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat().filter((t) => window.__app.sm.on ? /^(sm|cal|bud|qty|map|photo|pj)/.test(t) : !/^sm/.test(t)));
+    const tabs = await pg.evaluate(() => window.__app.TAB_G.map((g) => g[2]).flat().filter((t) => window.__app.sm.on ? /^(sm|cal|bud|qty|map|photo|pj|bid)/.test(t) : !/^sm/.test(t)));
     for (const state of PDF ? ['empty', 'data'] : ['empty']) {
       if (state === 'data') {
         const pdf = fs.readFileSync(PDF).toString('base64'), xl = XLSX ? fs.readFileSync(XLSX).toString('base64') : '';
