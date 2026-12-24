@@ -8,9 +8,8 @@ async function call(path, q) {
   return { s, cors: r.headers.get('access-control-allow-origin') };
 }
 const A = '/ad/BidPublicInfoService/', S = '/as/ScsbidInfoService/';
-let first = true;
-for (const [nm, path, extra] of [['공사 공고 검색', A + 'getBidPblancListInfoCnstwkPPSSrch', {}], ['공사 공고 검색+기관 원주', A + 'getBidPblancListInfoCnstwkPPSSrch', { ntceInsttNm: '원주' }], ['공사 공고 검색+기관 전체이름', A + 'getBidPblancListInfoCnstwkPPSSrch', { ntceInsttNm: '강원특별자치도교육청 강원특별자치도원주교육지원청' }], ['공사 공고 검색+공사명', A + 'getBidPblancListInfoCnstwkPPSSrch', { bidNtceNm: '급식소' }], ['공사 공고 목록', A + 'getBidPblancListInfoCnstwk', {}], ['공사 낙찰 검색', S + 'getScsbidListSttusCnstwkPPSSrch', {}], ['공사 낙찰 검색+공사명', S + 'getScsbidListSttusCnstwkPPSSrch', { bidNtceNm: '급식소' }], ['공사 낙찰 목록', S + 'getScsbidListSttusCnstwk', {}]])
-  for (const days of [1, 2, 7, 15, 28, 30]) {
-    const r = await call(path, { inqryDiv: 1, inqryBgnDt: ymd(kst(days - 1)) + '0000', inqryEndDt: ymd(kst(0)) + '2359', pageNo: 1, numOfRows: 10, ...extra });
-    console.log(nm, `${days}일`, r.s); if (first) { console.log('CORS', r.cors); first = false; } await new Promise((z) => setTimeout(z, 250));
-  }
+const W = (d) => ({ inqryBgnDt: ymd(kst(d - 1)) + '0000', inqryEndDt: ymd(kst(0)) + '2359', pageNo: 1, numOfRows: 100 });
+for (const d of [8, 10, 14]) console.log('공사 공고 검색', d + '일', (await call(A + 'getBidPblancListInfoCnstwkPPSSrch', { inqryDiv: 1, ...W(d) })).s);
+for (const v of [1, 2, 3, 4]) { const r = await call(S + 'getScsbidListSttusCnstwkPPSSrch', { inqryDiv: v, ...W(7) }); console.log('공사 낙찰 검색 inqryDiv', v, r.s, r.cors); const z = await call(S + 'getScsbidListSttusCnstwkPPSSrch', { inqryDiv: v, ...W(7), ntceInsttNm: '원주' }); console.log('공사 낙찰 검색 inqryDiv+원주', v, z.s); }
+for (const v of [1, 2, 3]) console.log('공사 개찰 검색 inqryDiv', v, (await call(S + 'getOpengResultListInfoCnstwkPPSSrch', { inqryDiv: v, ...W(7), ntceInsttNm: '원주' })).s);
+for (const n of ['급식소 환기', '환기설비개선', '단구중']) console.log('공사 이름', n, (await call(A + 'getBidPblancListInfoCnstwkPPSSrch', { inqryDiv: 1, inqryBgnDt: '202612050000', inqryEndDt: '202612110000', bidNtceNm: n, pageNo: 1, numOfRows: 10 })).s);
