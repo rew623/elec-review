@@ -2554,7 +2554,7 @@ function fillPolyOf(cur){/* 이어진 선 묶음 → 세모들 */var out=[],P=[]
 var CADSAVE={lim:/Android|iPhone|iPad/i.test(navigator.userAgent)?120:1000,
   tx:function(m,f){return new Promise(function(ok,no){var q=indexedDB.open('elec-review-cad',1);q.onupgradeneeded=function(){q.result.createObjectStore('c')};q.onerror=function(){no(q.error)};q.onsuccess=function(){var d=q.result,t=d.transaction('c',m),r=f(t.objectStore('c'));t.oncomplete=function(){d.close();ok(r&&r.result)};t.onerror=t.onabort=function(){d.close();no(t.error)}}})},
   size:function(C){return (C.pts.byteLength+C.lens.byteLength+C.lay.byteLength+C.col.byteLength+C.tri.byteLength+C.texts.length*160+C.ins.length*300)/1048576},
-  put:async function(fp,C,meta){var mb=CADSAVE.size(C);if(mb>CADSAVE.lim*.7)return;var ix=await CADSAVE.tx('readonly',function(o){return o.get('ix')})||{};ix[fp]={t:Date.now(),mb:mb,name:meta.name,size:meta.size,mod:meta.lastModified||0};var ks=Object.keys(ix).sort(function(a,b){return ix[b].t-ix[a].t}),sum=0,del=[];ks.forEach(function(k){sum+=ix[k].mb;if(sum>CADSAVE.lim&&k!==fp){del.push(k);delete ix[k]}});var K={};Object.keys(C).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='segs'&&k!=='fr')K[k]=C[k]});await CADSAVE.tx('readwrite',function(o){del.forEach(function(k){o.delete('d:'+k)});o.put(K,'d:'+fp);return o.put(ix,'ix')})},
+  put:async function(fp,C,meta){var mb=CADSAVE.size(C);if(mb>CADSAVE.lim*.7)throw new Error('SIZE');var ix=await CADSAVE.tx('readonly',function(o){return o.get('ix')})||{};ix[fp]={t:Date.now(),mb:mb,name:meta.name,size:meta.size,mod:meta.lastModified||0};var ks=Object.keys(ix).sort(function(a,b){return ix[b].t-ix[a].t}),sum=0,del=[];ks.forEach(function(k){sum+=ix[k].mb;if(sum>CADSAVE.lim&&k!==fp){del.push(k);delete ix[k]}});var K={};Object.keys(C).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='segs'&&k!=='fr')K[k]=C[k]});await CADSAVE.tx('readwrite',function(o){del.forEach(function(k){o.delete('d:'+k)});o.put(K,'d:'+fp);return o.put(ix,'ix')})},
   get:function(fp){return CADSAVE.tx('readonly',function(o){return o.get('d:'+fp)})},
   ix:function(){return CADSAVE.tx('readonly',function(o){return o.get('ix')})}};
 /* ---------- 그리기 ---------- */
@@ -2781,7 +2781,7 @@ function renderQA(){
 /* ===================== CAD 원본(DWG·DXF) 열기: libredwg-web(WebAssembly, GPL-3.0)으로 기기 안에서 읽는다 ===================== */
 /* 블록(등기구·콘센트 심벌)은 '세는' 게 아니라 '읽는다' — 블록 이름별 삽입 개수가 정확한 수량 */
 var CADW=null;
-function cadProg(step,pct){var o=$('cadProg');if(!o){o=document.createElement('div');o.id='cadProg';o.className='cadprog';o.innerHTML='<div class="cadprog-box"><b>CAD 파일 여는 중</b><div class="mini" id="cadProgT"></div><div class="fl-pbar"><span id="cadProgB"></span></div><div class="mini">큰 파일도 화면은 멈추지 않아요. 폰에서 100MB가 넘으면 메모리가 모자라 실패할 수 있어요.</div><button type="button" id="cadProgX">취소</button></div>';document.body.appendChild(o);$('cadProgX').addEventListener('click',function(){if(CADW){CADW.terminate();CADW=null}cadProgEnd();setStatus('CAD 열기를 취소했어요.')})}
+function cadProg(step,pct){var o=$('cadProg');if(!o){o=document.createElement('div');o.id='cadProg';o.className='cadprog';o.innerHTML='<div class="cadprog-box"><b>CAD 파일 여는 중</b><div class="mini" id="cadProgT"></div><div class="fl-pbar"><span id="cadProgB"></span></div><div class="mini">처음 한 번만 오래 걸려요. 다음부터는 이 기기에 기억한 것으로 바로 열려요. 폰에서 100MB가 넘으면 메모리가 모자라 실패할 수 있어요.</div><button type="button" id="cadProgX">취소</button></div>';document.body.appendChild(o);$('cadProgX').addEventListener('click',function(){if(CADW){CADW.terminate();CADW=null}cadProgEnd();setStatus('CAD 열기를 취소했어요.')})}
   $('cadProgT').textContent=step;$('cadProgB').style.width=(pct||0)+'%'}
 function cadProgEnd(){var o=$('cadProg');if(o)o.remove()}
 /* CAD 판독기 다시 쓰기: 한 번 띄운 작업자를 남겨 두면 다음 파일부터 판독기 준비(약 2초)를 건너뛴다. 큰 파일(40MB↑) 뒤에는 메모리를 돌려주려고 끈다 */
@@ -2806,7 +2806,7 @@ async function cadRead(file){
       if(m.type==='step'){cadProg(m.step,m.pct);return}if(m.type==='warm')return;
       CADW=null;cadProgEnd();if(m.type!=='err'&&mb<40&&!CADIDLE){w.onmessage=null;w.onerror=null;CADIDLE=w}else w.terminate();
       if(m.type==='err'){no(new Error(m.msg==='READ'?'이 CAD 파일을 읽지 못했어요. AutoCAD에서 2018 이하 형식 DWG나 DXF로 다시 저장해 보세요.':m.msg==='MEM'?'파일이 너무 커서 메모리가 모자라요. CAD에서 필요한 시트만 따로 저장(WBLOCK)해 열어 주세요.':'CAD 파일을 여는 중 문제가 생겼어요: '+m.msg));return}
-      m.C.fp=fp;m.C.pv=CADPV;ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).catch(function(){})},1500)};
+      m.C.fp=fp;m.C.pv=CADPV;ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&e.message==='SIZE'?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
     w.postMessage({cap:cadCap(mobile),buf:buf,name:file.name,isDxf:/\.dxf$/i.test(file.name)},[buf])})}
 async function openCad(file){var C;try{C=await cadRead(file)}catch(e){if(e.message)toast(e.message,8000);return}cadShow(C,file,C.fp)}
 var cadShow,renderCadPanel=function(){},paintCad=function(){};/* v11.1 '공감 세기' 구역에서 채운다 */
@@ -10450,7 +10450,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='11.9.2';
+var APP_VERSION='11.9.3';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
