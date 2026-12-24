@@ -42,7 +42,6 @@ function sitePhotos(ps){var ids={};ps.forEach(function(p){ids[p.id]=1});return (
 function wjThumbs(L,max){if(!L.length)return '';var h='<div class="wj-ths">'+L.slice(0,max).map(function(m){return '<button type="button" class="wj-th" data-wjph="'+esc(m.id)+'" aria-label="사진 '+esc(m.date||'')+'"><img alt=""'+(m.th?' src="'+m.th+'"':' data-wjth="'+esc(m.id)+'"')+'></button>'}).join('')+(L.length>max?'<span class="wj-thm">+'+(L.length-max)+'</span>':'')+'</div>';return h}
 function wjThFill(){document.querySelectorAll('img[data-wjth]').forEach(function(im){var id=im.dataset.wjth;im.removeAttribute('data-wjth');PHDB.blob(id).then(function(b){if(b)im.src=URL.createObjectURL(b)}).catch(function(){})})}
 function wjSiteTxt(p){var s=(p.plan||{}).site||{},b=(s.bld||[]).map(function(x){return x.n}).filter(Boolean);return {b:b.join(' · '),w:s.work||''}}
-/* 학교 팝업: 공사 위치·내용(공종마다) + 현장 사진 */
 
 
 /* 공사 동(공종 색 테두리) + 사진 표시 */
@@ -86,7 +85,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(d.wjph){e.stopPropagation();phView(d.wjph)}else if(d.wjsf)wjSiteForm(d.wjsf);else if(d.wjphm){WJ.ph=d.wjphm;var L2=wjPhMarks();if(WJ.A&&L2.length){WJ.A.close();WJ.A.fit(L2.map(function(m){return [m.geo.lat,m.geo.lng]}),40)}}
   else if(d.wjpk!=null)wjPick(+d.wjpk,d.wjpp||'');else if(d.wjall){S.cur={p:d.wjall,r:null};v7save();setTab('photo')}});
 
-/* 감독할 현장 목록에 공사 위치·내용 한 줄 */
 
 /* ---------- 거의 실시간 동기화: 사진이 드라이브에 올라가면 곧 동기화 파일도, 화면이 켜져 있으면 1분마다 다른 기기 것 확인 ---------- */
 /* 위치(GPS) 있는 사진이 공사 동 안(또는 25m 안)이면 사진 '위치'에 그 동 이름을 자동으로(보드판에 적은 위치가 있으면 그대로) */

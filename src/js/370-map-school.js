@@ -28,7 +28,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(d.wjqls){var p=projById(d.wjqls),inp=document.querySelector('[data-wjql="'+d.wjqls+'"]'),v=inp&&inp.value.trim();if(!p||!v){toast('한 줄 기록을 적어 주세요.');return}var sp=supOf(p);sp.logs=sp.logs||[];sp.logs.push({id:pid(),stage:'build',kind:/지시|요청|하도록|할 것/.test(v)?'지시':'현장 기록',date:ymd(),title:v,memo:'',st:'ok',ts:Date.now()});
     PDB.save(S.projs).then(function(){toast('기록했어요 — 사업 ‘기록·보고’와 출장복명서에 들어가요.');if(WJ.sel)wjPanel(WJ.sel)})}});
 document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.wjql){e.preventDefault();var b=document.querySelector('[data-wjqls="'+t.dataset.wjql+'"]');if(b)b.click()}});
-/* 학교 찾기 + 화면 배치(지도를 크게, 숫자·목록은 지도 아래로) */
 
 var _setTab87m=setTab;setTab=function(t){if(t!=='map'&&WJ.sel)wjPanelClose();return _setTab87m.apply(this,arguments)};
 setTimeout(function(){try{Object.assign(window.__app||{},{wjPanel:function(i){return wjPanel(i)},wjPanelClose:wjPanelClose})}catch(e){}},0);

@@ -12,19 +12,38 @@ var CON=[
   {id:'s_mat',t:'자재승인·검수',d:'주요기자재 공급원 승인(반입 7일 전 신청), 반입 검수, 관급자재 수불.',files:['자재 공급원 승인요청서','시험성적서·KS 인증','검수 조서'],cats:['mat'],sup:['plan'],log:'자재승인'},
   {id:'s_build',t:'시공·검측',d:'검측 체크리스트, 매몰 부분은 덮기 전에 사진, 절연·접지 측정.',files:['검측 요청서·체크리스트','절연·접지 측정 결과'],cats:['test'],sup:['build','mgmt'],log:'검측',cam:1},
   {id:'s_silj',t:'실정보고',d:'현장 여건이 설계와 다를 때 육하원칙으로 보고받고 검토 의견을 붙여요.',files:['실정보고서','검토 의견서','관련 사진·도면'],cats:['silj'],sup:['change'],log:'실정보고',cam:1},
-  {id:'s_change',t:'설계변경',d:'변경 도면·변경 내역·수량산출조서, 변경 계약.',files:['설계변경 도면','변경 내역서·수량산출서','변경 계약서'],cats:['change'],log:'설계변경'},
+  {id:'s_change',t:'설계변경',d:'변경 도면·변경 내역·수량산출조서, 변경 계약. 그 부분을 시공하기 전에 끝내요.',files:['설계변경 도면','변경 내역서·수량산출서','변경 계약서'],cats:['change'],log:'설계변경',law:[['L:ctg:제9장 제6절 1','설계변경 사유'],['L:ctd:제74조','단가·승인'],['L:ctg:제9장 제7절 1','계약금액 조정']]},
   {id:'s_trip',t:'출장보고',d:'현장 점검 출장복명서. 확정된 설계변경·실정보고 등 앞에서 정리된 내용을 끌고 와서 만들고, 사진은 고를 때만 넣어요.',files:['출장복명서','점검 결과'],cats:['trip'],log:'출장보고',act:'trip',cam:1},
-  {id:'s_gisung',t:'기성',d:'기성부분이 설계도서대로 시공됐는지, 주요 시공 사진 확인.',files:['기성 검사원','기성 내역서','기성 사진'],cats:['gisung'],sup:['gisung'],log:'기성'}]},
+  {id:'s_gisung',t:'기성',d:'공종별 진도만 넣으면 이번 기성금과 선금 정산이 나와요. 검사 14일, 지급은 검사 끝난 날부터 5일 안.',files:['기성 검사원','기성 내역서','기성 사진','보험료 납입확인서'],cats:['gisung'],sup:['gisung'],log:'기성',law:[['L:ctd:제64조','기성검사'],['L:ctd:제67조','대가 지급'],['L:ctg:제1장 제2절 5','선금 정산']]}]},
  {id:'cdone',t:'준공',steps:[
   {id:'d_report',t:'준공계',d:'준공신고서와 준공도면·준공 사진첩 접수.',files:['준공계(준공신고서)','준공도면','준공 사진첩'],cats:['done'],log:'준공'},
   {id:'d_insp',t:'준공검사',d:'예비준공검사 → 사용전검사 → 준공검사.',files:['사용전검사 필증','준공검사 조서','시험성적서'],cats:['insp'],sup:['done'],log:'준공'},
-  {id:'d_settle',t:'준공정산',d:'설계변경·관급자재를 반영한 준공 정산.',files:['준공정산서','정산 내역서','관급자재 정산'],cats:['settle']},
-  {id:'d_pay',t:'에듀파인 지출',d:'준공금 지급 품의·지출결의.',files:['준공금 지급 품의','지출결의서'],cats:['pay']},
+  {id:'d_settle',t:'준공정산',d:'설계변경·관급자재를 반영한 준공 정산. 보험료는 납입확인서 금액으로, 계약 금액보다 늘리지 않아요.',files:['준공정산서','정산 내역서','보험료 납입확인서','관급자재 정산'],cats:['settle'],law:[['L:ctg:제1장 제9절 4','보험료 정산']]},
+  {id:'d_pay',t:'에듀파인 지출',d:'준공금 지급 품의·지출결의. 청구받은 날부터 5일(공휴일·토요일 빼고) 안에.',files:['준공금 지급 품의','지출결의서'],cats:['pay'],law:[['L:ctd:제67조','대가 지급'],['L:ctg:제1장 제2절 7','구비서류'],['L:ctd:제71조','하자보수보증금']]},
   {id:'d_hand',t:'인수인계·하자',d:'하자보수보증서, 인수인계서, 유지관리 지침서.',files:['하자보수보증서','인수인계서','유지관리 지침서'],cats:['defect'],sup:['defect'],log:'하자'}]}];
 DOC_CATS=[['contract','계약서',/계약서|계약\s*체결|수의\s*계약|표준\s*계약|공사\s*계약|계약\s*내역/],['change','설계변경',/설계\s*변경|설변|변경\s*(도면|내역|설계|계약)/],['gov','관급자재',/관급/],['settle','준공정산',/정산/],
-  ['pay','에듀파인 지출',/지출\s*결의|준공금|대가\s*지급/],['insp','준공검사',/사용전\s*검사|준공\s*검사|검사\s*필증/],['done','준공계',/준공\s*(계|신고|도면|사진)|준공계/],['defect','인수인계·하자',/하자|인수\s*인계|유지\s*관리/],
-  ['start','착공',/착공/],['silj','실정보고',/실정/],['trip','출장보고',/출장|복명/],['gisung','기성',/기성/],['mat','자재승인·검수',/자재\s*(승인|공급원|검수)|승인\s*요청|시험\s*성적|납품\s*실적/],['test','시공·검측',/절연\s*저항|접지\s*저항|검측|검사\s*요청/],
+  ['pay','에듀파인 지출',/지출\s*결의|준공금|대가\s*지급/],['insp','준공검사',/사용전\s*검사|완공\s*검사|감리\s*결과|준공\s*검사|검사\s*필증/],['done','준공계',/준공\s*(계|신고|도면|사진)|준공계/],['defect','인수인계·하자',/하자|인수\s*인계|유지\s*관리/],
+  ['start','착공',/착공|기술자\s*배치|감리자\s*지정|감리원\s*배치/],['silj','실정보고',/실정/],['trip','출장보고',/출장|복명/],['gisung','기성',/기성/],['mat','자재승인·검수',/자재\s*(승인|공급원|검수)|승인\s*요청|시험\s*성적|납품\s*실적/],['test','시공·검측',/절연\s*저항|접지\s*저항|검측|검사\s*요청/],
   ['edu','에듀파인 품의',/품의|기안|원인\s*행위|에듀파인|계약\s*의뢰|조달\s*요청/],['bid','입찰·개찰',/입찰\s*공고|공고문|개찰|적격\s*심사/],['order','공사 발주내역서·도면',/발주|도급|공사\s*내역|산출\s*내역|현장\s*설명/],['deliv','설계 납품',/납품|실시\s*설계|설계\s*도서|설계\s*내역|설계\s*설명서|시방/],['etc','기타',/$^/]];
+/* ---- v12.2 공종마다 다른 법정 절차: 통신(정보통신공사업법 시행령)·소방(소방시설공사업법 시행령). 절차 수는 그대로 두고 글·서류·근거만 바꾼다 ----
+   chk 열쇠 = SUP 절차:차례(저장된 체크와 같은 자리), step = CON 절차 id, mail = 업체 안내 메일 서류 */
+var TRP={'전기':{step:{s_start:{law:[['L:ew:제17조','시공관리책임자'],['L:ptd:제20조','감리 대상']]},d_insp:{law:[['L:esl:제9조','사용전검사'],['L:esl:제12조','일반용 점검']]}}},
+ '통신':{chk:{'start:0':'정보통신기술자 배치 통보(도급 5억 원 이상 중급, 5천만 원 이상 초급 — 현장 상주)','ready:3':'하도급 적정성(도급의 50 % 이하, 발주자 서면 승낙)','mgmt:2':'안전관리(고소·감전·화기)','change:2':'경미한 변경 범위 확인(간선 경로·장비 규격 등은 경미하지 않음)','done:1':'사용전검사 필증(감리를 한 공사는 감리결과보고서 사본을 시청에)'},
+  step:{s_start:{d:'착공신고서를 받아 검토·보고. 구내통신선로·방송공동수신 공사는 착공 전에 시청의 설계도 확인을 받아요.',files:['착공계(착공신고서)','정보통신기술자 배치 통보·경력수첩','예정공정표','착공 전 설계도 확인 통보서(대상이면)','안전관리계획서'],law:[['L:twd:제34조','기술자 배치'],['L:twd:제8조','감리 대상'],['L:twd:제35조','설계도 확인·사용전검사 대상'],['L:twd:제8조의4','감리원 배치 신고']]},
+   s_build:{d:'검측 체크리스트, 매몰 배관은 덮기 전에 사진, UTP 성능·접지저항 측정.',files:['검측 요청서·체크리스트','UTP 링크 성능·접지저항 측정 결과'],law:[['L:gt:제28조','배관'],['L:gt:제5조','접지저항'],['L:gt:별표 6','링크 성능']]},
+   d_insp:{d:'예비준공검사 → 사용전검사(시청) 또는 감리결과보고서 → 준공검사.',files:['사용전검사 필증(감리한 공사는 감리결과보고서)','준공검사 조서','시험성적서'],law:[['L:twd:제35조','사용전검사 대상'],['L:twd:제36조','사용전검사 절차'],['L:twd:제14조','감리결과 통보']]},
+   d_hand:{law:[['L:twd:제37조','하자담보 1년']]}},
+  mail:{start:['착공신고서','현장대리인·정보통신기술자 배치 통보서(자격증·재직증명서·경력수첩 사본)','공사예정공정표','공사비 산출내역서','착공 전 설계도 확인 결과 통보서(대상 공사)','안전관리계획서(해당 시)·안전보건관리계획','근로자 재해보험·건설공사보험 가입 증명','착공 전 현장 사진','하도급 계획서(해당 시)'],
+   done:['준공계(준공신고서)','준공내역서','준공 사진첩(시공 전·중·후)','UTP 링크 성능·접지저항 측정 성적서','사용전검사 필증 또는 감리결과보고서(해당 시)','장비 목록·아이피·계정 인계서','준공도면','하자보수보증서','자재 반입·검수 기록','폐기물 처리 확인서(해당 시)']}},
+ '소방':{chk:{'start:0':'소방기술자 배치(연면적별 등급), 소방서 착공신고 확인','ready:3':'하도급 제한(소방시설 공사는 일부만, 다시 하도급 금지)','mgmt:2':'안전관리(고소·화기·감전, 기존 소방시설을 끄는 시간)','change:2':'경미한 변경 범위 확인(경계구역·수신기·펌프는 경미하지 않음 — 소방서 변경신고 대상인지)','done:1':'소방 완공검사증명서(감리자가 있으면 공사감리 결과보고서로 갈음)'},
+  step:{s_start:{d:'착공신고서를 받아 검토·보고. 공사감리자 지정 신고(발주처)와 소방시설공사 착공신고(업체)를 소방서에 해요.',files:['착공계(착공신고서)','소방서 착공신고 수리 확인','소방기술자 배치 서류','공사감리자 지정 신고(대상이면)','예정공정표'],law:[['L:fwd:제4조','착공신고 대상'],['L:fwd:제10조','감리자 지정 대상'],['L:fwd:별표 2','기술자 배치'],['L:fwd:별표 3','상주·일반 감리']]},
+   s_build:{d:'검측 체크리스트, 매몰 배관은 덮기 전에 사진, 절연저항·작동 시험.',files:['검측 요청서·체크리스트','절연저항·감지기 작동 시험 결과'],law:[['L:f203:2.4','감지기'],['L:f203:2.5','배선·발신기'],['L:p102:제10조','내화·내열배선']]},
+   d_insp:{d:'예비준공검사 → 소방 완공검사(감리 결과보고서) → 준공검사.',files:['소방 완공검사증명서','공사감리 결과보고서','준공검사 조서'],law:[['L:fw:제14조','완공검사'],['L:fw:제20조','감리 결과'],['L:fwd:제5조','현장확인 대상']]},
+   d_hand:{law:[['L:fwd:제6조','하자보수 2·3년'],['L:fw:제15조','3일 안 보수']]}},
+  mail:{start:['착공신고서','소방기술자 배치 서류(자격수첩·재직증명서 사본)','소방시설공사 착공신고 수리 확인(소방서)','공사예정공정표','공사비 산출내역서','안전관리계획서(해당 시)·안전보건관리계획','근로자 재해보험·건설공사보험 가입 증명','착공 전 현장 사진','하도급 계획서(해당 시)'],
+   done:['준공계(준공신고서)','준공내역서','준공 사진첩(시공 전·중·후)','감지기·발신기 작동시험, 절연저항 측정 성적서','소방 완공검사증명서(또는 공사감리 결과보고서)','소방용품 형식승인·성능인증 서류','준공도면','하자보수보증서','자재 반입·검수 기록','폐기물 처리 확인서(해당 시)']}}};
+function trStep(p,s){var t=TRP[p&&p.trade],x=t&&t.step&&t.step[s.id];return x?Object.assign({},s,x):s}
+function trChk(p,k,t){var x=TRP[p&&p.trade];return x&&x.chk&&x.chk[k]||t}
 function conG(id){return CON.filter(function(g){return g.id===id})[0]}
 function conStep(id){for(var g of CON)for(var i=0;i<g.steps.length;i++)if(g.steps[i].id===id)return {g:g,s:g.steps[i],i:i};return null}
 function stepOfDoc(d){if(d.step&&conStep(d.step))return d.step;for(var g of CON)for(var s of g.steps)if(s.cats.indexOf(d.cat)>=0)return s.id;return ''}
@@ -51,17 +70,17 @@ function renderCon(gid){
     h+='<div class="mini" style="margin-top:6px">'+esc([I.title!==p.name?I.title:'',I.vendor,I.start&&I.end?I.start+' ~ '+I.end:''].filter(Boolean).join(' · ')||'공사 정보는 ‘계약’ 절차에 계약서를 올리면 자동으로 채워져요.')+' <button type="button" class="linkbtn" id="stEdit">고치기</button></div>';
     h+='<div class="home-stat"><button type="button" data-go="slog"><b>'+op+'</b><span>처리 중 기록</span></button><button type="button" data-go="photo"><b>'+ph+'</b><span>현장 사진</span></button><button type="button" disabled><b>'+(dd==null?'–':dd<0?'+'+(-dd):'D-'+dd)+'</b><span>준공까지</span></button></div>'}
   h+='</div>';
-  g.steps.forEach(function(s,si){var L=D.filter(function(d){return stepOfDoc(d)===s.id}).sort(function(a,b){return b.ts-a.ts}),done=!!sp.stepDone[s.id],CK=[];(s.sup||[]).forEach(function(id){var su=SUP.filter(function(x){return x.id===id})[0];if(su)su.chk.forEach(function(c,i){CK.push({k:id+':'+i,t:c})});});var ck=CK.filter(function(x){return sp.chk[x.k]}).length,lg=sp.logs.filter(function(l){return s.log&&l.kind===s.log});
+  g.steps.forEach(function(s,si){s=trStep(p,s);var L=D.filter(function(d){return stepOfDoc(d)===s.id}).sort(function(a,b){return b.ts-a.ts}),done=!!sp.stepDone[s.id],CK=[];(s.sup||[]).forEach(function(id){var su=SUP.filter(function(x){return x.id===id})[0];if(su)su.chk.forEach(function(c,i){CK.push({k:id+':'+i,t:trChk(p,id+':'+i,c)})});});var ck=CK.filter(function(x){return sp.chk[x.k]}).length,lg=sp.logs.filter(function(l){return s.log&&l.kind===s.log});
     var isOpen=open[s.id]!=null?open[s.id]:(!done&&!h.includes('data-first'));
     h+='<details class="card sup-st con-st'+(done?' is-done':'')+'"'+(isOpen?' open':'')+(!done&&!h.includes('data-first')?' data-first':'')+' data-cs="'+s.id+'"><summary><span class="mk-n" style="background:'+(done?'var(--ok)':'var(--ink)')+'">'+(done?'✓':si+1)+'</span><b>'+esc(s.t)+'</b><span class="mini">'+(L.length?'서류 '+L.length:'서류 없음')+(CK.length?' · '+ck+'/'+CK.length:'')+(lg.length?' · 기록 '+lg.length:'')+'</span></summary>';
-    h+='<div class="mini" style="margin:6px 0">'+esc(s.d)+'</div><div class="con-need">'+s.files.map(function(f){return '<span>'+esc(f)+'</span>'}).join('')+'</div>';
+    h+='<div class="mini" style="margin:6px 0">'+esc(s.d)+'</div><div class="con-need">'+s.files.map(function(f){return '<span>'+esc(f)+'</span>'}).join('')+'</div>'+(s.law?'<div class="chips con-law">'+s.law.map(function(x){return '<button type="button" class="chip" data-kec="'+esc(x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>':'');
     if(s.act==='g2b'){var GB=g2bOf(p);h+=GB.length?GB.map(function(b){return g2bRow(b,p)}).join(''):'<div class="mini">'+(G2B&&G2B.updated?'연결된 나라장터 공고가 없어요. 홈 › 나라장터에서 이 사업에 연결하세요.':'나라장터 자동 수집을 켜면 공고·개찰이 여기 표시돼요.')+'</div>'}
     if(s.act==='ct'){var cs=ctSummary(p);if(cs)h+=cs.replace(/^<div class="card">/,'<div class="con-sub">')}
     if(!L.length&&s.act==='rev'&&p.revs.length){var lr=p.revs[p.revs.length-1];h+='<div class="con-hint">'+ico('layers')+'<span>도면검토 ‘'+esc(lr.label)+'’ 차수에 '+esc([lr.pdf?'도면 '+lr.pdf.name:'',(lr.xlsx||[]).length?'내역서 '+lr.xlsx.length+'개':''].filter(Boolean).join(' · '))+'이(가) 있어요. 아래 버튼 한 번이면 여기로 가져와요.</span></div>'}
     if(L.length)h+='<div class="doc-l">'+docRowsHtml(L)+'</div>';
     if(CK.length)h+='<details class="con-ck"><summary class="mini">감독 확인 항목 '+ck+'/'+CK.length+'</summary>'+CK.map(function(x){var on=sp.chk[x.k];return '<button type="button" class="ck'+(on?' on':'')+'" data-sk="'+x.k+'"><i>'+(on?'✓':'')+'</i><span>'+esc(x.t)+'</span></button>'}).join('')+'</details>';
     h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button"'+(L.length?'':' class="primary"')+' data-rv="'+s.id+'">도면검토 ‘'+esc(p.revs[p.revs.length-1].label)+'’에서 도면·내역 가져오기</button>':'')+(s.act==='boq'&&D.some(function(d){return stepOfDoc(d)==='o_design'&&!D.some(function(x){return x.step==='o_boq'&&x.fid===d.fid})})?'<button type="button"'+(L.length?'':' class="primary"')+' data-boq="1">설계 납품본 그대로 쓰기'+(L.length?' (새로 들어온 것)':'')+'</button>':'')+(s.act==='trip'?'<button type="button" class="primary" data-trip="1">출장복명서 만들기</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({g_edu:'design',o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{g_edu:'design',o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
-  box.innerHTML=h;var rr=function(){renderCon(gid)};docBind(box,p,rr);bindTradeMini(box,p);bindG2b(box,p);
+  box.innerHTML=h;bindJumps(box);var rr=function(){renderCon(gid)};docBind(box,p,rr);bindTradeMini(box,p);bindG2b(box,p);
   box.querySelectorAll('[data-cs]').forEach(function(d){d.addEventListener('toggle',function(){open[d.dataset.cs]=d.open})});
   box.querySelectorAll('[data-up]').forEach(function(inp){inp.addEventListener('change',function(e){var fs=[].slice.call(e.target.files);if(fs.length)stepUpload(p,inp.dataset.up,fs).then(function(){open[inp.dataset.up]=true;rr()})})});
   box.querySelectorAll('[data-rv]').forEach(function(b){b.addEventListener('click',async function(){var r=p.revs[p.revs.length-1],n=0;[].concat(r.pdf?[r.pdf]:[],r.xlsx||[]).forEach(function(f){if(D.some(function(d){return d.fid===f.fid}))return;D.push({id:pid(),cat:'deliv',step:'o_design',name:f.name,size:f.size,type:f.type,fid:f.fid,ts:Date.now(),synced:false,from:r.label});n++});await PDB.save(S.projs);rr();toast(n?r.label+' 파일 '+n+'개를 넣었어요.':'이미 들어 있어요.');syncKick()})});
@@ -77,7 +96,6 @@ function renderCon(gid){
   var se=$('stEdit');if(se)se.addEventListener('click',function(){var X=sp.info||(sp.info={}),f=[['title','공사명',I.title],['vendor','시공업체',I.vendor],['start','착공일',I.start],['end','준공예정일',I.end]];f.forEach(function(x){var v=prompt(x[1],x[2]||'');if(v!=null)X[x[0]]=v.trim()});PDB.save(S.projs).then(rr)});
 }
 function renderSite(){renderCon('site')}
-/* 사업 폴더: 단계 › 절차별로 모든 서류, 도면검토 차수, 현장사진 */
 /* ===================== v4.4 에듀파인 품의서 — 서식 골라 값 채우기(사업·계약·내역서에서 기본값) → 공문서 형식 기안문(제목·본문) 복사·저장 ===================== */
 function korWon(n){n=Math.round(+n||0);if(!n)return '영';var D=['','일','이','삼','사','오','육','칠','팔','구'],U=['','십','백','천'],B=['','만','억','조'],s='',g=0;while(n>0){var c=n%10000,t='';for(var i=0;i<4&&c>0;i++){var d=c%10;if(d)t=D[d]+U[i]+t;c=Math.floor(c/10)}if(t)s=t+B[g]+s;n=Math.floor(n/10000);g++}return s}
 function wonFull(n){n=Math.round(+n||0);return '금'+n.toLocaleString()+'원(금'+korWon(n)+'원)'}
@@ -104,7 +122,7 @@ var EDU_FORMS=[
   body:function(v){var d=(+v.newAmount||0)-(+v.amount||0);return ['1. 관련: '+(v.ref||v.name+' 실정보고'),'','2. '+v.name+'의 현장 여건 변경에 따라 아래와 같이 설계변경 및 변경계약을 요청합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액','    1) 당초: '+wonFull(v.amount),'    2) 변경: '+wonFull(v.newAmount),'    3) 증감: '+(v.newAmount?(d<0?'감 ':'증 ')+wonFull(Math.abs(d)):''),'  라. 변경사유: '+(v.reason||''),'  마. 공사기간: '+(v.start?dotDate(v.start)+' ~ '+dotDate(v.end):''),'','붙임  '+v.attach+'  끝.'].join('\n')}},
  {id:'gisung',t:'기성금 지급',step:'s_gisung',f:['name','vendor','amount','round','pay','attach'],
   title:function(v){return v.name+' 제'+(v.round||1)+'회 기성금 지급'},
-  body:function(v){return ['1. 관련: '+(v.ref||v.name+' 기성검사 결과'),'','2. '+v.name+'의 기성검사 결과 이상이 없어 아래와 같이 기성금을 지급하고자 합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액: '+wonFull(v.amount),'  라. 기성회차: 제'+(v.round||1)+'회','  마. 지급금액: '+wonFull(v.pay),'','붙임  '+v.attach+'  끝.'].join('\n')}},
+  body:function(v){return ['1. 관련: '+(v.ref||v.name+' 기성검사 결과'),'','2. '+v.name+'의 기성검사 결과 이상이 없어 아래와 같이 기성금을 지급하고자 합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액: '+wonFull(v.amount),'  라. 기성회차: 제'+(v.round||1)+'회'].concat(+v.gded?['  마. 기성금액: '+wonFull(v.gamt),'  바. 선금정산: '+wonFull(v.gded),'  사. 지급금액: '+wonFull(v.pay)]:['  마. 지급금액: '+wonFull(v.pay)]).concat(['','붙임  '+v.attach+'  끝.']).join('\n')}},
  {id:'done',t:'준공검사 및 준공금 지급',step:'d_pay',f:['name','vendor','amount','start','end','doneDate','pay','attach'],
   title:function(v){return v.name+' 준공검사 결과 및 준공금 지급'},
   body:function(v){return ['1. 관련: '+(v.ref||v.name+' 준공계'),'','2. '+v.name+'의 준공검사 결과 설계도서대로 시공되었기에 아래와 같이 준공금을 지급하고자 합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액: '+wonFull(v.amount),'  라. 공사기간: '+(v.start?dotDate(v.start)+' ~ '+dotDate(v.end):''),'  마. 준공일자: '+dotDate(v.doneDate),'  바. 지급금액: '+wonFull(v.pay),'','붙임  '+v.attach+'  끝.'].join('\n')}}];
@@ -114,7 +132,7 @@ async function eduDefaults(p,form){var pl=p.plan||{},C=(pl.contracts||[]),cB=C.f
   var isD=form.id==='design',v={name:isD?(cD.name||p.name.replace(/공사$/,'')+' 설계용역'):(I.title||cB.name||p.name),school:pl.school||'',place:pl.school||'',ref:'',
     start:isD?(cD.start||pl.designStart||''):(I.start||cB.start||pl.buildStart||''),end:isD?(cD.end||pl.designEnd||''):(I.end||cB.end||pl.buildEnd||''),
     amount:isD?(cD.amount||pl.fee||''):(cB.amount||m.total||pl.budget||''),contract:m.contract||'',gov:m.gov||'',newAmount:'',pay:'',round:1,vendor:isD?(cD.contractor||pl.designer||''):(I.vendor||cB.contractor||pl.builder||''),reason:'',items:'',
-    method:isD?EDU_METHODS[2]:EDU_METHODS[0],budget:'',doneDate:ymd(),attach:{design:'1. 과업내용서 1부.\n      2. 설계용역 산출내역서 1부.',order:'1. 설계도서 1부.\n      2. 공사 발주내역서 1부.',gov:'1. 관급자재 내역서 1부.',change:'1. 설계변경 도면·내역서 1부.\n      2. 실정보고서 1부.',gisung:'1. 기성검사원 1부.\n      2. 기성내역서 1부.',done:'1. 준공계 1부.\n      2. 준공검사조서 1부.\n      3. 준공정산서 1부.'}[form.id]};
+    method:isD?EDU_METHODS[2]:EDU_METHODS[0],budget:'',doneDate:ymd(),attach:{design:'1. 과업내용서 1부.\n      2. 설계용역 산출내역서 1부.',order:'1. 설계도서 1부.\n      2. 공사 발주내역서 1부.',gov:'1. 관급자재 내역서 1부.',change:'1. 설계변경 도면·내역서 1부.\n      2. 실정보고서 1부.',gisung:'1. 기성검사원 1부.\n      2. 기성내역서 1부.\n      3. 기성검사조서(감독조서) 1부.',done:'1. 준공계 1부.\n      2. 준공검사조서 1부.\n      3. 준공정산서 1부.'}[form.id]};
   if(form.id==='done'||form.id==='gisung'){v.pay=v.amount}
   var saved=((p.edu||[]).filter(function(x){return x.form===form.id}).slice(-1)[0]||{}).v;if(saved)Object.keys(saved).forEach(function(k){if(saved[k]!==''&&saved[k]!=null&&(k==='budget'||k==='method'||k==='ref'))v[k]=saved[k]});
   return {v:v,m:m}}

@@ -1,7 +1,7 @@
 # 법령 조회 도구(법제처 자료)가 준 글을 law-data.js에 넣는다. 글은 그대로 두고 조·절·별표로만 나눈다.
 #   python3 tools/law-text.py 목록.json
 #   목록.json = [{"k":"tw","name":"정보통신공사업법","desc":"…","meta":{"type":"법률","ef":"20261022","pr":"20260421"},"text":["글1","글2"…],"skip":["제3조"]}]
-#   글의 모양: ① '제N조 제목' 묶음  ② '제N조(제목)' 고시  ③ '2.1 제목' 화재안전기술기준  ④ '… [별표 N]' 별표
+#   글의 모양: ① '제N조 제목' 묶음  ② '제N조(제목)' 고시  ③ '2.1 제목' 화재안전기술기준  ④ '… [별표 N]' 별표  ⑤ '@제N장' 다음에 '제N절 …'·'1. …' 예규(PDF를 pdftotext -layout으로 뽑은 글 — 잘린 줄은 이어 붙인다)
 import json,sys,re,gzip,base64,os,html
 def flat(t):
     """표(마크다운·HTML)를 폰에서 읽히는 줄로: ▪ 첫 칸 / 머리글: 값"""
@@ -36,7 +36,25 @@ def flat(t):
         return out(G[0],G[1:])+'\n'
     t=re.sub(r'<table>.*?</table>',ht,t,flags=re.S)
     return re.sub(r'(?:^\|.*\|[ ]*\n?)+',md,t,flags=re.M)
+def rule(t):
+    """예규 글: 절·번호마다 하나씩. PDF에서 잘린 줄은 같은 글에 나온 낱말을 보고 붙여 쓸지 띄울지 정한다"""
+    ch,t=t[1:].split('\n',1);W=set(re.findall(r'\S+',t));o=[];sec=None;cur=None
+    new=re.compile(r'^(\d{1,2}\. |[가-하]\. |\d{1,2}\) |[가-하]\) |\(\d+\)|\([가-하]\)|[①-⑳]|※|· |- |Q\.|A\.|<|제\d+절 )')
+    for l in t.replace('\f','\n').split('\n'):
+        x=l.strip()
+        if not x or re.match(r'^-\s*\d+\s*-$',x):continue
+        m=re.match(r'^ {0,2}제(\d+)절\s+(\S.*)$',l)
+        if m:sec=(m[1],m[2].strip());cur=None;continue
+        m=re.match(r'^ ?(\d{1,2})\. (.+)$',l)
+        if m and sec and int(m[1])==(cur[0] if cur else 0)+1:cur=[int(m[1]),m[2].strip(),[]];o.append((sec,cur));continue
+        if not cur:continue
+        L=cur[2]
+        if new.match(x) or not L:L.append(('  '*(0 if re.match(r'^[가-하]\. ',x) else 1 if re.match(r'^\d+\) ',x) else 2)) +x if new.match(x) else x)
+        else:
+            a,b=L[-1].split()[-1],x.split()[0];L[-1]+=('' if a+b in W else ' ')+x
+    return [{'n':ch+' 제'+s[0]+'절 '+str(c[0]),'t':c[1]+' — '+(s[1] if len(s[1])<=18 else s[1][:16]+'…'),'b':'\n'.join([str(c[0])+'. '+c[1]]+c[2])} for s,c in o]
 def split(t):
+    if t[0]=='@':return rule(t)
     o=[];t=t.replace('[이미지(표·그림) — 텍스트 없음, 수치는 원문 확인·추측 금지]','[표·그림은 원문에서 확인]')
     m=re.search(r'\[별표\s*(\d+)(?:의(\d+))?\]',t[:400])
     if m and '(파일 형식' in t[:300]:

@@ -75,7 +75,7 @@ function bcForm(p,k){if(!p)return;k=k||'b';closeSheet();var own=bcOwner(p,k),pl=
       '<div class="g3 mk-act"><button type="button" class="primary" id="bcOk">저장</button></div>';
     ov.innerHTML='<div class="es-box">'+h+'</div>';
     $('esX').addEventListener('click',function(){if(dirty&&!confirm('넣은 명함을 저장하지 않고 닫을까요?'))return;closeSheet()});
-    var pick=function(cap){var i=document.createElement('input');i.type='file';i.accept='image/*';if(cap)i.capture='environment';else i.multiple=true;i.addEventListener('change',function(){var fs=[].slice.call(i.files);if(fs.length)run(fs)});i.click()};
+    var pick=function(cap){pickFile('image/*',run,cap?{cam:1}:{many:1})};
     $('bcCam').addEventListener('click',function(){pick(true)});$('bcPick').addEventListener('click',function(){pick(false)});
     ov.querySelectorAll('input').forEach(function(x){x.addEventListener('input',function(){dirty=true})});
     ov.querySelectorAll('[data-bcz]').forEach(function(x){x.addEventListener('click',function(){bcView(x.src)})});
@@ -103,9 +103,7 @@ async function bcKeep(own,k,V,keep){var n=0,D=docsOf(own),st=k==='d'?'g_ct':'o_c
 /* 사업 화면: 설계 계약·공사 계약 카드에 업체 줄 */
 var _pjBody104=pjBody;pjBody=function(m,t){var b=_pjBody104.apply(this,arguments);if(t.body==='cct')b+=bcLine(m.x,'b');else if(t.body==='dct')b+=bcLine(m.L,'d');return b};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bcp]');if(!b)return;e.preventDefault();e.stopPropagation();bcForm(projById(b.dataset.bcp),b.dataset.bck||'b')},true);
-/* 사업대장: 줄마다 담당·연락처, 엑셀에 연락처 칸 */
 
-/* 공사 계약서가 들어왔는데 명함이 없으면 한 번 권함 */
 
 /* 구글 캘린더(Duet) 설명에 담당자 연락처 */
 var _gcProjLine104=gcProjLine;gcProjLine=function(p){var s=_gcProjLine104.apply(this,arguments);try{var V=bcOf(p,'b'),P=V.ppl[0];if(P&&(P.n||P.mobile))s+='\n업체 담당: '+[P.n,P.role,P.mobile].filter(Boolean).join(' ');if(V.email||(P&&P.email))s+='\n업체 메일: '+(V.email||P.email)}catch(e){}return s};
@@ -153,7 +151,7 @@ govForm=function(x){closeSheet();var G=govOf(x),ov=document.createElement('div')
     ov.querySelectorAll('[data-new]').forEach(function(e){var go=function(){var v=e.value.replace(/[^\d]/g,'');if(!v)return;var it={id:pid(),no:v,n:'',s:'',u:'EA',q:1,p:0};G.items.push(it);e.value='';save();if(govCan())fill(it).then(function(){var f=ov.querySelector('[data-gr="'+G.items.indexOf(it)+'"] input[data-c="q"]');if(f){f.focus();f.select()}});else draw('[data-gr="'+(G.items.length-1)+'"] input[data-c="n"]')};
       e.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();go()}});e.addEventListener('change',go)});
     ov.querySelectorAll('[data-gx]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.gx,it=G.items[i];G.items.splice(i,1);save();draw();snack('‘'+(it.n||it.no||'품목')+'’을 뺐어요','되돌리기',function(){G.items.splice(i,0,it);save();draw()})})});
-    ov.querySelectorAll('[data-gph]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.gph,inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.addEventListener('change',async function(){var f=inp.files[0];if(!f)return;var rec=await fileRec(f);G.items[i].img=rec.fid;G.items[i].imgType=f.type;await save();draw()});inp.click()})});
+    ov.querySelectorAll('[data-gph]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.gph;pickFile('image/*',async function(F){var rec=await fileRec(F[0]);G.items[i].img=rec.fid;G.items[i].imgType=F[0].type;await save();draw()})})});
     $('gvPaste').addEventListener('click',function(){pasteOpen=!pasteOpen;draw(pasteOpen?'#gvPT':null)});
     if($('gvPGo'))$('gvPGo').addEventListener('click',function(){var L=$('gvPT').value.split(/\n/).map(function(l){var m=l.match(/(\d[\d\-\s]{6,}\d)\D+([\d.,]+)?/)||l.match(/(\d{8,})/);if(!m)return null;return {no:m[1].replace(/\D/g,''),q:m[2]?parseFloat(m[2].replace(/,/g,'')):1}}).filter(Boolean);
       if(!L.length){toast('물품식별번호를 찾지 못했어요.');return}var add=L.map(function(o){var it={id:pid(),no:o.no,n:'',s:'',u:'EA',q:o.q||1,p:0};G.items.push(it);return it});pasteOpen=false;save();draw();
@@ -206,13 +204,12 @@ var _renderOrd105=renderOrd;renderOrd=function(){_renderOrd105.apply(this,argume
 
 /* 시뮬레이션에서 찾은 것: 내역서 원가계산서의 '관급자설치관급자재'를 못 읽음 → 총공사비−도급액, 정산 기준이 없으면 사업에 넣어 둔 계약·발주 내역서에서 저절로, 낙찰차액은 음수로 세지 않음 */
 var _boqMoney105=boqMoney;boqMoney=async function(p){var R=await _boqMoney105.apply(this,arguments);if(R&&!R.gov&&R.total&&R.contract&&R.total>R.contract)R.gov=R.total-R.contract;return R};
-var _stlBase105=stlBase;stlBase=async function(p){var r=await _stlBase105.apply(this,arguments);if(r)return r;var st=stlOf(p),L=docsOf(p).filter(function(d){return /\.xlsx$/i.test(d.name)&&/^(o_ct|o_boq|o_design|s_change)$/.test(stepOfDoc(d)||'')});
-  var pri={s_change:0,o_ct:1,o_boq:2,o_design:3};L.sort(function(a,b){return (pri[stepOfDoc(a)]-pri[stepOfDoc(b)])||(b.ts-a.ts)});
-  for(var i=0;i<L.length;i++){try{var bl=await PDB.get(L[i].fid);if(!bl)continue;var c=costParse(await readXlsx(await bl.arrayBuffer()));if(c){st.cost=c;st.costName=L[i].name;PDB.save(S.projs);return _stlBase105.apply(this,arguments)}}catch(e){}}return null};
+var _stlBase105=stlBase;stlBase=async function(p){var r=await _stlBase105.apply(this,arguments);if(r)return r;var st=stlOf(p),L=[];try{L=await chgPickBase(p)}catch(e){}
+  for(var i=0;i<L.length;i++){try{var bl=await PDB.get(L[i].fid);if(!bl)continue;var c=costParse(await readXlsx(await bl.arrayBuffer()));if(c&&c.some(function(r){return stlKind(r)==='con'})){st.cost=c;st.costName=L[i].name;PDB.save(S.projs);return _stlBase105.apply(this,arguments)}}catch(e){}}return null};
 var _budSum105=budSum;budSum=function(p){var S0=_budSum105.apply(this,arguments);S0.gap=0;S0.R.forEach(function(r){if(r.ord&&r.ct&&r.ord>=r.ct)S0.gap+=r.ord-r.ct});return S0};
 var _eduDefaults105b=eduDefaults;eduDefaults=async function(p,form){var D=await _eduDefaults105b.apply(this,arguments);try{var v=D.v,prev=(p.edu||[]).filter(function(e){return e.form==='gisung'});
   if(form.id==='gisung'){v.pay='';v.round=prev.length+1}
-  else if(form.id==='done'){var paid=eduSumF(p,'gisung','pay'),st=(p.sup||{}).stl,base=st&&st.done&&+st.con?+st.con:(+v.amount||0);if(base)v.pay=Math.max(0,base-paid)}}catch(e){}return D};
+  else if(form.id==='done'){var paid=gisPaid(p),st=(p.sup||{}).stl,base=st&&st.done&&+st.con?+st.con:(+v.amount||0);if(base)v.pay=Math.max(0,base-paid)}}catch(e){}return D};
 /* v10.5.2 지출 넣기(용역비·관급자재 대금·기타) · 품의 후 원인행위 전 챙기기 */
 function budPayOf(p){var b=budOf(p);if(!b.pay)b.pay={};return b.pay}
 function eduTs(x,f){var e=(x&&x.edu||[]).filter(function(e){return e.form===f}).slice(-1)[0];return e?(e.ts||0):0}

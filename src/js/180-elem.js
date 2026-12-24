@@ -100,7 +100,7 @@ function openElem(id,ctx){
   var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="'+esc(e.nm)+'">'+h+'</div>';
   document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});
   $('esX').addEventListener('click',closeSheet);
-  ov.querySelectorAll('[data-kec]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();closeSheet();openKEC(a.dataset.kec)})});
+  ov.querySelectorAll('[data-kec]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();openKEC(a.dataset.kec)})});
   if(!KEC&&!S.elKL){S.elKL=1;loadKEC().then(function(){}).catch(function(){})}
   S.m3dClose=closeSheet;
 }

@@ -112,3 +112,4 @@ body.stbig{overflow:hidden}body.stbig #v-qty .stage{position:fixed!important;ins
 /* v12.1 소방시설 설치 대상 */
 .fs-l{margin:6px 0}.fs-i{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.fs-i>div{flex:1;min-width:0}.fs-i b{display:block;font-size:14px}.fs-i small{display:block;color:var(--muted);font-size:12px;line-height:1.45}.fs-i em{font-style:normal;font-size:12px;color:var(--ok);white-space:nowrap}.fs-i.no em{color:var(--bad)}.fs-b{margin:4px 0 10px}#fsU{margin-bottom:8px;flex-wrap:wrap}#kecQt{max-width:260px}
 .k-sel #kecQuick,.k-sel #kecQt,.k-sel #kecSrc{display:none}
+#autoPanel:empty{display:none!important}

@@ -17,7 +17,7 @@ function dfNow(){return dfHalf(ymd())}
 /* 처음 쓰기 시작한 날보다 목표일이 앞선 반기는 늦었다고 알리지 않는다(앞 담당자가 한 것) */
 function dfNag(H){return dfCfg().t0<=H.t}
 /* 준공된 날: 정산 확정일 → 준공검사 완료 표시·서류 → 단계를 준공으로 둔 것 */
-function dfDoneOf(p){if(!p)return '';var sp=p.sup||{},sd=sp.stepDone||{},dd=function(v){return typeof v==='number'?ymd(new Date(v)):''},o=dfCfg().v[p.dfk||'p:'+p.id];if(o&&o.done)return o.done;var D=(sp.docs||[]).filter(function(d){return stepOfDoc(d)==='d_insp'})[0];
+function dfDoneOf(p){if(!p)return '';var sp=p.sup||{},sd=sp.stepDone||{},dd=function(v){return typeof v==='number'?ymd(new Date(v)):''},o=dfCfg().v[p.dfk||'p:'+p.id];if(o&&o.done)return o.done;var D=(sp.docs||[]).filter(function(d){return stepOfDoc(d)==='d_insp'&&!docAux(d)})[0];
   if(sp.stl&&sp.stl.done&&/^\d{4}-\d{2}-\d{2}$/.test(sp.stl.date||''))return sp.stl.date;if(sd.d_insp)return dd(sd.d_insp)||ymd();if(D)return D.date||ymd(new Date(D.ts||Date.now()));if(sd.d_pay)return dd(sd.d_pay)||ymd();
   if(/^(done|om)$/.test((p.plan||{}).stage||'')){var c=ctOf(p)||{};return String(c.end||(p.plan||{}).buildEnd||'').slice(0,10)}return ''}
 function dfYr(kd,v,o){if(v&&+v.yr)return +v.yr;var y=0;['전기','통신','소방'].forEach(function(t){if(String(kd).indexOf(t)>=0)y=Math.max(y,+o.yr[t]||1)});return y||1}
@@ -137,9 +137,13 @@ function dfWorkday(d,n){while(n>0){d=dayAdd(1,d);var w=new Date(d+'T00:00:00').g
 /* 계약법 기한: 준공검사 14일(영 제64조)·준공금 5일(영 제67조, 공휴일·토요일 빼고)·하자보수보증금은 대금 지급 전(영 제71조)·지연배상금 1일 0.05%, 한도 30%(영 제90조·규칙 제75조) */
 function lawItems(p){var R=[],nm=(p.bizName||p.name)+(p.trade?' · '+p.trade:''),D=docsOf(p),f=function(st,re){return D.filter(function(d){return stepOfDoc(d)===st&&(!re||re.test(d.name))}).sort(function(a,b){return (a.ts||0)-(b.ts||0)})[0]},dd=function(d){return d.date||ymd(new Date(d.ts||Date.now()))},rp=f('d_report'),isp=sdOf(p,'d_insp')||hasDoc(p,'d_insp'),pay=sdOf(p,'d_pay'),c=ctOf(p)||{};
   if(rp&&!isp&&!pay)R.push({d:dayAdd(14,dd(rp)),t:'준공검사 기한',s:nm+' · 준공계 받은 날부터 14일 안',go:'pj',p:p,key:p.id+':insp14'});
+  /* 기성: 검사원 받은 날부터 14일 안 검사, 검사 끝난 날부터 5일 안 지급(영 제64조·제67조④) */
+  var gq=D.filter(function(d){return stepOfDoc(d)==='s_gisung'&&/검사원|신청|청구|기성계/.test(d.name)}).sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0],lg=gisList(p).slice(-1)[0];
+  if(gq&&!rp&&!pay&&(!lg||(gq.ts||0)>(lg.mt||0)))R.push({d:dayAdd(14,dd(gq)),t:'기성검사 기한',s:nm+' · 기성검사원 받은 날부터 14일 안',go:'pj',p:p,key:p.id+':gis14:'+gq.id});
+  if(lg&&!rp&&!pay&&!(p.edu||[]).some(function(e){return e.form==='gisung'&&(+((e.v||{}).round)||1)===lg.no}))R.push({d:dfWorkday(lg.date,5),t:'제'+lg.no+'회 기성금 지급 기한',s:nm+' · 검사 끝난 날부터 5일(공휴일·토요일 빼고)',go:'pj',p:p,key:p.id+':gis5:'+lg.no});
   var cl=f('d_pay',/청구/);if(cl&&!pay)R.push({d:dfWorkday(dd(cl),5),t:'준공금 지급 기한',s:nm+' · 청구받은 날부터 5일(공휴일·토요일 빼고)',go:'pj',p:p,key:p.id+':pay5'});
   if(isp&&!pay&&(+c.amount||0)>3e7&&!D.some(function(d){return /하자.{0,6}(보증|이행)|보증서|증권/.test(d.name)&&/^d_/.test(stepOfDoc(d)||'')}))R.push({d:dayAdd(3,dfDoneOf(p)||ymd()),t:'하자보수보증서 받기',s:nm+' · 준공금 주기 전까지(계약금액 2%면 '+wonS(Math.floor(c.amount*.02))+'원)',go:'pj',p:p,key:p.id+':bond'});return R}
-function lateMoney(p){var c=ctOf(p)||{},r=(((p.sup||{}).chg||{}).rounds||[]).filter(function(x){return x.st==='done'&&x.cost}).slice(-1)[0],a=r&&r.cost&&r.cost.b||+c.amount||0,e=String(c.end||(p.plan||{}).buildEnd||'').slice(0,10);if(!a||!e||e>=ymd()||hasDoc(p,'d_report'))return null;var n=dfDays(e,ymd());return {n:n,day:Math.floor(a*.0005),sum:Math.min(Math.floor(a*.3),Math.floor(a*.0005*n))}}
+function lateMoney(p){var c=ctOf(p)||{},a=stCtAmt(p).a,e=String(c.end||(p.plan||{}).buildEnd||'').slice(0,10);if(!a||!e||e>=ymd()||hasDoc(p,'d_report'))return null;var n=dfDays(e,ymd());return {n:n,day:Math.floor(a*.0005),sum:Math.min(Math.floor(a*.3),Math.floor(a*.0005*n))}}
 var _todayItems114=todayItems;todayItems=function(){var R=_todayItems114.apply(this,arguments).filter(function(x){return !x.key||!/:df:/.test(x.key)}),td=ymd(),lim=dayAdd(14);try{
   /* 준공된 공사·준공 서류가 들어온 공사·준공일이 지난 공사에 '착공계 받기'를 늦은 일로 띄우지 않는다. 준공된 공사는 '준공 지남'도 뺀다 */
   R=R.filter(function(x){if(!x.p||!x.key)return true;var s=x.key===x.p.id+':start',e=x.key===x.p.id+':end';if(!s&&!e)return true;if(dfDoneOf(x.p))return false;return !(s&&(hasDoc(x.p,'d_report')||hasDoc(x.p,'s_gisung')||R.some(function(y){return y.key===x.p.id+':end'&&y.late})))});
@@ -151,9 +155,6 @@ var _todayItems114=todayItems;todayItems=function(){var R=_todayItems114.apply(t
 /* 켜고 조금 뒤 대상 목록 준비 */
 setTimeout(function(){dfBuild().then(function(){if(S.tab==='home'&&!document.querySelector('.esheet')&&dfRows().length)renderHome7()}).catch(function(){})},3500);
 if(typeof snSave==='function'){var _snSave114=snSave;snSave=function(){return _snSave114.apply(this,arguments).then(function(r){dfBuild(true).then(function(){if($('dfB'))dfDraw()}).catch(function(){});return r})}}
-/* 들어가는 곳: 사업 진행 현황·더보기 */
-
-
 
 /* ===== v11.6 주간·월간 업무 정리(wk*) — 기록·서류·품의·계약·지적·설계변경·하자검사·출장 사진·달력에서 한 일과 할 일을 모아 보고 글로. 연가·병가·생일은 넣지 않는다 ===== */
 var WKV={k:'w0'};

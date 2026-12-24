@@ -48,11 +48,13 @@ async function phImport(files,opt){opt=opt||{};await phLoad();var out=[],have={}
     var m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),pid:p?p.id:'',pname:p?p.name:'미분류',date:ymd(d),ts:d.getTime(),tpl:'',board:[],loc:opt.loc||'',work:'',vendor:opt.vendor||'',tags:(opt.tags||[]).slice(),th:t.toDataURL('image/jpeg',0.7),w:bm.width,h:bm.height,orig:false,synced:false,src:key,imp:1,gchk:1};
     if(ex.geo)m.geo=ex.geo;await PHDB.put(m,new Blob([buf],{type:f.type||'image/jpeg'}));(S.photos||(S.photos=[])).push(m);have[key]=1;out.push(m)}
   out.byGeo=byGeo;if(out.length)syncKick();return out}
-function phImportPick(opt,done){var i=document.createElement('input');i.type='file';i.multiple=true;i.accept='image/*';i.addEventListener('change',async function(){var f=[].slice.call(i.files);if(!f.length)return;toast('사진을 읽는 중…',8000);
+function phImportPick(opt,done){pickFile('image/*',async function(f){toast('사진을 읽는 중…',8000);
   var A=await phImport(f,opt);var by={};A.forEach(function(m){by[m.pname]=(by[m.pname]||0)+1});
-  toast(A.length?A.length+'장을 넣었어요 — '+Object.keys(by).map(function(k){return k+' '+by[k]+'장'}).join(', ')+(A.byGeo?' (위치로 '+A.byGeo+'장 자동)':''):'새로 넣을 사진이 없어요(이미 넣은 사진은 건너뛰어요).',5000);if(done)done(A)});i.click()}
+  toast(A.length?A.length+'장을 넣었어요 — '+Object.keys(by).map(function(k){return k+' '+by[k]+'장'}).join(', ')+(A.byGeo?' (위치로 '+A.byGeo+'장 자동)':''):'새로 넣을 사진이 없어요(이미 넣은 사진은 건너뛰어요).',5000);if(done)done(A)},{many:1})}
 /* ---------- 사진 공유: 공유창(카톡·밴드·메일) · 드라이브 보기 링크 ---------- */
 async function phFiles(A,max){var fs=[];for(var m of A.slice(0,max||30)){if(m.video)continue;var bl=await PHDB.blob(m.id);if(bl)fs.push(new File([bl],m.date.replace(/-/g,'')+'_'+(m.loc?m.loc.replace(/[\\\/:*?"<>|\s]/g,'')+'_':'')+m.id+'.jpg',{type:'image/jpeg'}))}return fs}
+/* 파일 고르기는 모두 이것으로: 칸을 화면에(안 보이게) 붙여 두고 누른다 — 붙이지 않으면 폰에서 고르는 사이 브라우저가 칸을 치워 고른 파일이 사라질 수 있다. o = {many 여러 개, cam 카메라} */
+function pickFile(acc,cb,o){var i=document.createElement('input'),x=$('pickF');if(x)x.remove();o=o||{};i.type='file';i.id='pickF';i.hidden=true;if(acc)i.accept=acc;if(o.many)i.multiple=true;if(o.cam)i.capture='environment';i.addEventListener('change',function(){var f=[].slice.call(i.files);i.remove();if(f.length)cb(f)});document.body.appendChild(i);i.click()}
 function dlBlob(bl,name){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},800)}
 async function clipCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();var ok=false;try{ok=document.execCommand('copy')}catch(e2){}x.remove();return ok}}
 async function phShareSet(A,text){A=A.filter(function(m){return !m.video});if(!A.length){toast('공유할 사진이 없어요.');return}var fs=await phFiles(A,30);
@@ -65,7 +67,6 @@ async function phDayLink(A){if(!syncOn()){toast('드라이브가 연결돼 있�
     try{await gApi('https://www.googleapis.com/drive/v3/files/'+f+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})})}catch(e){toast('링크 공개를 못 했어요: '+e.message,5000);return}
     lines.push('['+((PP&&(PP.bizName||PP.name))||m0.pname)+(PP&&PP.trade?' · '+PP.trade:'')+'] '+m0.date+' 현장사진 '+by[k].length+'장\nhttps://drive.google.com/drive/folders/'+f)}
   var t=lines.join('\n\n');await clipCopy(t);if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({text:t});return}catch(e){}}toast('링크를 복사했어요 — 링크가 있는 사람은 로그인 없이 볼 수 있어요.',4500)}
-/* 사진 탭: 맨 위 출장·가져오기·지적 바로가기, 날짜마다 공유·링크 */
 
 /* 사진 보기: 말로 메모, 지적사항으로, 사업 바꾸기 */
 var _phView80=phView;phView=async function(id){await _phView80.apply(this,arguments);var m=(S.photos||[]).filter(function(x){return x.id===id})[0],ov=document.querySelector('.esheet'),mi=$('phMemo');if(!m||!ov||!mi)return;
@@ -188,6 +189,9 @@ async function tripMulti(T){await phLoad();closeSheet();var d=T.date||ymd(),ph=(
   draw()}
 /* ---------- 무료 Claude 연계(복사 → Claude 앱·웹 → 답 붙여넣기) 공통 상자 ---------- */
 /* ---------- 홈 '오늘 할 일' — 모든 사업의 기한을 한 줄로 ---------- */
+/* 분리발주라 공종마다 똑같이 나오는 할 일은 한 줄로(전기·통신·소방). 화면에 뿌릴 때만 — 사업 화면은 공종마다 따로 봐야 한다 */
+function tdMerge(R){var M={},O=[];R.forEach(function(x){var k=x.p&&x.p.trade&&!x.fn&&x.go!=='iss'?[x.d||'',x.late?1:0,x.t,x.p.biz||x.p.id].join('|'):'';if(!k||!M[k]){var o=Object.assign({},x,{_T:x.p&&x.p.trade?[x.p.trade]:[]});if(k)M[k]=o;O.push(o);return}if(M[k]._T.indexOf(x.p.trade)<0)M[k]._T.push(x.p.trade)});
+  O.forEach(function(o){if(o._T.length<2)return;var t=o._T.join('·'),s=String(o.s||''),q=' · '+o.p.trade;o.s=s.indexOf(q)>=0?s.replace(q,' · '+t):s+' · '+t});return O}
 function todayItems(){var td=ymd(),lim=dayAdd(14),R=[],seen={};var add=function(o){var k=o.key;if(k&&seen[k])return;if(k)seen[k]=1;o.late=o.d&&o.d<td;R.push(o)};
   var T=tripLS();if(T&&T.on)add({d:T.date,t:'출장 중 · '+(T.pids||[]).length+'곳',s:'끝나면 복명서 한 장으로',go:'trip',key:'trip'});
   (S.projs||[]).forEach(function(p){var nm=(p.bizName||p.name)+(p.trade?' · '+p.trade:'');
@@ -198,19 +202,16 @@ function todayItems(){var td=ymd(),lim=dayAdd(14),R=[],seen={};var add=function(
   calEvents().forEach(function(e){if(!e.d||e.d>lim||e.k==='df')return;if(e.d<td&&e.k!=='log'&&e.k!=='due')return;var key=(e.p&&e.p.id)+':'+e.k;if(e.k==='start'&&e.kind!=='설계용역'||e.k==='end'&&e.kind!=='설계용역'){if(seen[key])return}add({d:e.d,t:e.t,s:(e.biz||'').split(' · ')[0],go:'pj',p:e.p,key:key+':'+e.d+':'+e.t})});
   return R.sort(function(a,b){return (b.late-a.late)||String(a.d||'9').localeCompare(String(b.d||'9'))})}
 var _renderHome780=renderHome7;renderHome7=function(){_renderHome780.apply(this,arguments);var box=$('v-home');if(!box)return;var hello=box.querySelector('.v7-hello');if(!hello)return;
-  var R=todayItems(),td=ymd(),more=S.tdMore,h='<div class="td-box"><div class="td-h"><b>오늘 할 일</b><span class="mini">'+(R.length?R.filter(function(x){return x.late}).length+'건 늦음 · 2주 안 '+R.length+'건':'급한 일이 없어요')+'</span><button type="button" class="chip" id="tdTrip">'+ico('pin')+(tripOn()?'출장 중':'출장 시작')+'</button></div>';
+  var R=tdMerge(todayItems()),td=ymd(),more=S.tdMore,h='<div class="td-box"><div class="td-h"><b>오늘 할 일</b><span class="mini">'+(R.length?R.filter(function(x){return x.late}).length+'건 늦음 · 2주 안 '+R.length+'건':'급한 일이 없어요')+'</span><button type="button" class="chip" id="tdTrip">'+ico('pin')+(tripOn()?'출장 중':'출장 시작')+'</button></div>';
   h+=(R.length?R.slice(0,more?40:5).map(function(x,n){return '<button type="button" class="td-it'+(x.late?' late':x.d===td?' now':'')+'" data-td="'+n+'"><i>'+(x.late?'지남':x.d===td?'오늘':esc(shortD(x.d)))+'</i><span><b>'+esc(x.t)+'</b><em>'+esc(x.s||'')+'</em></span></button>'}).join(''):'<div class="v7-note">기한이 2주 안에 있는 일·늦은 일이 여기 모여요(지적 조치·착공계·준공·업체 서류 기한·처리할 기록).</div>')+(R.length>5?'<button type="button" class="linkbtn" id="tdMore">'+(more?'접기':'모두 보기 ('+R.length+')')+'</button>':'')+'</div>';
   hello.insertAdjacentHTML('afterend',h);
   box.querySelectorAll('[data-td]').forEach(function(b){b.addEventListener('click',function(){var x=R[+b.dataset.td];if(x.fn)x.fn();else if(x.go==='trip')tripMode();else if(x.go==='iss')issueList(x.p);else if(x.p)v7go(x.p.id)})});
   $('tdTrip').addEventListener('click',tripMode);var mo=$('tdMore');if(mo)mo.addEventListener('click',function(){S.tdMore=!S.tdMore;renderHome7()})};
-/* 사업 화면: 공사 중·준공 할 일에 지적사항 */
-var _pjBody80=pjBody;pjBody=function(m,t){var b=_pjBody80.apply(this,arguments);if(t.body==='mid'||t.body==='dins'){var x=m.x,io=issOpen(x).length,all=issuesOf(x).length;b+='<div class="tm-pj">'+ico('flag')+'<span>지적사항 '+(all?'미조치 <b>'+io+'</b> / '+all+'건':'없음')+(t.body==='dins'&&io?' — 준공검사 전에 조치를 확인하세요':'')+'</span><button type="button" class="v7-btn s" data-iss="'+esc(x.id)+'">'+(all?'보기':'추가')+'</button></div>'}return b};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-iss]');if(!b)return;var p=projById(b.dataset.iss);if(!p)return;if(issuesOf(p).length)issueList(p);else issueForm(p)});
 /* ===================== v8.1 업체 제출 서류 검토 — 이 기기 안에서만(어디로도 안 보냄): 빠진 서류(MAIL_DEF 목록 ↔ 파일 이름·쪽 글자),
    쪽마다 도장(붉은 점 세기)·'(인)' 자리, 날짜 빈칸·계약 착공/준공일과 다른 날짜·이상한 날짜, 업체명·공사명·계약금액이 보이는지 → 보완 요청 글(공유창·업무메일), 확인 완료 표시.
    글만 Claude로 더 꼼꼼히(무료 — 복사 → Claude 앱). 결과는 p.sup.subchk[kind]={ts,miss,warn} */
 function subNorm(s){return String(s||'').replace(/\s+/g,'').replace(/[()（）]/g,'')}
-/* 글(+사진) 보내기 공통 — 공유창 또는 업무메일(글 복사·메일 주소 열기), 기록 남김 */
 /* (v8.3) 착공·기성·준공 '제출 서류 검토' 버튼·스낵바는 뺌 — 사용자: 쓸데없는 확인 절차. subReview는 남겨 둠(부르는 곳 없음). */
 /* ===================== v8.2 도면검토 — 무료 Claude 왕복 + 교정 쌓기(팩트체크)
    API 키 없이: 검토 자료(내 의견 글·숫자 표·검토 기준 문서 docs/review-std.md·지난 교정 ed-rvnote)를 복사 → Claude 앱·웹 → 답을 붙여 넣으면 API 결과와 똑같이 읽음(clParse).

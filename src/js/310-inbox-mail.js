@@ -3,21 +3,21 @@
    PC 폴더를 연결했으면 그 아래 '_서류 넣는 곳' 폴더에 넣어 두기만 해도 앱을 열 때 정리하고 넣는 곳에서는 지움. ===================== */
 var INBOX_DIR='_서류 넣는 곳',INBOX={open:false};
 var INB_RULES=[[/과업\s*(지시|내용|설명)서/,'g_task'],[/용역비\s*산출|설계\s*용역비|설계비\s*(산출|내역)/,'g_fee'],[/설계\s*용역.{0,12}(품의|계약\s*의뢰)/,'g_edu'],
-  [/착공\s*(계|신고|보고)/,'s_start'],[/준공\s*검사/,'d_insp'],[/준공\s*(계|신고)/,'d_report'],[/준공\s*정산|정산\s*(서|내역)/,'d_settle'],[/인수\s*인계|하자\s*(검사|보수|이행)/,'d_hand'],
-  [/설계\s*변경|변경\s*(내역|계약)/,'s_change'],[/실정\s*보고/,'s_silj'],[/출장\s*(복명|보고)|복명서/,'s_trip'],[/기성/,'s_gisung'],[/자재\s*(승인|공급원|검수)/,'s_mat'],[/검측|사용\s*전\s*검사|절연\s*저항|접지\s*저항/,'s_build'],
-  [/관급/,'o_gov'],[/개찰|입찰\s*(공고|결과)|낙찰/,'o_bid'],[/공사\s*(계약\s*의뢰|품의)/,'o_edu'],[/발주\s*내역|공사\s*내역|산출\s*내역/,'o_boq'],[/실시\s*설계|설계\s*도서|설계\s*납품|준공\s*도면/,'o_design']];
+  [/착공\s*(계|신고|보고|전\s*(설계도|현장|사진))|설계도\s*확인|감리자\s*지정|기술자\s*배치|현장\s*대리인|하도급/,'s_start'],[/준공\s*검사|완공\s*검사|사용\s*전\s*검사|감리\s*결과/,'d_insp'],[/준공\s*(계|신고)/,'d_report'],[/준공\s*정산|정산\s*(서|내역)|(납입|납부)\s*(확인|증명)/,'d_settle'],[/인수\s*인계|하자\s*(검사|보수|이행)/,'d_hand'],
+  [/설계\s*변경|변경\s*(내역|계약)/,'s_change'],[/실정\s*보고/,'s_silj'],[/출장\s*(복명|보고)|복명서/,'s_trip'],[/기성/,'s_gisung'],[/자재\s*(승인|공급원|검수)/,'s_mat'],[/검측|절연\s*저항|접지\s*저항|링크\s*성능|작동\s*(시험|기능)/,'s_build'],[/선금/,'o_ct'],
+  [/관급/,'o_gov'],[/개찰|입찰\s*(공고|결과)|낙찰/,'o_bid'],[/공사\s*(계약\s*의뢰|품의)/,'o_edu'],[/산출\s*내역/,'o_ct'],[/발주\s*내역|공사\s*내역/,'o_boq'],[/실시\s*설계|설계\s*도서|설계\s*납품|준공\s*도면/,'o_design']];
 function inbNorm(x){return String(x||'').replace(/[\s()\[\]{}·_\-.,]/g,'')}
 function inbStep(name,txt){var isCt=/계약서|계약\s*체결|표준\s*계약|계약\s*내역서/.test(name)||(!/(착공|준공|기성|변경|정산)/.test(name)&&/계약\s*(서|체결)|계\s*약\s*서/.test(String(txt).slice(0,500)));
   if(isCt){var c=ctParse(txt||name),k=/용역/.test(name)?'용역':/공사/.test(name)?'공사':c.kind;c.kind=k;return {step:k==='용역'?'g_ct':'o_ct',ct:c}}
   for(var i=0;i<INB_RULES.length;i++)if(INB_RULES[i][0].test(name))return {step:INB_RULES[i][1]};
   var h=String(txt||'').slice(0,800);for(i=0;i<INB_RULES.length;i++)if(INB_RULES[i][0].test(h))return {step:INB_RULES[i][1]};
   var g=docGuess(name);if(g==='etc')g=docGuess(h);return {step:g==='etc'?'':stepOfDoc({cat:g})}}
-function inbTrade(s){return /정보\s*통신|통신\s*(공사|설비)|방송|CCTV/i.test(s)?'통신':/소방/.test(s)?'소방':/전기/.test(s)?'전기':''}
+function inbTrade(s){return /정보\s*통신|구내\s*통신|통신\s*(공사|설비|선로)|방송|CCTV|\bUTP\b/i.test(s)?'통신':/소방|화재\s*(탐지|수신)/.test(s)?'소방':/전기/.test(s)?'전기':''}
 /* 사업 고르기: 학교 이름·사업명이 파일 이름이나 글자에 있으면 점수, 같은 사업 묶음 안에서는 공종 글자로 */
 function inbCtLine(c){return c?[c.kind+' 계약',c.contractor,c.amount?wonS(c.amount)+'원':'',(c.start||c.end)?(c.start||'?')+' ~ '+(c.end||'?'):''].filter(Boolean).join(' · '):''}
 async function inboxRun(files,src){if(!files.length)return;if(INBOX.open){toast('정리 창이 이미 열려 있어요.');return}INBOX.open=true;
   try{var rows=[];toast(files.length+'개 서류를 읽는 중…',2500);
-    for(var f of files){var txt=await docPeek(f),g=inbStep(f.name,txt),p=inbProj(f.name,txt,g.step);rows.push({f:f,txt:txt,step:g.step,ct:g.ct||null,pid:p?p.id:''})}
+    for(var f of files){var txt=await docPeek(f),g=inbStep(f.name,txt),p=inbProj(f.name,txt,g.step);if(p&&g.step==='d_settle'&&/(납입|납부)\s*(확인|증명)/.test(f.name+' '+txt.slice(0,160))&&!hasDoc(p,'d_report')&&!sdOf(p,'d_report'))g.step='s_gisung';rows.push({f:f,txt:txt,step:g.step,ct:g.ct||null,pid:p?p.id:''})}
   }catch(e){INBOX.open=false;toast('읽지 못했어요: '+e.message,5000);return}
   closeSheet();INBOX.open=true;var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=function(){INBOX.open=false;closeSheet()};
   ov.addEventListener('click',function(ev){if(ev.target===ov)S.m3dClose()});
@@ -28,7 +28,7 @@ async function inboxRun(files,src){if(!files.length)return;if(INBOX.open){toast(
     ov.querySelectorAll('[data-ip]').forEach(function(e){e.addEventListener('change',function(){rows[+e.dataset.ip].pid=e.value;draw()})});
     ov.querySelectorAll('[data-is]').forEach(function(e){e.addEventListener('change',function(){var r=rows[+e.dataset.is];r.step=e.value;if(/_ct$/.test(r.step)&&!r.ct){r.ct=ctParse(r.txt||r.f.name);r.ct.kind=r.step==='g_ct'?'용역':'공사'}else if(!/_ct$/.test(r.step))r.ct=null;else r.ct.kind=r.step==='g_ct'?'용역':'공사';draw()})});
     $('inbGo').addEventListener('click',function(){var b=$('inbGo');busyBtn(b,(async function(){var n=0,cts=[],touched={};
-      for(var r of rows){if(!r.pid||!r.step)continue;var p=(S.projs||[]).filter(function(x){return x.id===r.pid})[0];if(!p)continue;var c=conStep(r.step),rec=await fileRec(r.f),d={id:pid(),cat:c?c.s.cats[0]:'etc',step:r.step,name:r.f.name,size:r.f.size,type:r.f.type,fid:rec.fid,ts:Date.now(),synced:false};
+      for(var r of rows){if(!r.pid||!r.step)continue;var p=(S.projs||[]).filter(function(x){return x.id===r.pid})[0];if(!p)continue;var c=conStep(r.step),rec=await fileRec(r.f),d={id:pid(),cat:c?c.s.cats[0]:'etc',step:r.step,name:r.f.name,size:r.f.size,type:r.f.type,fid:rec.fid,ts:Date.now(),synced:false};if(DOC_AUX[r.step]&&DOC_AUX[r.step].test(String(r.txt||'').slice(0,160)))d.aux=1;
         docsOf(p).push(d);n++;touched[p.id]=p;if(r.ct&&(r.ct.amount||r.ct.start||r.ct.end||r.ct.contractor)){ctApply(p,d,Object.assign({},r.ct));cts.push(p.name+': '+inbCtLine(r.ct))}
         if(src&&src.dir){try{await src.dir.removeEntry(r.f.name)}catch(e){}}}
       await PDB.save(S.projs);syncKick();INBOX.open=false;closeSheet();
@@ -57,21 +57,21 @@ var MAIL_DEF={
   start:{t:'착공 서류 제출 안내',step:'s_start',subj:'[{기관}] {공사명} 착공 서류 제출 안내',
     docs:['착공신고서','현장대리인 지정신고서(자격증·재직증명서·경력수첩 사본)','공사예정공정표','공사비 산출내역서','안전관리계획서(해당 시)·안전보건관리계획','품질관리계획서(해당 시)','근로자 재해보험·건설공사보험 가입 증명','착공 전 현장 사진','하도급 계획서(해당 시)']},
   gisung:{t:'기성 서류 제출 안내',step:'s_gisung',subj:'[{기관}] {공사명} 기성 서류 제출 안내',
-    docs:['기성부분 검사원','기성내역서','기성 사진(공종별)','자재 반입·검수 기록','시험·검사 성적서(해당 시)']},
+    docs:['기성부분 검사원','기성내역서','기성 사진(공종별)','보험료 납입확인서(건강·연금·장기요양·퇴직공제)','자재 반입·검수 기록','시험·검사 성적서(해당 시)']},
   done:{t:'준공 서류 제출 안내',step:'d_report',subj:'[{기관}] {공사명} 준공 서류 제출 안내',
     docs:['준공계(준공신고서)','준공내역서','준공 사진첩(시공 전·중·후)','절연저항·접지저항 측정 성적서','사용전검사 필증(해당 시)','준공도면','하자보수보증서','자재 반입·검수 기록','폐기물 처리 확인서(해당 시)']},
   etc:{t:'일반 안내',step:'',subj:'[{기관}] {공사명} 관련 안내',docs:[]}};
 var MAIL_BODY='{업체} 담당자님께\n\n안녕하십니까. {기관} {담당자}입니다.\n「{공사명}」 관련 {제목말}을 안내드립니다.\n\n1. 공사 개요\n  가. 공사명: {공사명}\n[  나. 계약금액: {계약금액}\n][  다. 공사기간: {착공일} ~ {준공일}\n]\n2. 제출 서류\n  {서류목록}\n\n[3. 제출 기한: {기한}까지\n]4. 제출 방법: 이 메일로 회신(날인한 서류를 스캔한 PDF)\n\n붙임 서식을 참고하여 작성·날인 후 제출하여 주시기 바랍니다.\n[문의: {연락처}\n]\n{기관} {담당자} 드림';
 function mailLS(){try{return JSON.parse(localStorage.getItem('ed-mails')||'{}')||{}}catch(e){return {}}}
 function mailSave(o){o.mt=Date.now();try{localStorage.setItem('ed-mails',JSON.stringify(o))}catch(e){}if(typeof cloudSoon==='function')cloudSoon()}
-function mailTpl(k){var o=mailLS(),t=(o.tpl||{})[k]||{},d=MAIL_DEF[k];return {subj:t.subj||d.subj,body:t.body||MAIL_BODY,docs:t.docs||d.docs.slice()}}
+function mailTpl(k,p){var o=mailLS(),t=(o.tpl||{})[k]||{},d=MAIL_DEF[k],x=TRP[p&&p.trade];return {subj:t.subj||d.subj,body:t.body||MAIL_BODY,docs:(t.dt&&t.dt[p&&p.trade||'']||t.docs||x&&x.mail&&x.mail[k]||d.docs).slice()}}
 function mailsOf(p){var sp=supOf(p);if(!sp.mails)sp.mails=[];return sp.mails}
 function mailVars(p,k,o){var pl=p.plan||{},C=ctOf(p,'공사')||{},me=mailLS().me||{},inst='';try{inst=g2bInsts()[0]||''}catch(e){}inst=me.inst||inst.replace(/\+.*/,'')||'';
   var docs=(o.docs||[]).map(function(x,i){return '가나다라마바사아자차카타파하'.charAt(i)+'. '+x}).join('\n  '),dt=function(d){var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'. '+(+m[2])+'. '+(+m[3])+'.':d||''};
   return {기관:inst,담당자:me.name||'',연락처:me.tel||'',공사명:C.name||(p.sup&&p.sup.info&&p.sup.info.title)||cnName(p),업체:pl.builder||C.contractor||'',계약금액:(C.amount||0)?'금'+korWon(C.amount)+'원정(₩'+wonS(C.amount)+')':'',착공일:dt(pl.buildStart||C.start),준공일:dt(pl.buildEnd||C.end),기한:dt(o.due),서류목록:docs||'  (붙임 참고)',제목말:MAIL_DEF[k].t.replace(/ 안내$/,'')}}
 async function mailZip(ids){var L=(mailLS().lib||[]).filter(function(f){return ids.indexOf(f.id)>=0}),files=[];for(var f of L){var b=await PDB.get(f.fid);if(b)files.push({name:f.name,data:new Uint8Array(await b.arrayBuffer()),blob:b})}
   if(!files.length)return null;if(files.length===1)return {blob:files[0].blob,name:files[0].name};return {blob:await zipMake(files.map(function(f){return {name:f.name,data:f.data}})),name:'붙임 서식.zip'}}
-function mailForm(p,k){k=k||'start';closeSheet();var T=mailTpl(k),pl=planOf(p),o={to:mailTo(p),docs:T.docs.slice(),due:'',att:null,kind:k},M=mailLS();
+function mailForm(p,k){k=k||'start';closeSheet();var T=mailTpl(k,p),pl=planOf(p),o={to:mailTo(p),docs:T.docs.slice(),due:'',att:null,kind:k},M=mailLS();
   var d7=new Date();d7.setDate(d7.getDate()+7);o.due=ymd(d7);var lib=M.lib||[];o.att=lib.filter(function(f){return (f.kinds||[]).indexOf(k)>=0}).map(function(f){return f.id});
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});
   var subj='',body='',edited=false;function build(){var v=mailVars(p,k,o);subj=String(T.subj).replace(/\{([^{}]+)\}/g,function(a,key){return v[key]!=null?String(v[key]):''});if(!edited)body=phrFill(T.body,v).replace(/([가-힣]) 입니다\./g,'$1입니다.')}
@@ -114,19 +114,18 @@ function mailForm(p,k){k=k||'start';closeSheet();var T=mailTpl(k),pl=planOf(p),o
       PDB.save(S.projs).then(function(){closeSheet();toast('보낸 기록을 남겼어요.'+(o.due?' 기한 '+o.due+'은 달력에 떠요.':''));try{if(S.tab==='pj')renderPjKeep();else renderHome()}catch(e){}})});
     $('mlMe').addEventListener('click',function(){var m=mailLS();m.me={inst:$('mlI').value.trim(),name:$('mlN').value.trim(),tel:$('mlT').value.trim()};var u=$('mlU').value.trim();if(u)m.url=u;else delete m.url;mailSave(m);grab();edited=false;draw();toast('저장했어요.')});
     $('mlTpl').addEventListener('click',function(){grab();var m=mailLS(),v=mailVars(p,k,o),back=body;Object.keys(v).forEach(function(key){if(v[key]&&String(v[key]).length>1&&key!=='서류목록')back=back.split(String(v[key])).join('{'+key+'}')});back=back.split(v['서류목록']).join('{서류목록}');
-      m.tpl=m.tpl||{};m.tpl[k]={subj:T.subj,body:back,docs:T.docs};mailSave(m);T=mailTpl(k);toast('이 안내의 틀로 저장했어요(사업마다 바뀌는 값은 {키}로 바꿔 저장).')});
-    $('mlTplR').addEventListener('click',function(){if(!confirm('이 안내의 틀을 기본으로 되돌릴까요?'))return;var m=mailLS();if(m.tpl)delete m.tpl[k];mailSave(m);T=mailTpl(k);edited=false;o.docs=T.docs.slice();draw()})}
+      m.tpl=m.tpl||{};var ot=m.tpl[k]||{};/* 서류 목록은 공종마다 따로 기억 */m.tpl[k]={subj:T.subj,body:back,docs:ot.docs,dt:Object.assign({},ot.dt)};m.tpl[k].dt[p.trade||'']=T.docs;mailSave(m);T=mailTpl(k,p);toast('이 안내의 틀로 저장했어요(사업마다 바뀌는 값은 {키}로 바꿔 저장).')});
+    $('mlTplR').addEventListener('click',function(){if(!confirm('이 안내의 틀을 기본으로 되돌릴까요?'))return;var m=mailLS();if(m.tpl)delete m.tpl[k];mailSave(m);T=mailTpl(k,p);edited=false;o.docs=T.docs.slice();draw()})}
   draw()}
 /* 계약서에서 업체 이메일도 읽기 */
 
 var _ctApply74=ctApply;ctApply=function(p,d,c){_ctApply74.apply(this,arguments);if(c.email&&c.kind!=='용역'){var pl=planOf(p);if(!pl.builderEmail)pl.builderEmail=c.email}};
 /* 사업 화면: 착공·준공 할 일에 '업체에 안내 메일' 버튼, 공사 중에 기성 안내 */
-var _pjBody74=pjBody;pjBody=function(m,t){var h=_pjBody74.apply(this,arguments),k=t.body==='start'?'start':t.body==='dins'?'done':t.body==='mid'?'gisung':'';if(!k)return h;
+var _pjBody74=pjBody;pjBody=function(m,t){var h=_pjBody74.apply(this,arguments),k=t.body==='start'?'start':'';if(!k)return h;
   var x=m.x,sent=mailsOf(x).filter(function(q){return q.kind===k}).slice(-1)[0],late=sent&&sent.due&&sent.due<ymd()&&!hasDoc(x,MAIL_DEF[k].step);
   return h+'<div class="ml-pj">'+(sent?'<span class="mini">'+esc(sent.sent)+' 안내 보냄'+(sent.due?' · 기한 '+esc(sent.due):'')+(late?' <b class="ml-late">지남</b>':'')+'</span>':'')+'<button type="button" class="v7-btn" data-mail="'+k+'">'+(sent?'안내 다시 보내기':'업체에 '+esc(MAIL_DEF[k].t))+'</button></div>'};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mail]');if(!b)return;var p=curProj();if(!p)return;var x=(typeof V7!=='undefined'&&V7.tr)?(bizSibs(p).filter(function(s){return s.id===V7.tr})[0]||p):p;mailForm(x,b.dataset.mail)});
 /* 달력: 제출 기한(서류가 아직 안 들어온 것) */
 var _calEvents74=calEvents;calEvents=function(){var E=_calEvents74.apply(this,arguments);(S.projs||[]).forEach(function(p){((p.sup&&p.sup.mails)||[]).forEach(function(q){if(!q.due||(MAIL_DEF[q.kind]&&MAIL_DEF[q.kind].step&&hasDoc(p,MAIL_DEF[q.kind].step)))return;E.push({d:q.due,t:(p.trade||'')+' '+(MAIL_DEF[q.kind]?MAIL_DEF[q.kind].t.replace(' 안내',''):'제출')+' 기한',biz:p.bizName||p.name,p:p,k:'due'})})});return E};
-/* 더보기: 업체 메일 */
 
 ICON.tel='<path d="M6 3.5h3l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2 4.2 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/>';ICON.flag='<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>';ICON.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';ICON.download='<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M4.5 19.5h15"/>';ICON.send='<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>';

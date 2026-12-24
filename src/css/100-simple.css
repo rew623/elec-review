@@ -70,7 +70,7 @@ html[data-theme=dark] .df-st em,body.dark .df-st em{color:#6ee7b7}
 .tabs3.v7-rb.crd-rb button[data-rf2]{flex:none}
 .iw-mid{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:8px 0 2px;font-size:13px;line-height:1.5;color:var(--muted)}.iw-mid span{flex:1 1 240px}.iw-mid b{color:var(--ink)}.iw-mid .linkbtn{min-height:36px;font-weight:700}
 .sy-b{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:40px;height:40px;padding:0 10px;border:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;justify-content:center}
-.sy-b[hidden]{display:none}.sy-b svg{width:20px;height:20px}.sy-b i{position:absolute;right:7px;top:8px;width:9px;height:9px;border-radius:50%;background:#94a3b8;border:2px solid var(--card,#fff);box-sizing:content-box}
+.sy-b[hidden]{display:none}.sy-b svg{width:20px;height:20px}.sy-b i{position:absolute;right:7px;top:8px;width:9px;height:9px;border-radius:50%;background:#94a3b8;border:2px solid var(--panel);box-sizing:content-box}
 .sy-b.ok i{background:#16a34a}.sy-b.run i{background:#3182f6;animation:syP 1s infinite alternate}.sy-b.wait i{background:#f59e0b}.sy-b.off i{background:#ef4444}.sy-b.err i{background:#ef4444}
 @keyframes syP{to{opacity:.25}}
 .sy-b.sm-ib{width:44px;height:44px;min-width:44px;padding:0;background:var(--panel);color:var(--ink)}

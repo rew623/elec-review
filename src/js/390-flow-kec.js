@@ -582,7 +582,12 @@ function loadKEC(){
   KEC_LOADING.catch(function(){KEC_LOADING=null});
   return KEC_LOADING;
 }
-function openKEC(n){navPush();S.kSel=n;S.tab='kec';renderTabs();window.scrollTo({top:0})}
+function openKEC(n,go){if(!go&&document.querySelector('.esheet'))return lawPeek(n);navPush();S.kSel=n;S.tab='kec';renderTabs();window.scrollTo({top:0})}
+/* 창(품의·정산·기성 등)에서 근거를 누르면 쓰던 창은 두고 그 위에 조문만 띄운다 — 전에는 뒤 화면만 법규로 바뀌고 창에 가려 안 보였음 */
+async function lawPeek(n){var o=$('lawPk');if(o)o.remove();o=document.createElement('div');o.id='lawPk';o.className='lawpk';o.innerHTML='<div class="es-box" role="dialog" aria-label="근거 조문"><div class="es-head"><div><b id="lpT">조문을 여는 중…</b><div class="mini" id="lpS"></div></div><button type="button" id="lpX" aria-label="닫기">✕</button></div><div class="kecb" id="lpB"></div><div class="g3 mk-act"><button type="button" id="lpC">복사</button><button type="button" id="lpG">법규에서 보기</button></div></div>';document.body.appendChild(o);
+  var cl=function(){o.remove()};$('lpX').addEventListener('click',cl);o.addEventListener('click',function(e){if(e.target===o)cl()});$('lpG').addEventListener('click',function(){cl();document.querySelectorAll('.esheet').forEach(function(x){x.remove()});S.m3dClose=null;openKEC(n,1)});
+  var K=null;try{K=await loadKEC()}catch(e){}if(!o.isConnected)return;var i=K?K.idx[n]:null;if(K&&i==null){var a=K.c.filter(function(c){return c.n.indexOf(n+'.')===0})[0];if(a)i=K.idx[a.n]}if(i==null){$('lpT').textContent='조항을 찾지 못했어요';return}
+  var c=K.c[i];$('lpT').textContent=(c.law?c.num:'KEC '+c.n)+' '+c.t;$('lpS').textContent=c.law?c.law+(c.ef?' · 시행 '+kdate(c.ef):''):'한국전기설비규정';$('lpB').textContent=c.b||'이 조항은 제목만 있어요. ‘법규에서 보기’에서 세부 조항을 보세요.';$('lpC').addEventListener('click',function(){navigator.clipboard.writeText(kname(c)+' '+c.t+'\n'+c.b).then(function(){toast('조항을 복사했어요.')},function(){toast('복사하지 못했어요.')})})}
 function hl(text,terms){
   var h=esc(text);
   terms.forEach(function(t){if(!t)return;var re=new RegExp(t.split('').map(function(ch){return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('\\s*'),'gi');h=h.replace(re,function(m){return '<mark>'+m+'</mark>'})});

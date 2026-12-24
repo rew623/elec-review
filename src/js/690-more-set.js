@@ -72,7 +72,7 @@ var SET_G=[
   {t:'동기화 상태',d:'기기마다 마지막으로 맞춘 때 · 날마다 남긴 모습으로 되돌리기',v:CLOUD.err?'오류':syncOn()?'보기':'연결 안 됨',go:function(){sySheet()}},
   {t:'올릴 것 고르기',d:'큰 파일·원본 사진·와이파이',q:'용량 데이터 와이파이 아끼기',v:'고르기',go:function(){syncPolSheet()}},
   {t:'백업 파일 만들기',d:'사업·서류·사진을 파일 하나로',v:agoStr(+ls('ed-bk-at')||0),go:function(){backupSheet()}},
-  {t:'백업에서 되살리기',v:'파일 고르기',go:function(){var i=document.createElement('input');i.type='file';i.accept='.volt,application/octet-stream';i.onchange=function(){if(i.files[0])restoreSheet(i.files[0])};i.click()}},
+  {t:'백업에서 되살리기',v:'파일 고르기',go:function(){pickFile('.volt,application/octet-stream',function(f){restoreSheet(f[0])})}},
   {t:'지운 것 되살리기',d:'30일 동안 이 기기에 남아 있어요',q:'휴지통',v:'열기',go:function(){trSheet()}},
   {t:'저장 공간',d:'이 기기에서 공감이 쓰는 크기',html:function(){return '<span class="set-v" id="suSp">재는 중…</span>'},il:1,bind:function(){try{navigator.storage.estimate().then(function(e){var x=$('suSp');if(x)x.textContent=setMB(e.usage)+(e.quota?' / '+setMB(e.quota):'')})}catch(e){}}},
   {t:'도면 읽은 기억 지우기',d:'한 번 연 도면을 빨리 여는 기억이에요. 지우면 다음에 한 번 다시 읽어요',q:'캐시 용량 줄이기',v:'지우기',go:function(){setCadClr()}}]}},

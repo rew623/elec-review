@@ -54,7 +54,7 @@ function wjAdK(el,c,z){var K=kakao.maps,LL=function(a,b){return new K.LatLng(a,b
     base:function(b){var T=K.MapTypeId;map.setMapTypeId(b==='map'?T.ROADMAP:b==='sat'?T.SKYVIEW:T.HYBRID);var w=b==='cad';if(w!==cad){try{if(w)map.addOverlayMapTypeId(T.USE_DISTRICT);else map.removeOverlayMapTypeId(T.USE_DISTRICT)}catch(e){}cad=w}},
     view:function(a,b,zz){map.setLevel(wjLv(zz));map.setCenter(LL(a,b))},
     fit:function(P,pad){if(!P.length)return;if(P.length===1){A.view(P[0][0],P[0][1],16);return}var bd=new K.LatLngBounds();P.forEach(function(p){bd.extend(LL(p[0],p[1]))});var q=pad||40;map.setBounds(bd,q,q,q,q)},
-    dot:function(a,b,node){var o=new K.CustomOverlay({position:LL(a,b),content:node,xAnchor:0,yAnchor:0,clickable:true,zIndex:3});o.setMap(map);return {rm:function(){o.setMap(null)}}},
+    dot:function(a,b,node,z){var o=new K.CustomOverlay({position:LL(a,b),content:node,xAnchor:0,yAnchor:0,clickable:true,zIndex:z||3});o.setMap(map);return {rm:function(){o.setMap(null)}}},
     poly:function(rings,st,html){var pg=new K.Polygon({path:rings.map(function(R){return R.map(function(q){return LL(q[1],q[0])})}),strokeWeight:st.w,strokeColor:st.c,strokeOpacity:st.o==null?1:st.o,fillColor:st.fc||st.c,fillOpacity:st.f,zIndex:st.z||2});pg.setMap(map);if(html)K.event.addListener(pg,'click',function(ev){if(typeof html==='function'){html(ev);return}var l=ev&&ev.latLng;if(l)A.popup(l.getLat(),l.getLng(),html)});return {rm:function(){pg.setMap(null)}}},
     popup:function(a,b,html){A.close();pop=new K.CustomOverlay({position:LL(a,b),content:wjPopEl(html,A.close),xAnchor:.5,yAnchor:1.04,clickable:true,zIndex:9});pop.setMap(map);
       try{var pr=map.getProjection(),pt=pr.containerPointFromCoords(LL(a,b)),h=el.clientHeight,w=el.clientWidth;map.panTo(pr.coordsFromContainerPoint(new K.Point(w/2,pt.y-h*0.3)))}catch(e){map.panTo(LL(a,b))}},
@@ -71,7 +71,7 @@ function wjAdL(Lf,el,c,z){var map=Lf.map(el,{zoomControl:false}).setView(c,z),T=
       T.forEach(function(l){l.on('tileload',function(){WJ.ok++});l.on('tileerror',function(){WJ.err++;if(k&&!WJ.noVw&&WJ.err>6&&!WJ.ok){WJ.noVw=1;wjNote('브이월드 지도를 못 받아 Esri 위성으로 바꿨어요 — 키·등록 도메인('+wjDom()+')을 확인하세요.');A.base(b)}});l.addTo(map)})},
     view:function(a,b,zz){map.setView([a,b],zz)},
     fit:function(P,pad){var q=pad||40;if(P.length>1)map.fitBounds(P,{padding:[q,q],maxZoom:17});else if(P.length)map.setView(P[0],16)},
-    dot:function(a,b,node){var m=Lf.marker([a,b],{icon:Lf.divIcon({html:node,className:'wj-di',iconSize:[0,0]}),keyboard:false}).addTo(map);return {rm:function(){map.removeLayer(m)}}},
+    dot:function(a,b,node,z){var m=Lf.marker([a,b],{icon:Lf.divIcon({html:node,className:'wj-di',iconSize:[0,0]}),keyboard:false,zIndexOffset:((z||3)-3)*1000}).addTo(map);return {rm:function(){map.removeLayer(m)}}},
     poly:function(rings,st,html){var p=Lf.polygon(rings.map(function(R){return R.map(function(q){return [q[1],q[0]]})}),{color:st.c,weight:st.w,opacity:st.o==null?1:st.o,fillColor:st.fc||st.c,fillOpacity:st.f}).addTo(map);if(html)p.on('click',function(ev){if(typeof html==='function'){Lf.DomEvent.stopPropagation(ev);html(ev);return}A.popup(ev.latlng.lat,ev.latlng.lng,html)});return {rm:function(){map.removeLayer(p)}}},
     popup:function(a,b,html){Lf.popup({maxWidth:320,autoPanPadding:[16,16],closeButton:false,className:'wj-lp'}).setLatLng([a,b]).setContent(wjPopEl(html,A.close)).openOn(map)},
     close:function(){map.closePopup()},

@@ -24,9 +24,9 @@ async function snFromFile(f){
   if(!Object.keys(out.B).length&&!Object.keys(out.T).length&&!(out.C&&out.C.rows.length))throw new Error('이 백업에는 통합정보망 자료(건물정보·지도·공사대장)가 없어요.');
   return out}
 function snSum(d){if(!d)return '';var n=Object.keys(d.B||{}).length,b=Object.keys(d.T||{}).length,c=d.C?d.C.rows.length:0,e=Object.keys(d.E||{}).length;return [n?'학교 '+n+'곳 건물정보':'',b?'건물 모양 '+b+'동':'',e?'내진 '+e+'동':'',c?'공사 이력 '+c.toLocaleString()+'건':''].filter(Boolean).join(' · ')}
-async function snImportPick(){var inp=document.createElement('input');inp.type='file';inp.accept='.saeop,.zip,application/zip,application/x-zip-compressed';inp.addEventListener('change',async function(){var f=inp.files&&inp.files[0];if(!f)return;
+function snImportPick(){pickFile('.saeop,.zip,application/zip,application/x-zip-compressed',async function(F){var f=F[0];
     toast('학교 자료를 읽는 중이에요… (큰 파일이라 10~30초)');try{var d=await snFromFile(f);await snSave(d);toast('학교 자료를 넣었어요 — '+snSum(d)+'. 이 기기에만 두고, 드라이브 동기화를 켰으면 다른 기기에도 가요.');snCloudUp();
-      if(S.tab==='map'){if(WJ.sel)wjPanel(WJ.sel);else wjfHome()}else if($('wjfSnBox'))$('wjfSnBox').innerHTML=wjfSnHtml()}catch(e){toast('못 읽었어요 — '+(e.message||e))}});inp.click()}
+      if(S.tab==='map'){if(WJ.sel)wjPanel(WJ.sel);else wjfHome()}else if($('wjfSnBox'))$('wjfSnBox').innerHTML=wjfSnHtml()}catch(e){toast('못 읽었어요 — '+(e.message||e))}})}
 async function snCloudUp(){try{if(!SN.d||typeof syncOn!=='function'||!syncOn())return;var fo=await cloudFolder(),blob=await gzBlob(JSON.stringify(SN.d)),id=ls('ed-sn-gid'),r=null;if(id)try{r=await gUp({},blob,id)}catch(e){r=null}if(!r)r=await gUp({name:'school-data.json',parents:[fo]},blob);if(r&&r.id)ls('ed-sn-gid',r.id)}catch(e){console.warn('학교 자료 올리기',e)}}
 async function snCloudDown(force){try{if(typeof syncOn!=='function'||!syncOn()){if(force)toast('먼저 구글 드라이브를 연결해 주세요 — 설정 › 구글 연결.');return}if(!force&&Date.now()-(+ls('ed-sn-chk')||0)<36e5)return;if(!force&&syncPol().wifi&&netCell())return;ls('ed-sn-chk',Date.now());if(force)toast('드라이브에서 학교 자료를 찾는 중…',2500);var fo=await cloudFolder(),q=encodeURIComponent("name='school-data.json' and trashed=false and '"+fo+"' in parents");
     var L=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc'),f=L&&L.files&&L.files[0];if(!f){if(force)toast('드라이브에 아직 학교 자료가 없어요. 사업노트 백업을 넣은 기기(PC)에서 드라이브 동기화를 켜면 올라가요.',6000);return}await snLoad();if(SN.d&&Date.parse(SN.d.at)>=Date.parse(f.modifiedTime)-12e4){if(force)toast('이미 최신 학교 자료예요.');return}
@@ -82,7 +82,7 @@ function wjTabSum(r,D){var st=siOf(r),B=D.B,age=r.open?new Date().getFullYear()-
   var h='<div class="wjs-tags"><span>'+esc(r.kind||'')+'</span><span>'+esc(r.est||'')+'</span>'+(r.br&&r.br!=='본교'?'<span>'+esc(r.br)+'</span>':'')+(age!=null?'<span>개교 '+esc(String(r.open).slice(0,4))+' ('+age+'년)</span>':'')+'</div>';
   h+='<div class="wjs-addr">'+ico('pin')+'<span>'+esc(r.road||'')+(r.jibun?' <small>('+esc(r.jibun)+')</small>':'')+'</span></div>';
   h+='<div class="wjs-kpi">'+(st?'<div class="a"><i>학생</i><b>'+st.stu.toLocaleString()+'<em>명</em></b><small>'+[st.cls?st.cls+'학급':'',st.avg?'학급당 '+st.avg:'',st.sp?'특수 '+st.sp:''].filter(Boolean).join(' · ')+'</small></div>':'<div class="a"><i>학생</i><b>—</b><small>학교알리미 공시 없음</small></div>')+
-    '<div><i>건물</i><b>'+(B.length||'—')+'<em>'+(B.length?'동':'')+'</em></b><small>'+(fa?'연면적 '+Math.round(fa).toLocaleString()+'㎡':'건물 자료 없음')+'</small></div>'+
+    '<div><i>건물</i><b>'+(B.length||'—')+'<em>'+(B.length?'동':'')+'</em></b><small>'+(fa?'연면적 '+Math.round(fa).toLocaleString()+'㎡':(B.length?'면적 자료 없음':'건물 자료 없음'))+'</small></div>'+
     (old?'<div><i>가장 오래된 동</i><b style="color:'+wjAgeC(old.age)+'">'+old.age+'<em>년</em></b><small>'+esc(old.n)+' · '+esc(String(old.apr).slice(0,4))+'</small></div>':'')+
     (hi&&hi.up?'<div><i>가장 높은 동</i><b>'+hi.up+'<em>층</em></b><small>'+esc(hi.n)+(hi.dn?' · 지하 '+hi.dn:'')+'</small></div>':'')+
     (E.length?'<div class="'+(eqNo.length?'w':'')+'"><i>내진</i><b>'+(E.length-eqNo.length)+'<em>/'+E.length+'동 확보</em></b><small>'+(eqNo.length?'미확보 '+eqNo.map(function(b){return b.n}).slice(0,2).join(', ')+(eqNo.length>2?' 외 '+(eqNo.length-2):''):'모두 확보')+'</small></div>':'')+
@@ -139,9 +139,7 @@ function wjfSettings(){var ov=budSheet('<div class="es-head"><span class="es-ic"
   $('wjKS').addEventListener('click',function(){var k=$('wjK').value.trim(),d=$('wjD').value.trim(),kk=$('wjKK').value.trim(),kch=kk!==(localStorage.getItem('ed-kakaokey')||'');try{if(kk)localStorage.setItem('ed-kakaokey',kk);else localStorage.removeItem('ed-kakaokey');if(k)localStorage.setItem('ed-vwkey',k);else localStorage.removeItem('ed-vwkey');if(d)localStorage.setItem('ed-vwdomain',d);else localStorage.removeItem('ed-vwdomain')}catch(e){}WJ.noVw=0;wjBase();closeSheet();toast(kch?'카카오 키를 바꿨어요 — 지도를 다시 불러올게요.':'저장했어요.');if(kch)setTimeout(function(){location.reload()},700)});
   $('wjKX').addEventListener('click',function(){try{localStorage.removeItem('ed-vwkey')}catch(e){}$('wjK').value='';WJ.noVw=0;wjBase();toast('브이월드 키를 지웠어요.')})}
 
-/* 찾기: 학교 이름 · 내 사업 이름 */
 
-/* 새 renderMap */
 setTimeout(function(){try{Object.assign(window.__app||{},{SN:SN,snLoad:snLoad,snSave:snSave,snFromFile:snFromFile,wjSchool:wjSchool,wjBldCard:wjBldCard,wjsSet:wjsSet,wjFace:wjFace,renderMap:renderMap,wjPanel:wjPanel})}catch(e){}},0);
 
 /* ===================== v9.2 동기화 아끼기 — 바뀐 게 없으면 안 올림·압축(gzip)·큰 파일은 와이파이에서·기기별 크기 한도(넘으면 그 기기에만)·원본 사진 올리기 여부·드라이브 용량 =====================

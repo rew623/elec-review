@@ -96,66 +96,34 @@ var V7={open:{},stage:null,tr:null};
 function v7save(){try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}}
 function v7go(id,tab){var p=(S.projs||[]).filter(function(x){return x.id===id})[0];if(!p)return;S.cur={p:p.id,r:(S.cur&&S.cur.p===p.id)?S.cur.r:null};v7save();V7.stage=null;V7.tr=null;setTab(tab||'pj')}
 function sdOf(x,id){return !!(((x.sup||{}).stepDone||{})[id])}
-function hasDoc(x,id){return docsOf(x).some(function(d){return stepOfDoc(d)===id})}
+/* 곁들이는 서류(사용전검사 필증·완공검사증명서·감리결과·보험료 납입확인서 등)는 그 절차에 두되, 그것만으로 단계가 끝난 것으로 치지 않는다. 이름으로 모르는 스캔 파일은 서류 받는 곳에서 글을 보고 d.aux=1 */
+var DOC_AUX={d_insp:/사용\s*전\s*검사|완공\s*검사|감리\s*결과|성적서/,d_settle:/(납입|납부)\s*(확인|증명)|사용\s*내역|영수증/,s_gisung:/(납입|납부)\s*(확인|증명)/,s_start:/신고\s*수리|수리\s*(확인|알림|통보)|설계도\s*확인|감리자\s*지정|기술자\s*배치|하도급/};
+function docAux(d){var r=DOC_AUX[stepOfDoc(d)];return !!(d.aux||r&&r.test(d.name))}
+function hasDoc(x,id){return docsOf(x).some(function(d){return stepOfDoc(d)===id&&!docAux(d)})}
 function eduHas(x,f){return (x.edu||[]).some(function(e){return e.form===f})}
 function revsOf(x){return (x.revs||[]).slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)})}
 function wonK(v){v=+v||0;return v>=1e8?(Math.round(v/1e7)/10)+'억':v>=1e4?Math.round(v/1e4).toLocaleString()+'만':v.toLocaleString()}
-/* 사업 하나의 단계·할 일 모델. x = 공사·준공을 볼 공종 */
-function pjModel(p,x){var sib=bizSibs(p);if(!sib.length)sib=[p];var L=bizLead(p),lp=L.plan||{},M=[];x=x||p;
-  var it=function(k,t,done,sum,body){return {k:k,t:t,done:!!done,sum:sum||'',body:body||''}};
-  var lc=ctOf(L,'용역');
-  M.push({k:'dsg',t:'설계',items:[
-    it('d1','설계용역비 · 과업지시서',sdOf(L,'g_fee')||(lp.fee&&(hasDoc(L,'g_fee')||hasDoc(L,'g_task'))),lp.fee?wonS(lp.fee)+'원'+(hasDoc(L,'g_fee')?' · 산출서':'')+(hasDoc(L,'g_task')?' · 과업지시서':''):'','fee'),
-    it('d2','설계용역 품의',sdOf(L,'g_edu')||eduHas(L,'design')||hasDoc(L,'g_edu'),eduHas(L,'design')?'품의서 작성함':'','edu'),
-    it('d3','설계 계약',!!lc,lc?(lc.contractor||'')+' · '+(lc.amount?wonS(lc.amount)+'원':'')+(lc.start||lc.end?' · '+(lc.start||'?')+'~'+(lc.end||'?'):''):'','dct')]});
-  var nR=Math.max.apply(null,sib.map(function(s){return revsOf(s).length}).concat([0])),fin=sib.some(function(s){return (s.revs||[]).some(function(r){return r.final})||hasDoc(s,'o_design')}),R=[];
-  for(var k=1;k<=Math.max(1,nR);k++)R.push(it('r'+k,k+'차 도면검토',k<nR||fin,(function(k){var a=[];sib.forEach(function(s){var r=revsOf(s)[k-1];if(r)a.push(s.trade+' '+r.label)});return a.join(' · ')})(k),'rev:'+k));
-  if(!fin&&nR>=1)R.push(it('rn','수정본 받기 (다음 차수)',false,'','next'));
-  R.push(it('rf','최종 납품 확정',fin,fin?'공사 단계로 넘김':'','final'));
-  M.push({k:'rev',t:'검토',items:R});
-  var xc=ctOf(x,'공사'),xs=supOf(x),nl=(xs.logs||[]).length,ch=((xs.chg||{}).rounds||[]).length;
-  var doneS=sdOf(x,'d_report')||hasDoc(x,'d_report')||hasDoc(x,'d_insp')||sdOf(x,'d_insp');
-  M.push({k:'con',t:'공사',items:[
-    it('c1','공사 발주 서류',sdOf(x,'o_edu')||eduHas(x,'order'),eduHas(x,'order')?'공사 품의서 작성함'+(eduHas(x,'gov')?' · 관급 품의':''):'','order'),
-    it('c2','공사 계약',!!xc,xc?(xc.contractor||'')+' · '+(xc.amount?wonS(xc.amount)+'원':'')+(xc.start||xc.end?' · '+(xc.start||'?')+'~'+(xc.end||'?'):''):'','cct'),
-    it('c3','공사 중',doneS,'기록 '+nl+' · 설계변경 '+ch+'회','mid')]});
-  M.push({k:'done',t:'준공',items:[
-    it('e1','준공계 · 준공검사',doneS,hasDoc(x,'d_insp')?'준공검사 서류 있음':'','dins'),
-    it('e2','준공정산',eduHas(x,'done')||hasDoc(x,'d_settle')||sdOf(x,'d_pay'),eduHas(x,'done')?'준공금 품의서 작성함':'','settle'),
-    it('e3','인수인계 · 하자',sdOf(x,'d_hand'),'','hand')]});
-  var cur=null;M.forEach(function(s,i){s.n=s.items.filter(function(t){return t.done}).length;s.ok=s.n===s.items.length;if(cur==null&&!s.ok)cur=i;s.items.forEach(function(t){t.cur=false})});if(cur==null)cur=3;
-  var ci=M[cur].items.filter(function(t){return !t.done})[0];if(ci)ci.cur=true;return {M:M,cur:cur,next:ci?M[cur].t+' · '+ci.t:'모두 끝남',L:L,sib:sib,x:x}}
 /* ---------- 홈 ---------- */
 /* ---------- 사업 화면: 좌우 단계 카드 ---------- */
-function pjUp(x,step,acc){var i=document.createElement('input');i.type='file';i.multiple=true;if(acc)i.accept=acc;i.addEventListener('change',async function(){var f=[].slice.call(i.files);if(!f.length)return;try{await stepUpload(x,step,f)}catch(e){toast('넣지 못했어요: '+(e&&e.message||e),5000)}if(S.tab==='pj')renderPj()});i.click()}
+function pjUp(x,step,acc){pickFile(acc,async function(f){try{await stepUpload(x,step,f)}catch(e){toast('넣지 못했어요: '+(e&&e.message||e),5000)}if(S.tab==='pj')renderPj()},{many:1})}
 function pjMark(x,id){var sd=supOf(x).stepDone=supOf(x).stepDone||{};if(sd[id])delete sd[id];else sd[id]=Date.now();PDB.save(S.projs).then(renderPj)}
-function pjRevRow(s,r,k){return '<div class="v7-row"><b>'+esc(s.trade||'')+'</b><span>'+(r?esc(r.label)+(r.pdf?' · 도면':'')+((r.xlsx||[]).length?' · 내역 '+r.xlsx.length:'')+(r.final?' · <em class="v7-ok">최종</em>':''):'아직 안 받음')+'</span>'+(r?'<button type="button" class="v7-btn s p" data-ro="'+esc(s.id)+'|'+esc(r.id)+'">열기</button>':'<button type="button" class="v7-btn s" data-radd="'+esc(s.id)+'">도면 넣기</button>')+(r?'<button type="button" class="ed-x" data-rse="'+esc(s.id+'|'+r.id)+'" aria-label="이름·현장 바꾸기, 지우기">'+ico('more')+'</button>':'')+'</div>'}
-function pjBody(m,t){var x=m.x,L=m.L,lp=L.plan||{},sib=m.sib,b='';
+function pjBody(m,t){var x=m.x,L=m.L,lp=L.plan||{},b='';
   var B=function(a,lab,p){return '<button type="button" class="v7-btn'+(p?' p':'')+'" data-a="'+a+'">'+lab+'</button>'};
   var done=function(id){return '<button type="button" class="linkbtn v7-mk" data-mk="'+id+'">'+(t.done?'완료 취소':'완료로 표시')+'</button>'};
   switch(t.body){
    case 'fee':var tot=bizTotal(L);b='<p>전기·통신·소방을 묶어서 설계 1건으로 발주해요.'+(tot?' 총사업비 '+wonS(tot)+'원.':' 사업 정보에서 공종별 사업비를 넣어 주세요.')+'</p><div class="v7-fee"><label>설계용역비(원)<input type="number" inputmode="numeric" id="v7Fee" value="'+esc(lp.fee||'')+'"></label><label>또는 총사업비의 %<input type="number" step="0.01" inputmode="decimal" id="v7Pct"></label><button type="button" class="v7-btn p" id="v7FeeOk">저장</button></div><div class="v7-btns">'+B('up:L:g_fee','산출서 넣기')+B('up:L:g_task','과업지시서 넣기')+'</div>'+done('L:g_fee');break;
    case 'edu':b='<p>사업명·용역비·기간이 자동으로 들어간 설계용역 계약의뢰 품의서예요.</p><div class="v7-btns">'+B('edu:L:design','품의서 만들기',1)+'</div>'+done('L:g_edu');break;
    case 'dct':b='<p>계약서(PDF)를 넣으면 업체·금액·착수·납품일을 읽어 사업대장과 달력에 넣어요.</p><div class="v7-btns">'+B('up:L:g_ct','계약서 넣기',1)+'</div>';break;
-   case 'next':b='<p>의견서를 보낸 뒤 업체가 고친 도면·내역을 받으면 공종별로 넣으세요. 앞 차수와 자동으로 비교해요.</p>'+sib.map(function(s){return '<div class="v7-row"><b>'+esc(s.trade||'')+'</b><span>'+revsOf(s).length+'개 차수</span><button type="button" class="v7-btn s" data-radd="'+esc(s.id)+'">수정본 넣기</button></div>'}).join('');break;
-   case 'final':b='<p>최종본을 정하면 그 도면·내역서가 공사발주로 넘어가요.</p>'+sib.map(function(s){var r=revsOf(s).slice(-1)[0];return '<div class="v7-row"><b>'+esc(s.trade||'')+'</b><span id="v7m_'+esc(s.id)+'">'+(r?esc(r.label)+(r.final?' · 최종':''):'도면 없음')+'</span>'+(r&&!r.final?'<button type="button" class="v7-btn s p" data-fin="'+esc(s.id)+'|'+esc(r.id)+'">최종으로</button>':'')+(r?'<button type="button" class="v7-btn s" data-mon="'+esc(s.id)+'">금액 읽기</button>':'')+'</div>'}).join('');break;
-   case 'order':b='<p>최종 납품 내역서의 공사금액·관급자재 금액이 품의서에 자동으로 들어가요.</p><div class="v7-btns">'+B('edu:x:order','공사 품의서',1)+B('edu:x:gov','관급자재 품의서')+B('up:x:o_boq','발주 서류 넣기')+'</div>'+done('x:o_edu');break;
    case 'cct':b='<p>계약서를 넣으면 업체·금액·착공·준공일이 공사대장과 달력에 들어가요.</p><div class="v7-btns">'+B('up:x:o_ct','계약서 넣기',1)+'</div>';break;
-   case 'mid':b='<div class="v7-btns">'+B('form:silj','실정보고')+B('chg','설계변경')+B('trip','출장복명서',1)+B('form:gisung_insp','기성 검사조서')+B('edu:x:gisung','기성금 품의')+B('up:x:o_ct','변경계약서 넣기')+'</div>';break;
-   case 'dins':b='<div class="v7-btns">'+B('form:done_insp','준공검사 조서',1)+B('form:done_req','준공계 양식')+B('up:x:d_insp','서류 넣기')+'</div>'+done('x:d_report');break;
-   case 'settle':b='<p>보험료·공사내용 정산 내역서를 넣고 준공금 지급 품의서를 만들어요.</p><div class="v7-btns">'+B('up:x:d_settle','정산내역서 넣기')+B('edu:x:done','준공금 품의서',1)+'</div>'+done('x:d_pay');break;
-   case 'hand':b='<div class="v7-btns">'+B('form:handover','인수인계서')+B('form:defect','하자검사 조서')+'</div>'+done('x:d_hand');break;
-   default:var mm=/^rev:(\d+)/.exec(t.body);if(mm){var k=+mm[1];b=sib.map(function(s){return pjRevRow(s,revsOf(s)[k-1],k)}).join('')+'<p class="v7-note">열면 도면을 읽고(처음 한 번은 시간이 걸려요) 자동 검토 결과와 함께 보여 줘요. 이상한 곳은 ‘검토 표시’로 핀을 꽂으면 의견서에 들어가요.</p>'}}
+   }
   return b}
 /* ---------- 사진·서류 위에 사업 고르기 ---------- */
 function pjChip(){var p=curProj();return '<button type="button" class="v7-pick" data-pick="1">'+ico('home')+'<span>'+(p?esc(p.name):'사업 고르기')+'</span><em>바꾸기 ▾</em></button>'}
 
 
-/* 사업 고르기 뒤엔 지금 화면 다시 그리기 */
 /* ---------- 그리기 바꿔 끼우기 ---------- */
 var renderHome=function(){if(S.tab==='pj')renderPj();else if(S.tab==='home')renderHome7();else if(S.tab==='photo'||S.tab==='docs'||S.tab==='more')renderTabs()};
 function v7backBar(sb,lab,to){sb.innerHTML='<button type="button" class="v7-rb-back" id="v7RB">'+ico('back')+'<span>'+esc(lab)+'</span></button><span class="v7-rb-t">'+esc(TAB_SUB[S.tab]||'')+'</span>';$('v7RB').addEventListener('click',function(){setTab(to)})}
-/* 달력·사업대장에서 누르면 사업 화면으로 */
 
 
 (function(){var m=$('modeMdl');if(!m)return;var b=document.createElement('button');b.type='button';b.id='v7Tools';b.setAttribute('aria-pressed','false');b.textContent='⋯';b.title='도구 더 보기(심벌 지정·보정·모델링)';b.addEventListener('click',function(){var on=document.body.classList.toggle('v7-tools');b.setAttribute('aria-pressed',on);b.textContent=on?'접기':'⋯'});m.parentNode.appendChild(b)})();
@@ -166,7 +134,7 @@ var _scanAll7=scanAll;scanAll=async function(){S.scanOn=true;var r;try{r=await _
 /* 홈: 숫자 4칸 + 이번 달 달력(점) + 고른 날 일정 + 사업 카드 */
 var renderHome7=function(){var box=$('v-home');if(!box)return;var L=S.projs||[],now=new Date(),seen={},B=[];L.forEach(function(p){var k=p.biz||p.id;if(!seen[k]){seen[k]=1;B.push(p)}});
   var E=calEvents(),ym=S.hYm||ymd().slice(0,7),y=+ym.slice(0,4),m=+ym.slice(5,7),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),st=first.getDay(),today=ymd(),by={};E.forEach(function(e){if(e.d.slice(0,7)===ym)(by[e.d]=by[e.d]||[]).push(e)});
-  var act=B.filter(function(p){var c=bizStage(p).cur;return c<3}).length,mon=E.filter(function(e){return e.d.slice(0,7)===today.slice(0,7)}).length,amt=regRows().reduce(function(a,r){return a+(r.ct?r.amount:0)},0),todo=L.reduce(function(a,p){return a+((p.sup&&p.sup.logs)||[]).filter(function(l){return l.st!=='ok'}).length},0);
+  var act=B.filter(function(p){return !bizStage(p).end}).length,mon=E.filter(function(e){return e.d.slice(0,7)===today.slice(0,7)}).length,amt=regRows().reduce(function(a,r){return a+(r.ct?r.amount:0)},0),todo=L.reduce(function(a,p){return a+((p.sup&&p.sup.logs)||[]).filter(function(l){return l.st!=='ok'}).length},0);
   var wk=['일','월','화','수','목','금','토'],h='<div class="v7-hello">'+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+wk[now.getDay()]+'요일</div>';
   h+='<div class="v71-kpi"><button type="button" data-hg="prog"><b>'+act+'</b><span>진행 중 사업</span></button><button type="button" data-hg="cal"><b>'+mon+'</b><span>이번 달 일정</span></button><button type="button" data-hg="prog"><b>'+(amt?wonK(amt):'0')+'</b><span>계약금액</span></button><button type="button" data-hg="prog"><b>'+todo+'</b><span>처리할 기록</span></button></div>';
   var sel=S.hDay&&S.hDay.slice(0,7)===ym?S.hDay:null;
@@ -183,19 +151,8 @@ var renderHome7=function(){var box=$('v-home');if(!box)return;var L=S.projs||[],
   var mv=function(k){var dt=new Date(y,m-1+k,1);S.hYm=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');S.hDay=null;renderHome7()};$('hPv').addEventListener('click',function(){mv(-1)});$('hNx').addEventListener('click',function(){mv(1)});
   box.querySelectorAll('[data-hd]').forEach(function(b){b.addEventListener('click',function(){S.hDay=S.hDay===b.dataset.hd?null:b.dataset.hd;renderHome7()})})};
 function v71bar(mo){return '<span class="v71-bar">'+mo.M.map(function(s,i){var c=s.ok||s.skip?'d':i===mo.cur?'c':'';return '<span class="'+c+'"><i style="--p:'+(s.ok||s.skip?100:Math.round(s.n/s.items.length*100))+'%"></i><em>'+s.t+'</em></span>'}).join('')+'</span>'}
-/* 사업 탭: 모든 사업 진행 현황(설계 1건 + 공종별) */
 /* 단계 판단 고침: 뒤 단계가 이미 움직였으면 앞 단계는 '건너뜀'(앱 밖에서 함)으로 보고 지금 단계로 치지 않음. 빈 계약은 계약으로 안 봄 */
 var ctOf=function(x,k){return (((x.plan||{}).contracts)||[]).filter(function(c){return (k==='용역'?c.kind==='용역':c.kind!=='용역')&&(c.contractor||c.amount)}).slice(-1)[0]||null};
-var _pjModel71=pjModel;pjModel=function(p,x){var r=_pjModel71.apply(this,arguments),M=r.M,last=-1;
-  /* 공사 단계에 나라장터 입찰·개찰 넣기 */
-  var con=M.filter(function(s){return s.k==='con'})[0],xx=r.x,bids=(typeof g2bOf==='function'&&G2B)?g2bOf(xx):[],open=bids.filter(function(b){return b.top&&b.top.length||/개찰|낙찰/.test(b.status||'')})[0];
-  if(con&&!con.items.some(function(t){return t.k==='c1b'})){con.items.splice(1,0,{k:'c1b',t:'입찰 · 개찰 (나라장터)',done:!!(open||ctOf(xx,'공사')),sum:bids.length?(bids[0].status||'')+' · '+(bids[0].name||''):'',body:'g2b'});con.n=con.items.filter(function(t){return t.done}).length;con.ok=con.n===con.items.length}
-  M.forEach(function(s,i){if(s.n>0)last=i});
-  M.forEach(function(s,i){s.skip=!s.ok&&i<last;s.items.forEach(function(t){t.cur=false;t.sum=String(t.sum||'').replace(/^[\s·.]+|[\s·.]+$/g,'').replace(/·\s*·/g,'·')})});
-  var cur=null;M.forEach(function(s,i){if(cur==null&&!s.ok&&!s.skip)cur=i});if(cur==null)cur=3;var ci=M[cur].items.filter(function(t){return !t.done})[0];if(ci)ci.cur=true;r.cur=cur;r.next=ci?M[cur].t+' · '+ci.t:'모두 끝남';
-  return r};
-var _pjBody71=pjBody;pjBody=function(m,t){if(t.body==='g2b'){var x=m.x,L=(typeof g2bOf==='function'&&G2B)?g2bOf(x):[];return '<p>공사를 발주하면 우리 기관 이름으로 나라장터 공고·마감·개찰·1순위를 받아 와요. 이 사업과 맞는 공고는 자동으로 붙고, 아니면 ‘사업에 연결’을 누르세요.</p>'+(L.length?L.map(function(b){return g2bRow(b,x)}).join(''):'<div class="v7-note" style="margin-bottom:8px">'+(G2B&&G2B.updated?'아직 맞는 공고가 없어요.':'나라장터 정보를 아직 받지 않았어요.')+'</div>')+g2bInstBox()}
-  var h=_pjBody71.apply(this,arguments);if(t.body==='order')h=h.replace('data-a="up:x:o_boq"','data-a="gov"').replace('발주 서류 넣기</button>','관급자재 내역서 만들기</button><button type="button" class="v7-btn" data-a="up:x:o_boq">발주 서류 넣기</button>');return h};
 
 /* 사업 정보: 날짜·업체·용역비는 계약서에서 자동 — 처음엔 안 물어봄(필요하면 펼쳐서 고침) */
 var _projForm71=projForm;projForm=function(p){_projForm71.apply(this,arguments);var ov=document.querySelector('.esheet');if(!ov)return;var ds=$('pfDs');if(!ds)return;var rows=[$('pfF')&&$('pfF').closest('.es-sec'),ds.closest('.g3'),$('pfBs').closest('.g3')].filter(Boolean);
@@ -289,10 +246,4 @@ async function govXlsx(x){var G=govOf(x),It=G.items,H={b:true,fill:'EEF0F3',bd:t
 
 /* v7.3 단계 넘어가기 규칙: 서류(근거)가 들어오면 그 할 일은 끝. 뒤의 할 일에 근거가 생기면 앞의 안 한 일은 '건너뜀(–)'으로 보고 지금 할 일로 치지 않음.
    공사 단계에 '착공'(착공계)을 관문으로 넣음 — 계약 → 착공 → 공사 중 → 준공 */
-var _pjModel73=pjModel;pjModel=function(p,x){var r=_pjModel73.apply(this,arguments),M=r.M,xx=r.x,con=M.filter(function(s){return s.k==='con'})[0];
-  if(con&&!con.items.some(function(t){return t.k==='c2s'})){var i2=con.items.map(function(t){return t.k}).indexOf('c3');var pl=xx.plan||{},st=hasDoc(xx,'s_start')||sdOf(xx,'s_start');
-    con.items.splice(i2<0?con.items.length:i2,0,{k:'c2s',t:'착공 (착공계)',done:!!st,sum:st?(pl.buildStart?'착공 '+pl.buildStart:'착공계 받음'):(pl.buildStart?'착공 예정 '+pl.buildStart:''),body:'start'})}
-  var last=-1;M.forEach(function(s,i){var ld=-1;s.items.forEach(function(t,j){if(t.done)ld=j});s.items.forEach(function(t,j){t.skip=!t.done&&j<ld;t.cur=false});s.n=s.items.filter(function(t){return t.done}).length;s.ok=s.items.every(function(t){return t.done||t.skip});if(s.n>0)last=i});
-  M.forEach(function(s,i){s.skip=!s.ok&&i<last});var cur=null;M.forEach(function(s,i){if(cur==null&&!s.ok&&!s.skip)cur=i});if(cur==null)cur=M.length-1;
-  var ci=M[cur].items.filter(function(t){return !t.done&&!t.skip})[0];if(ci)ci.cur=true;r.cur=cur;r.next=ci?M[cur].t+' · '+ci.t:'모두 끝남';return r};
 var _pjBody73=pjBody;pjBody=function(m,t){if(t.body==='start'){var pl=(m.x.plan||{});return '<p>업체가 낸 착공계를 넣으면 공사 중으로 넘어가요.</p><div class="v7-btns"><button type="button" class="v7-btn p" data-a="up:x:s_start">착공계 넣기</button></div><button type="button" class="linkbtn v7-mk" data-mk="x:s_start">'+(t.done?'완료 취소':'서류 없이 완료로 표시')+'</button>'}return _pjBody73.apply(this,arguments)};

@@ -79,7 +79,7 @@ var renderProg=function(){var box=$('v-prog');if(!box)return;var L=S.projs||[],v
   var qt;$('bdQ').addEventListener('input',function(){clearTimeout(qt);var q=$('bdQ').value;qt=setTimeout(function(){BD.q=q;renderProg();var i=$('bdQ');if(i){i.focus();i.setSelectionRange(q.length,q.length)}},220)});
   $('bdX').addEventListener('click',function(){bdOut(v,R,ti,'x',$('bdX'))});$('bdP').addEventListener('click',function(){bdOut(v,R,ti,'p')});$('bdR').addEventListener('click',function(){setTab('reg')});
   if($('bdDf'))$('bdDf').addEventListener('click',function(){dfSheet()});
-  if($('bdDlv'))$('bdDlv').addEventListener('click',function(){var i=document.createElement('input');i.type='file';i.accept='.pdf,.hwpx,.xlsx,image/*';i.onchange=function(){if(i.files[0])dlvFromFile(i.files[0])};i.click()});
+  if($('bdDlv'))$('bdDlv').addEventListener('click',function(){pickFile('.pdf,.hwpx,.xlsx,image/*',function(f){dlvFromFile(f[0])})});
   var tb=box.querySelector('.bd2-t button[aria-selected=true]');if(tb&&tb.scrollIntoView&&innerWidth<700){var w=tb.parentNode;w.scrollLeft=tb.offsetLeft-w.clientWidth/2+tb.offsetWidth/2}};
 /* 관급자재: 발주내역서 → 품의 → 납품요구 */
 function bdGov(){var G=[];(S.projs||[]).forEach(function(x){if(!bdPass(x))return;var g=stGov(x),o=stOf(x);if(!g.on||o.g==='end'||o.g==='don')return;G.push({x:x,g:g,f:govFin(x),D:dlvOf(x)})});if(!G.length)return '';
@@ -110,7 +110,7 @@ function v9On(x,t){if(x[4].indexOf(t)<0)return false;if(!x[5])return true;if(t==
 function v9Go(x){if(x[5])bdGo(x[5]);else setTab(x[3])}
 var _v9SideFill119=v9SideFill;v9SideFill=function(){_v9SideFill119.apply(this,arguments);var sb=$('v9side');if(!sb||innerWidth<1100)return;clearTimeout(BD.t);BD.t=setTimeout(function(){var C;try{C=bdCnt()}catch(e){return}sb.querySelectorAll('[data-v9t]').forEach(function(b){var x=V9NAV[+b.dataset.v9t],e=b.querySelector('em');if(!x||!x[5]||!e)return;var n=C[x[5]],l=C.late[x[5]]&&x[5]!=='all';e.className='n'+(l?' l':'');e.textContent=n||'';e.hidden=!n;b.title=x[1]+(n?' '+n+(l?' (기한 지남 '+C.late[x[5]]+')':''):'')})},60)};
 /* 서류 넣기: 화면을 옮기지 않고 그 자리에서 파일 고르기 */
-function inbPick(){var i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=function(){var f=[].slice.call(i.files);if(f.length)inboxRun(f)};i.click()}
+function inbPick(){pickFile('',function(f){inboxRun(f)},{many:1})}
 (function(){var a=$('v9side');if(a){a.innerHTML=v9SideHtml();v9SideFill()}})();
 
 /* 간단 모드 현장 목록도 같은 단계로 */

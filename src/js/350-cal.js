@@ -264,7 +264,7 @@ function cmIcs(){var r=cmIcsText();if(!r.n){toast('내보낼 일정이 없어요
 /* 홈 달력·오늘 할 일에 메모 일정 */
 var _renderHome785=renderHome7;renderHome7=function(){_renderHome785.apply(this,arguments);var box=$('v-home');if(!box)return;
   try{ckHome(box)}catch(e){console.warn(e)}
-  var R=todayItems();box.querySelectorAll('[data-td]').forEach(function(b){var x=R[+b.dataset.td];if(x&&x.memo){var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){cmDay(x.memoDay||x.d)})}})};
+  var R=tdMerge(todayItems());box.querySelectorAll('[data-td]').forEach(function(b){var x=R[+b.dataset.td];if(x&&x.memo){var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){cmDay(x.memoDay||x.d)})}})};
 var _todayItems85=todayItems;todayItems=function(){var R=_todayItems85.apply(this,arguments),td=ymd(),seen={};try{for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()+i);var day=ymd(d);cmOn(day).forEach(function(x){if(x.status==='done'||seen[x.id]||/leave|sick|child|anniv/.test(cmType(x))&&i>1)return;seen[x.id]=1;R.push({d:day,t:CM_T[cmType(x)][0]+' · '+(x.title||'')+(x.time?' '+x.time:''),s:x.area||'달력 메모',memo:x.id,memoDay:day,late:false})})}
   cmLoad().items.forEach(function(x){if(!x.rep&&cmType(x)==='submit'&&x.status!=='done'&&x.due&&x.due<td&&!seen[x.id]){seen[x.id]=1;R.push({d:x.due,t:'제출 · '+(x.title||''),s:'마감 지남',memo:x.id,memoDay:x.due,late:true})}})}catch(e){}
   return R.sort(function(a,b){return (b.late-a.late)||String(a.d||'9').localeCompare(String(b.d||'9'))})};

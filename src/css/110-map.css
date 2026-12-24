@@ -95,7 +95,7 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
 .wjb-eq.no{background:#fee2e2;color:#b91c1c}.wjb-eq.fix{background:#dbeafe;color:#1d4ed8}.wjb-eq.ok{background:#dcfce7;color:#15803d}
 .wjb-sf{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#e0e7ff;color:#3730a3}
 .wjb-sf[data-g=C],.wjb-sf[data-g=D],.wjb-sf[data-g=E]{background:#fee2e2;color:#b91c1c}
-.wjs-lg{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:9px 0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;color:var(--ink)!important;min-height:0!important}
+.wjs-lg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:9px 0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;color:var(--ink)!important;min-height:0!important}
 .wjs-lg small{font-size:12px;color:var(--muted)}.wjs-lg span{font-size:13.5px}
 .wjs-lg.is span{color:#be123c}
 .wjs-sn{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -211,3 +211,6 @@ details.wjs-nosn{display:block;padding:0;margin:14px 0 0;background:color-mix(in
 .pv-a{display:flex;align-items:center;gap:6px;margin:10px 0 2px;overflow-x:auto;scrollbar-width:none}.pv-a button{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;min-height:0;border:0;border-radius:99px;padding:0 13px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-size:13.5px;font-weight:700}.pv-a svg{width:16px;height:16px}.pv-a span{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
 #smTop>b{flex:1 1 auto}#smTop .sm-wx{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.wjs,.wjf-fab,.wjf-lay{transition:none!important}.mp-ping{animation-iteration-count:1}}
+/* v12.2 겹친 내 현장 묶음 · PC에서는 단추를 줄바꿈 */
+.wj-mk.gone{display:none}.wj-mk button.wj-cl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:36px!important;height:36px!important;min-width:0;min-height:0!important;border-radius:50%;padding:0;border:3px solid #fff;background:var(--st,#2563eb);color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 3px color-mix(in srgb,var(--st,#2563eb) 45%,transparent),0 3px 8px #0f172a55;display:grid;place-items:center}
+@media(min-width:1100px){.mp-as{flex-wrap:wrap;overflow:visible}}

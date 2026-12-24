@@ -206,9 +206,6 @@ function elDump(){var C=S.cad,F=C.fr||[],K={},R=function(v){return +(+v).toFixed
   return {v:1,app:APP_VERSION,pw:C.pw,ph:C.ph,L:C.L.map(function(l){return [l.n,l.c,l.hid?1:0]}),fr:F.map(function(f,i){return {no:f.no,t:f.t,x0:R(f.x0),y0:R(f.y0),x1:R(f.x1),y1:R(f.y1),tx:f.tx.filter(function(j){var t=C.texts[j];return (t.x-f.x0)/(f.x1-f.x0)<.872}).map(function(j){var t=C.texts[j];return [rngMask?rngMask(t.s):t.s,R(t.x),R(t.y),R(t.z),R(t.w||0),R(t.r||0),t.l,t.c]})}}),ins:C.ins.map(function(o){return [o.n,o._k,o.li,R(o.x),R(o.y),R(o.r||0),o.bb?o.bb.map(R):0,o.p]}),blk:blk}}
 async function elDumpSave(){if(!S.cad){toast('CAD 도면을 먼저 열어 주세요.');return}var b=await gzBlob(JSON.stringify(elDump()));dlBlob(b,'도면읽기_개선용_'+ymd()+'.json.gz');toast('저장했어요('+(b.size/1048576).toFixed(1)+'MB). 표제란은 빼고 글자와 심벌 자리만 담았어요. 개발 대화에 올려 주시면 읽는 법을 고칠 수 있어요.',7000)}
 
-/* 도면 범위에서 세기: DWG는 한 장씩 열지 않고 바로 센다(전등·전열 범위의 도면만) */
-
-
 /* 차수 비교: 두 차수가 다 DWG면 심벌 수가 도면마다 어떻게 바뀌었는지도 */
 function cxCmp(A,B){var mp=cxMap().m,get=function(C){var o={},R=cxCount(C,{map:mp,hid:cxHid(C)});R.forEach(function(r){if(r.g!==0||!r.name||/배선 표시/.test(r.k))return;Object.keys(r.by).forEach(function(s){if(s<0)return;var f=C.fr[s],k=(f.no||f.t||('#'+s))+'\u0001'+r.n;o[k]={s:(f.no?f.no+' ':'')+(f.t||''),n:r.name,q:r.by[s]}})});return o},a=get(A),b=get(B),L=[];Object.keys(Object.assign({},a,b)).forEach(function(k){var x=a[k],y=b[k],p=x?x.q:0,q=y?y.q:0;if(p!==q)L.push({s:(y||x).s,n:(y||x).n,a:p,b:q})});return L.sort(function(x,y){return x.s<y.s?-1:x.s>y.s?1:Math.abs(y.b-y.a)-Math.abs(x.b-x.a)})}
 var _renderCmp111=renderCmp;renderCmp=function(){_renderCmp111.apply(this,arguments);var C=S.cmp,box=$('v-cmp');if(!box||!C||C.busy||!C.pa||!C.pb||!C.pa.C||!C.pb.C)return;if(!C.sym)C.sym=cxCmp(C.pa.C,C.pb.C);var at=$('cmp-sh');if(!at)return;var d=document.createElement('details');d.className='card';d.open=C.sym.length&&C.sym.length<=40;

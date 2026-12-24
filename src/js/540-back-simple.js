@@ -1,8 +1,8 @@
 /* ===================== v11.5 뒤로 버튼 = 맨 위에 뜬 것부터 하나씩 (2026-12 사용자: '팝업이나 활성화된 창이 있을 때 뒤로 누르면 그 창에 적용되게') =====================
    폰 뒤로 가기(popstate)·PC Esc 둘 다 bkBack 하나로. ① 떠 있는 창(BK_OV) 중 맨 위 — 창 안에서 한 단계 들어가 있으면(BK_STEP) 그 단계부터 ② 도면 위 상태(고른 심벌·표시 중·지우기·크게) ③ 사진 고르기 ④ 지도(메뉴·건물 카드·찾기·학교 시트) ⑤ 앞 화면(BK.h)
    새 창을 만들 때: .esheet 안 .es-head 마지막 버튼 또는 aria-label="닫기"가 닫기 버튼이면 따로 할 것 없음. 창 안 '← 돌아가기' 버튼은 BK_STEP에 id를 더한다 */
-var BK={h:[],t:0,pop:0},BK_OV='.esheet,.cam,.cam-set,.cs-pick,.m3d,.dwp,.ihelp,.ph-z,.cadprog',BK_STEP='#prBk2,#prBk,#pmBk,#pmX,#iwBack,#lbBack,#psBk,#cmCancel,#pxStop,#mCancel',
-  BK_X='[aria-label="닫기"],#esX,#bdX,#camX,#cvX,#m3dClose,#qxX,#cbX,#ihClose,#cadProgX',BK_RT={home:1,prog:1,stat:1,docs:1,more:1,photo:1,smh:1,sms:1,smf:1,smd:1,cal:1};
+var BK={h:[],t:0,pop:0},BK_OV='.esheet,.lawpk,.cam,.cam-set,.cs-pick,.m3d,.dwp,.ihelp,.ph-z,.cadprog',BK_STEP='#prBk2,#prBk,#pmBk,#pmX,#iwBack,#lbBack,#psBk,#cmCancel,#pxStop,#mCancel',
+  BK_X='[aria-label="닫기"],#esX,#bdX,#camX,#cvX,#m3dClose,#qxX,#cbX,#ihClose,#cadProgX,#lpX',BK_RT={home:1,prog:1,stat:1,docs:1,more:1,photo:1,smh:1,sms:1,smf:1,smd:1,cal:1};
 function bkVis(e){return !!e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'}
 function bkTop(){var top=null,tz=-1;document.querySelectorAll(BK_OV).forEach(function(o){if(!bkVis(o))return;var a=o;while(a.parentElement&&a.parentElement!==document.body)a=a.parentElement;var z=parseInt(getComputedStyle(a).zIndex,10)||0;if(z>=tz){tz=z;top=o}});return top}
 function bkMine(o,sel){return [].slice.call(o.querySelectorAll(sel)).filter(function(b){return bkVis(b)&&b.closest(BK_OV)===o})}
@@ -71,7 +71,7 @@ async function smNeed(){var a=!S.photos,b=!(WJ.rows||[]).length;if(!a&&!b||SM.nd
 function smOpen(id){var p=projById(id);if(!p)return;S.cur={p:p.id,r:(S.cur&&S.cur.p===p.id)?S.cur.r:null};v7save();setTab('smi')}
 
 /* ---------- 오늘 ---------- */
-function smHome(){var box=$('v-smh');smNeed();var B=smBiz(),R=todayItems().filter(function(x){return x.go!=='trip'}),td=ymd(),L=B.filter(function(b){return wjActive(b.k)}).length,io=B.reduce(function(a,b){return a+b.io},0),late=R.filter(function(x){return x.late}).length,T=tripLS(),on=tripOn(),h='';
+function smHome(){var box=$('v-smh');smNeed();var B=smBiz(),R=tdMerge(todayItems()).filter(function(x){return x.go!=='trip'}),td=ymd(),L=B.filter(function(b){return wjActive(b.k)}).length,io=B.reduce(function(a,b){return a+b.io},0),late=R.filter(function(x){return x.late}).length,T=tripLS(),on=tripOn(),h='';
   h+='<div class="sm-k"><button type="button" data-sk="sites"><b>'+L+'</b><span>공사 현장</span></button><button type="button" data-sk="iss"'+(io?' class="w"':'')+'><b>'+io+'</b><span>미조치 지적</span></button><button type="button" data-sk="late"'+(late?' class="r"':'')+'><b>'+late+'</b><span>늦은 일</span></button></div>';
   if(on){var P=(T.pids||[]).map(projById).filter(Boolean),nm={};P.forEach(function(p){nm[p.bizName||p.name]=1});h+='<div class="sm-trip on"><b>출장 중</b><span>'+esc(Object.keys(nm).join(', ')||'현장을 고르세요')+'</span><div><button type="button" data-sk="cam">'+ico('camera')+'찍기</button><button type="button" data-sk="trip">현장 '+Object.keys(nm).length+'</button><button type="button" data-sk="tend">끝내기</button></div></div>'}
   else h+='<div class="sm-2"><button type="button" class="sm-big" data-sk="trip">'+ico('pin')+'<span><b>출장 시작</b><small>사진 학교별 정리</small></span></button><button type="button" class="sm-big b" data-sk="cam">'+ico('camera')+'<span><b>사진 찍기</b><small>보드판 넣어서</small></span></button></div>'+tripLastHtml();

@@ -45,7 +45,8 @@
 | `js/420-boot.js` | 종료·버전·서비스워커·설치 |
 | `js/430-map-full.js` | 현장 지도 전체 화면·학교 자료(SN)·동기화 아끼기·통합정보망 SHP |
 | `js/440-neis.js` | 나이스 복무·인증서 바로 로그인 |
-| `js/450-settle-trip.js` | 준공 정산·출장복명서 |
+| `js/450-settle-trip.js` | 준공 정산(보험료 정산 규칙 `STL_INS`·`gp`)·출장복명서 |
+| `js/455-gisung.js` | 기성금 `gis*`: 공종별 진도 → 이번 기성액·선금 정산·지급액, 이미 준 돈 `gisPaid` |
 | `js/460-range-claude.js` | 도면 범위·Claude 주고받기·PC Claude Code·Duet |
 | `js/470-card-gov.js` | 업체 명함·관급자재·공사대장·예산 보강 |
 | `js/480-qx.js` | 내역 자동 검산(QX) |

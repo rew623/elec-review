@@ -45,7 +45,6 @@ async function rngChk(k){var P=await allText(),pg=rngPages(k),out=[],txt={};
   if(S.spec&&S.spec.res){var sp=S.spec.res.filter(function(o){return pg.indexOf(o.page)>=0});if(sp.length)out.push({sev:'warn',t:'시방·법규에 걸린 문장 '+sp.length+'개 ('+Array.from(new Set(sp.map(function(o){return o.R.t}))).slice(0,3).join(' · ')+')',go:'spec'})}
   return out}
 var _renderCls10=renderCls;renderCls=function(){_renderCls10.apply(this,arguments);var v=$('v-cls');if(!v)return;var b=$('rngBox');if(!b){b=document.createElement('div');b.id='rngBox';b.className='rng';v.insertBefore(b,v.firstChild)}rngPaint()};
-/* 처음 읽은 도면이면 범위 확인 안내 */
 /* ---- v10.0 글자만으로 읽기(좌표 표 읽기가 못 읽는 도면 — 돌려 저장한 PDF 등): 간선 케이블 목록·분전반 차단기 요약 ---- */
 function rngCables(txt){var o=[],seen={};String(txt).split('\n').forEach(function(l){var re=/(?:([A-Z])\s+)?((?:[A-Z]{1,3}-?[\w가-힣]*[\d,~]*[\w]*)?)\s*F-?CV\s*(\d+(?:\.\d+)?)\s*[°㎟]?\s*(?:sq|SQ|mm2)?\s*[x×]\s*(\d)\s*C(?:\s*[x×]\s*(\d+)\s*L)?\s*,?\s*(?:E|F-?GV|GV)\s*(\d+(?:\.\d+)?)/g,m;
   while((m=re.exec(l))){if(!m[2]){var mt=l.slice(re.lastIndex).match(/\)\s*([A-Z]{1,3}-[\w,~가-힣]+)/);if(mt)m[2]=mt[1]}var S0=+m[3],E0=+m[6],k=(m[2]||'')+'|'+S0+'|'+m[4]+'|'+E0;if(seen[k])continue;seen[k]=1;var need=S0<=16?S0:S0<=35?16:S0/2;o.push({id:m[1]||'',to:m[2]||'',s:S0,c:+m[4],l:m[5]?+m[5]:0,e:E0,need:need,ok:E0>=need-1e-9})}});return o}
@@ -213,7 +212,6 @@ function duetText(){return ['나는 교육지원청 학교시설 전기·통신�
   '','일정 이름 머리말:','- [공감] 오늘 할 일 n건 — 설명에 오늘 목록(⚠ 지남 → ● 오늘 → 2주 안)','- [공감 지적] 업체 조치 기한 (설명에 업체·상태)','- [공감 할 일] 착공계 받기·준공 준비','- [공감] 사업명 … — 계약·착공·준공 같은 사업 일정(설명에 업체·계약금액·공기·미조치 지적)','- [제출]·[출장]·[회의]·[현장검사] 등 — 내 달력 메모',
   '','이렇게 알려 줘:','1. 평일 아침 8시 무렵: ‘[공감] 오늘 할 일’ 설명과 오늘·내일 VOLT 일정을 보고, 늦은 것 → 오늘 → 내일 순으로 3~5줄만.','2. [공감 지적] 조치 기한 하루 전과 당일, 준공일 7일 전과 3일 전, 착공일 당일에 한 줄로.','3. [출장]이 있는 날 아침: 그날 들를 학교와 그 학교의 남은 [공감 지적]을 묶어서.','4. Gmail에 시공업체가 착공계·기성·준공·설계변경·실정보고 서류를 보내오면 알려 주고, 첨부는 공감 ‘서류 받는 곳’에 넣으라고 말해 줘.','5. 아무 일도 없는 날은 말 걸지 마.',
   '','금액·날짜·업체 이름은 일정에 적힌 그대로 말하고 지어내지 마. 일정 설명이 오래됐으면(만든 시각이 하루 넘음) “공감을 한 번 열어 주세요”라고 해 줘.'].join('\n')}
-/* 드라이브를 연결할 때 캘린더 권한도 같이(캘린더를 켠 적 있으면) → 앱을 쓰는 동안 저절로 보냄 */
 /* gConnect → gLink(동기화 구역)가 캘린더 권한까지 같이 */
 function gcTokSave(){try{localStorage.setItem('ed-gtokcal',S.gctok?JSON.stringify(S.gctok):'')}catch(e){}}
 try{var _gct=JSON.parse(localStorage.getItem('ed-gtokcal')||'null');if(_gct&&_gct.exp>Date.now())S.gctok=_gct}catch(e){}

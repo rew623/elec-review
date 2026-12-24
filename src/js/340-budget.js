@@ -24,7 +24,7 @@ function budRows(p,noOv){var sib=budSibs(p),L=bizLead(p)||p,b=budOf(p),R=[],pl=p
   R.push({key:'dsg',kind:'용역',trade:'',n:dsName(L),est:budNum(pl.fee),ord:eD?budNum(eD.amount):0,ct:cD?budNum(cD.amount):0,chg:0,paid:0,vendor:cD?(cD.contractor||''):(pl.designer||''),p:L});
   sib.forEach(function(x){var xp=planOf(x),c=ctOf(x),eo=eduLast(x,'order'),ec=eduLast(x,'change'),eg=eduLast(x,'gov'),dl=dlvOf(x),ds=dl.reduce(function(a,d){return a+budNum(d.amt)+budNum(d.fee)},0),gOrd=(eg&&budNum(eg.gov))||(eo&&budNum(eo.gov))||govAmt(x);
     var ord=eo?(budNum(eo.contract)||Math.max(0,budNum(eo.amount)-budNum(eo.gov))):0,nm=cnName(x);
-    R.push({key:'c:'+x.id,kind:'공사',trade:x.trade||'',n:nm,est:budNum(xp.budget),ord:ord,ct:c?budNum(c.amount):0,chg:ec?budNum(ec.newAmount)-budNum(ec.amount):0,paid:eduSumF(x,'gisung','pay')+eduSumF(x,'done','pay'),vendor:c?(c.contractor||''):(xp.builder||''),p:x});
+    R.push({key:'c:'+x.id,kind:'공사',trade:x.trade||'',n:nm,est:budNum(xp.budget),ord:ord,ct:c?budNum(c.amount):0,chg:c?ctChg(x):ec?budNum(ec.newAmount)-budNum(ec.amount):0,paid:gisPaid(x)+eduSumF(x,'done','pay'),vendor:c?(c.contractor||''):(xp.builder||''),p:x});
     if(gOrd||ds||(govOf(x).items||[]).length)R.push({key:'g:'+x.id,kind:'관급',trade:x.trade||'',n:nm+' 관급자재',est:0,ord:gOrd,ct:ds,chg:0,paid:0,vendor:dl.map(function(d){return d.vendor}).filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i}).join(', '),p:x,dlv:dl.length})});
   b.rows.forEach(function(r){R.push(Object.assign({kind:'기타',est:0,ord:0,ct:0,chg:0,paid:0},r,{key:'m:'+r.id,man:1}))});
   if(!noOv)R.forEach(function(r){var o=b.ov[r.key];if(o)Object.keys(o).forEach(function(k){if(o[k]!==''&&o[k]!=null)r[k]=(k==='n'||k==='vendor')?o[k]:budNum(o[k])})});

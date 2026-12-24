@@ -75,7 +75,7 @@ async function revOpen(p,r){
   S.homeView='proj';
   S.cur={p:p.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}
   if(r.pdf){var f=await fileOf(r.pdf);if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
-  S.qaFiles=[];S.qaRes=null;S.qaRaw=[];
+  S.qaFiles=[];S.qaRes=null;S.qaRaw=[];S.qx=null;
   if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length)await qaAddFiles(fs)}
   renderHome();
 }

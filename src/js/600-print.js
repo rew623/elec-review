@@ -142,4 +142,3 @@ var _closeSheetPr=closeSheet;closeSheet=function(){var o=document.querySelector(
 function fileTake(L){var D=L.filter(function(f){return /\.(dwg|dxf)$/i.test(f.name)}),P=L.filter(function(f){return /\.pdf$/i.test(f.name)});if(PR.ov&&PR.ov.isConnected&&PR.add){PR.add(L);return}if(document.querySelector('.esheet')){toast('열린 창을 닫고 다시 놓아 주세요.');return}
   if(D.length+P.length===L.length&&L.length>1&&(D.length||S.tab==='qty'||S.tab==='cls'))return plSheet(L);if(L.length===1&&(D.length||P.length&&(S.tab==='qty'||S.tab==='cls'))){openPdf(L[0]);if(P.length)PDFSAVE.put(L[0]).catch(function(){});return}
   if(D.length){plSheet(D);if(L.length>D.length)toast('도면만 넣었어요. 서류는 따로 놓아 주세요.',3500);return}inboxRun(L,'drop')}
-/* 열자마자 지금 모드의 메뉴로(간단 모드에서 옛 메뉴가 먼저 뜨던 것) */

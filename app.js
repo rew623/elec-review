@@ -14,6 +14,8 @@ function css(n){return getComputedStyle(document.documentElement).getPropertyVal
 /* ---------- PDF 열기 ---------- */
 function lib(){return window.pdfjsLib||window['pdfjs-dist/build/pdf']}
 function setStatus(m,bad){var s=$('status');s.textContent=m;s.className=bad?'bad':''}
+/* 다른 도면을 열면 앞 도면에서 나온 결과를 모두 비운다(PDF·CAD 모두) — 안 비우면 앞 도면의 지적이 새 도면 목록에 섞인다. 도면마다 생기는 결과를 새로 만들면 여기에도 더한다 */
+function docNew(){S.rngRes={};S.spec=null;S.spx=null;S.tfS=null;S.pxA=null;S._rcx=null;S.rvAt=null;S.rngUsed=null;RV2.k='';RV2.f='all';RV2.all=0}
 async function openPdf(file){
   S.cad=null;S.cadPick=null;if($('cadPanel'))$('cadPanel').hidden=true;
   setStatus('선택한 파일: '+file.name+' ('+(file.size/1048576).toFixed(1)+'MB)');
@@ -33,7 +35,7 @@ async function openPdf(file){
       S.pdf=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
     }catch(e2){S.loading=false;$('hint').textContent='PDF를 열 수 없습니다.';setStatus('PDF를 열 수 없습니다: '+(e2&&e2.message||e2),true);toast('PDF를 열 수 없습니다.',6000);return}
   }
-  S.file=file;S.fileFp=await fileFp(file);PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
+  S.file=file;docNew();S.fileFp=await fileFp(file);PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
   $('pageTotal').textContent='/ '+S.pdf.numPages;$('pageNo').max=S.pdf.numPages;
   /* (앱을 켤 때마다 뜨던 '총 n쪽' 안내는 뺌 — 목차·쪽 선택은 자동으로 채워진다) */
   $('hint').textContent='쪽 번호를 입력하고 ‘열기’를 누르세요.';
@@ -2133,7 +2135,7 @@ function openElem(id,ctx){
   var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="'+esc(e.nm)+'">'+h+'</div>';
   document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});
   $('esX').addEventListener('click',closeSheet);
-  ov.querySelectorAll('[data-kec]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();closeSheet();openKEC(a.dataset.kec)})});
+  ov.querySelectorAll('[data-kec]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();openKEC(a.dataset.kec)})});
   if(!KEC&&!S.elKL){S.elKL=1;loadKEC().then(function(){}).catch(function(){})}
   S.m3dClose=closeSheet;
 }
@@ -2631,7 +2633,7 @@ async function revOpen(p,r){
   S.homeView='proj';
   S.cur={p:p.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}
   if(r.pdf){var f=await fileOf(r.pdf);if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
-  S.qaFiles=[];S.qaRes=null;S.qaRaw=[];
+  S.qaFiles=[];S.qaRes=null;S.qaRaw=[];S.qx=null;
   if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length)await qaAddFiles(fs)}
   renderHome();
 }
@@ -3381,7 +3383,7 @@ async function fsSheet(r){var p=curProj(),o=FSN.o||(FSN.o={use:'sch'}),B=[],tx='
     '<div class="cx-seg w" id="fsU">'+FS_U.map(function(u){return '<button type="button" data-fu="'+u[0]+'">'+u[1]+'</button>'}).join('')+'</div><div class="bd-fs">'+F.map(function(x){return '<label class="bd-f">'+x[1]+'<input type="number" inputmode="decimal" min="0" data-fi="'+x[0]+'"></label>'}).join('')+'</div><label class="exp"><input type="checkbox" id="fsK"> 급식실(조리실)이 있어요</label><div id="fsR"></div>');
   var paint=function(){ov.querySelectorAll('[data-fu]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.fu===o.use))});ov.querySelectorAll('[data-fi]').forEach(function(i){if(document.activeElement!==i)i.value=o[i.dataset.fi]||''});$('fsK').checked=!!o.kit;var L=fsNeed(o);
     $('fsR').innerHTML=!+o.ga?'<div class="mini cx-tip">연면적과 층수를 넣으면 바로 나와요.</div>':'<div class="fs-l">'+L.map(function(x){var has=tx?x.re.test(tx):null;return '<div class="fs-i'+(has===false?' no':'')+'"><div><b>'+esc(x.n)+'</b><small>'+esc(x.all+' · '+x.why)+(x.x?'<br>'+esc(x.x):'')+'</small></div>'+(has==null?'':'<em>'+(has?'도면에 있음':'도면에서 못 찾음')+'</em>')+'<button type="button" class="chip" data-kec="'+esc(x.r)+'">근거</button></div>'}).join('')+'</div><div class="mini cx-tip">기존 건물은 지을 때 기준이 적용될 수 있어요. 최종은 관할 소방서 협의로 정해요.</div>';
-    $('fsR').querySelectorAll('[data-kec]').forEach(function(b){b.addEventListener('click',function(){closeSheet();openKEC(b.dataset.kec)})})};
+    $('fsR').querySelectorAll('[data-kec]').forEach(function(b){b.addEventListener('click',function(){openKEC(b.dataset.kec)})})};
   ov.querySelectorAll('[data-fb]').forEach(function(b){b.addEventListener('click',function(){var x=B[+b.dataset.fb];FSN.o=o={use:/기숙/.test(x.n+x.use)?'dorm':/합숙/.test(x.n+x.use)?'camp':/유치원/.test(x.n+x.use)?'kid':/도서관/.test(x.n)?'lib':'sch',ga:Math.round(x.fa),up:x.up||'',dn:x.dn||'',kit:/급식|식당/.test(x.n+x.use)};paint()})});
   ov.querySelectorAll('[data-fu]').forEach(function(b){b.addEventListener('click',function(){o.use=b.dataset.fu;paint()})});ov.querySelectorAll('[data-fi]').forEach(function(i){i.addEventListener('input',function(){o[i.dataset.fi]=i.value;paint()})});$('fsK').addEventListener('change',function(){o.kit=$('fsK').checked;paint()});paint()}
 /* ▶ src/js/240-docs.js */
@@ -3508,19 +3510,38 @@ var CON=[
   {id:'s_mat',t:'자재승인·검수',d:'주요기자재 공급원 승인(반입 7일 전 신청), 반입 검수, 관급자재 수불.',files:['자재 공급원 승인요청서','시험성적서·KS 인증','검수 조서'],cats:['mat'],sup:['plan'],log:'자재승인'},
   {id:'s_build',t:'시공·검측',d:'검측 체크리스트, 매몰 부분은 덮기 전에 사진, 절연·접지 측정.',files:['검측 요청서·체크리스트','절연·접지 측정 결과'],cats:['test'],sup:['build','mgmt'],log:'검측',cam:1},
   {id:'s_silj',t:'실정보고',d:'현장 여건이 설계와 다를 때 육하원칙으로 보고받고 검토 의견을 붙여요.',files:['실정보고서','검토 의견서','관련 사진·도면'],cats:['silj'],sup:['change'],log:'실정보고',cam:1},
-  {id:'s_change',t:'설계변경',d:'변경 도면·변경 내역·수량산출조서, 변경 계약.',files:['설계변경 도면','변경 내역서·수량산출서','변경 계약서'],cats:['change'],log:'설계변경'},
+  {id:'s_change',t:'설계변경',d:'변경 도면·변경 내역·수량산출조서, 변경 계약. 그 부분을 시공하기 전에 끝내요.',files:['설계변경 도면','변경 내역서·수량산출서','변경 계약서'],cats:['change'],log:'설계변경',law:[['L:ctg:제9장 제6절 1','설계변경 사유'],['L:ctd:제74조','단가·승인'],['L:ctg:제9장 제7절 1','계약금액 조정']]},
   {id:'s_trip',t:'출장보고',d:'현장 점검 출장복명서. 확정된 설계변경·실정보고 등 앞에서 정리된 내용을 끌고 와서 만들고, 사진은 고를 때만 넣어요.',files:['출장복명서','점검 결과'],cats:['trip'],log:'출장보고',act:'trip',cam:1},
-  {id:'s_gisung',t:'기성',d:'기성부분이 설계도서대로 시공됐는지, 주요 시공 사진 확인.',files:['기성 검사원','기성 내역서','기성 사진'],cats:['gisung'],sup:['gisung'],log:'기성'}]},
+  {id:'s_gisung',t:'기성',d:'공종별 진도만 넣으면 이번 기성금과 선금 정산이 나와요. 검사 14일, 지급은 검사 끝난 날부터 5일 안.',files:['기성 검사원','기성 내역서','기성 사진','보험료 납입확인서'],cats:['gisung'],sup:['gisung'],log:'기성',law:[['L:ctd:제64조','기성검사'],['L:ctd:제67조','대가 지급'],['L:ctg:제1장 제2절 5','선금 정산']]}]},
  {id:'cdone',t:'준공',steps:[
   {id:'d_report',t:'준공계',d:'준공신고서와 준공도면·준공 사진첩 접수.',files:['준공계(준공신고서)','준공도면','준공 사진첩'],cats:['done'],log:'준공'},
   {id:'d_insp',t:'준공검사',d:'예비준공검사 → 사용전검사 → 준공검사.',files:['사용전검사 필증','준공검사 조서','시험성적서'],cats:['insp'],sup:['done'],log:'준공'},
-  {id:'d_settle',t:'준공정산',d:'설계변경·관급자재를 반영한 준공 정산.',files:['준공정산서','정산 내역서','관급자재 정산'],cats:['settle']},
-  {id:'d_pay',t:'에듀파인 지출',d:'준공금 지급 품의·지출결의.',files:['준공금 지급 품의','지출결의서'],cats:['pay']},
+  {id:'d_settle',t:'준공정산',d:'설계변경·관급자재를 반영한 준공 정산. 보험료는 납입확인서 금액으로, 계약 금액보다 늘리지 않아요.',files:['준공정산서','정산 내역서','보험료 납입확인서','관급자재 정산'],cats:['settle'],law:[['L:ctg:제1장 제9절 4','보험료 정산']]},
+  {id:'d_pay',t:'에듀파인 지출',d:'준공금 지급 품의·지출결의. 청구받은 날부터 5일(공휴일·토요일 빼고) 안에.',files:['준공금 지급 품의','지출결의서'],cats:['pay'],law:[['L:ctd:제67조','대가 지급'],['L:ctg:제1장 제2절 7','구비서류'],['L:ctd:제71조','하자보수보증금']]},
   {id:'d_hand',t:'인수인계·하자',d:'하자보수보증서, 인수인계서, 유지관리 지침서.',files:['하자보수보증서','인수인계서','유지관리 지침서'],cats:['defect'],sup:['defect'],log:'하자'}]}];
 DOC_CATS=[['contract','계약서',/계약서|계약\s*체결|수의\s*계약|표준\s*계약|공사\s*계약|계약\s*내역/],['change','설계변경',/설계\s*변경|설변|변경\s*(도면|내역|설계|계약)/],['gov','관급자재',/관급/],['settle','준공정산',/정산/],
-  ['pay','에듀파인 지출',/지출\s*결의|준공금|대가\s*지급/],['insp','준공검사',/사용전\s*검사|준공\s*검사|검사\s*필증/],['done','준공계',/준공\s*(계|신고|도면|사진)|준공계/],['defect','인수인계·하자',/하자|인수\s*인계|유지\s*관리/],
-  ['start','착공',/착공/],['silj','실정보고',/실정/],['trip','출장보고',/출장|복명/],['gisung','기성',/기성/],['mat','자재승인·검수',/자재\s*(승인|공급원|검수)|승인\s*요청|시험\s*성적|납품\s*실적/],['test','시공·검측',/절연\s*저항|접지\s*저항|검측|검사\s*요청/],
+  ['pay','에듀파인 지출',/지출\s*결의|준공금|대가\s*지급/],['insp','준공검사',/사용전\s*검사|완공\s*검사|감리\s*결과|준공\s*검사|검사\s*필증/],['done','준공계',/준공\s*(계|신고|도면|사진)|준공계/],['defect','인수인계·하자',/하자|인수\s*인계|유지\s*관리/],
+  ['start','착공',/착공|기술자\s*배치|감리자\s*지정|감리원\s*배치/],['silj','실정보고',/실정/],['trip','출장보고',/출장|복명/],['gisung','기성',/기성/],['mat','자재승인·검수',/자재\s*(승인|공급원|검수)|승인\s*요청|시험\s*성적|납품\s*실적/],['test','시공·검측',/절연\s*저항|접지\s*저항|검측|검사\s*요청/],
   ['edu','에듀파인 품의',/품의|기안|원인\s*행위|에듀파인|계약\s*의뢰|조달\s*요청/],['bid','입찰·개찰',/입찰\s*공고|공고문|개찰|적격\s*심사/],['order','공사 발주내역서·도면',/발주|도급|공사\s*내역|산출\s*내역|현장\s*설명/],['deliv','설계 납품',/납품|실시\s*설계|설계\s*도서|설계\s*내역|설계\s*설명서|시방/],['etc','기타',/$^/]];
+/* ---- v12.2 공종마다 다른 법정 절차: 통신(정보통신공사업법 시행령)·소방(소방시설공사업법 시행령). 절차 수는 그대로 두고 글·서류·근거만 바꾼다 ----
+   chk 열쇠 = SUP 절차:차례(저장된 체크와 같은 자리), step = CON 절차 id, mail = 업체 안내 메일 서류 */
+var TRP={'전기':{step:{s_start:{law:[['L:ew:제17조','시공관리책임자'],['L:ptd:제20조','감리 대상']]},d_insp:{law:[['L:esl:제9조','사용전검사'],['L:esl:제12조','일반용 점검']]}}},
+ '통신':{chk:{'start:0':'정보통신기술자 배치 통보(도급 5억 원 이상 중급, 5천만 원 이상 초급 — 현장 상주)','ready:3':'하도급 적정성(도급의 50 % 이하, 발주자 서면 승낙)','mgmt:2':'안전관리(고소·감전·화기)','change:2':'경미한 변경 범위 확인(간선 경로·장비 규격 등은 경미하지 않음)','done:1':'사용전검사 필증(감리를 한 공사는 감리결과보고서 사본을 시청에)'},
+  step:{s_start:{d:'착공신고서를 받아 검토·보고. 구내통신선로·방송공동수신 공사는 착공 전에 시청의 설계도 확인을 받아요.',files:['착공계(착공신고서)','정보통신기술자 배치 통보·경력수첩','예정공정표','착공 전 설계도 확인 통보서(대상이면)','안전관리계획서'],law:[['L:twd:제34조','기술자 배치'],['L:twd:제8조','감리 대상'],['L:twd:제35조','설계도 확인·사용전검사 대상'],['L:twd:제8조의4','감리원 배치 신고']]},
+   s_build:{d:'검측 체크리스트, 매몰 배관은 덮기 전에 사진, UTP 성능·접지저항 측정.',files:['검측 요청서·체크리스트','UTP 링크 성능·접지저항 측정 결과'],law:[['L:gt:제28조','배관'],['L:gt:제5조','접지저항'],['L:gt:별표 6','링크 성능']]},
+   d_insp:{d:'예비준공검사 → 사용전검사(시청) 또는 감리결과보고서 → 준공검사.',files:['사용전검사 필증(감리한 공사는 감리결과보고서)','준공검사 조서','시험성적서'],law:[['L:twd:제35조','사용전검사 대상'],['L:twd:제36조','사용전검사 절차'],['L:twd:제14조','감리결과 통보']]},
+   d_hand:{law:[['L:twd:제37조','하자담보 1년']]}},
+  mail:{start:['착공신고서','현장대리인·정보통신기술자 배치 통보서(자격증·재직증명서·경력수첩 사본)','공사예정공정표','공사비 산출내역서','착공 전 설계도 확인 결과 통보서(대상 공사)','안전관리계획서(해당 시)·안전보건관리계획','근로자 재해보험·건설공사보험 가입 증명','착공 전 현장 사진','하도급 계획서(해당 시)'],
+   done:['준공계(준공신고서)','준공내역서','준공 사진첩(시공 전·중·후)','UTP 링크 성능·접지저항 측정 성적서','사용전검사 필증 또는 감리결과보고서(해당 시)','장비 목록·아이피·계정 인계서','준공도면','하자보수보증서','자재 반입·검수 기록','폐기물 처리 확인서(해당 시)']}},
+ '소방':{chk:{'start:0':'소방기술자 배치(연면적별 등급), 소방서 착공신고 확인','ready:3':'하도급 제한(소방시설 공사는 일부만, 다시 하도급 금지)','mgmt:2':'안전관리(고소·화기·감전, 기존 소방시설을 끄는 시간)','change:2':'경미한 변경 범위 확인(경계구역·수신기·펌프는 경미하지 않음 — 소방서 변경신고 대상인지)','done:1':'소방 완공검사증명서(감리자가 있으면 공사감리 결과보고서로 갈음)'},
+  step:{s_start:{d:'착공신고서를 받아 검토·보고. 공사감리자 지정 신고(발주처)와 소방시설공사 착공신고(업체)를 소방서에 해요.',files:['착공계(착공신고서)','소방서 착공신고 수리 확인','소방기술자 배치 서류','공사감리자 지정 신고(대상이면)','예정공정표'],law:[['L:fwd:제4조','착공신고 대상'],['L:fwd:제10조','감리자 지정 대상'],['L:fwd:별표 2','기술자 배치'],['L:fwd:별표 3','상주·일반 감리']]},
+   s_build:{d:'검측 체크리스트, 매몰 배관은 덮기 전에 사진, 절연저항·작동 시험.',files:['검측 요청서·체크리스트','절연저항·감지기 작동 시험 결과'],law:[['L:f203:2.4','감지기'],['L:f203:2.5','배선·발신기'],['L:p102:제10조','내화·내열배선']]},
+   d_insp:{d:'예비준공검사 → 소방 완공검사(감리 결과보고서) → 준공검사.',files:['소방 완공검사증명서','공사감리 결과보고서','준공검사 조서'],law:[['L:fw:제14조','완공검사'],['L:fw:제20조','감리 결과'],['L:fwd:제5조','현장확인 대상']]},
+   d_hand:{law:[['L:fwd:제6조','하자보수 2·3년'],['L:fw:제15조','3일 안 보수']]}},
+  mail:{start:['착공신고서','소방기술자 배치 서류(자격수첩·재직증명서 사본)','소방시설공사 착공신고 수리 확인(소방서)','공사예정공정표','공사비 산출내역서','안전관리계획서(해당 시)·안전보건관리계획','근로자 재해보험·건설공사보험 가입 증명','착공 전 현장 사진','하도급 계획서(해당 시)'],
+   done:['준공계(준공신고서)','준공내역서','준공 사진첩(시공 전·중·후)','감지기·발신기 작동시험, 절연저항 측정 성적서','소방 완공검사증명서(또는 공사감리 결과보고서)','소방용품 형식승인·성능인증 서류','준공도면','하자보수보증서','자재 반입·검수 기록','폐기물 처리 확인서(해당 시)']}}};
+function trStep(p,s){var t=TRP[p&&p.trade],x=t&&t.step&&t.step[s.id];return x?Object.assign({},s,x):s}
+function trChk(p,k,t){var x=TRP[p&&p.trade];return x&&x.chk&&x.chk[k]||t}
 function conG(id){return CON.filter(function(g){return g.id===id})[0]}
 function conStep(id){for(var g of CON)for(var i=0;i<g.steps.length;i++)if(g.steps[i].id===id)return {g:g,s:g.steps[i],i:i};return null}
 function stepOfDoc(d){if(d.step&&conStep(d.step))return d.step;for(var g of CON)for(var s of g.steps)if(s.cats.indexOf(d.cat)>=0)return s.id;return ''}
@@ -3547,17 +3568,17 @@ function renderCon(gid){
     h+='<div class="mini" style="margin-top:6px">'+esc([I.title!==p.name?I.title:'',I.vendor,I.start&&I.end?I.start+' ~ '+I.end:''].filter(Boolean).join(' · ')||'공사 정보는 ‘계약’ 절차에 계약서를 올리면 자동으로 채워져요.')+' <button type="button" class="linkbtn" id="stEdit">고치기</button></div>';
     h+='<div class="home-stat"><button type="button" data-go="slog"><b>'+op+'</b><span>처리 중 기록</span></button><button type="button" data-go="photo"><b>'+ph+'</b><span>현장 사진</span></button><button type="button" disabled><b>'+(dd==null?'–':dd<0?'+'+(-dd):'D-'+dd)+'</b><span>준공까지</span></button></div>'}
   h+='</div>';
-  g.steps.forEach(function(s,si){var L=D.filter(function(d){return stepOfDoc(d)===s.id}).sort(function(a,b){return b.ts-a.ts}),done=!!sp.stepDone[s.id],CK=[];(s.sup||[]).forEach(function(id){var su=SUP.filter(function(x){return x.id===id})[0];if(su)su.chk.forEach(function(c,i){CK.push({k:id+':'+i,t:c})});});var ck=CK.filter(function(x){return sp.chk[x.k]}).length,lg=sp.logs.filter(function(l){return s.log&&l.kind===s.log});
+  g.steps.forEach(function(s,si){s=trStep(p,s);var L=D.filter(function(d){return stepOfDoc(d)===s.id}).sort(function(a,b){return b.ts-a.ts}),done=!!sp.stepDone[s.id],CK=[];(s.sup||[]).forEach(function(id){var su=SUP.filter(function(x){return x.id===id})[0];if(su)su.chk.forEach(function(c,i){CK.push({k:id+':'+i,t:trChk(p,id+':'+i,c)})});});var ck=CK.filter(function(x){return sp.chk[x.k]}).length,lg=sp.logs.filter(function(l){return s.log&&l.kind===s.log});
     var isOpen=open[s.id]!=null?open[s.id]:(!done&&!h.includes('data-first'));
     h+='<details class="card sup-st con-st'+(done?' is-done':'')+'"'+(isOpen?' open':'')+(!done&&!h.includes('data-first')?' data-first':'')+' data-cs="'+s.id+'"><summary><span class="mk-n" style="background:'+(done?'var(--ok)':'var(--ink)')+'">'+(done?'✓':si+1)+'</span><b>'+esc(s.t)+'</b><span class="mini">'+(L.length?'서류 '+L.length:'서류 없음')+(CK.length?' · '+ck+'/'+CK.length:'')+(lg.length?' · 기록 '+lg.length:'')+'</span></summary>';
-    h+='<div class="mini" style="margin:6px 0">'+esc(s.d)+'</div><div class="con-need">'+s.files.map(function(f){return '<span>'+esc(f)+'</span>'}).join('')+'</div>';
+    h+='<div class="mini" style="margin:6px 0">'+esc(s.d)+'</div><div class="con-need">'+s.files.map(function(f){return '<span>'+esc(f)+'</span>'}).join('')+'</div>'+(s.law?'<div class="chips con-law">'+s.law.map(function(x){return '<button type="button" class="chip" data-kec="'+esc(x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>':'');
     if(s.act==='g2b'){var GB=g2bOf(p);h+=GB.length?GB.map(function(b){return g2bRow(b,p)}).join(''):'<div class="mini">'+(G2B&&G2B.updated?'연결된 나라장터 공고가 없어요. 홈 › 나라장터에서 이 사업에 연결하세요.':'나라장터 자동 수집을 켜면 공고·개찰이 여기 표시돼요.')+'</div>'}
     if(s.act==='ct'){var cs=ctSummary(p);if(cs)h+=cs.replace(/^<div class="card">/,'<div class="con-sub">')}
     if(!L.length&&s.act==='rev'&&p.revs.length){var lr=p.revs[p.revs.length-1];h+='<div class="con-hint">'+ico('layers')+'<span>도면검토 ‘'+esc(lr.label)+'’ 차수에 '+esc([lr.pdf?'도면 '+lr.pdf.name:'',(lr.xlsx||[]).length?'내역서 '+lr.xlsx.length+'개':''].filter(Boolean).join(' · '))+'이(가) 있어요. 아래 버튼 한 번이면 여기로 가져와요.</span></div>'}
     if(L.length)h+='<div class="doc-l">'+docRowsHtml(L)+'</div>';
     if(CK.length)h+='<details class="con-ck"><summary class="mini">감독 확인 항목 '+ck+'/'+CK.length+'</summary>'+CK.map(function(x){var on=sp.chk[x.k];return '<button type="button" class="ck'+(on?' on':'')+'" data-sk="'+x.k+'"><i>'+(on?'✓':'')+'</i><span>'+esc(x.t)+'</span></button>'}).join('')+'</details>';
     h+='<div class="con-act"><label class="btn primary">'+ico('open')+' 서류 넣기<input type="file" multiple hidden data-up="'+s.id+'"></label>'+(s.act==='rev'&&p.revs.length?'<button type="button"'+(L.length?'':' class="primary"')+' data-rv="'+s.id+'">도면검토 ‘'+esc(p.revs[p.revs.length-1].label)+'’에서 도면·내역 가져오기</button>':'')+(s.act==='boq'&&D.some(function(d){return stepOfDoc(d)==='o_design'&&!D.some(function(x){return x.step==='o_boq'&&x.fid===d.fid})})?'<button type="button"'+(L.length?'':' class="primary"')+' data-boq="1">설계 납품본 그대로 쓰기'+(L.length?' (새로 들어온 것)':'')+'</button>':'')+(s.act==='trip'?'<button type="button" class="primary" data-trip="1">출장복명서 만들기</button>':'')+(s.id==='s_change'?'<button type="button" class="primary" data-chg="1">설계변경 대비표</button>':'')+({g_edu:'design',o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]?'<button type="button" data-edu="'+{g_edu:'design',o_edu:'order',o_gov:'gov',s_change:'change',s_gisung:'gisung',d_pay:'done'}[s.id]+'">품의서 작성</button>':'')+(s.log?'<button type="button" data-nl="'+s.id+'">+ '+esc(s.log)+' 기록</button>':'')+(s.cam?'<button type="button" data-cam="'+(s.sup?s.sup[0]:'build')+'">'+ico('camera')+' 사진</button>':'')+'<button type="button" class="ghost" data-dn="'+s.id+'">'+(done?'완료 취소':'완료 표시')+'</button></div></details>'});
-  box.innerHTML=h;var rr=function(){renderCon(gid)};docBind(box,p,rr);bindTradeMini(box,p);bindG2b(box,p);
+  box.innerHTML=h;bindJumps(box);var rr=function(){renderCon(gid)};docBind(box,p,rr);bindTradeMini(box,p);bindG2b(box,p);
   box.querySelectorAll('[data-cs]').forEach(function(d){d.addEventListener('toggle',function(){open[d.dataset.cs]=d.open})});
   box.querySelectorAll('[data-up]').forEach(function(inp){inp.addEventListener('change',function(e){var fs=[].slice.call(e.target.files);if(fs.length)stepUpload(p,inp.dataset.up,fs).then(function(){open[inp.dataset.up]=true;rr()})})});
   box.querySelectorAll('[data-rv]').forEach(function(b){b.addEventListener('click',async function(){var r=p.revs[p.revs.length-1],n=0;[].concat(r.pdf?[r.pdf]:[],r.xlsx||[]).forEach(function(f){if(D.some(function(d){return d.fid===f.fid}))return;D.push({id:pid(),cat:'deliv',step:'o_design',name:f.name,size:f.size,type:f.type,fid:f.fid,ts:Date.now(),synced:false,from:r.label});n++});await PDB.save(S.projs);rr();toast(n?r.label+' 파일 '+n+'개를 넣었어요.':'이미 들어 있어요.');syncKick()})});
@@ -3573,7 +3594,6 @@ function renderCon(gid){
   var se=$('stEdit');if(se)se.addEventListener('click',function(){var X=sp.info||(sp.info={}),f=[['title','공사명',I.title],['vendor','시공업체',I.vendor],['start','착공일',I.start],['end','준공예정일',I.end]];f.forEach(function(x){var v=prompt(x[1],x[2]||'');if(v!=null)X[x[0]]=v.trim()});PDB.save(S.projs).then(rr)});
 }
 function renderSite(){renderCon('site')}
-/* 사업 폴더: 단계 › 절차별로 모든 서류, 도면검토 차수, 현장사진 */
 /* ===================== v4.4 에듀파인 품의서 — 서식 골라 값 채우기(사업·계약·내역서에서 기본값) → 공문서 형식 기안문(제목·본문) 복사·저장 ===================== */
 function korWon(n){n=Math.round(+n||0);if(!n)return '영';var D=['','일','이','삼','사','오','육','칠','팔','구'],U=['','십','백','천'],B=['','만','억','조'],s='',g=0;while(n>0){var c=n%10000,t='';for(var i=0;i<4&&c>0;i++){var d=c%10;if(d)t=D[d]+U[i]+t;c=Math.floor(c/10)}if(t)s=t+B[g]+s;n=Math.floor(n/10000);g++}return s}
 function wonFull(n){n=Math.round(+n||0);return '금'+n.toLocaleString()+'원(금'+korWon(n)+'원)'}
@@ -3600,7 +3620,7 @@ var EDU_FORMS=[
   body:function(v){var d=(+v.newAmount||0)-(+v.amount||0);return ['1. 관련: '+(v.ref||v.name+' 실정보고'),'','2. '+v.name+'의 현장 여건 변경에 따라 아래와 같이 설계변경 및 변경계약을 요청합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액','    1) 당초: '+wonFull(v.amount),'    2) 변경: '+wonFull(v.newAmount),'    3) 증감: '+(v.newAmount?(d<0?'감 ':'증 ')+wonFull(Math.abs(d)):''),'  라. 변경사유: '+(v.reason||''),'  마. 공사기간: '+(v.start?dotDate(v.start)+' ~ '+dotDate(v.end):''),'','붙임  '+v.attach+'  끝.'].join('\n')}},
  {id:'gisung',t:'기성금 지급',step:'s_gisung',f:['name','vendor','amount','round','pay','attach'],
   title:function(v){return v.name+' 제'+(v.round||1)+'회 기성금 지급'},
-  body:function(v){return ['1. 관련: '+(v.ref||v.name+' 기성검사 결과'),'','2. '+v.name+'의 기성검사 결과 이상이 없어 아래와 같이 기성금을 지급하고자 합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액: '+wonFull(v.amount),'  라. 기성회차: 제'+(v.round||1)+'회','  마. 지급금액: '+wonFull(v.pay),'','붙임  '+v.attach+'  끝.'].join('\n')}},
+  body:function(v){return ['1. 관련: '+(v.ref||v.name+' 기성검사 결과'),'','2. '+v.name+'의 기성검사 결과 이상이 없어 아래와 같이 기성금을 지급하고자 합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액: '+wonFull(v.amount),'  라. 기성회차: 제'+(v.round||1)+'회'].concat(+v.gded?['  마. 기성금액: '+wonFull(v.gamt),'  바. 선금정산: '+wonFull(v.gded),'  사. 지급금액: '+wonFull(v.pay)]:['  마. 지급금액: '+wonFull(v.pay)]).concat(['','붙임  '+v.attach+'  끝.']).join('\n')}},
  {id:'done',t:'준공검사 및 준공금 지급',step:'d_pay',f:['name','vendor','amount','start','end','doneDate','pay','attach'],
   title:function(v){return v.name+' 준공검사 결과 및 준공금 지급'},
   body:function(v){return ['1. 관련: '+(v.ref||v.name+' 준공계'),'','2. '+v.name+'의 준공검사 결과 설계도서대로 시공되었기에 아래와 같이 준공금을 지급하고자 합니다.','  가. 공 사 명: '+v.name,'  나. 계약상대자: '+v.vendor,'  다. 계약금액: '+wonFull(v.amount),'  라. 공사기간: '+(v.start?dotDate(v.start)+' ~ '+dotDate(v.end):''),'  마. 준공일자: '+dotDate(v.doneDate),'  바. 지급금액: '+wonFull(v.pay),'','붙임  '+v.attach+'  끝.'].join('\n')}}];
@@ -3610,7 +3630,7 @@ async function eduDefaults(p,form){var pl=p.plan||{},C=(pl.contracts||[]),cB=C.f
   var isD=form.id==='design',v={name:isD?(cD.name||p.name.replace(/공사$/,'')+' 설계용역'):(I.title||cB.name||p.name),school:pl.school||'',place:pl.school||'',ref:'',
     start:isD?(cD.start||pl.designStart||''):(I.start||cB.start||pl.buildStart||''),end:isD?(cD.end||pl.designEnd||''):(I.end||cB.end||pl.buildEnd||''),
     amount:isD?(cD.amount||pl.fee||''):(cB.amount||m.total||pl.budget||''),contract:m.contract||'',gov:m.gov||'',newAmount:'',pay:'',round:1,vendor:isD?(cD.contractor||pl.designer||''):(I.vendor||cB.contractor||pl.builder||''),reason:'',items:'',
-    method:isD?EDU_METHODS[2]:EDU_METHODS[0],budget:'',doneDate:ymd(),attach:{design:'1. 과업내용서 1부.\n      2. 설계용역 산출내역서 1부.',order:'1. 설계도서 1부.\n      2. 공사 발주내역서 1부.',gov:'1. 관급자재 내역서 1부.',change:'1. 설계변경 도면·내역서 1부.\n      2. 실정보고서 1부.',gisung:'1. 기성검사원 1부.\n      2. 기성내역서 1부.',done:'1. 준공계 1부.\n      2. 준공검사조서 1부.\n      3. 준공정산서 1부.'}[form.id]};
+    method:isD?EDU_METHODS[2]:EDU_METHODS[0],budget:'',doneDate:ymd(),attach:{design:'1. 과업내용서 1부.\n      2. 설계용역 산출내역서 1부.',order:'1. 설계도서 1부.\n      2. 공사 발주내역서 1부.',gov:'1. 관급자재 내역서 1부.',change:'1. 설계변경 도면·내역서 1부.\n      2. 실정보고서 1부.',gisung:'1. 기성검사원 1부.\n      2. 기성내역서 1부.\n      3. 기성검사조서(감독조서) 1부.',done:'1. 준공계 1부.\n      2. 준공검사조서 1부.\n      3. 준공정산서 1부.'}[form.id]};
   if(form.id==='done'||form.id==='gisung'){v.pay=v.amount}
   var saved=((p.edu||[]).filter(function(x){return x.form===form.id}).slice(-1)[0]||{}).v;if(saved)Object.keys(saved).forEach(function(k){if(saved[k]!==''&&saved[k]!=null&&(k==='budget'||k==='method'||k==='ref'))v[k]=saved[k]});
   return {v:v,m:m}}
@@ -3981,7 +4001,7 @@ function chgOf(p){var sp=supOf(p);if(!sp.chg)sp.chg={base:null,rounds:[]};return
 function chgRows(C,k){var st={};C.base.items.forEach(function(it){st[it.id]={it:it,q:it.q,tp:it.tp}});
   for(var i=0;i<C.rounds.length&&i<=k;i++){var R=C.rounds[i],cur={};Object.keys(st).forEach(function(id){cur[id]={it:st[id].it,q:st[id].q,tp:st[id].tp}});
     (R.add||[]).forEach(function(a){cur[a.id]={it:a,q:0,tp:a.tp}});
-    if(i===k){return Object.keys(cur).map(function(id){var o=cur[id],ch=R.items[id];var isNew=(R.add||[]).some(function(a){return a.id===id});return {id:id,it:o.it,q0:isNew?0:o.q,q1:ch!=null?ch:(isNew?o.it.q:o.q),tp:o.tp,isNew:isNew}}).reduce(function(L,r,i,A){if(r.it.from&&cur[r.it.from])return L;(function put(x){L.push(x);A.forEach(function(y){if(y.it.from===x.id&&y!==x)put(y)})})(r);return L},[])}
+    if(i===k){var O=Object.keys(cur).map(function(id){var o=cur[id],ch=R.items[id];var isNew=(R.add||[]).some(function(a){return a.id===id});return {id:id,it:o.it,q0:isNew?0:o.q,q1:ch!=null?ch:(isNew?o.it.q:o.q),tp:o.tp,isNew:isNew}}).reduce(function(L,r,i,A){if(r.it.from&&cur[r.it.from])return L;(function put(x){L.push(x);A.forEach(function(y){if(y.it.from===x.id&&y!==x)put(y)})})(r);return L},[]);O.k=k;return O}
     Object.keys(R.items).forEach(function(id){if(cur[id])cur[id].q=R.items[id]});(R.add||[]).forEach(function(a){cur[a.id].q=R.items[a.id]!=null?R.items[a.id]:a.q});st=cur}
   return []}
 function chgSum(rows){var a=0,b=0;rows.forEach(function(r){a+=Math.floor(r.q0*r.tp);b+=Math.floor(r.q1*r.tp)});return {a:a,b:b,d:b-a}}
@@ -4005,11 +4025,11 @@ async function openChg(p,ri,opt){p=p||curProj();if(!p){toast('먼저 사업을 �
     if(V.ri<0){h+='<div class="es-sec"><div class="mini">기준: <b>'+esc(C.base.name)+'</b> · '+esc(C.base.sheet)+' · 품목 '+C.base.items.length+'개 <button type="button" class="linkbtn" id="chgRe">다른 내역서</button></div>'+chgBaseNote(p,C)+'</div><div class="g3 mk-act"><button type="button" class="primary" id="chgNew">1회 설계변경 시작</button></div></div>';
       ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);$('chgNew').addEventListener('click',newRound);$('chgRe').addEventListener('click',function(){V.noAuto=1;C.base=null;draw()});return}
     if(V.mode==='ilwi'){ilwiDraw(h0());return}if(V.mode==='lib'){libDraw(h0());return}if(V.mode==='paste'){pasteDraw();return}
-    await chgEnsureMeta(C);var R=C.rounds[V.ri],rows=chgRows(C,V.ri),sum=chgSum(rows),CO=chgCost(C,rows),ct=chgContract(p),est=CO&&CO.con?(ct&&Math.abs(ct-CO.con.a)>1000?Math.floor(ct*CO.con.b/CO.con.a/1000)*1000:CO.con.b):(ct&&sum.a?Math.round(ct*sum.b/sum.a/1000)*1000:0),ch=rows.filter(function(r){return r.q0!==r.q1||r.isNew});
+    await chgEnsureMeta(C);var R=C.rounds[V.ri],rows=chgRows(C,V.ri),sum=chgSum(rows),CO=chgCost(C,rows),ct=chgContract(p),e0=CO&&CO.con?chgFit(p,C,CO.con.a):ct,est=CO&&CO.con?chgFit(p,C,CO.con.b):(ct&&sum.a?Math.round(ct*sum.b/sum.a/1000)*1000:0),ch=rows.filter(function(r){return r.q0!==r.q1||r.isNew});
     h+='<div class="chg-rd">'+C.rounds.map(function(x,i){return '<button type="button" class="chip'+(i===V.ri?' on':'')+'" data-ri="'+i+'">'+x.no+'회</button>'}).join('')+'<button type="button" class="chip" id="chgNew">+ 다음 회차</button><span class="mini">기준 '+esc(C.base.name)+'</span></div>';
     h+='<div class="g3"><div class="es-sec"><h4>제목</h4><input type="text" id="cT" value="'+esc(R.title)+'"></div><div class="es-sec"><h4>일자</h4><input type="date" id="cD" value="'+esc(R.date)+'"></div></div><div class="es-sec"><h4>변경 사유</h4><textarea id="cR" rows="2" placeholder="예: 현장 여건(기존 배관 노후)으로 간선 경로 변경, 교실 조명 추가">'+esc(R.reason||'')+'</textarea></div>';
-    h+=(CO&&CO.con?baseWarn(CO.con.a,ct):'')+'<div class="chg-sum"><div><span>당초</span><b>'+wonS(sum.a)+'</b></div><div><span>변경</span><b>'+wonS(sum.b)+'</b></div><div class="'+(sum.d<0?'dn':sum.d>0?'up':'')+'"><span>증감</span><b>'+(sum.d>=0?'+':'')+wonS(sum.d)+'</b><em>'+(sum.a?(sum.d/sum.a*100).toFixed(2)+'%':'')+'</em></div></div>'+
-      (CO&&CO.con?'<div class="chg-sum chg-sum2"><div><span>당초 도급예정액</span><b>'+wonS(CO.con.a)+'</b></div><div><span>변경 도급예정액</span><b>'+wonS(CO.con.b)+'</b></div><div class="'+(CO.con.b<CO.con.a?'dn':'up')+'"><span>증감</span><b>'+(CO.con.b>=CO.con.a?'+':'')+wonS(CO.con.b-CO.con.a)+'</b></div></div><div class="mini">위: 내역 직접공사비 · 아래: 원가계산서(간접노무비·보험료·일반관리비·이윤·부가세 요율 그대로)로 다시 계산한 도급예정액'+(CO.all?' · 총공사비 '+wonS(CO.all.a)+' → '+wonS(CO.all.b):'')+(ct&&Math.abs(ct-CO.con.a)>1000?' · 계약금액 '+wonS(ct)+' → 변경 추정 <b>'+wonS(est)+'</b>':'')+' · 바뀐 품목 '+ch.length+'개</div>':'')+(CO&&CO.con?'':'<div class="mini">내역 금액(재료비+노무비+경비, 관급자재 포함) 기준'+(ct?' · 계약금액 '+wonS(ct)+'원 → 변경 계약금액 추정 <b>'+wonS(est)+'원</b>(같은 비율 적용 — 원가계산서 제비율·낙찰률은 확인 필요)':' · 계약서를 넣으면 변경 계약금액 추정도 보여요')+' · 바뀐 품목 '+ch.length+'개 · 기준 내역서에 원가계산서가 없어 도급액은 같은 비율로 추정</div>');
+    h+=(CO&&CO.con&&e0!==CO.con.a?chgBaseNote(p,C):'')+'<div class="chg-sum"><div><span>당초</span><b>'+wonS(sum.a)+'</b></div><div><span>변경</span><b>'+wonS(sum.b)+'</b></div><div class="'+(sum.d<0?'dn':sum.d>0?'up':'')+'"><span>증감</span><b>'+(sum.d>=0?'+':'')+wonS(sum.d)+'</b><em>'+(sum.a?(sum.d/sum.a*100).toFixed(2)+'%':'')+'</em></div></div>'+
+      (CO&&CO.con?'<div class="chg-sum chg-sum2"><div><span>당초 도급예정액</span><b>'+wonS(CO.con.a)+'</b></div><div><span>변경 도급예정액</span><b>'+wonS(CO.con.b)+'</b></div><div class="'+(CO.con.b<CO.con.a?'dn':'up')+'"><span>증감</span><b>'+(CO.con.b>=CO.con.a?'+':'')+wonS(CO.con.b-CO.con.a)+'</b></div></div><div class="mini">위: 내역 직접공사비 · 아래: 원가계산서(간접노무비·보험료·일반관리비·이윤·부가세 요율 그대로)로 다시 계산한 도급예정액'+(CO.all?' · 총공사비 '+wonS(CO.all.a)+' → '+wonS(CO.all.b):'')+(e0!==CO.con.a?' · 계약금액 '+wonS(e0)+' → 변경 추정 <b>'+wonS(est)+'</b>':'')+' · 바뀐 품목 '+ch.length+'개</div>'+chgWarn(p,C,est):'')+(CO&&CO.con?'':'<div class="mini">내역 금액(재료비+노무비+경비, 관급자재 포함) 기준'+(ct?' · 계약금액 '+wonS(ct)+'원 → 변경 계약금액 추정 <b>'+wonS(est)+'원</b>(같은 비율 적용 — 원가계산서 제비율·낙찰률은 확인 필요)':' · 계약서를 넣으면 변경 계약금액 추정도 보여요')+' · 바뀐 품목 '+ch.length+'개 · 기준 내역서에 원가계산서가 없어 도급액은 같은 비율로 추정</div>');
     var G=C.base.groups.concat(['(신규)']);
     h+='<div class="chg-f"><input type="search" id="cQ" placeholder="품명·규격 찾기" value="'+esc(V.q)+'"><select id="cG" class="ovsel"><option value="">모든 공종</option>'+G.map(function(g){return '<option'+(g===V.g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select><label class="exp"><input type="checkbox" id="cO"'+(V.only?' checked':'')+'> 바뀐 것만</label></div>';
     var BK=function(){return (V.q||V.g&&V.g!=='(신규)')&&R.st!=='done'};
@@ -4041,7 +4061,7 @@ async function openChg(p,ri,opt){p=p||curProj();if(!p){toast('먼저 사업을 �
     var al=$('aLib');if(al)al.addEventListener('click',function(){V.mode='lib';V.lb={qs:'',g:V.g&&V.g!=='(신규)'?V.g:(C.base.groups[0]||''),q:1,pick:null};draw()});
     var an=$('aNew');if(an)an.addEventListener('click',function(){V.mode='ilwi';V.iw={n:'',s:'',u:'',g:C.base.groups[0]||'',q:1,rate:R.rate||100,rows:[]};draw()});
     $('cX').addEventListener('click',function(){keep();busyBtn($('cX'),chgXls(p,C,V.ri).catch(function(e){toast('엑셀을 만들지 못했어요: '+e.message,5000)}))});$('cP').addEventListener('click',function(){keep();chgPrint(p,C,V.ri)});
-    var cE=$('cE');if(cE)cE.addEventListener('click',async function(){keep();await chgSave(p,C,V.ri,true);closeSheet();openEdu(p,'change',{amount:CO&&CO.con&&!(ct&&Math.abs(ct-CO.con.a)>1000)?CO.con.a:(ct||sum.a),newAmount:CO&&CO.con?est:(ct?est:sum.b),reason:R.reason||R.title,ref:cnName(p)+' '+R.no+'회 설계변경 실정보고'})});
+    var cE=$('cE');if(cE)cE.addEventListener('click',async function(){keep();await chgSave(p,C,V.ri,true);closeSheet();openEdu(p,'change',{amount:e0||sum.a,newAmount:CO&&CO.con?est:(ct?est:sum.b),reason:R.reason||R.title,ref:cnName(p)+' '+R.no+'회 설계변경 실정보고'})});
     var cTr=$('cTrip');if(cTr)cTr.addEventListener('click',async function(){keep();await chgSave(p,C,V.ri,true);closeSheet();tripForm(p,{chg:R.id})});
     var cs=$('cS');if(cs)cs.addEventListener('click',function(){keep();busyBtn(cs,chgSave(p,C,V.ri,false))});
     var co=$('cOk');if(co)co.addEventListener('click',function(){keep();if(!ch.length){toast('바뀐 품목이 없어요.');return}R.st='done';R.doneAt=Date.now();busyBtn(co,chgSave(p,C,V.ri,true).then(function(){toast('변경내역을 확정했어요. 이제 출장복명서와 품의서를 만들 수 있어요.',4000);draw()}))});
@@ -4150,7 +4170,9 @@ function chgTable(C,ri,all){var rows=chgRows(C,ri),sum=chgSum(rows),by={},order=
   if(NW.length){h+='<h3 style="margin:14px 0 6px">신규 비목 일위대가</h3>';NW.forEach(function(a,i){var rs=a.ilwi.rows;ilwiCalc(rs);h+='<table class="chg-t"><tr class="g"><td colspan="8">신규 '+(i+1)+'. '+esc(a.n+' '+a.s)+' ('+esc(a.u)+'당) — '+(a.ilwi.mid?'협의단가율((100+낙찰률)÷2) ':'낙찰률 ')+(a.ilwi.rate||100)+'% 적용 단가 '+wonS(a.tp)+'원</td></tr><tr><th>구분</th><th>품명</th><th>규격</th><th>단위</th><th>수량</th><th>단가</th><th>금액</th><th>비고</th></tr>'+rs.map(function(r){return '<tr><td>'+({m:'재료비',l:'노무비',e:'경비'}[r.k])+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.s)+'</td><td>'+esc(r.u)+'</td><td class="n">'+(r.pct!=null?r.pct+'%':r.q)+'</td><td class="n">'+(r.pct!=null?'':wonS(r.p))+'</td><td class="n">'+wonS(r.amt||0)+'</td><td>'+esc(r.ref||'')+'</td></tr>'}).join('')+'<tr class="s"><td colspan="6">합계 (재료 '+wonS(a.ilwi.t.m)+' · 노무 '+wonS(a.ilwi.t.l)+' · 경비 '+wonS(a.ilwi.t.e)+')</td><td class="n">'+wonS(a.ilwi.t.m+a.ilwi.t.l+a.ilwi.t.e)+'</td><td></td></tr></table><br>'})}
   return {html:h,sum:sum}}
 async function chgXls(p,C,ri){var X=await chgXlsx(p,C,ri);dlBlob(X.blob,X.name);return X}
-function chgPrint(p,C,ri){var R=C.rounds[ri],T=chgTable(C,ri,false),ct=chgContract(p),est=ct&&T.sum.a?Math.round(ct*T.sum.b/T.sum.a/1000)*1000:0;
+/* 증액이 처음 계약의 10 % 이상이면 알림(지방계약법 시행령 제74조③: 예정가격 86 % 미만으로 낙찰된 공사는 기관장 승인) */
+function chgWarn(p,C,b){var c=((p.plan||{}).contracts||[]).filter(function(x){return x.kind!=='용역'&&x.amount})[0],a=c?budNum(c.amount):0,r=a?(b-a)/a*100:0;return r<10?'':'<div class="v7-note bw-n">처음 계약보다 <b>'+r.toFixed(1)+' %</b> 늘어요 — 예정가격의 86 % 미만으로 낙찰된 공사면 기관장 승인을 받아야 해요. <button type="button" class="linkbtn" data-kec="L:ctd:제74조">근거</button></div>'}
+function chgPrint(p,C,ri){var R=C.rounds[ri],T=chgTable(C,ri,false),ct=R.cost?chgFit(p,C,R.cost.a):chgContract(p),est=R.cost?chgFit(p,C,R.cost.b):ct&&T.sum.a?Math.round(ct*T.sum.b/T.sum.a/1000)*1000:0;
   openPrint('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>설계변경 대비표</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>'+PRINT_CSS+'@page{size:A4 landscape;margin:10mm}.chg-t{width:100%;border-collapse:collapse;font-size:9.5pt}.chg-t th,.chg-t td{border:1px solid #888;padding:3px 5px}.chg-t th{background:#eef0f3}.chg-t .n{text-align:right;white-space:nowrap}.chg-t .g td{background:#f5f6f8;font-weight:700}.chg-t .s td{font-weight:700;background:#fafafa}</style></head><body><div class="bar"><button onclick="print()">인쇄 · PDF로 저장</button></div><h1>설계변경 당초·변경 대비표</h1>'+
     '<table><tr><th>공사명</th><td>'+esc(p.name)+'</td><th>회차</th><td>'+esc(R.title||R.no+'회')+'</td></tr><tr><th>변경 사유</th><td colspan="3">'+esc(R.reason||'')+'</td></tr><tr><th>직접공사비</th><td colspan="3">당초 '+wonS(T.sum.a)+'원 → 변경 '+wonS(T.sum.b)+'원 (증감 '+(T.sum.d>=0?'+':'')+wonS(T.sum.d)+'원'+(T.sum.a?', '+(T.sum.d/T.sum.a*100).toFixed(2)+'%':'')+')'+(ct?'<br>계약금액 '+wonS(ct)+'원 → 변경 추정 '+wonS(est)+'원 (같은 비율, 원가계산 확인 필요)':'')+'</td></tr></table><br>'+T.html+'</body></html>')}
 async function chgSave(p,C,ri,quiet){var R=C.rounds[ri],T=chgTable(C,ri,false),D=docsOf(p),X=await chgXlsx(p,C,ri),nm=X.name,f=new File([X.blob],nm,{type:X.blob.type}),rec=await fileRec(f),old=D.filter(function(d){return d.step==='s_change'&&(d.name===nm||d.name==='설계변경_'+R.no+'회_대비표.xls')})[0];if(old)old.name=nm;R.cost=X.book.cost&&X.book.cost.con?{a:X.book.cost.con.a,b:X.book.cost.con.b,all0:X.book.cost.all&&X.book.cost.all.a,all1:X.book.cost.all&&X.book.cost.all.b}:null;
@@ -4189,11 +4211,11 @@ function bizSibs(p){var o=TRADES.map(function(x){return x[0]});return (S.projs||
 function projPath(p){return p?[p.bizName||p.name,(p.trade||'전기')+'공사']:['미분류']}
 /* 지금 이 공종에서 할 일 하나 — 사업 화면 맨 위·홈 카드에 */
 function nextStep(p){var pl=p.plan||{},sp=p.sup||{},sd=sp.stepDone||{},st=stageOf(p);
-  if(st==='done'||st==='om'){var g3=conG('cdone'),s3=g3.steps.filter(function(s){return !sd[s.id]})[0];if(s3)return {t:g3.t+' · '+s3.t,d:s3.d,go:'step:'+g3.id+':'+s3.id};return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
+  if(st==='done'||st==='om'){var g3=conG('cdone'),s3=g3.steps.filter(function(s){return !sd[s.id]})[0];if(s3)return {t:g3.t+' · '+s3.t,d:trStep(p,s3).d,go:'step:'+g3.id+':'+s3.id};return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
   if(!(p.revs||[]).length&&!bizSibs(p).some(function(x){return (x.revs||[]).length})){var dg=conG('dsg'),ds=dg.steps.filter(function(s){return !sd[s.id]&&s.id!=='g_deliv'})[0];if(ds&&!(sp.docs||[]).some(function(d){return /^[osd]_/.test(d.step||'')}))return {t:'설계 · '+ds.t,d:ds.d,go:'step:dsg:'+ds.id};return {t:'설계 도면 받기',d:'업체가 낸 도면·내역을 검토 탭 차수(1차)로 넣어요.',go:'rev'}}
   var r=(p.revs||[])[p.revs.length-1],rst=(r&&r.steps)||{};
   if(r&&!rst.done&&!conG('cord').steps.some(function(s){return sd[s.id]})){var on={};roleState(r).forEach(function(x){on[x.k]=x.on});var k=ROLE.filter(function(x){return x[0]!=='recv'&&!on[x[0]]})[0];if(!k||k[0]==='done')return {t:'납품 승인 → 공사발주',d:'검토가 끝났으면 마지막 차수를 납품본으로 공사발주 ‘설계 납품 확인’에 가져와요.',go:'step:cord:o_design'};if(k[0]==='fix'&&p.revs.length<2)return {t:'수정본 받기 ('+r.label+' → 다음 차수)',d:'의견서를 보낸 뒤 업체 수정본이 오면 새 차수로 넣고 차수 비교로 반영 여부를 봐요. 수정할 게 없었으면 사업 화면 검토 단계에서 ‘수정본 반영 확인’에 ✓.',go:'rev'};return {t:'도면검토 · '+r.label+' — '+k[1],d:k[2],go:k[0]==='send'?'send':k[0]==='spec'?'spec':'tab:'+k[3]}}
-  for(var gi=0;gi<CON.length;gi++){var g=CON[gi];if(g.id==='dsg')continue;for(var si=0;si<g.steps.length;si++){var s=g.steps[si];if(!sd[s.id])return {t:g.t+' · '+s.t,d:s.d,go:'step:'+g.id+':'+s.id}}}
+  for(var gi=0;gi<CON.length;gi++){var g=CON[gi];if(g.id==='dsg')continue;for(var si=0;si<g.steps.length;si++){var s=trStep(p,g.steps[si]);if(!sd[s.id])return {t:g.t+' · '+s.t,d:s.d,go:'step:'+g.id+':'+s.id}}}
   return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}
 function nextGo(p,go){if(go==='edu-design')return openEdu(p,'design');if(go==='send'){setTab('qty');try{setInsp('mark')}catch(e){}return}if(go==='spec'){setTab('spec');if(!S.spec&&S.pdf)specRun();return}if(/^tab:/.test(go)){var t=go.slice(4);if(t==='qty'&&!S.pdf&&curRev())revOpen(p,curRev());return setTab(t)}if(go==='rev')return revForm(p);if(go==='hub'){S.homeView='proj';renderHome();setTimeout(function(){var c=document.querySelector('.role')||document.querySelector('.proj');if(c&&c.tagName==='DETAILS')c.open=true;if(c)c.scrollIntoView({behavior:'smooth'})},100);return}
   var m=String(go).match(/^step:(\w+):(\w+)$/);if(m){S.conOpen=S.conOpen||{};S.conOpen[m[2]]=true;setTab(m[1]);setTimeout(function(){var d=document.querySelector('[data-cs="'+m[2]+'"]');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},150)}}
@@ -4321,12 +4343,17 @@ function grpClass(sheets,groups){var cls={},ctx='';var sh=sheets.filter(function
   groups.forEach(function(g){cls[g]=/한전|인입비|사용전검사/.test(g)?'kepco':/고재/.test(g)?'scrap':'net'});
   if(sh)sh.rows.forEach(function(r){if(!r)return;var n=String(r[0]==null?'':r[0]).trim(),k=n.replace(/\s+/g,'');if(!k)return;if(/관급자설치/.test(k))ctx='gown';else if(/도급자설치/.test(k))ctx='gcon';else if(/자재구매|관급자재/.test(k))ctx=ctx||'gcon';else if(ctx&&cls[n]!=null&&cls[n]==='net')cls[n]=ctx});
   return cls}
-async function chgEnsureMeta(C){if(!C||!C.base)return C;if(C.iv!==2){C.iv=2;try{var b2=await PDB.get(C.base.fid);if(b2){var s2=await readXlsx(await b2.arrayBuffer()),I2=boqIlwi(s2);if(I2.length)C.ilwi=I2.slice(0,1500);if(!(C.lib||[]).length)C.lib=boqLib(s2).slice(0,3000)}}catch(e){}}if(C.base.cost!==undefined&&C.base.cls)return C;try{var bl=await PDB.get(C.base.fid);if(bl){var sh=await readXlsx(await bl.arrayBuffer());C.base.cost=costParse(sh);C.base.cls=grpClass(sh,C.base.groups);await PDB.save(S.projs)}}catch(e){}if(!C.base.cls){C.base.cls={};C.base.groups.forEach(function(g){C.base.cls[g]=/한전|인입/.test(g)?'kepco':/고재/.test(g)?'scrap':'net'})}return C}
+async function chgEnsureMeta(C){var r=await chgMeta0(C);if(C&&C.base&&C.base.cost&&!C.cv){C.cv=2;if(chgFix(C))await PDB.save(S.projs)}return r}
+async function chgMeta0(C){if(!C||!C.base)return C;if(C.iv!==2){C.iv=2;try{var b2=await PDB.get(C.base.fid);if(b2){var s2=await readXlsx(await b2.arrayBuffer()),I2=boqIlwi(s2);if(I2.length)C.ilwi=I2.slice(0,1500);if(!(C.lib||[]).length)C.lib=boqLib(s2).slice(0,3000)}}catch(e){}}if(C.base.cost!==undefined&&C.base.cls)return C;try{var bl=await PDB.get(C.base.fid);if(bl){var sh=await readXlsx(await bl.arrayBuffer());C.base.cost=costParse(sh);C.base.cls=grpClass(sh,C.base.groups);await PDB.save(S.projs)}}catch(e){}if(!C.base.cls){C.base.cls={};C.base.groups.forEach(function(g){C.base.cls[g]=/한전|인입/.test(g)?'kepco':/고재/.test(g)?'scrap':'net'})}return C}
 function fl0(v){return Math.floor(v+1e-7)}
 /* 공종별 합계(당초 a·변경 b, 재료 m·노무 l·경비 e) */
 function chgGroupSums(C,rows){var G={};rows.forEach(function(r){var g=r.it.g||'(공종 없음)',o=G[g]||(G[g]={a:{m:0,l:0,e:0},b:{m:0,l:0,e:0}}),it=r.it;['m','l','e'].forEach(function(k){var p=+it[k+'p']||0;o.a[k]+=fl0(r.q0*p);o.b[k]+=fl0(r.q1*p)})});return G}
 /* 원가계산서 당초→변경 계산. 반환 rows[{t,kind,a,b,f(변경 수식 만드는 함수)}] */
-function chgCost(C,rows,X){var cost=C.base&&C.base.cost;if(!cost)return null;var cls=C.base.cls||{},G=chgGroupSums(C,rows),CS={};
+/* '당초'는 앞 회차까지 확정한 금액이다: 기준 원가에 앞 회차들을 차례로 반영해서 넘긴다(rows.k = 회차 차례, chgRows가 달아 줌) */
+function chgCost(C,rows,X){var cost=C.base&&C.base.cost;if(!cost)return null;for(var i=0;i<(rows.k||0);i++)cost=chgCost1(C,chgRows(C,i),null,cost).rows.map(function(r){return {t:r.t,sec:r.sec,a:r.b,rt:r.rt,tx:r.tx}});return chgCost1(C,rows,X,cost)}
+/* 예전 셈(2회차부터 처음 계약금액을 당초로 봄)으로 저장된 회차 금액을 바로잡는다 */
+function chgFix(C){var n=0;(C.rounds||[]).forEach(function(R,i){if(!i||!R.cost)return;var c=chgCost(C,chgRows(C,i));if(c&&c.con&&(R.cost.a!==c.con.a||R.cost.b!==c.con.b)){R.cost={a:c.con.a,b:c.con.b,all0:c.all&&c.all.a,all1:c.all&&c.all.b};n++}});return n}
+function chgCost1(C,rows,X,cost){var cls=C.base.cls||{},G=chgGroupSums(C,rows),CS={};
   Object.keys(G).forEach(function(g){var c=cls[g]||'net';CS[c]=CS[c]||{a:{m:0,l:0,e:0},b:{m:0,l:0,e:0}};['m','l','e'].forEach(function(k){CS[c].a[k]+=G[g].a[k];CS[c].b[k]+=G[g].b[k]})});
   var tot=function(o,s){return o?o[s].m+o[s].l+o[s].e:0},z={a:{m:0,l:0,e:0},b:{m:0,l:0,e:0}};
   /* 고재가 직접재료비 안에 들어 있는지: 원가의 직접재료비와 가까운 쪽 */
@@ -4419,7 +4446,7 @@ async function chgBook(p,C,ri){await chgEnsureMeta(C);var Rd=C.rounds[ri],rows=c
     if(CO.kepco)kl('한전불입금·사용전검사비',CO.kepco.a,CO.kepco.b,ref(CO.kepco));if(CO.gown)kl('관급자관급자재',CO.gown.a,CO.gown.b,ref(CO.gown));if(CO.gcon)kl('도급자관급자재',CO.gcon.a,CO.gcon.b,ref(CO.gcon))}
   kl('내역 금액 합계',ta.m+ta.l+ta.e,tb.m+tb.l+tb.e,{a:q(JG)+'F'+n9,b:q(JG)+'F'+(n9+1)},'재료+노무+경비, 관급·한전 포함');
   var fin=CO&&CO.con?CO.con:null;K.push([]);if(fin){K.push([{v:'변경 도급예정액: 일금 '+korWon(fin.b)+'원정 (₩'+fin.b.toLocaleString()+') — 당초 대비 '+(fin.b-fin.a>=0?'증 ':'감 ')+Math.abs(fin.b-fin.a).toLocaleString()+'원',s:{b:true,sz:12}}]);KM.push('A'+K.length+':E'+K.length)}
-  var ct=chgContract(p);if(ct&&fin&&fin.a&&Math.abs(ct-fin.a)>1000){var est=Math.floor(ct*fin.b/fin.a/1000)*1000;K.push([{v:'(참고) 계약금액 '+ct.toLocaleString()+'원 × 변경 비율 → '+est.toLocaleString()+'원 (낙찰률 적용 확인 필요)',s:{color:'666666'}}]);KM.push('A'+K.length+':E'+K.length)}
+  var e0=fin&&fin.a?chgFit(p,C,fin.a):0,est=fin&&fin.a?chgFit(p,C,fin.b):0;if(e0&&e0!==fin.a){K.push([{v:'(참고) 계약금액 '+e0.toLocaleString()+'원 × 변경 비율 → '+est.toLocaleString()+'원 (낙찰률 적용 확인 필요)',s:{color:'666666'}}]);KM.push('A'+K.length+':E'+K.length)}
   if(!CO){K.push([{v:'기준 내역서에 원가계산서 시트가 없어 직접공사비만 계산했어요. 원가계산서가 들어 있는 내역서(엑셀)를 기준으로 고르면 도급액·총공사비까지 당초/변경으로 나와요.',s:{wrap:true,color:'666666'}}]);KM.push('A'+K.length+':E'+K.length);kht[K.length]=45}
   K.push([{v:'※ 빨간 글자 = 당초, 검정 = 변경. 금액은 공종별 내역서 → 공종별 집계표 → 원가계산서 → 갑지로 수식으로 이어져 있어 내역 수량을 고치면 끝까지 다시 계산돼요.',s:{wrap:true,color:'666666'}}]);KM.push('A'+K.length+':E'+K.length);kht[K.length]=45;
   sheets.unshift({name:'갑지',rows:K,merges:KM,ht:kht,cols:[24,18,18,16,26]});sheets.push(shJ,shN);
@@ -4428,6 +4455,10 @@ async function chgBook(p,C,ri){await chgEnsureMeta(C);var Rd=C.rounds[ri],rows=c
 async function chgXlsx(p,C,ri){var bk=await chgBook(p,C,ri);return {blob:await xlsxBlob(bk.sheets),book:bk,name:'설계변경_'+C.rounds[ri].no+'회_변경내역서.xlsx'}}
 
 /* ===================== v5.2 출장복명서 만들기: 앞 단계(확정 설계변경·실정보고·처리 중 기록)를 끌고 오고, 사진은 고를 때만 ===================== */
+/* 설계변경 금액을 계약금액에 맞춘다: 기준 내역서 도급액이 계약금액과 다르면(설계내역서를 넣은 경우) 같은 비율로 */
+function chgFit(p,C,v){var K=((p.plan||{}).contracts||[]).filter(function(c){return c.kind!=='용역'&&c.amount}),ct=K.length?budNum(K[0].amount):+((p.sup&&p.sup.info)||{}).amount||0,r=((C.base&&C.base.cost)||[]).filter(function(x){return stlKind(x)==='con'})[0],c0=r?r.a:0,L=[c0];if(!ct||!c0||!v)return v;(C.rounds||[]).forEach(function(x){if(x.cost)L.push(x.cost.a,x.cost.b)});return L.some(function(x){return Math.abs(x-ct)<=1000})?v:Math.floor(ct*v/c0/1000)*1000}
+/* 확정한 마지막 회차의 당초·변경 금액 */
+function chgLast(p){var x=chgDone(p).slice(-1)[0],C=(p.sup||{}).chg;if(!x)return null;if(x.R.cost&&x.R.cost.b)return {R:x.R,a:chgFit(p,C,x.R.cost.a),b:chgFit(p,C,x.R.cost.b)};var K=((p.plan||{}).contracts||[]).filter(function(c){return c.kind!=='용역'&&c.amount})[0],s=chgSum(chgRows(C,x.i)),s0=C.base.items.reduce(function(t,it){return t+Math.floor(it.q*it.tp)},0);if(!K||!s0)return null;var f=function(v){return Math.floor(budNum(K.amount)*v/s0/1000+1e-6)*1000};return {R:x.R,a:Math.abs(s.a-s0)<1?budNum(K.amount):f(s.a),b:f(s.b)}}
 function chgDone(p){var C=supOf(p).chg;if(!C||!C.base)return [];return (C.rounds||[]).map(function(R,i){return {R:R,i:i}}).filter(function(x){return x.R.st==='done'})}
 function chgChanged(C,i){return chgRows(C,i).filter(function(r){return r.q0!==r.q1||r.isNew})}
 async function tripForm(p,opt){opt=opt||{};p=p||curProj();if(!p){toast('먼저 사업을 고르세요.');return}await phLoad();closeSheet();var sp=supOf(p),C=sp.chg,who='';try{who=meWho()}catch(e){}
@@ -4486,18 +4517,21 @@ async function docView(d){var bl=await PDB.get(d.fid);if(!bl){toast('파일을 �
 function conSummary(p,id){var C=supOf(p).chg,h='';
   if(id==='s_change'&&C&&C.base&&(C.rounds||[]).length){h+='<div class="con-sum"><b>설계변경 진행</b>'+C.rounds.map(function(R,i){var co=R.cost;return '<div class="con-sr"><span>'+R.no+'회 '+esc(R.title||'')+' <i class="tag '+(R.st==='done'?'ok':'')+'">'+(R.st==='done'?'확정':'작성 중')+'</i>'+(co?'<em class="mini">도급예정액 '+wonS(co.a)+' → '+wonS(co.b)+'</em>':'')+(R.trip?'<em class="mini">복명서 '+esc(R.trip)+'</em>':'')+'</span><button type="button" class="linkbtn" data-chgx="'+i+'">변경내역서 엑셀</button></div>'}).join('')+'</div>'}
   if(id==='s_trip'){var dn=chgDone(p).filter(function(x){return !x.R.trip});if(dn.length)h+='<div class="con-sum"><b>앞에서 넘어온 것</b>'+dn.map(function(x){return '<div class="con-sr"><span>'+x.R.no+'회 설계변경 확정 — 복명서 아직 없음</span><button type="button" class="linkbtn" data-tripc="'+esc(x.R.id)+'">이걸로 복명서</button></div>'}).join('')+'</div>'}
+  if(id==='s_gisung'){var GL=gisList(p),ga=+gisOf(p).adv||0;if(GL.length||ga)h+='<div class="con-sum"><b>기성금</b>'+(ga?'<div class="con-sr"><span>선금 '+wonS(ga)+'원</span></div>':'')+GL.map(function(x){return '<div class="con-sr"><span>제'+x.no+'회 · 누계 '+(+x.pc||0).toFixed(1)+' %<em class="mini">'+esc(shortD(x.date))+' · 지급 '+wonS(x.pay)+'원'+(x.dd?' (선금 정산 '+wonS(x.dd)+')':'')+'</em></span><button type="button" class="linkbtn" data-gisn="'+x.no+'">열기</button></div>'}).join('')+'</div>'}
   return h}
 var _renderCon2=renderCon;renderCon=function(gid){var r=_renderCon2.apply(this,arguments);var box=$('v-'+gid),p=curProj();if(!box||!p)return r;
   box.querySelectorAll('details[data-cs]').forEach(function(d){var id=d.dataset.cs,h=conSummary(p,id);if(!h)return;var act=d.querySelector('.con-act'),w=document.createElement('div');w.innerHTML=h;if(act)act.parentNode.insertBefore(w.firstChild,act);else d.appendChild(w.firstChild)});
   box.querySelectorAll('[data-chgx]').forEach(function(b){b.addEventListener('click',function(){var C=supOf(p).chg;busyBtn(b,chgXls(p,C,+b.dataset.chgx).catch(function(e){toast(e.message,5000)}))})});
+  box.querySelectorAll('[data-gisn]').forEach(function(b){b.addEventListener('click',function(){gisForm(p,+b.dataset.gisn)})});
   box.querySelectorAll('[data-tripc]').forEach(function(b){b.addEventListener('click',function(){tripForm(p,{chg:b.dataset.tripc})})});
   return r};
 
 /* ===================== v5.2 서식함: 기성·준공검사 조서 등 — 입력된 자료로 채우고 결재란 넣어 인쇄·PDF, 틀은 앱에서 고침(localStorage ed-forms, 동기화) =====================
    틀 = {t 제목, to 수신, sign 결재란 켬, rows [[항목, 값틀]], body 본문, foot 끝부분, step 넣을 절차}. 값틀의 {키}는 사업 자료로 채움(FORM_KEYS) */
 var FORM_DEF=[
- {id:'gisung_insp',t:'기성부분 검사조서',step:'s_gisung',sign:1,to:'{발주기관}장 귀하',rows:[['공 사 명','{공사명}'],['계약상대자','{계약상대자}'],['계약금액','금 {계약금액한글}원정 (₩{계약금액})'],['계약일자','{계약일}'],['착공일자','{착공일}'],['준공예정일','{준공예정일}'],['기성 회차','제 {기성회차} 회'],['기성부분 금액','금 {기성금액한글}원정 (₩{기성금액})'],['기 성 률','{기성률} %'],['검사일자','{검사일}']],body:'위 공사의 기성부분에 대하여 「지방자치단체를 당사자로 하는 계약에 관한 법률」 제17조에 따라 검사한 결과, 설계도서 및 계약 내용대로 시공되었음을 확인합니다.',foot:'{검사일}\n\n검 사 자 :  {검사자소속}  {검사자}  (인)\n입 회 자 :  {계약상대자}  현장대리인  {현장대리인}  (인)'},
- {id:'gisung_req',t:'기성검사원',step:'s_gisung',sign:0,to:'{발주기관}장 귀하',rows:[['공 사 명','{공사명}'],['계약금액','금 {계약금액한글}원정 (₩{계약금액})'],['계약일자','{계약일}'],['착공일자','{착공일}'],['준공예정일','{준공예정일}'],['기성 회차','제 {기성회차} 회'],['기성부분 금액','금 {기성금액한글}원정 (₩{기성금액})'],['기 성 률','{기성률} %']],body:'위 공사의 기성부분이 완료되었으므로 기성검사를 요청합니다.\n\n붙임  1. 기성내역서 1부.\n      2. 기성부분 사진 1부.  끝.',foot:'{오늘}\n\n계약상대자 :  {계약상대자}\n대 표 자 :  {대표자}  (인)'},
+ {id:'gisung_insp',t:'기성부분 검사조서',step:'s_gisung',sign:1,to:'{발주기관}장 귀하',rows:[['공 사 명','{공사명}'],['계약상대자','{계약상대자}'],['계약금액','금 {계약금액한글}원정 (₩{계약금액})'],['계약일자','{계약일}'],['착공일자','{착공일}'],['준공예정일','{준공예정일}'],['기성 회차','제 {기성회차} 회'],['기성부분 금액','금 {기성금액한글}원정 (₩{기성금액})'],['누계 기성률','{기성률} %'],['검사일자','{검사일}']],body:'위 공사의 기성부분에 대하여 「지방자치단체를 당사자로 하는 계약에 관한 법률」 제17조에 따라 검사한 결과, 설계도서 및 계약 내용대로 시공되었음을 확인합니다.',foot:'{검사일}\n\n검 사 자 :  {검사자소속}  {검사자}  (인)\n입 회 자 :  {계약상대자}  현장대리인  {현장대리인}  (인)'},
+ {id:'gisung_sup',nb:1,t:'기성부분 감독조서',step:'s_gisung',sign:1,to:'{발주기관}장 귀하',rows:[['공 사 명','{공사명}'],['계약상대자','{계약상대자}'],['계약금액','금 {계약금액한글}원정 (₩{계약금액})'],['계약일자','{계약일}'],['착공일자','{착공일}'],['준공예정일','{준공예정일}'],['기성 회차','제 {기성회차} 회'],['기성부분 금액','금 {기성금액한글}원정 (₩{기성금액})'],['누계 기성률','{기성률} %'],['확인일자','{검사일}']],body:'위 공사의 기성부분에 대하여 「지방자치단체를 당사자로 하는 계약에 관한 법률」 제16조에 따라 감독한 결과, 설계도서 및 계약 내용대로 시공되었음을 확인합니다.\n(같은 법 시행령 제64조제6항에 따라 이 조서로 기성검사를 갈음함)',foot:'{검사일}\n\n공사감독자 :  {검사자소속}  {감독자}  (인)\n입 회 자 :  {계약상대자}  현장대리인  {현장대리인}  (인)'},
+ {id:'gisung_req',t:'기성검사원',step:'s_gisung',sign:0,to:'{발주기관}장 귀하',rows:[['공 사 명','{공사명}'],['계약금액','금 {계약금액한글}원정 (₩{계약금액})'],['계약일자','{계약일}'],['착공일자','{착공일}'],['준공예정일','{준공예정일}'],['기성 회차','제 {기성회차} 회'],['기성부분 금액','금 {기성금액한글}원정 (₩{기성금액})'],['누계 기성률','{기성률} %']],body:'위 공사의 기성부분이 완료되었으므로 기성검사를 요청합니다.\n\n붙임  1. 기성내역서 1부.\n      2. 기성부분 사진 1부.  끝.',foot:'{오늘}\n\n계약상대자 :  {계약상대자}\n대 표 자 :  {대표자}  (인)'},
  {id:'done_req',t:'준 공 계',step:'d_report',sign:0,to:'{발주기관}장 귀하',rows:[['공 사 명','{공사명}'],['계약금액','금 {계약금액한글}원정 (₩{계약금액})'],['계약일자','{계약일}'],['착공일자','{착공일}'],['준공예정일','{준공예정일}'],['준공일자','{준공일}']],body:'위 공사를 계약 내용대로 준공하였으므로 준공계를 제출합니다.\n\n붙임  1. 준공내역서 1부.\n      2. 준공사진첩 1부.\n      3. 준공도면 1부.  끝.',foot:'{오늘}\n\n계약상대자 :  {계약상대자}\n대 표 자 :  {대표자}  (인)'},
  {id:'done_insp',t:'준공검사 조서',step:'d_insp',sign:1,to:'{발주기관}장 귀하',rows:[['공 사 명','{공사명}'],['계약상대자','{계약상대자}'],['계약금액','금 {계약금액한글}원정 (₩{계약금액})'],['계약일자','{계약일}'],['착공일자','{착공일}'],['준공예정일','{준공예정일}'],['준공일자','{준공일}'],['검사일자','{검사일}'],['검사 결과','{검사결과}']],body:'위 공사의 준공에 대하여 「지방자치단체를 당사자로 하는 계약에 관한 법률」 제17조에 따라 검사한 결과, 설계도서 및 계약 내용대로 준공되었음을 확인합니다.',foot:'{검사일}\n\n검 사 자 :  {검사자소속}  {검사자}  (인)\n입 회 자 :  {계약상대자}  현장대리인  {현장대리인}  (인)'},
  {id:'daily',t:'공사감독 일지',step:'s_build',sign:1,to:'',rows:[['공 사 명','{공사명}'],['일    자','{감독일}  ({날씨})'],['공 정 률','{공정률} %'],['작업 내용','{작업내용}'],['감독 내용','{감독내용}'],['지시 사항','{지시사항}']],body:'',foot:'공사감독자 :  {감독자}  (인)'},
@@ -4514,9 +4548,9 @@ function formGet(id){return formList().filter(function(f){return f.id===id})[0]}
 function fdd(x){x=x||'';return /^\d{4}-\d{2}-\d{2}$/.test(x)?dotDate(x):x}
 function formDays(a,b){var x=new Date(a),y=new Date(b);return isNaN(x)||isNaN(y)?'':Math.round((y-x)/864e5)+1}
 async function formData(p){var v=(await eduDefaults(p,{id:'order'})).v,pl=p.plan||{},cB=((pl.contracts||[]).filter(function(c){return c.kind!=='용역'}).slice(-1)[0])||{},sv=p.formv||{},me='';try{me=meWho()}catch(e){}
-  var chg=(((p.sup||{}).chg||{}).rounds||[]).filter(function(R){return R.st==='done'&&R.cost}).slice(-1)[0],amt=+v.amount||0,inst=myInst();
+  var chg=chgLast(p),amt=+v.amount||0,inst=myInst();
   var D={공사명:v.name||p.name,사업명:p.bizName||p.name,학교:pl.school||'',공종:p.trade||'',계약상대자:v.vendor||'',대표자:cB.ceo||'',계약금액:amt?amt.toLocaleString():'',계약금액한글:amt?korWon(amt):'',계약일:fdd(cB.date),착공일:fdd(v.start),준공예정일:fdd(v.end),공사기간:formDays(v.start,v.end)?formDays(v.start,v.end)+'일':'',
-    변경계약금액:chg&&chg.cost?chg.cost.b.toLocaleString():'',오늘:dotDate?dotDate(ymd()):ymd(),감독자:me,현장대리인:'',발주기관:inst||(pl.school||''),검사자:me,검사자소속:'',검사일:dotDate?dotDate(ymd()):ymd(),준공일:fdd(v.end),감독일:dotDate?dotDate(ymd()):ymd(),인수자:''};
+    변경계약금액:chg?chg.b.toLocaleString():'',오늘:dotDate?dotDate(ymd()):ymd(),감독자:me,현장대리인:'',발주기관:inst||(pl.school||''),검사자:me,검사자소속:'',검사일:dotDate?dotDate(ymd()):ymd(),준공일:fdd(v.end),감독일:dotDate?dotDate(ymd()):ymd(),인수자:''};
   await phLoad();var day=ymd(),sp0=p.sup||{},TP=(S.photos||[]).filter(function(m){return m.pid===p.id&&m.date===day&&!m.video}).sort(function(a,b){return a.ts-b.ts}),TL=(sp0.logs||[]).filter(function(l){return l.date===day}),SL=(sp0.logs||[]).filter(function(l){return l.kind==='실정보고'}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))})[0],CR=((sp0.chg||{}).rounds||[]).filter(function(R){return R.reason}).slice(-1)[0];
   D.작업내용=draftPhotos(TP).map(function(x){return '○ '+x}).join('\n');D.감독내용=TL.map(function(l){return '○ '+phrFill(phrGet('trip.log'),{종류:l.kind,제목:l.title,메모:l.memo})}).join('\n');
   D.실정내용=SL?phrFill('{제목}[ — {메모}]',{제목:SL.title,메모:SL.memo}):'';D.조치안=CR?phrFill('제{회}회 설계변경 시행[ — {사유}]',{회:CR.no,사유:CR.reason}):'';
@@ -4575,7 +4609,7 @@ function formsBind(box,p){box.querySelectorAll('[data-fmk]').forEach(function(b)
 var _renderSlog0=renderSlog;renderSlog=function(){var r=_renderSlog0.apply(this,arguments),box=$('v-slog'),p=curProj();if(box&&p){var d=document.createElement('div');d.innerHTML=formsCardHtml();box.insertBefore(d.firstChild,box.firstChild);formsBind(box,p)}return r};
 /* 절차 카드의 버튼줄에 그 절차 서식 버튼 */
 var _renderCon3=renderCon;renderCon=function(gid){var r=_renderCon3.apply(this,arguments),box=$('v-'+gid),p=curProj();if(!box||!p)return r;var L=formList();
-  box.querySelectorAll('details[data-cs]').forEach(function(d){var fs=L.filter(function(f){return f.step===d.dataset.cs}),act=d.querySelector('.con-act');if(!fs.length||!act)return;fs.forEach(function(f){var b=document.createElement('button');b.type='button';b.textContent=f.t.replace(/\s{2,}/g,' ').replace(/^(.) (.) (.)$/,'$1$2$3');b.addEventListener('click',function(){formMake(p,f.id)});act.insertBefore(b,act.querySelector('.ghost'))})});return r};
+  box.querySelectorAll('details[data-cs]').forEach(function(d){var fs=L.filter(function(f){return f.step===d.dataset.cs&&!f.nb}),act=d.querySelector('.con-act');if(!fs.length||!act)return;fs.forEach(function(f){var b=document.createElement('button');b.type='button';b.textContent=f.t.replace(/\s{2,}/g,' ').replace(/^(.) (.) (.)$/,'$1$2$3');b.addEventListener('click',function(){formMake(p,f.id)});act.insertBefore(b,act.querySelector('.ghost'))})});return r};
 
 /* ===================== v5.3 초안 쓰기 — API 없이 문장 틀로 조립(무료) + 원하면 Claude 앱에 글만 보내 다듬기 =====================
    문장 틀 {키}는 자료로 채우고, [ ... ] 안은 안의 {키}가 하나라도 비면 통째로 뺀다. 틀은 앱에서 고침(localStorage ed-phrases, 동기화) */
@@ -4713,66 +4747,34 @@ var V7={open:{},stage:null,tr:null};
 function v7save(){try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}}
 function v7go(id,tab){var p=(S.projs||[]).filter(function(x){return x.id===id})[0];if(!p)return;S.cur={p:p.id,r:(S.cur&&S.cur.p===p.id)?S.cur.r:null};v7save();V7.stage=null;V7.tr=null;setTab(tab||'pj')}
 function sdOf(x,id){return !!(((x.sup||{}).stepDone||{})[id])}
-function hasDoc(x,id){return docsOf(x).some(function(d){return stepOfDoc(d)===id})}
+/* 곁들이는 서류(사용전검사 필증·완공검사증명서·감리결과·보험료 납입확인서 등)는 그 절차에 두되, 그것만으로 단계가 끝난 것으로 치지 않는다. 이름으로 모르는 스캔 파일은 서류 받는 곳에서 글을 보고 d.aux=1 */
+var DOC_AUX={d_insp:/사용\s*전\s*검사|완공\s*검사|감리\s*결과|성적서/,d_settle:/(납입|납부)\s*(확인|증명)|사용\s*내역|영수증/,s_gisung:/(납입|납부)\s*(확인|증명)/,s_start:/신고\s*수리|수리\s*(확인|알림|통보)|설계도\s*확인|감리자\s*지정|기술자\s*배치|하도급/};
+function docAux(d){var r=DOC_AUX[stepOfDoc(d)];return !!(d.aux||r&&r.test(d.name))}
+function hasDoc(x,id){return docsOf(x).some(function(d){return stepOfDoc(d)===id&&!docAux(d)})}
 function eduHas(x,f){return (x.edu||[]).some(function(e){return e.form===f})}
 function revsOf(x){return (x.revs||[]).slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)})}
 function wonK(v){v=+v||0;return v>=1e8?(Math.round(v/1e7)/10)+'억':v>=1e4?Math.round(v/1e4).toLocaleString()+'만':v.toLocaleString()}
-/* 사업 하나의 단계·할 일 모델. x = 공사·준공을 볼 공종 */
-function pjModel(p,x){var sib=bizSibs(p);if(!sib.length)sib=[p];var L=bizLead(p),lp=L.plan||{},M=[];x=x||p;
-  var it=function(k,t,done,sum,body){return {k:k,t:t,done:!!done,sum:sum||'',body:body||''}};
-  var lc=ctOf(L,'용역');
-  M.push({k:'dsg',t:'설계',items:[
-    it('d1','설계용역비 · 과업지시서',sdOf(L,'g_fee')||(lp.fee&&(hasDoc(L,'g_fee')||hasDoc(L,'g_task'))),lp.fee?wonS(lp.fee)+'원'+(hasDoc(L,'g_fee')?' · 산출서':'')+(hasDoc(L,'g_task')?' · 과업지시서':''):'','fee'),
-    it('d2','설계용역 품의',sdOf(L,'g_edu')||eduHas(L,'design')||hasDoc(L,'g_edu'),eduHas(L,'design')?'품의서 작성함':'','edu'),
-    it('d3','설계 계약',!!lc,lc?(lc.contractor||'')+' · '+(lc.amount?wonS(lc.amount)+'원':'')+(lc.start||lc.end?' · '+(lc.start||'?')+'~'+(lc.end||'?'):''):'','dct')]});
-  var nR=Math.max.apply(null,sib.map(function(s){return revsOf(s).length}).concat([0])),fin=sib.some(function(s){return (s.revs||[]).some(function(r){return r.final})||hasDoc(s,'o_design')}),R=[];
-  for(var k=1;k<=Math.max(1,nR);k++)R.push(it('r'+k,k+'차 도면검토',k<nR||fin,(function(k){var a=[];sib.forEach(function(s){var r=revsOf(s)[k-1];if(r)a.push(s.trade+' '+r.label)});return a.join(' · ')})(k),'rev:'+k));
-  if(!fin&&nR>=1)R.push(it('rn','수정본 받기 (다음 차수)',false,'','next'));
-  R.push(it('rf','최종 납품 확정',fin,fin?'공사 단계로 넘김':'','final'));
-  M.push({k:'rev',t:'검토',items:R});
-  var xc=ctOf(x,'공사'),xs=supOf(x),nl=(xs.logs||[]).length,ch=((xs.chg||{}).rounds||[]).length;
-  var doneS=sdOf(x,'d_report')||hasDoc(x,'d_report')||hasDoc(x,'d_insp')||sdOf(x,'d_insp');
-  M.push({k:'con',t:'공사',items:[
-    it('c1','공사 발주 서류',sdOf(x,'o_edu')||eduHas(x,'order'),eduHas(x,'order')?'공사 품의서 작성함'+(eduHas(x,'gov')?' · 관급 품의':''):'','order'),
-    it('c2','공사 계약',!!xc,xc?(xc.contractor||'')+' · '+(xc.amount?wonS(xc.amount)+'원':'')+(xc.start||xc.end?' · '+(xc.start||'?')+'~'+(xc.end||'?'):''):'','cct'),
-    it('c3','공사 중',doneS,'기록 '+nl+' · 설계변경 '+ch+'회','mid')]});
-  M.push({k:'done',t:'준공',items:[
-    it('e1','준공계 · 준공검사',doneS,hasDoc(x,'d_insp')?'준공검사 서류 있음':'','dins'),
-    it('e2','준공정산',eduHas(x,'done')||hasDoc(x,'d_settle')||sdOf(x,'d_pay'),eduHas(x,'done')?'준공금 품의서 작성함':'','settle'),
-    it('e3','인수인계 · 하자',sdOf(x,'d_hand'),'','hand')]});
-  var cur=null;M.forEach(function(s,i){s.n=s.items.filter(function(t){return t.done}).length;s.ok=s.n===s.items.length;if(cur==null&&!s.ok)cur=i;s.items.forEach(function(t){t.cur=false})});if(cur==null)cur=3;
-  var ci=M[cur].items.filter(function(t){return !t.done})[0];if(ci)ci.cur=true;return {M:M,cur:cur,next:ci?M[cur].t+' · '+ci.t:'모두 끝남',L:L,sib:sib,x:x}}
 /* ---------- 홈 ---------- */
 /* ---------- 사업 화면: 좌우 단계 카드 ---------- */
-function pjUp(x,step,acc){var i=document.createElement('input');i.type='file';i.multiple=true;if(acc)i.accept=acc;i.addEventListener('change',async function(){var f=[].slice.call(i.files);if(!f.length)return;try{await stepUpload(x,step,f)}catch(e){toast('넣지 못했어요: '+(e&&e.message||e),5000)}if(S.tab==='pj')renderPj()});i.click()}
+function pjUp(x,step,acc){pickFile(acc,async function(f){try{await stepUpload(x,step,f)}catch(e){toast('넣지 못했어요: '+(e&&e.message||e),5000)}if(S.tab==='pj')renderPj()},{many:1})}
 function pjMark(x,id){var sd=supOf(x).stepDone=supOf(x).stepDone||{};if(sd[id])delete sd[id];else sd[id]=Date.now();PDB.save(S.projs).then(renderPj)}
-function pjRevRow(s,r,k){return '<div class="v7-row"><b>'+esc(s.trade||'')+'</b><span>'+(r?esc(r.label)+(r.pdf?' · 도면':'')+((r.xlsx||[]).length?' · 내역 '+r.xlsx.length:'')+(r.final?' · <em class="v7-ok">최종</em>':''):'아직 안 받음')+'</span>'+(r?'<button type="button" class="v7-btn s p" data-ro="'+esc(s.id)+'|'+esc(r.id)+'">열기</button>':'<button type="button" class="v7-btn s" data-radd="'+esc(s.id)+'">도면 넣기</button>')+(r?'<button type="button" class="ed-x" data-rse="'+esc(s.id+'|'+r.id)+'" aria-label="이름·현장 바꾸기, 지우기">'+ico('more')+'</button>':'')+'</div>'}
-function pjBody(m,t){var x=m.x,L=m.L,lp=L.plan||{},sib=m.sib,b='';
+function pjBody(m,t){var x=m.x,L=m.L,lp=L.plan||{},b='';
   var B=function(a,lab,p){return '<button type="button" class="v7-btn'+(p?' p':'')+'" data-a="'+a+'">'+lab+'</button>'};
   var done=function(id){return '<button type="button" class="linkbtn v7-mk" data-mk="'+id+'">'+(t.done?'완료 취소':'완료로 표시')+'</button>'};
   switch(t.body){
    case 'fee':var tot=bizTotal(L);b='<p>전기·통신·소방을 묶어서 설계 1건으로 발주해요.'+(tot?' 총사업비 '+wonS(tot)+'원.':' 사업 정보에서 공종별 사업비를 넣어 주세요.')+'</p><div class="v7-fee"><label>설계용역비(원)<input type="number" inputmode="numeric" id="v7Fee" value="'+esc(lp.fee||'')+'"></label><label>또는 총사업비의 %<input type="number" step="0.01" inputmode="decimal" id="v7Pct"></label><button type="button" class="v7-btn p" id="v7FeeOk">저장</button></div><div class="v7-btns">'+B('up:L:g_fee','산출서 넣기')+B('up:L:g_task','과업지시서 넣기')+'</div>'+done('L:g_fee');break;
    case 'edu':b='<p>사업명·용역비·기간이 자동으로 들어간 설계용역 계약의뢰 품의서예요.</p><div class="v7-btns">'+B('edu:L:design','품의서 만들기',1)+'</div>'+done('L:g_edu');break;
    case 'dct':b='<p>계약서(PDF)를 넣으면 업체·금액·착수·납품일을 읽어 사업대장과 달력에 넣어요.</p><div class="v7-btns">'+B('up:L:g_ct','계약서 넣기',1)+'</div>';break;
-   case 'next':b='<p>의견서를 보낸 뒤 업체가 고친 도면·내역을 받으면 공종별로 넣으세요. 앞 차수와 자동으로 비교해요.</p>'+sib.map(function(s){return '<div class="v7-row"><b>'+esc(s.trade||'')+'</b><span>'+revsOf(s).length+'개 차수</span><button type="button" class="v7-btn s" data-radd="'+esc(s.id)+'">수정본 넣기</button></div>'}).join('');break;
-   case 'final':b='<p>최종본을 정하면 그 도면·내역서가 공사발주로 넘어가요.</p>'+sib.map(function(s){var r=revsOf(s).slice(-1)[0];return '<div class="v7-row"><b>'+esc(s.trade||'')+'</b><span id="v7m_'+esc(s.id)+'">'+(r?esc(r.label)+(r.final?' · 최종':''):'도면 없음')+'</span>'+(r&&!r.final?'<button type="button" class="v7-btn s p" data-fin="'+esc(s.id)+'|'+esc(r.id)+'">최종으로</button>':'')+(r?'<button type="button" class="v7-btn s" data-mon="'+esc(s.id)+'">금액 읽기</button>':'')+'</div>'}).join('');break;
-   case 'order':b='<p>최종 납품 내역서의 공사금액·관급자재 금액이 품의서에 자동으로 들어가요.</p><div class="v7-btns">'+B('edu:x:order','공사 품의서',1)+B('edu:x:gov','관급자재 품의서')+B('up:x:o_boq','발주 서류 넣기')+'</div>'+done('x:o_edu');break;
    case 'cct':b='<p>계약서를 넣으면 업체·금액·착공·준공일이 공사대장과 달력에 들어가요.</p><div class="v7-btns">'+B('up:x:o_ct','계약서 넣기',1)+'</div>';break;
-   case 'mid':b='<div class="v7-btns">'+B('form:silj','실정보고')+B('chg','설계변경')+B('trip','출장복명서',1)+B('form:gisung_insp','기성 검사조서')+B('edu:x:gisung','기성금 품의')+B('up:x:o_ct','변경계약서 넣기')+'</div>';break;
-   case 'dins':b='<div class="v7-btns">'+B('form:done_insp','준공검사 조서',1)+B('form:done_req','준공계 양식')+B('up:x:d_insp','서류 넣기')+'</div>'+done('x:d_report');break;
-   case 'settle':b='<p>보험료·공사내용 정산 내역서를 넣고 준공금 지급 품의서를 만들어요.</p><div class="v7-btns">'+B('up:x:d_settle','정산내역서 넣기')+B('edu:x:done','준공금 품의서',1)+'</div>'+done('x:d_pay');break;
-   case 'hand':b='<div class="v7-btns">'+B('form:handover','인수인계서')+B('form:defect','하자검사 조서')+'</div>'+done('x:d_hand');break;
-   default:var mm=/^rev:(\d+)/.exec(t.body);if(mm){var k=+mm[1];b=sib.map(function(s){return pjRevRow(s,revsOf(s)[k-1],k)}).join('')+'<p class="v7-note">열면 도면을 읽고(처음 한 번은 시간이 걸려요) 자동 검토 결과와 함께 보여 줘요. 이상한 곳은 ‘검토 표시’로 핀을 꽂으면 의견서에 들어가요.</p>'}}
+   }
   return b}
 /* ---------- 사진·서류 위에 사업 고르기 ---------- */
 function pjChip(){var p=curProj();return '<button type="button" class="v7-pick" data-pick="1">'+ico('home')+'<span>'+(p?esc(p.name):'사업 고르기')+'</span><em>바꾸기 ▾</em></button>'}
 
 
-/* 사업 고르기 뒤엔 지금 화면 다시 그리기 */
 /* ---------- 그리기 바꿔 끼우기 ---------- */
 var renderHome=function(){if(S.tab==='pj')renderPj();else if(S.tab==='home')renderHome7();else if(S.tab==='photo'||S.tab==='docs'||S.tab==='more')renderTabs()};
 function v7backBar(sb,lab,to){sb.innerHTML='<button type="button" class="v7-rb-back" id="v7RB">'+ico('back')+'<span>'+esc(lab)+'</span></button><span class="v7-rb-t">'+esc(TAB_SUB[S.tab]||'')+'</span>';$('v7RB').addEventListener('click',function(){setTab(to)})}
-/* 달력·사업대장에서 누르면 사업 화면으로 */
 
 
 (function(){var m=$('modeMdl');if(!m)return;var b=document.createElement('button');b.type='button';b.id='v7Tools';b.setAttribute('aria-pressed','false');b.textContent='⋯';b.title='도구 더 보기(심벌 지정·보정·모델링)';b.addEventListener('click',function(){var on=document.body.classList.toggle('v7-tools');b.setAttribute('aria-pressed',on);b.textContent=on?'접기':'⋯'});m.parentNode.appendChild(b)})();
@@ -4783,7 +4785,7 @@ var _scanAll7=scanAll;scanAll=async function(){S.scanOn=true;var r;try{r=await _
 /* 홈: 숫자 4칸 + 이번 달 달력(점) + 고른 날 일정 + 사업 카드 */
 var renderHome7=function(){var box=$('v-home');if(!box)return;var L=S.projs||[],now=new Date(),seen={},B=[];L.forEach(function(p){var k=p.biz||p.id;if(!seen[k]){seen[k]=1;B.push(p)}});
   var E=calEvents(),ym=S.hYm||ymd().slice(0,7),y=+ym.slice(0,4),m=+ym.slice(5,7),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),st=first.getDay(),today=ymd(),by={};E.forEach(function(e){if(e.d.slice(0,7)===ym)(by[e.d]=by[e.d]||[]).push(e)});
-  var act=B.filter(function(p){var c=bizStage(p).cur;return c<3}).length,mon=E.filter(function(e){return e.d.slice(0,7)===today.slice(0,7)}).length,amt=regRows().reduce(function(a,r){return a+(r.ct?r.amount:0)},0),todo=L.reduce(function(a,p){return a+((p.sup&&p.sup.logs)||[]).filter(function(l){return l.st!=='ok'}).length},0);
+  var act=B.filter(function(p){return !bizStage(p).end}).length,mon=E.filter(function(e){return e.d.slice(0,7)===today.slice(0,7)}).length,amt=regRows().reduce(function(a,r){return a+(r.ct?r.amount:0)},0),todo=L.reduce(function(a,p){return a+((p.sup&&p.sup.logs)||[]).filter(function(l){return l.st!=='ok'}).length},0);
   var wk=['일','월','화','수','목','금','토'],h='<div class="v7-hello">'+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+wk[now.getDay()]+'요일</div>';
   h+='<div class="v71-kpi"><button type="button" data-hg="prog"><b>'+act+'</b><span>진행 중 사업</span></button><button type="button" data-hg="cal"><b>'+mon+'</b><span>이번 달 일정</span></button><button type="button" data-hg="prog"><b>'+(amt?wonK(amt):'0')+'</b><span>계약금액</span></button><button type="button" data-hg="prog"><b>'+todo+'</b><span>처리할 기록</span></button></div>';
   var sel=S.hDay&&S.hDay.slice(0,7)===ym?S.hDay:null;
@@ -4800,19 +4802,8 @@ var renderHome7=function(){var box=$('v-home');if(!box)return;var L=S.projs||[],
   var mv=function(k){var dt=new Date(y,m-1+k,1);S.hYm=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');S.hDay=null;renderHome7()};$('hPv').addEventListener('click',function(){mv(-1)});$('hNx').addEventListener('click',function(){mv(1)});
   box.querySelectorAll('[data-hd]').forEach(function(b){b.addEventListener('click',function(){S.hDay=S.hDay===b.dataset.hd?null:b.dataset.hd;renderHome7()})})};
 function v71bar(mo){return '<span class="v71-bar">'+mo.M.map(function(s,i){var c=s.ok||s.skip?'d':i===mo.cur?'c':'';return '<span class="'+c+'"><i style="--p:'+(s.ok||s.skip?100:Math.round(s.n/s.items.length*100))+'%"></i><em>'+s.t+'</em></span>'}).join('')+'</span>'}
-/* 사업 탭: 모든 사업 진행 현황(설계 1건 + 공종별) */
 /* 단계 판단 고침: 뒤 단계가 이미 움직였으면 앞 단계는 '건너뜀'(앱 밖에서 함)으로 보고 지금 단계로 치지 않음. 빈 계약은 계약으로 안 봄 */
 var ctOf=function(x,k){return (((x.plan||{}).contracts)||[]).filter(function(c){return (k==='용역'?c.kind==='용역':c.kind!=='용역')&&(c.contractor||c.amount)}).slice(-1)[0]||null};
-var _pjModel71=pjModel;pjModel=function(p,x){var r=_pjModel71.apply(this,arguments),M=r.M,last=-1;
-  /* 공사 단계에 나라장터 입찰·개찰 넣기 */
-  var con=M.filter(function(s){return s.k==='con'})[0],xx=r.x,bids=(typeof g2bOf==='function'&&G2B)?g2bOf(xx):[],open=bids.filter(function(b){return b.top&&b.top.length||/개찰|낙찰/.test(b.status||'')})[0];
-  if(con&&!con.items.some(function(t){return t.k==='c1b'})){con.items.splice(1,0,{k:'c1b',t:'입찰 · 개찰 (나라장터)',done:!!(open||ctOf(xx,'공사')),sum:bids.length?(bids[0].status||'')+' · '+(bids[0].name||''):'',body:'g2b'});con.n=con.items.filter(function(t){return t.done}).length;con.ok=con.n===con.items.length}
-  M.forEach(function(s,i){if(s.n>0)last=i});
-  M.forEach(function(s,i){s.skip=!s.ok&&i<last;s.items.forEach(function(t){t.cur=false;t.sum=String(t.sum||'').replace(/^[\s·.]+|[\s·.]+$/g,'').replace(/·\s*·/g,'·')})});
-  var cur=null;M.forEach(function(s,i){if(cur==null&&!s.ok&&!s.skip)cur=i});if(cur==null)cur=3;var ci=M[cur].items.filter(function(t){return !t.done})[0];if(ci)ci.cur=true;r.cur=cur;r.next=ci?M[cur].t+' · '+ci.t:'모두 끝남';
-  return r};
-var _pjBody71=pjBody;pjBody=function(m,t){if(t.body==='g2b'){var x=m.x,L=(typeof g2bOf==='function'&&G2B)?g2bOf(x):[];return '<p>공사를 발주하면 우리 기관 이름으로 나라장터 공고·마감·개찰·1순위를 받아 와요. 이 사업과 맞는 공고는 자동으로 붙고, 아니면 ‘사업에 연결’을 누르세요.</p>'+(L.length?L.map(function(b){return g2bRow(b,x)}).join(''):'<div class="v7-note" style="margin-bottom:8px">'+(G2B&&G2B.updated?'아직 맞는 공고가 없어요.':'나라장터 정보를 아직 받지 않았어요.')+'</div>')+g2bInstBox()}
-  var h=_pjBody71.apply(this,arguments);if(t.body==='order')h=h.replace('data-a="up:x:o_boq"','data-a="gov"').replace('발주 서류 넣기</button>','관급자재 내역서 만들기</button><button type="button" class="v7-btn" data-a="up:x:o_boq">발주 서류 넣기</button>');return h};
 
 /* 사업 정보: 날짜·업체·용역비는 계약서에서 자동 — 처음엔 안 물어봄(필요하면 펼쳐서 고침) */
 var _projForm71=projForm;projForm=function(p){_projForm71.apply(this,arguments);var ov=document.querySelector('.esheet');if(!ov)return;var ds=$('pfDs');if(!ds)return;var rows=[$('pfF')&&$('pfF').closest('.es-sec'),ds.closest('.g3'),$('pfBs').closest('.g3')].filter(Boolean);
@@ -4906,12 +4897,6 @@ async function govXlsx(x){var G=govOf(x),It=G.items,H={b:true,fill:'EEF0F3',bd:t
 
 /* v7.3 단계 넘어가기 규칙: 서류(근거)가 들어오면 그 할 일은 끝. 뒤의 할 일에 근거가 생기면 앞의 안 한 일은 '건너뜀(–)'으로 보고 지금 할 일로 치지 않음.
    공사 단계에 '착공'(착공계)을 관문으로 넣음 — 계약 → 착공 → 공사 중 → 준공 */
-var _pjModel73=pjModel;pjModel=function(p,x){var r=_pjModel73.apply(this,arguments),M=r.M,xx=r.x,con=M.filter(function(s){return s.k==='con'})[0];
-  if(con&&!con.items.some(function(t){return t.k==='c2s'})){var i2=con.items.map(function(t){return t.k}).indexOf('c3');var pl=xx.plan||{},st=hasDoc(xx,'s_start')||sdOf(xx,'s_start');
-    con.items.splice(i2<0?con.items.length:i2,0,{k:'c2s',t:'착공 (착공계)',done:!!st,sum:st?(pl.buildStart?'착공 '+pl.buildStart:'착공계 받음'):(pl.buildStart?'착공 예정 '+pl.buildStart:''),body:'start'})}
-  var last=-1;M.forEach(function(s,i){var ld=-1;s.items.forEach(function(t,j){if(t.done)ld=j});s.items.forEach(function(t,j){t.skip=!t.done&&j<ld;t.cur=false});s.n=s.items.filter(function(t){return t.done}).length;s.ok=s.items.every(function(t){return t.done||t.skip});if(s.n>0)last=i});
-  M.forEach(function(s,i){s.skip=!s.ok&&i<last});var cur=null;M.forEach(function(s,i){if(cur==null&&!s.ok&&!s.skip)cur=i});if(cur==null)cur=M.length-1;
-  var ci=M[cur].items.filter(function(t){return !t.done&&!t.skip})[0];if(ci)ci.cur=true;r.cur=cur;r.next=ci?M[cur].t+' · '+ci.t:'모두 끝남';return r};
 var _pjBody73=pjBody;pjBody=function(m,t){if(t.body==='start'){var pl=(m.x.plan||{});return '<p>업체가 낸 착공계를 넣으면 공사 중으로 넘어가요.</p><div class="v7-btns"><button type="button" class="v7-btn p" data-a="up:x:s_start">착공계 넣기</button></div><button type="button" class="linkbtn v7-mk" data-mk="x:s_start">'+(t.done?'완료 취소':'서류 없이 완료로 표시')+'</button>'}return _pjBody73.apply(this,arguments)};
 /* ▶ src/js/305-tabs.js */
 /* ===================== 메뉴·화면 등록 — 여기 한 곳 =====================
@@ -4942,21 +4927,21 @@ function renderTabs(){mmClr();var t=S.tab,g=tabGroup(t),box=$('tabs2'),B=documen
    PC 폴더를 연결했으면 그 아래 '_서류 넣는 곳' 폴더에 넣어 두기만 해도 앱을 열 때 정리하고 넣는 곳에서는 지움. ===================== */
 var INBOX_DIR='_서류 넣는 곳',INBOX={open:false};
 var INB_RULES=[[/과업\s*(지시|내용|설명)서/,'g_task'],[/용역비\s*산출|설계\s*용역비|설계비\s*(산출|내역)/,'g_fee'],[/설계\s*용역.{0,12}(품의|계약\s*의뢰)/,'g_edu'],
-  [/착공\s*(계|신고|보고)/,'s_start'],[/준공\s*검사/,'d_insp'],[/준공\s*(계|신고)/,'d_report'],[/준공\s*정산|정산\s*(서|내역)/,'d_settle'],[/인수\s*인계|하자\s*(검사|보수|이행)/,'d_hand'],
-  [/설계\s*변경|변경\s*(내역|계약)/,'s_change'],[/실정\s*보고/,'s_silj'],[/출장\s*(복명|보고)|복명서/,'s_trip'],[/기성/,'s_gisung'],[/자재\s*(승인|공급원|검수)/,'s_mat'],[/검측|사용\s*전\s*검사|절연\s*저항|접지\s*저항/,'s_build'],
-  [/관급/,'o_gov'],[/개찰|입찰\s*(공고|결과)|낙찰/,'o_bid'],[/공사\s*(계약\s*의뢰|품의)/,'o_edu'],[/발주\s*내역|공사\s*내역|산출\s*내역/,'o_boq'],[/실시\s*설계|설계\s*도서|설계\s*납품|준공\s*도면/,'o_design']];
+  [/착공\s*(계|신고|보고|전\s*(설계도|현장|사진))|설계도\s*확인|감리자\s*지정|기술자\s*배치|현장\s*대리인|하도급/,'s_start'],[/준공\s*검사|완공\s*검사|사용\s*전\s*검사|감리\s*결과/,'d_insp'],[/준공\s*(계|신고)/,'d_report'],[/준공\s*정산|정산\s*(서|내역)|(납입|납부)\s*(확인|증명)/,'d_settle'],[/인수\s*인계|하자\s*(검사|보수|이행)/,'d_hand'],
+  [/설계\s*변경|변경\s*(내역|계약)/,'s_change'],[/실정\s*보고/,'s_silj'],[/출장\s*(복명|보고)|복명서/,'s_trip'],[/기성/,'s_gisung'],[/자재\s*(승인|공급원|검수)/,'s_mat'],[/검측|절연\s*저항|접지\s*저항|링크\s*성능|작동\s*(시험|기능)/,'s_build'],[/선금/,'o_ct'],
+  [/관급/,'o_gov'],[/개찰|입찰\s*(공고|결과)|낙찰/,'o_bid'],[/공사\s*(계약\s*의뢰|품의)/,'o_edu'],[/산출\s*내역/,'o_ct'],[/발주\s*내역|공사\s*내역/,'o_boq'],[/실시\s*설계|설계\s*도서|설계\s*납품|준공\s*도면/,'o_design']];
 function inbNorm(x){return String(x||'').replace(/[\s()\[\]{}·_\-.,]/g,'')}
 function inbStep(name,txt){var isCt=/계약서|계약\s*체결|표준\s*계약|계약\s*내역서/.test(name)||(!/(착공|준공|기성|변경|정산)/.test(name)&&/계약\s*(서|체결)|계\s*약\s*서/.test(String(txt).slice(0,500)));
   if(isCt){var c=ctParse(txt||name),k=/용역/.test(name)?'용역':/공사/.test(name)?'공사':c.kind;c.kind=k;return {step:k==='용역'?'g_ct':'o_ct',ct:c}}
   for(var i=0;i<INB_RULES.length;i++)if(INB_RULES[i][0].test(name))return {step:INB_RULES[i][1]};
   var h=String(txt||'').slice(0,800);for(i=0;i<INB_RULES.length;i++)if(INB_RULES[i][0].test(h))return {step:INB_RULES[i][1]};
   var g=docGuess(name);if(g==='etc')g=docGuess(h);return {step:g==='etc'?'':stepOfDoc({cat:g})}}
-function inbTrade(s){return /정보\s*통신|통신\s*(공사|설비)|방송|CCTV/i.test(s)?'통신':/소방/.test(s)?'소방':/전기/.test(s)?'전기':''}
+function inbTrade(s){return /정보\s*통신|구내\s*통신|통신\s*(공사|설비|선로)|방송|CCTV|\bUTP\b/i.test(s)?'통신':/소방|화재\s*(탐지|수신)/.test(s)?'소방':/전기/.test(s)?'전기':''}
 /* 사업 고르기: 학교 이름·사업명이 파일 이름이나 글자에 있으면 점수, 같은 사업 묶음 안에서는 공종 글자로 */
 function inbCtLine(c){return c?[c.kind+' 계약',c.contractor,c.amount?wonS(c.amount)+'원':'',(c.start||c.end)?(c.start||'?')+' ~ '+(c.end||'?'):''].filter(Boolean).join(' · '):''}
 async function inboxRun(files,src){if(!files.length)return;if(INBOX.open){toast('정리 창이 이미 열려 있어요.');return}INBOX.open=true;
   try{var rows=[];toast(files.length+'개 서류를 읽는 중…',2500);
-    for(var f of files){var txt=await docPeek(f),g=inbStep(f.name,txt),p=inbProj(f.name,txt,g.step);rows.push({f:f,txt:txt,step:g.step,ct:g.ct||null,pid:p?p.id:''})}
+    for(var f of files){var txt=await docPeek(f),g=inbStep(f.name,txt),p=inbProj(f.name,txt,g.step);if(p&&g.step==='d_settle'&&/(납입|납부)\s*(확인|증명)/.test(f.name+' '+txt.slice(0,160))&&!hasDoc(p,'d_report')&&!sdOf(p,'d_report'))g.step='s_gisung';rows.push({f:f,txt:txt,step:g.step,ct:g.ct||null,pid:p?p.id:''})}
   }catch(e){INBOX.open=false;toast('읽지 못했어요: '+e.message,5000);return}
   closeSheet();INBOX.open=true;var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=function(){INBOX.open=false;closeSheet()};
   ov.addEventListener('click',function(ev){if(ev.target===ov)S.m3dClose()});
@@ -4967,7 +4952,7 @@ async function inboxRun(files,src){if(!files.length)return;if(INBOX.open){toast(
     ov.querySelectorAll('[data-ip]').forEach(function(e){e.addEventListener('change',function(){rows[+e.dataset.ip].pid=e.value;draw()})});
     ov.querySelectorAll('[data-is]').forEach(function(e){e.addEventListener('change',function(){var r=rows[+e.dataset.is];r.step=e.value;if(/_ct$/.test(r.step)&&!r.ct){r.ct=ctParse(r.txt||r.f.name);r.ct.kind=r.step==='g_ct'?'용역':'공사'}else if(!/_ct$/.test(r.step))r.ct=null;else r.ct.kind=r.step==='g_ct'?'용역':'공사';draw()})});
     $('inbGo').addEventListener('click',function(){var b=$('inbGo');busyBtn(b,(async function(){var n=0,cts=[],touched={};
-      for(var r of rows){if(!r.pid||!r.step)continue;var p=(S.projs||[]).filter(function(x){return x.id===r.pid})[0];if(!p)continue;var c=conStep(r.step),rec=await fileRec(r.f),d={id:pid(),cat:c?c.s.cats[0]:'etc',step:r.step,name:r.f.name,size:r.f.size,type:r.f.type,fid:rec.fid,ts:Date.now(),synced:false};
+      for(var r of rows){if(!r.pid||!r.step)continue;var p=(S.projs||[]).filter(function(x){return x.id===r.pid})[0];if(!p)continue;var c=conStep(r.step),rec=await fileRec(r.f),d={id:pid(),cat:c?c.s.cats[0]:'etc',step:r.step,name:r.f.name,size:r.f.size,type:r.f.type,fid:rec.fid,ts:Date.now(),synced:false};if(DOC_AUX[r.step]&&DOC_AUX[r.step].test(String(r.txt||'').slice(0,160)))d.aux=1;
         docsOf(p).push(d);n++;touched[p.id]=p;if(r.ct&&(r.ct.amount||r.ct.start||r.ct.end||r.ct.contractor)){ctApply(p,d,Object.assign({},r.ct));cts.push(p.name+': '+inbCtLine(r.ct))}
         if(src&&src.dir){try{await src.dir.removeEntry(r.f.name)}catch(e){}}}
       await PDB.save(S.projs);syncKick();INBOX.open=false;closeSheet();
@@ -4996,21 +4981,21 @@ var MAIL_DEF={
   start:{t:'착공 서류 제출 안내',step:'s_start',subj:'[{기관}] {공사명} 착공 서류 제출 안내',
     docs:['착공신고서','현장대리인 지정신고서(자격증·재직증명서·경력수첩 사본)','공사예정공정표','공사비 산출내역서','안전관리계획서(해당 시)·안전보건관리계획','품질관리계획서(해당 시)','근로자 재해보험·건설공사보험 가입 증명','착공 전 현장 사진','하도급 계획서(해당 시)']},
   gisung:{t:'기성 서류 제출 안내',step:'s_gisung',subj:'[{기관}] {공사명} 기성 서류 제출 안내',
-    docs:['기성부분 검사원','기성내역서','기성 사진(공종별)','자재 반입·검수 기록','시험·검사 성적서(해당 시)']},
+    docs:['기성부분 검사원','기성내역서','기성 사진(공종별)','보험료 납입확인서(건강·연금·장기요양·퇴직공제)','자재 반입·검수 기록','시험·검사 성적서(해당 시)']},
   done:{t:'준공 서류 제출 안내',step:'d_report',subj:'[{기관}] {공사명} 준공 서류 제출 안내',
     docs:['준공계(준공신고서)','준공내역서','준공 사진첩(시공 전·중·후)','절연저항·접지저항 측정 성적서','사용전검사 필증(해당 시)','준공도면','하자보수보증서','자재 반입·검수 기록','폐기물 처리 확인서(해당 시)']},
   etc:{t:'일반 안내',step:'',subj:'[{기관}] {공사명} 관련 안내',docs:[]}};
 var MAIL_BODY='{업체} 담당자님께\n\n안녕하십니까. {기관} {담당자}입니다.\n「{공사명}」 관련 {제목말}을 안내드립니다.\n\n1. 공사 개요\n  가. 공사명: {공사명}\n[  나. 계약금액: {계약금액}\n][  다. 공사기간: {착공일} ~ {준공일}\n]\n2. 제출 서류\n  {서류목록}\n\n[3. 제출 기한: {기한}까지\n]4. 제출 방법: 이 메일로 회신(날인한 서류를 스캔한 PDF)\n\n붙임 서식을 참고하여 작성·날인 후 제출하여 주시기 바랍니다.\n[문의: {연락처}\n]\n{기관} {담당자} 드림';
 function mailLS(){try{return JSON.parse(localStorage.getItem('ed-mails')||'{}')||{}}catch(e){return {}}}
 function mailSave(o){o.mt=Date.now();try{localStorage.setItem('ed-mails',JSON.stringify(o))}catch(e){}if(typeof cloudSoon==='function')cloudSoon()}
-function mailTpl(k){var o=mailLS(),t=(o.tpl||{})[k]||{},d=MAIL_DEF[k];return {subj:t.subj||d.subj,body:t.body||MAIL_BODY,docs:t.docs||d.docs.slice()}}
+function mailTpl(k,p){var o=mailLS(),t=(o.tpl||{})[k]||{},d=MAIL_DEF[k],x=TRP[p&&p.trade];return {subj:t.subj||d.subj,body:t.body||MAIL_BODY,docs:(t.dt&&t.dt[p&&p.trade||'']||t.docs||x&&x.mail&&x.mail[k]||d.docs).slice()}}
 function mailsOf(p){var sp=supOf(p);if(!sp.mails)sp.mails=[];return sp.mails}
 function mailVars(p,k,o){var pl=p.plan||{},C=ctOf(p,'공사')||{},me=mailLS().me||{},inst='';try{inst=g2bInsts()[0]||''}catch(e){}inst=me.inst||inst.replace(/\+.*/,'')||'';
   var docs=(o.docs||[]).map(function(x,i){return '가나다라마바사아자차카타파하'.charAt(i)+'. '+x}).join('\n  '),dt=function(d){var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'. '+(+m[2])+'. '+(+m[3])+'.':d||''};
   return {기관:inst,담당자:me.name||'',연락처:me.tel||'',공사명:C.name||(p.sup&&p.sup.info&&p.sup.info.title)||cnName(p),업체:pl.builder||C.contractor||'',계약금액:(C.amount||0)?'금'+korWon(C.amount)+'원정(₩'+wonS(C.amount)+')':'',착공일:dt(pl.buildStart||C.start),준공일:dt(pl.buildEnd||C.end),기한:dt(o.due),서류목록:docs||'  (붙임 참고)',제목말:MAIL_DEF[k].t.replace(/ 안내$/,'')}}
 async function mailZip(ids){var L=(mailLS().lib||[]).filter(function(f){return ids.indexOf(f.id)>=0}),files=[];for(var f of L){var b=await PDB.get(f.fid);if(b)files.push({name:f.name,data:new Uint8Array(await b.arrayBuffer()),blob:b})}
   if(!files.length)return null;if(files.length===1)return {blob:files[0].blob,name:files[0].name};return {blob:await zipMake(files.map(function(f){return {name:f.name,data:f.data}})),name:'붙임 서식.zip'}}
-function mailForm(p,k){k=k||'start';closeSheet();var T=mailTpl(k),pl=planOf(p),o={to:mailTo(p),docs:T.docs.slice(),due:'',att:null,kind:k},M=mailLS();
+function mailForm(p,k){k=k||'start';closeSheet();var T=mailTpl(k,p),pl=planOf(p),o={to:mailTo(p),docs:T.docs.slice(),due:'',att:null,kind:k},M=mailLS();
   var d7=new Date();d7.setDate(d7.getDate()+7);o.due=ymd(d7);var lib=M.lib||[];o.att=lib.filter(function(f){return (f.kinds||[]).indexOf(k)>=0}).map(function(f){return f.id});
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});
   var subj='',body='',edited=false;function build(){var v=mailVars(p,k,o);subj=String(T.subj).replace(/\{([^{}]+)\}/g,function(a,key){return v[key]!=null?String(v[key]):''});if(!edited)body=phrFill(T.body,v).replace(/([가-힣]) 입니다\./g,'$1입니다.')}
@@ -5053,20 +5038,19 @@ function mailForm(p,k){k=k||'start';closeSheet();var T=mailTpl(k),pl=planOf(p),o
       PDB.save(S.projs).then(function(){closeSheet();toast('보낸 기록을 남겼어요.'+(o.due?' 기한 '+o.due+'은 달력에 떠요.':''));try{if(S.tab==='pj')renderPjKeep();else renderHome()}catch(e){}})});
     $('mlMe').addEventListener('click',function(){var m=mailLS();m.me={inst:$('mlI').value.trim(),name:$('mlN').value.trim(),tel:$('mlT').value.trim()};var u=$('mlU').value.trim();if(u)m.url=u;else delete m.url;mailSave(m);grab();edited=false;draw();toast('저장했어요.')});
     $('mlTpl').addEventListener('click',function(){grab();var m=mailLS(),v=mailVars(p,k,o),back=body;Object.keys(v).forEach(function(key){if(v[key]&&String(v[key]).length>1&&key!=='서류목록')back=back.split(String(v[key])).join('{'+key+'}')});back=back.split(v['서류목록']).join('{서류목록}');
-      m.tpl=m.tpl||{};m.tpl[k]={subj:T.subj,body:back,docs:T.docs};mailSave(m);T=mailTpl(k);toast('이 안내의 틀로 저장했어요(사업마다 바뀌는 값은 {키}로 바꿔 저장).')});
-    $('mlTplR').addEventListener('click',function(){if(!confirm('이 안내의 틀을 기본으로 되돌릴까요?'))return;var m=mailLS();if(m.tpl)delete m.tpl[k];mailSave(m);T=mailTpl(k);edited=false;o.docs=T.docs.slice();draw()})}
+      m.tpl=m.tpl||{};var ot=m.tpl[k]||{};/* 서류 목록은 공종마다 따로 기억 */m.tpl[k]={subj:T.subj,body:back,docs:ot.docs,dt:Object.assign({},ot.dt)};m.tpl[k].dt[p.trade||'']=T.docs;mailSave(m);T=mailTpl(k,p);toast('이 안내의 틀로 저장했어요(사업마다 바뀌는 값은 {키}로 바꿔 저장).')});
+    $('mlTplR').addEventListener('click',function(){if(!confirm('이 안내의 틀을 기본으로 되돌릴까요?'))return;var m=mailLS();if(m.tpl)delete m.tpl[k];mailSave(m);T=mailTpl(k,p);edited=false;o.docs=T.docs.slice();draw()})}
   draw()}
 /* 계약서에서 업체 이메일도 읽기 */
 
 var _ctApply74=ctApply;ctApply=function(p,d,c){_ctApply74.apply(this,arguments);if(c.email&&c.kind!=='용역'){var pl=planOf(p);if(!pl.builderEmail)pl.builderEmail=c.email}};
 /* 사업 화면: 착공·준공 할 일에 '업체에 안내 메일' 버튼, 공사 중에 기성 안내 */
-var _pjBody74=pjBody;pjBody=function(m,t){var h=_pjBody74.apply(this,arguments),k=t.body==='start'?'start':t.body==='dins'?'done':t.body==='mid'?'gisung':'';if(!k)return h;
+var _pjBody74=pjBody;pjBody=function(m,t){var h=_pjBody74.apply(this,arguments),k=t.body==='start'?'start':'';if(!k)return h;
   var x=m.x,sent=mailsOf(x).filter(function(q){return q.kind===k}).slice(-1)[0],late=sent&&sent.due&&sent.due<ymd()&&!hasDoc(x,MAIL_DEF[k].step);
   return h+'<div class="ml-pj">'+(sent?'<span class="mini">'+esc(sent.sent)+' 안내 보냄'+(sent.due?' · 기한 '+esc(sent.due):'')+(late?' <b class="ml-late">지남</b>':'')+'</span>':'')+'<button type="button" class="v7-btn" data-mail="'+k+'">'+(sent?'안내 다시 보내기':'업체에 '+esc(MAIL_DEF[k].t))+'</button></div>'};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mail]');if(!b)return;var p=curProj();if(!p)return;var x=(typeof V7!=='undefined'&&V7.tr)?(bizSibs(p).filter(function(s){return s.id===V7.tr})[0]||p):p;mailForm(x,b.dataset.mail)});
 /* 달력: 제출 기한(서류가 아직 안 들어온 것) */
 var _calEvents74=calEvents;calEvents=function(){var E=_calEvents74.apply(this,arguments);(S.projs||[]).forEach(function(p){((p.sup&&p.sup.mails)||[]).forEach(function(q){if(!q.due||(MAIL_DEF[q.kind]&&MAIL_DEF[q.kind].step&&hasDoc(p,MAIL_DEF[q.kind].step)))return;E.push({d:q.due,t:(p.trade||'')+' '+(MAIL_DEF[q.kind]?MAIL_DEF[q.kind].t.replace(' 안내',''):'제출')+' 기한',biz:p.bizName||p.name,p:p,k:'due'})})});return E};
-/* 더보기: 업체 메일 */
 
 ICON.tel='<path d="M6 3.5h3l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2 4.2 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/>';ICON.flag='<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>';ICON.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';ICON.download='<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M4.5 19.5h15"/>';ICON.send='<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>';
 /* ▶ src/js/320-trip-issue.js */
@@ -5120,11 +5104,13 @@ async function phImport(files,opt){opt=opt||{};await phLoad();var out=[],have={}
     var m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),pid:p?p.id:'',pname:p?p.name:'미분류',date:ymd(d),ts:d.getTime(),tpl:'',board:[],loc:opt.loc||'',work:'',vendor:opt.vendor||'',tags:(opt.tags||[]).slice(),th:t.toDataURL('image/jpeg',0.7),w:bm.width,h:bm.height,orig:false,synced:false,src:key,imp:1,gchk:1};
     if(ex.geo)m.geo=ex.geo;await PHDB.put(m,new Blob([buf],{type:f.type||'image/jpeg'}));(S.photos||(S.photos=[])).push(m);have[key]=1;out.push(m)}
   out.byGeo=byGeo;if(out.length)syncKick();return out}
-function phImportPick(opt,done){var i=document.createElement('input');i.type='file';i.multiple=true;i.accept='image/*';i.addEventListener('change',async function(){var f=[].slice.call(i.files);if(!f.length)return;toast('사진을 읽는 중…',8000);
+function phImportPick(opt,done){pickFile('image/*',async function(f){toast('사진을 읽는 중…',8000);
   var A=await phImport(f,opt);var by={};A.forEach(function(m){by[m.pname]=(by[m.pname]||0)+1});
-  toast(A.length?A.length+'장을 넣었어요 — '+Object.keys(by).map(function(k){return k+' '+by[k]+'장'}).join(', ')+(A.byGeo?' (위치로 '+A.byGeo+'장 자동)':''):'새로 넣을 사진이 없어요(이미 넣은 사진은 건너뛰어요).',5000);if(done)done(A)});i.click()}
+  toast(A.length?A.length+'장을 넣었어요 — '+Object.keys(by).map(function(k){return k+' '+by[k]+'장'}).join(', ')+(A.byGeo?' (위치로 '+A.byGeo+'장 자동)':''):'새로 넣을 사진이 없어요(이미 넣은 사진은 건너뛰어요).',5000);if(done)done(A)},{many:1})}
 /* ---------- 사진 공유: 공유창(카톡·밴드·메일) · 드라이브 보기 링크 ---------- */
 async function phFiles(A,max){var fs=[];for(var m of A.slice(0,max||30)){if(m.video)continue;var bl=await PHDB.blob(m.id);if(bl)fs.push(new File([bl],m.date.replace(/-/g,'')+'_'+(m.loc?m.loc.replace(/[\\\/:*?"<>|\s]/g,'')+'_':'')+m.id+'.jpg',{type:'image/jpeg'}))}return fs}
+/* 파일 고르기는 모두 이것으로: 칸을 화면에(안 보이게) 붙여 두고 누른다 — 붙이지 않으면 폰에서 고르는 사이 브라우저가 칸을 치워 고른 파일이 사라질 수 있다. o = {many 여러 개, cam 카메라} */
+function pickFile(acc,cb,o){var i=document.createElement('input'),x=$('pickF');if(x)x.remove();o=o||{};i.type='file';i.id='pickF';i.hidden=true;if(acc)i.accept=acc;if(o.many)i.multiple=true;if(o.cam)i.capture='environment';i.addEventListener('change',function(){var f=[].slice.call(i.files);i.remove();if(f.length)cb(f)});document.body.appendChild(i);i.click()}
 function dlBlob(bl,name){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},800)}
 async function clipCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();var ok=false;try{ok=document.execCommand('copy')}catch(e2){}x.remove();return ok}}
 async function phShareSet(A,text){A=A.filter(function(m){return !m.video});if(!A.length){toast('공유할 사진이 없어요.');return}var fs=await phFiles(A,30);
@@ -5137,7 +5123,6 @@ async function phDayLink(A){if(!syncOn()){toast('드라이브가 연결돼 있�
     try{await gApi('https://www.googleapis.com/drive/v3/files/'+f+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})})}catch(e){toast('링크 공개를 못 했어요: '+e.message,5000);return}
     lines.push('['+((PP&&(PP.bizName||PP.name))||m0.pname)+(PP&&PP.trade?' · '+PP.trade:'')+'] '+m0.date+' 현장사진 '+by[k].length+'장\nhttps://drive.google.com/drive/folders/'+f)}
   var t=lines.join('\n\n');await clipCopy(t);if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({text:t});return}catch(e){}}toast('링크를 복사했어요 — 링크가 있는 사람은 로그인 없이 볼 수 있어요.',4500)}
-/* 사진 탭: 맨 위 출장·가져오기·지적 바로가기, 날짜마다 공유·링크 */
 
 /* 사진 보기: 말로 메모, 지적사항으로, 사업 바꾸기 */
 var _phView80=phView;phView=async function(id){await _phView80.apply(this,arguments);var m=(S.photos||[]).filter(function(x){return x.id===id})[0],ov=document.querySelector('.esheet'),mi=$('phMemo');if(!m||!ov||!mi)return;
@@ -5260,6 +5245,9 @@ async function tripMulti(T){await phLoad();closeSheet();var d=T.date||ymd(),ph=(
   draw()}
 /* ---------- 무료 Claude 연계(복사 → Claude 앱·웹 → 답 붙여넣기) 공통 상자 ---------- */
 /* ---------- 홈 '오늘 할 일' — 모든 사업의 기한을 한 줄로 ---------- */
+/* 분리발주라 공종마다 똑같이 나오는 할 일은 한 줄로(전기·통신·소방). 화면에 뿌릴 때만 — 사업 화면은 공종마다 따로 봐야 한다 */
+function tdMerge(R){var M={},O=[];R.forEach(function(x){var k=x.p&&x.p.trade&&!x.fn&&x.go!=='iss'?[x.d||'',x.late?1:0,x.t,x.p.biz||x.p.id].join('|'):'';if(!k||!M[k]){var o=Object.assign({},x,{_T:x.p&&x.p.trade?[x.p.trade]:[]});if(k)M[k]=o;O.push(o);return}if(M[k]._T.indexOf(x.p.trade)<0)M[k]._T.push(x.p.trade)});
+  O.forEach(function(o){if(o._T.length<2)return;var t=o._T.join('·'),s=String(o.s||''),q=' · '+o.p.trade;o.s=s.indexOf(q)>=0?s.replace(q,' · '+t):s+' · '+t});return O}
 function todayItems(){var td=ymd(),lim=dayAdd(14),R=[],seen={};var add=function(o){var k=o.key;if(k&&seen[k])return;if(k)seen[k]=1;o.late=o.d&&o.d<td;R.push(o)};
   var T=tripLS();if(T&&T.on)add({d:T.date,t:'출장 중 · '+(T.pids||[]).length+'곳',s:'끝나면 복명서 한 장으로',go:'trip',key:'trip'});
   (S.projs||[]).forEach(function(p){var nm=(p.bizName||p.name)+(p.trade?' · '+p.trade:'');
@@ -5270,19 +5258,16 @@ function todayItems(){var td=ymd(),lim=dayAdd(14),R=[],seen={};var add=function(
   calEvents().forEach(function(e){if(!e.d||e.d>lim||e.k==='df')return;if(e.d<td&&e.k!=='log'&&e.k!=='due')return;var key=(e.p&&e.p.id)+':'+e.k;if(e.k==='start'&&e.kind!=='설계용역'||e.k==='end'&&e.kind!=='설계용역'){if(seen[key])return}add({d:e.d,t:e.t,s:(e.biz||'').split(' · ')[0],go:'pj',p:e.p,key:key+':'+e.d+':'+e.t})});
   return R.sort(function(a,b){return (b.late-a.late)||String(a.d||'9').localeCompare(String(b.d||'9'))})}
 var _renderHome780=renderHome7;renderHome7=function(){_renderHome780.apply(this,arguments);var box=$('v-home');if(!box)return;var hello=box.querySelector('.v7-hello');if(!hello)return;
-  var R=todayItems(),td=ymd(),more=S.tdMore,h='<div class="td-box"><div class="td-h"><b>오늘 할 일</b><span class="mini">'+(R.length?R.filter(function(x){return x.late}).length+'건 늦음 · 2주 안 '+R.length+'건':'급한 일이 없어요')+'</span><button type="button" class="chip" id="tdTrip">'+ico('pin')+(tripOn()?'출장 중':'출장 시작')+'</button></div>';
+  var R=tdMerge(todayItems()),td=ymd(),more=S.tdMore,h='<div class="td-box"><div class="td-h"><b>오늘 할 일</b><span class="mini">'+(R.length?R.filter(function(x){return x.late}).length+'건 늦음 · 2주 안 '+R.length+'건':'급한 일이 없어요')+'</span><button type="button" class="chip" id="tdTrip">'+ico('pin')+(tripOn()?'출장 중':'출장 시작')+'</button></div>';
   h+=(R.length?R.slice(0,more?40:5).map(function(x,n){return '<button type="button" class="td-it'+(x.late?' late':x.d===td?' now':'')+'" data-td="'+n+'"><i>'+(x.late?'지남':x.d===td?'오늘':esc(shortD(x.d)))+'</i><span><b>'+esc(x.t)+'</b><em>'+esc(x.s||'')+'</em></span></button>'}).join(''):'<div class="v7-note">기한이 2주 안에 있는 일·늦은 일이 여기 모여요(지적 조치·착공계·준공·업체 서류 기한·처리할 기록).</div>')+(R.length>5?'<button type="button" class="linkbtn" id="tdMore">'+(more?'접기':'모두 보기 ('+R.length+')')+'</button>':'')+'</div>';
   hello.insertAdjacentHTML('afterend',h);
   box.querySelectorAll('[data-td]').forEach(function(b){b.addEventListener('click',function(){var x=R[+b.dataset.td];if(x.fn)x.fn();else if(x.go==='trip')tripMode();else if(x.go==='iss')issueList(x.p);else if(x.p)v7go(x.p.id)})});
   $('tdTrip').addEventListener('click',tripMode);var mo=$('tdMore');if(mo)mo.addEventListener('click',function(){S.tdMore=!S.tdMore;renderHome7()})};
-/* 사업 화면: 공사 중·준공 할 일에 지적사항 */
-var _pjBody80=pjBody;pjBody=function(m,t){var b=_pjBody80.apply(this,arguments);if(t.body==='mid'||t.body==='dins'){var x=m.x,io=issOpen(x).length,all=issuesOf(x).length;b+='<div class="tm-pj">'+ico('flag')+'<span>지적사항 '+(all?'미조치 <b>'+io+'</b> / '+all+'건':'없음')+(t.body==='dins'&&io?' — 준공검사 전에 조치를 확인하세요':'')+'</span><button type="button" class="v7-btn s" data-iss="'+esc(x.id)+'">'+(all?'보기':'추가')+'</button></div>'}return b};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-iss]');if(!b)return;var p=projById(b.dataset.iss);if(!p)return;if(issuesOf(p).length)issueList(p);else issueForm(p)});
 /* ===================== v8.1 업체 제출 서류 검토 — 이 기기 안에서만(어디로도 안 보냄): 빠진 서류(MAIL_DEF 목록 ↔ 파일 이름·쪽 글자),
    쪽마다 도장(붉은 점 세기)·'(인)' 자리, 날짜 빈칸·계약 착공/준공일과 다른 날짜·이상한 날짜, 업체명·공사명·계약금액이 보이는지 → 보완 요청 글(공유창·업무메일), 확인 완료 표시.
    글만 Claude로 더 꼼꼼히(무료 — 복사 → Claude 앱). 결과는 p.sup.subchk[kind]={ts,miss,warn} */
 function subNorm(s){return String(s||'').replace(/\s+/g,'').replace(/[()（）]/g,'')}
-/* 글(+사진) 보내기 공통 — 공유창 또는 업무메일(글 복사·메일 주소 열기), 기록 남김 */
 /* (v8.3) 착공·기성·준공 '제출 서류 검토' 버튼·스낵바는 뺌 — 사용자: 쓸데없는 확인 절차. subReview는 남겨 둠(부르는 곳 없음). */
 /* ===================== v8.2 도면검토 — 무료 Claude 왕복 + 교정 쌓기(팩트체크)
    API 키 없이: 검토 자료(내 의견 글·숫자 표·검토 기준 문서 docs/review-std.md·지난 교정 ed-rvnote)를 복사 → Claude 앱·웹 → 답을 붙여 넣으면 API 결과와 똑같이 읽음(clParse).
@@ -5376,7 +5361,7 @@ function wjAdK(el,c,z){var K=kakao.maps,LL=function(a,b){return new K.LatLng(a,b
     base:function(b){var T=K.MapTypeId;map.setMapTypeId(b==='map'?T.ROADMAP:b==='sat'?T.SKYVIEW:T.HYBRID);var w=b==='cad';if(w!==cad){try{if(w)map.addOverlayMapTypeId(T.USE_DISTRICT);else map.removeOverlayMapTypeId(T.USE_DISTRICT)}catch(e){}cad=w}},
     view:function(a,b,zz){map.setLevel(wjLv(zz));map.setCenter(LL(a,b))},
     fit:function(P,pad){if(!P.length)return;if(P.length===1){A.view(P[0][0],P[0][1],16);return}var bd=new K.LatLngBounds();P.forEach(function(p){bd.extend(LL(p[0],p[1]))});var q=pad||40;map.setBounds(bd,q,q,q,q)},
-    dot:function(a,b,node){var o=new K.CustomOverlay({position:LL(a,b),content:node,xAnchor:0,yAnchor:0,clickable:true,zIndex:3});o.setMap(map);return {rm:function(){o.setMap(null)}}},
+    dot:function(a,b,node,z){var o=new K.CustomOverlay({position:LL(a,b),content:node,xAnchor:0,yAnchor:0,clickable:true,zIndex:z||3});o.setMap(map);return {rm:function(){o.setMap(null)}}},
     poly:function(rings,st,html){var pg=new K.Polygon({path:rings.map(function(R){return R.map(function(q){return LL(q[1],q[0])})}),strokeWeight:st.w,strokeColor:st.c,strokeOpacity:st.o==null?1:st.o,fillColor:st.fc||st.c,fillOpacity:st.f,zIndex:st.z||2});pg.setMap(map);if(html)K.event.addListener(pg,'click',function(ev){if(typeof html==='function'){html(ev);return}var l=ev&&ev.latLng;if(l)A.popup(l.getLat(),l.getLng(),html)});return {rm:function(){pg.setMap(null)}}},
     popup:function(a,b,html){A.close();pop=new K.CustomOverlay({position:LL(a,b),content:wjPopEl(html,A.close),xAnchor:.5,yAnchor:1.04,clickable:true,zIndex:9});pop.setMap(map);
       try{var pr=map.getProjection(),pt=pr.containerPointFromCoords(LL(a,b)),h=el.clientHeight,w=el.clientWidth;map.panTo(pr.coordsFromContainerPoint(new K.Point(w/2,pt.y-h*0.3)))}catch(e){map.panTo(LL(a,b))}},
@@ -5393,7 +5378,7 @@ function wjAdL(Lf,el,c,z){var map=Lf.map(el,{zoomControl:false}).setView(c,z),T=
       T.forEach(function(l){l.on('tileload',function(){WJ.ok++});l.on('tileerror',function(){WJ.err++;if(k&&!WJ.noVw&&WJ.err>6&&!WJ.ok){WJ.noVw=1;wjNote('브이월드 지도를 못 받아 Esri 위성으로 바꿨어요 — 키·등록 도메인('+wjDom()+')을 확인하세요.');A.base(b)}});l.addTo(map)})},
     view:function(a,b,zz){map.setView([a,b],zz)},
     fit:function(P,pad){var q=pad||40;if(P.length>1)map.fitBounds(P,{padding:[q,q],maxZoom:17});else if(P.length)map.setView(P[0],16)},
-    dot:function(a,b,node){var m=Lf.marker([a,b],{icon:Lf.divIcon({html:node,className:'wj-di',iconSize:[0,0]}),keyboard:false}).addTo(map);return {rm:function(){map.removeLayer(m)}}},
+    dot:function(a,b,node,z){var m=Lf.marker([a,b],{icon:Lf.divIcon({html:node,className:'wj-di',iconSize:[0,0]}),keyboard:false,zIndexOffset:((z||3)-3)*1000}).addTo(map);return {rm:function(){map.removeLayer(m)}}},
     poly:function(rings,st,html){var p=Lf.polygon(rings.map(function(R){return R.map(function(q){return [q[1],q[0]]})}),{color:st.c,weight:st.w,opacity:st.o==null?1:st.o,fillColor:st.fc||st.c,fillOpacity:st.f}).addTo(map);if(html)p.on('click',function(ev){if(typeof html==='function'){Lf.DomEvent.stopPropagation(ev);html(ev);return}A.popup(ev.latlng.lat,ev.latlng.lng,html)});return {rm:function(){map.removeLayer(p)}}},
     popup:function(a,b,html){Lf.popup({maxWidth:320,autoPanPadding:[16,16],closeButton:false,className:'wj-lp'}).setLatLng([a,b]).setContent(wjPopEl(html,A.close)).openOn(map)},
     close:function(){map.closePopup()},
@@ -5548,7 +5533,7 @@ function budRows(p,noOv){var sib=budSibs(p),L=bizLead(p)||p,b=budOf(p),R=[],pl=p
   R.push({key:'dsg',kind:'용역',trade:'',n:dsName(L),est:budNum(pl.fee),ord:eD?budNum(eD.amount):0,ct:cD?budNum(cD.amount):0,chg:0,paid:0,vendor:cD?(cD.contractor||''):(pl.designer||''),p:L});
   sib.forEach(function(x){var xp=planOf(x),c=ctOf(x),eo=eduLast(x,'order'),ec=eduLast(x,'change'),eg=eduLast(x,'gov'),dl=dlvOf(x),ds=dl.reduce(function(a,d){return a+budNum(d.amt)+budNum(d.fee)},0),gOrd=(eg&&budNum(eg.gov))||(eo&&budNum(eo.gov))||govAmt(x);
     var ord=eo?(budNum(eo.contract)||Math.max(0,budNum(eo.amount)-budNum(eo.gov))):0,nm=cnName(x);
-    R.push({key:'c:'+x.id,kind:'공사',trade:x.trade||'',n:nm,est:budNum(xp.budget),ord:ord,ct:c?budNum(c.amount):0,chg:ec?budNum(ec.newAmount)-budNum(ec.amount):0,paid:eduSumF(x,'gisung','pay')+eduSumF(x,'done','pay'),vendor:c?(c.contractor||''):(xp.builder||''),p:x});
+    R.push({key:'c:'+x.id,kind:'공사',trade:x.trade||'',n:nm,est:budNum(xp.budget),ord:ord,ct:c?budNum(c.amount):0,chg:c?ctChg(x):ec?budNum(ec.newAmount)-budNum(ec.amount):0,paid:gisPaid(x)+eduSumF(x,'done','pay'),vendor:c?(c.contractor||''):(xp.builder||''),p:x});
     if(gOrd||ds||(govOf(x).items||[]).length)R.push({key:'g:'+x.id,kind:'관급',trade:x.trade||'',n:nm+' 관급자재',est:0,ord:gOrd,ct:ds,chg:0,paid:0,vendor:dl.map(function(d){return d.vendor}).filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i}).join(', '),p:x,dlv:dl.length})});
   b.rows.forEach(function(r){R.push(Object.assign({kind:'기타',est:0,ord:0,ct:0,chg:0,paid:0},r,{key:'m:'+r.id,man:1}))});
   if(!noOv)R.forEach(function(r){var o=b.ov[r.key];if(o)Object.keys(o).forEach(function(k){if(o[k]!==''&&o[k]!=null)r[k]=(k==='n'||k==='vendor')?o[k]:budNum(o[k])})});
@@ -5987,7 +5972,7 @@ function cmIcs(){var r=cmIcsText();if(!r.n){toast('내보낼 일정이 없어요
 /* 홈 달력·오늘 할 일에 메모 일정 */
 var _renderHome785=renderHome7;renderHome7=function(){_renderHome785.apply(this,arguments);var box=$('v-home');if(!box)return;
   try{ckHome(box)}catch(e){console.warn(e)}
-  var R=todayItems();box.querySelectorAll('[data-td]').forEach(function(b){var x=R[+b.dataset.td];if(x&&x.memo){var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){cmDay(x.memoDay||x.d)})}})};
+  var R=tdMerge(todayItems());box.querySelectorAll('[data-td]').forEach(function(b){var x=R[+b.dataset.td];if(x&&x.memo){var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){cmDay(x.memoDay||x.d)})}})};
 var _todayItems85=todayItems;todayItems=function(){var R=_todayItems85.apply(this,arguments),td=ymd(),seen={};try{for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()+i);var day=ymd(d);cmOn(day).forEach(function(x){if(x.status==='done'||seen[x.id]||/leave|sick|child|anniv/.test(cmType(x))&&i>1)return;seen[x.id]=1;R.push({d:day,t:CM_T[cmType(x)][0]+' · '+(x.title||'')+(x.time?' '+x.time:''),s:x.area||'달력 메모',memo:x.id,memoDay:day,late:false})})}
   cmLoad().items.forEach(function(x){if(!x.rep&&cmType(x)==='submit'&&x.status!=='done'&&x.due&&x.due<td&&!seen[x.id]){seen[x.id]=1;R.push({d:x.due,t:'제출 · '+(x.title||''),s:'마감 지남',memo:x.id,memoDay:x.due,late:true})}})}catch(e){}
   return R.sort(function(a,b){return (b.late-a.late)||String(a.d||'9').localeCompare(String(b.d||'9'))})};
@@ -6068,7 +6053,6 @@ function sitePhotos(ps){var ids={};ps.forEach(function(p){ids[p.id]=1});return (
 function wjThumbs(L,max){if(!L.length)return '';var h='<div class="wj-ths">'+L.slice(0,max).map(function(m){return '<button type="button" class="wj-th" data-wjph="'+esc(m.id)+'" aria-label="사진 '+esc(m.date||'')+'"><img alt=""'+(m.th?' src="'+m.th+'"':' data-wjth="'+esc(m.id)+'"')+'></button>'}).join('')+(L.length>max?'<span class="wj-thm">+'+(L.length-max)+'</span>':'')+'</div>';return h}
 function wjThFill(){document.querySelectorAll('img[data-wjth]').forEach(function(im){var id=im.dataset.wjth;im.removeAttribute('data-wjth');PHDB.blob(id).then(function(b){if(b)im.src=URL.createObjectURL(b)}).catch(function(){})})}
 function wjSiteTxt(p){var s=(p.plan||{}).site||{},b=(s.bld||[]).map(function(x){return x.n}).filter(Boolean);return {b:b.join(' · '),w:s.work||''}}
-/* 학교 팝업: 공사 위치·내용(공종마다) + 현장 사진 */
 
 
 /* 공사 동(공종 색 테두리) + 사진 표시 */
@@ -6112,7 +6096,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(d.wjph){e.stopPropagation();phView(d.wjph)}else if(d.wjsf)wjSiteForm(d.wjsf);else if(d.wjphm){WJ.ph=d.wjphm;var L2=wjPhMarks();if(WJ.A&&L2.length){WJ.A.close();WJ.A.fit(L2.map(function(m){return [m.geo.lat,m.geo.lng]}),40)}}
   else if(d.wjpk!=null)wjPick(+d.wjpk,d.wjpp||'');else if(d.wjall){S.cur={p:d.wjall,r:null};v7save();setTab('photo')}});
 
-/* 감독할 현장 목록에 공사 위치·내용 한 줄 */
 
 /* ---------- 거의 실시간 동기화: 사진이 드라이브에 올라가면 곧 동기화 파일도, 화면이 켜져 있으면 1분마다 다른 기기 것 확인 ---------- */
 /* 위치(GPS) 있는 사진이 공사 동 안(또는 25m 안)이면 사진 '위치'에 그 동 이름을 자동으로(보드판에 적은 위치가 있으면 그대로) */
@@ -6275,7 +6258,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(d.wjqls){var p=projById(d.wjqls),inp=document.querySelector('[data-wjql="'+d.wjqls+'"]'),v=inp&&inp.value.trim();if(!p||!v){toast('한 줄 기록을 적어 주세요.');return}var sp=supOf(p);sp.logs=sp.logs||[];sp.logs.push({id:pid(),stage:'build',kind:/지시|요청|하도록|할 것/.test(v)?'지시':'현장 기록',date:ymd(),title:v,memo:'',st:'ok',ts:Date.now()});
     PDB.save(S.projs).then(function(){toast('기록했어요 — 사업 ‘기록·보고’와 출장복명서에 들어가요.');if(WJ.sel)wjPanel(WJ.sel)})}});
 document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.wjql){e.preventDefault();var b=document.querySelector('[data-wjqls="'+t.dataset.wjql+'"]');if(b)b.click()}});
-/* 학교 찾기 + 화면 배치(지도를 크게, 숫자·목록은 지도 아래로) */
 
 var _setTab87m=setTab;setTab=function(t){if(t!=='map'&&WJ.sel)wjPanelClose();return _setTab87m.apply(this,arguments)};
 setTimeout(function(){try{Object.assign(window.__app||{},{wjPanel:function(i){return wjPanel(i)},wjPanelClose:wjPanelClose})}catch(e){}},0);
@@ -6338,8 +6320,8 @@ Object.assign(V9I,{gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.
 function v9ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(V9I[n]||V9I.dots)+'</svg>'}
 var V9LOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.6s-7.2-6.1-7.2-12a7.2 7.2 0 0 1 14.4 0c0 5.9-7.2 12-7.2 12z" fill="#fff"/><path d="m8.7 9.6 2.3 2.3 4.3-4.4" fill="none" stroke="#4a6cf7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* 홈 — 오늘 날짜 아래 큰 문장 하나(토스식 '지금 할 일') */
-var _renderHome790=renderHome7;renderHome7=function(){var r=_renderHome790.apply(this,arguments);try{v9HomeCols()}catch(e){}try{var box=$('v-home'),h=box&&box.querySelector('.v7-hello');if(h&&!box.querySelector('.v9-hero')){var L=[];try{L=todayItems()}catch(e){}var late=L.filter(function(x){return x.late}).length,n=L.length,act=(S.projs||[]).filter(function(p){try{return wjActive(wjSup(p).k)}catch(e){return false}}).length;
-    var d=document.createElement('div');d.className='v9-hero';d.innerHTML=!(S.projs||[]).length?'사업을 하나 넣으면<br>할 일을 챙겨 드릴게요':late?'늦은 일 <em class="bad">'+late+'건</em>부터 <br>챙겨 볼까요?':n?'오늘 볼 일 <em>'+n+'건</em>이 있어요':act?'공사 중 현장 <em>'+act+'곳</em>, 오늘은 조용해요':'오늘은 급한 일이 없어요';h.parentNode.insertBefore(d,h.nextSibling);if(late&&v9Wide()){d.style.cursor='pointer';d.title='할 일 보기';d.addEventListener('click',function(){var t=box.querySelector('.td-box');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})})}}}catch(e){}return r};
+var _renderHome790=renderHome7;renderHome7=function(){var r=_renderHome790.apply(this,arguments);try{v9HomeCols()}catch(e){}try{var box=$('v-home'),h=box&&box.querySelector('.v7-hello');if(h&&!box.querySelector('.v9-hero')){var L=[];try{L=tdMerge(todayItems())}catch(e){}var late=L.filter(function(x){return x.late}).length,n=L.length,act=(S.projs||[]).filter(function(p){try{return wjActive(wjSup(p).k)}catch(e){return false}}).length;
+    var d=document.createElement('div');d.className='v9-hero';d.innerHTML=!(S.projs||[]).length?'사업을 하나 넣으면<br>할 일을 챙겨 드릴게요':late?'늦은 일 <em class="bad">'+late+'건</em>부터 <br>챙겨 볼까요?':n?'오늘 볼 일 <em>'+n+'건</em>이 있어요':act?'공사 중 현장 <em>'+act+'곳</em>, 오늘은 조용해요':'오늘은 급한 일이 없어요';h.parentNode.insertBefore(d,h.nextSibling);if(n&&v9Wide()){d.style.cursor='pointer';d.title='할 일 보기';d.addEventListener('click',function(){var t=box.querySelector('.td-box');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})})}}}catch(e){}return r};
 (function(){var rz=function(){if(WJ&&WJ.A)setTimeout(function(){try{WJ.A.resize()}catch(e){}},240)};var o1=wjPanel,o2=wjPanelClose;wjPanel=function(){var r=o1.apply(this,arguments);rz();return r};wjPanelClose=function(){var r=o2.apply(this,arguments);rz();return r}})();
 function v9Wide(){return innerWidth>=1000}
 /* 홈 달력 칸 높이: 화면 높이에 맞춰 달 전체가 한눈에 */
@@ -6362,7 +6344,7 @@ function v9Projs(){var L=(S.projs||[]).slice(),by={},out=[];L.sort(function(a,b)
 function v9SideFill(){var sb=$('v9side');if(!sb)return;var cur=S.cur&&S.cur.p,el=$('v9Pl');if(el){var P=v9Projs();el.innerHTML=P.length?P.map(function(p){var sib=p.biz?(S.projs||[]).filter(function(x){return x.biz===p.biz}):[p],on=sib.some(function(x){return x.id===cur})&&/^(pj|qty|sum|spec|cab|qa|claude|cmp)$/.test(S.tab);
       return '<button type="button" data-v9p="'+esc(p.id)+'"'+(on?' aria-current="true"':'')+'><i>'+sib.map(function(x){return '<s style="background:'+(typeof trC==='function'?trC(x):'#94a3b8')+'"></s>'}).join('')+'</i><span>'+esc(p.bizName||p.name)+'</span></button>'}).join(''):'<div class="v9-emp">사업을 넣으면 여기 바로가기가 생겨요</div>'}
   var t=S.tab;sb.querySelectorAll('[data-v9t]').forEach(function(b){var x=V9NAV[+b.dataset.v9t];b.setAttribute('aria-current',String(v9On(x,t)))});
-  var nb=sb.querySelector('[data-v9n="home"]');if(nb){var n=0;try{n=todayItems().filter(function(x){return x.late}).length}catch(e){}nb.textContent=n?n:'';nb.hidden=!n}
+  var nb=sb.querySelector('[data-v9n="home"]');if(nb){var n=0;try{n=tdMerge(todayItems()).filter(function(x){return x.late}).length}catch(e){}nb.textContent=n?n:'';nb.hidden=!n}
   var ft=$('v9Ft');if(ft)ft.innerHTML='<span>v'+esc(typeof APP_VERSION!=='undefined'?APP_VERSION:'')+'</span>';
   document.body.classList.toggle('v9-mini',V9_MINI.indexOf(t)>=0||localStorage.getItem('ed-v9col')==='1')}
 function v9Side(){if($('v9side'))return;var a=document.createElement('aside');a.id='v9side';a.className='v9-side';a.innerHTML=v9SideHtml();document.body.appendChild(a);document.body.classList.add('v9-hasside');
@@ -6960,7 +6942,12 @@ function loadKEC(){
   KEC_LOADING.catch(function(){KEC_LOADING=null});
   return KEC_LOADING;
 }
-function openKEC(n){navPush();S.kSel=n;S.tab='kec';renderTabs();window.scrollTo({top:0})}
+function openKEC(n,go){if(!go&&document.querySelector('.esheet'))return lawPeek(n);navPush();S.kSel=n;S.tab='kec';renderTabs();window.scrollTo({top:0})}
+/* 창(품의·정산·기성 등)에서 근거를 누르면 쓰던 창은 두고 그 위에 조문만 띄운다 — 전에는 뒤 화면만 법규로 바뀌고 창에 가려 안 보였음 */
+async function lawPeek(n){var o=$('lawPk');if(o)o.remove();o=document.createElement('div');o.id='lawPk';o.className='lawpk';o.innerHTML='<div class="es-box" role="dialog" aria-label="근거 조문"><div class="es-head"><div><b id="lpT">조문을 여는 중…</b><div class="mini" id="lpS"></div></div><button type="button" id="lpX" aria-label="닫기">✕</button></div><div class="kecb" id="lpB"></div><div class="g3 mk-act"><button type="button" id="lpC">복사</button><button type="button" id="lpG">법규에서 보기</button></div></div>';document.body.appendChild(o);
+  var cl=function(){o.remove()};$('lpX').addEventListener('click',cl);o.addEventListener('click',function(e){if(e.target===o)cl()});$('lpG').addEventListener('click',function(){cl();document.querySelectorAll('.esheet').forEach(function(x){x.remove()});S.m3dClose=null;openKEC(n,1)});
+  var K=null;try{K=await loadKEC()}catch(e){}if(!o.isConnected)return;var i=K?K.idx[n]:null;if(K&&i==null){var a=K.c.filter(function(c){return c.n.indexOf(n+'.')===0})[0];if(a)i=K.idx[a.n]}if(i==null){$('lpT').textContent='조항을 찾지 못했어요';return}
+  var c=K.c[i];$('lpT').textContent=(c.law?c.num:'KEC '+c.n)+' '+c.t;$('lpS').textContent=c.law?c.law+(c.ef?' · 시행 '+kdate(c.ef):''):'한국전기설비규정';$('lpB').textContent=c.b||'이 조항은 제목만 있어요. ‘법규에서 보기’에서 세부 조항을 보세요.';$('lpC').addEventListener('click',function(){navigator.clipboard.writeText(kname(c)+' '+c.t+'\n'+c.b).then(function(){toast('조항을 복사했어요.')},function(){toast('복사하지 못했어요.')})})}
 function hl(text,terms){
   var h=esc(text);
   terms.forEach(function(t){if(!t)return;var re=new RegExp(t.split('').map(function(ch){return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('\\s*'),'gi');h=h.replace(re,function(m){return '<mark>'+m+'</mark>'})});
@@ -7897,7 +7884,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
   });
 })();
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름: 새 버전을 뒤에서 받아 둠 → 쓰는 중이면 위에 막대, 앱을 새로 켰고 창이 하나뿐이면 저절로 바뀜(ed-upd='ask'면 묻기만) → 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.1.0';
+var APP_VERSION='12.2.0';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -7985,9 +7972,9 @@ async function snFromFile(f){
   if(!Object.keys(out.B).length&&!Object.keys(out.T).length&&!(out.C&&out.C.rows.length))throw new Error('이 백업에는 통합정보망 자료(건물정보·지도·공사대장)가 없어요.');
   return out}
 function snSum(d){if(!d)return '';var n=Object.keys(d.B||{}).length,b=Object.keys(d.T||{}).length,c=d.C?d.C.rows.length:0,e=Object.keys(d.E||{}).length;return [n?'학교 '+n+'곳 건물정보':'',b?'건물 모양 '+b+'동':'',e?'내진 '+e+'동':'',c?'공사 이력 '+c.toLocaleString()+'건':''].filter(Boolean).join(' · ')}
-async function snImportPick(){var inp=document.createElement('input');inp.type='file';inp.accept='.saeop,.zip,application/zip,application/x-zip-compressed';inp.addEventListener('change',async function(){var f=inp.files&&inp.files[0];if(!f)return;
+function snImportPick(){pickFile('.saeop,.zip,application/zip,application/x-zip-compressed',async function(F){var f=F[0];
     toast('학교 자료를 읽는 중이에요… (큰 파일이라 10~30초)');try{var d=await snFromFile(f);await snSave(d);toast('학교 자료를 넣었어요 — '+snSum(d)+'. 이 기기에만 두고, 드라이브 동기화를 켰으면 다른 기기에도 가요.');snCloudUp();
-      if(S.tab==='map'){if(WJ.sel)wjPanel(WJ.sel);else wjfHome()}else if($('wjfSnBox'))$('wjfSnBox').innerHTML=wjfSnHtml()}catch(e){toast('못 읽었어요 — '+(e.message||e))}});inp.click()}
+      if(S.tab==='map'){if(WJ.sel)wjPanel(WJ.sel);else wjfHome()}else if($('wjfSnBox'))$('wjfSnBox').innerHTML=wjfSnHtml()}catch(e){toast('못 읽었어요 — '+(e.message||e))}})}
 async function snCloudUp(){try{if(!SN.d||typeof syncOn!=='function'||!syncOn())return;var fo=await cloudFolder(),blob=await gzBlob(JSON.stringify(SN.d)),id=ls('ed-sn-gid'),r=null;if(id)try{r=await gUp({},blob,id)}catch(e){r=null}if(!r)r=await gUp({name:'school-data.json',parents:[fo]},blob);if(r&&r.id)ls('ed-sn-gid',r.id)}catch(e){console.warn('학교 자료 올리기',e)}}
 async function snCloudDown(force){try{if(typeof syncOn!=='function'||!syncOn()){if(force)toast('먼저 구글 드라이브를 연결해 주세요 — 설정 › 구글 연결.');return}if(!force&&Date.now()-(+ls('ed-sn-chk')||0)<36e5)return;if(!force&&syncPol().wifi&&netCell())return;ls('ed-sn-chk',Date.now());if(force)toast('드라이브에서 학교 자료를 찾는 중…',2500);var fo=await cloudFolder(),q=encodeURIComponent("name='school-data.json' and trashed=false and '"+fo+"' in parents");
     var L=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc'),f=L&&L.files&&L.files[0];if(!f){if(force)toast('드라이브에 아직 학교 자료가 없어요. 사업노트 백업을 넣은 기기(PC)에서 드라이브 동기화를 켜면 올라가요.',6000);return}await snLoad();if(SN.d&&Date.parse(SN.d.at)>=Date.parse(f.modifiedTime)-12e4){if(force)toast('이미 최신 학교 자료예요.');return}
@@ -8043,7 +8030,7 @@ function wjTabSum(r,D){var st=siOf(r),B=D.B,age=r.open?new Date().getFullYear()-
   var h='<div class="wjs-tags"><span>'+esc(r.kind||'')+'</span><span>'+esc(r.est||'')+'</span>'+(r.br&&r.br!=='본교'?'<span>'+esc(r.br)+'</span>':'')+(age!=null?'<span>개교 '+esc(String(r.open).slice(0,4))+' ('+age+'년)</span>':'')+'</div>';
   h+='<div class="wjs-addr">'+ico('pin')+'<span>'+esc(r.road||'')+(r.jibun?' <small>('+esc(r.jibun)+')</small>':'')+'</span></div>';
   h+='<div class="wjs-kpi">'+(st?'<div class="a"><i>학생</i><b>'+st.stu.toLocaleString()+'<em>명</em></b><small>'+[st.cls?st.cls+'학급':'',st.avg?'학급당 '+st.avg:'',st.sp?'특수 '+st.sp:''].filter(Boolean).join(' · ')+'</small></div>':'<div class="a"><i>학생</i><b>—</b><small>학교알리미 공시 없음</small></div>')+
-    '<div><i>건물</i><b>'+(B.length||'—')+'<em>'+(B.length?'동':'')+'</em></b><small>'+(fa?'연면적 '+Math.round(fa).toLocaleString()+'㎡':'건물 자료 없음')+'</small></div>'+
+    '<div><i>건물</i><b>'+(B.length||'—')+'<em>'+(B.length?'동':'')+'</em></b><small>'+(fa?'연면적 '+Math.round(fa).toLocaleString()+'㎡':(B.length?'면적 자료 없음':'건물 자료 없음'))+'</small></div>'+
     (old?'<div><i>가장 오래된 동</i><b style="color:'+wjAgeC(old.age)+'">'+old.age+'<em>년</em></b><small>'+esc(old.n)+' · '+esc(String(old.apr).slice(0,4))+'</small></div>':'')+
     (hi&&hi.up?'<div><i>가장 높은 동</i><b>'+hi.up+'<em>층</em></b><small>'+esc(hi.n)+(hi.dn?' · 지하 '+hi.dn:'')+'</small></div>':'')+
     (E.length?'<div class="'+(eqNo.length?'w':'')+'"><i>내진</i><b>'+(E.length-eqNo.length)+'<em>/'+E.length+'동 확보</em></b><small>'+(eqNo.length?'미확보 '+eqNo.map(function(b){return b.n}).slice(0,2).join(', ')+(eqNo.length>2?' 외 '+(eqNo.length-2):''):'모두 확보')+'</small></div>':'')+
@@ -8100,9 +8087,7 @@ function wjfSettings(){var ov=budSheet('<div class="es-head"><span class="es-ic"
   $('wjKS').addEventListener('click',function(){var k=$('wjK').value.trim(),d=$('wjD').value.trim(),kk=$('wjKK').value.trim(),kch=kk!==(localStorage.getItem('ed-kakaokey')||'');try{if(kk)localStorage.setItem('ed-kakaokey',kk);else localStorage.removeItem('ed-kakaokey');if(k)localStorage.setItem('ed-vwkey',k);else localStorage.removeItem('ed-vwkey');if(d)localStorage.setItem('ed-vwdomain',d);else localStorage.removeItem('ed-vwdomain')}catch(e){}WJ.noVw=0;wjBase();closeSheet();toast(kch?'카카오 키를 바꿨어요 — 지도를 다시 불러올게요.':'저장했어요.');if(kch)setTimeout(function(){location.reload()},700)});
   $('wjKX').addEventListener('click',function(){try{localStorage.removeItem('ed-vwkey')}catch(e){}$('wjK').value='';WJ.noVw=0;wjBase();toast('브이월드 키를 지웠어요.')})}
 
-/* 찾기: 학교 이름 · 내 사업 이름 */
 
-/* 새 renderMap */
 setTimeout(function(){try{Object.assign(window.__app||{},{SN:SN,snLoad:snLoad,snSave:snSave,snFromFile:snFromFile,wjSchool:wjSchool,wjBldCard:wjBldCard,wjsSet:wjsSet,wjFace:wjFace,renderMap:renderMap,wjPanel:wjPanel})}catch(e){}},0);
 
 /* ===================== v9.2 동기화 아끼기 — 바뀐 게 없으면 안 올림·압축(gzip)·큰 파일은 와이파이에서·기기별 크기 한도(넘으면 그 기기에만)·원본 사진 올리기 여부·드라이브 용량 =====================
@@ -8381,10 +8366,12 @@ setTimeout(function(){if(window.__app)Object.assign(window.__app,{gkGo:gkGo,gkPa
 
 /* ▶ src/js/450-settle-trip.js */
 /* ===================== v9.6 준공 정산 갑지(stl*) — 변경 계약 원가계산서(설계변경 확정 결과, 없으면 계약 내역서)에서 사후정산 항목(건강·연금·장기요양·퇴직공제·안전관리비·환경보전비·보증수수료 등)을 실제 납부·사용액으로 바꿔 정산 도급액·준공금 계산
-   데이터 p.sup.stl = {act:{비목:실제금액}, gp 일반관리비·이윤 다시 계산, r1000 천원 미만 버림, paid 이미 지급한 기성금, date, con 정산 도급액, all, base 기준 설명, done, mt}. 엑셀·인쇄·준공정산 절차 보관·준공금 품의서·예산(budRows 감쌈) ===================== */
+   보험료(건강·연금·장기요양·퇴직공제)는 계약 금액보다 늘려 정산하지 않고, 그 보험료에 붙은 일반관리비·이윤·부가세까지 같이 정산한다(지방자치단체 입찰 및 계약집행기준 제1장 제9절 4-나) — 기본값
+   데이터 p.sup.stl = {act:{비목:실제금액}, gp 일반관리비·이윤 'ins' 보험료분만 | true 모두 | false 안 함, r1000 천원 미만 버림, paid 이미 지급한 기성금, date, con 정산 도급액, all, base 기준 설명, done, mt}. 엑셀·인쇄·준공정산 절차 보관·준공금 품의서·예산(budRows 감쌈) ===================== */
 var STL_RE=/건강보험|장기요양|연금|퇴직공제|안전(보건)?관리비|환경보전|보증(서)?(발급)?수수료|품질관리비|안전점검비|건설기계/;
 function stlKind(r){var t=r.t;return /^직접재료비/.test(t)?'dm':/^직접노무비/.test(t)?'dl':/^기계경비/.test(t)?'de':/^소계$/.test(t)?'sub':t==='계'?'tot':/공급가액/.test(t)?'sup':/도급(예정)?액|^도급금액/.test(t)?'con':/총공사비/.test(t)?'all':/고재/.test(t)?'scrap':/한전|사용전검사/.test(t)?'kepco':/관급자설치/.test(t)?'gown':/도급자설치/.test(t)?'gcon':(r.rt!=null||/의/.test(r.tx||''))?'rate':'fix'}
-function stlOf(p){var s=supOf(p);return s.stl||(s.stl={act:{},gp:false,r1000:true,paid:0})}
+var STL_INS=/건강보험|장기요양|연금|퇴직공제/;
+function stlOf(p){var s=supOf(p);return s.stl||(s.stl={act:{},gp:'ins',r1000:true,paid:0})}
 async function stlBase(p){var C=chgOf(p),st=stlOf(p);
   if(C&&C.base){await chgEnsureMeta(C);if(C.base.cost){var dn=chgDone(p),last=dn.slice(-1)[0];
     if(last){var cc=chgCost(C,chgRows(C,last.i));if(cc)return {rows:cc.rows.map(function(r){return {t:r.t,sec:r.sec,rt:r.rt,tx:r.tx,kind:r.kind,b:r.b}}),lab:last.R.no+'회 설계변경 확정 내역'}}
@@ -8393,10 +8380,10 @@ async function stlBase(p){var C=chgOf(p),st=stlOf(p);
   return null}
 function stlCalc(rows,act,o){var R=rows.map(function(r){return Object.assign({},r,{c:r.b,set:false})}),idx=function(fn){for(var i=0;i<R.length;i++)if(fn(R[i],i))return i;return -1},subOf=function(sec){return idx(function(r){return r.kind==='sub'&&r.sec===sec})};
   var SUM=/^(sub|tot|sup|con|all)$/;
-  R.forEach(function(r,i){if(act[r.t]!=null&&act[r.t]!==''&&!SUM.test(r.kind)){r.c=Math.round(+act[r.t]||0);r.set=true;return}
+  R.forEach(function(r,i){if(act[r.t]!=null&&act[r.t]!==''&&!SUM.test(r.kind)){r.c=Math.round(+act[r.t]||0);if(STL_INS.test(r.t)&&r.b&&r.c>r.b){r.over=r.c;r.c=r.b}r.set=true;return}
     var comps=null;
     if(r.kind==='rate'){if(/부가/.test(r.t))comps=[idx(function(x){return x.kind==='sup'})];else if(o.gp&&/일반관리비/.test(r.t))comps=[subOf('재료비'),subOf('노무비'),subOf('경비')];else if(o.gp&&/이윤/.test(r.t))comps=[subOf('노무비'),subOf('경비'),idx(function(x){return /일반관리비/.test(x.t)})];
-      if(comps){comps=comps.filter(function(c){return c>=0&&c<i});r.comps=comps;var b0=comps.reduce(function(s,c){return s+R[c].b},0),b1=comps.reduce(function(s,c){return s+R[c].c},0);r.c=b0?Math.floor(r.b*b1/b0+1e-7):r.b}return}
+      if(comps){comps=comps.filter(function(c){return c>=0&&c<i});r.comps=comps;var b0=comps.reduce(function(s,c){return s+R[c].b},0),b1=comps.reduce(function(s,c){return s+R[c].c},0);if(o.gp==='ins'&&/일반관리비|이윤/.test(r.t)){r.ins=R.map(function(y,j){return j<i&&(STL_INS.test(y.t)&&y.kind!=='sub'||/이윤/.test(r.t)&&/일반관리비/.test(y.t))?j:-1}).filter(function(j){return j>=0});b1=b0+r.ins.reduce(function(s,c){return s+R[c].c-R[c].b},0)}r.c=b0?Math.floor(r.b*b1/b0+1e-7):r.b}return}
     if(!SUM.test(r.kind))return;var cs=[];
     if(r.kind==='sub'){for(var j=i-1;j>=0&&R[j].sec===r.sec&&R[j].kind!=='sub';j--)cs.push(j)}
     else if(r.kind==='tot')cs=R.map(function(x,j){return x.kind==='sub'&&j<i?j:-1}).filter(function(j){return j>=0});
@@ -8410,12 +8397,13 @@ function stlPrint(p,B,K,st,v){var con=K.con,f=function(n){return Math.round(n).t
    '<table><tr><th>공사명</th><td colspan="3" contenteditable="true">'+esc(v.name||p.name)+'</td></tr><tr><th>계약상대자</th><td contenteditable="true">'+esc(v.vendor||'')+'</td><th>공사기간</th><td contenteditable="true">'+esc(fdd(v.start)+' ~ '+fdd(v.end))+'</td></tr><tr><th>기준</th><td contenteditable="true">'+esc(B.lab)+'</td><th>정산일</th><td contenteditable="true">'+esc(fdd(st.date||ymd()))+'</td></tr></table>'+
    '<div class="sum">변경 계약 도급액 <b>'+(con?f(con.b):'-')+'원</b> → 정산 도급액 <b>'+(con?f(con.c):'-')+'원</b> ('+(con?(con.c-con.b>0?'+':'')+f(con.c-con.b):'-')+'원)'+(st.paid?' · 기성금 지급 '+f(st.paid)+'원 · <b>준공금 '+f((con?con.c:0)-st.paid)+'원</b>':'')+'</div>'+
    '<table><tr><th>비목</th><th>변경 계약</th><th>정산</th><th>증감</th><th>비고</th></tr>'+K.rows.map(row).join('')+'</table>'+
-   '<p style="margin-top:14px">위와 같이 사후정산 항목(국민건강·연금·노인장기요양보험료, 퇴직공제부금, 산업안전보건관리비 등)을 납부확인서·사용내역서에 따라 정산함.'+(st.gp?' 일반관리비·이윤은 정산 후 금액에 비율을 적용함.':' 일반관리비·이윤은 정산하지 않음.')+'</p><p style="text-align:center;margin-top:18px">'+esc(dotDate(st.date||ymd()))+'</p></body></html>'}
+   '<p style="margin-top:14px">위와 같이 사후정산 항목(국민건강·연금·노인장기요양보험료, 퇴직공제부금, 산업안전보건관리비 등)을 납부확인서·사용내역서에 따라 정산함.'+(st.gp==='ins'?' 보험료에 해당하는 일반관리비·이윤·부가가치세를 함께 정산함(지방자치단체 입찰 및 계약집행기준 제1장 제9절).':st.gp?' 일반관리비·이윤은 정산 후 금액에 비율을 적용함.':' 일반관리비·이윤은 정산하지 않음.')+'</p><p style="text-align:center;margin-top:18px">'+esc(dotDate(st.date||ymd()))+'</p></body></html>'}
 async function stlXlsx(p,B,K,st,v){var col=function(i){return String.fromCharCode(65+i)},R0=3,ref=function(i,c){return col(c)+(i+R0)},RW=K.rows,SUM=/^(sub|tot|sup|con|all)$/;
   var H={b:true,fill:'EEF0F3',bd:true,al:'center',wrap:true},T={bd:true,wrap:true},N={bd:true,nf:'#,##0'},NB={bd:true,nf:'#,##0',b:true,fill:'F5F6F8'},TB={bd:true,b:true,fill:'F5F6F8',wrap:true},NY={bd:true,nf:'#,##0',fill:'FFF4C2',b:true},NC={bd:true,nf:'+#,##0;[Red]-#,##0;""'};
   var cost=[[{v:'원 가 계 산 서 (준공 정산)',s:{b:true,sz:14}}],['비목','산출 근거','변경 계약','정산','증감','비고'].map(function(x){return {v:x,s:H}})];
   RW.forEach(function(r,i){var sum=SUM.test(r.kind),f=null;
     if(r.set)f=null;else if(sum&&r.cs&&r.cs.length){var a=r.cs.map(function(c){return ref(c,3)}).join(','),b=r.cs.map(function(c){return ref(c,2)}).join(',');f=ref(i,2)+'+SUM('+a+')-SUM('+b+')';if(r.kind==='con'&&st.r1000&&r.b%1000===0)f='ROUNDDOWN('+f+',-3)'}
+    else if(r.comps&&r.comps.length&&r.ins){var bs=r.comps.map(function(c){return ref(c,2)}).join(',');f=r.ins.length?'IF(SUM('+bs+')=0,'+ref(i,2)+',ROUNDDOWN('+ref(i,2)+'*(SUM('+bs+')+SUM('+r.ins.map(function(c){return ref(c,3)}).join(',')+')-SUM('+r.ins.map(function(c){return ref(c,2)}).join(',')+'))/SUM('+bs+'),0))':ref(i,2)}
     else if(r.comps&&r.comps.length){var a2=r.comps.map(function(c){return ref(c,3)}).join(','),b2=r.comps.map(function(c){return ref(c,2)}).join(',');f='IF(SUM('+b2+')=0,'+ref(i,2)+',ROUNDDOWN('+ref(i,2)+'*SUM('+a2+')/SUM('+b2+'),0))'}else f=ref(i,2);
     cost.push([{v:r.t,s:sum?TB:T},{v:r.tx||'',s:T},{v:r.b,s:sum?NB:N},f?{v:r.c,f:f,s:sum?NB:N}:{v:r.c,s:NY},{v:r.c-r.b,f:ref(i,3)+'-'+ref(i,2),s:NC},{v:r.set?'실제 금액(납부확인서·사용내역서)':STL_RE.test(r.t)?'정산 대상 — 실제 금액 확인':'',s:T}])});
   var ci=RW.indexOf(K.con),conC=ci>=0?"'원가계산서'!"+ref(ci,3):'0',conB=ci>=0?"'원가계산서'!"+ref(ci,2):'0';
@@ -8433,25 +8421,26 @@ async function stlXlsx(p,B,K,st,v){var col=function(i){return String.fromCharCod
   var it=[[{v:'사후정산 항목 확인표',s:{b:true,sz:14}}],['비목','산출 근거','계약 계상액','실제 납부·사용액','증감','증빙 서류','확인'].map(function(x){return {v:x,s:H}})];
   RW.forEach(function(r,i){if(!(r.set||STL_RE.test(r.t)))return;var n=it.length+1;it.push([{v:r.t,s:T},{v:r.tx||'',s:T},{v:r.b,f:"'원가계산서'!"+ref(i,2),s:N},{v:r.c,f:"'원가계산서'!"+ref(i,3),s:r.set?NY:N},{v:r.c-r.b,f:'D'+n+'-C'+n,s:NC},{v:/건강|장기요양|연금/.test(r.t)?'보험료 납부확인서':/퇴직공제/.test(r.t)?'퇴직공제부금 납부확인서':/안전/.test(r.t)?'산업안전보건관리비 사용내역서':/환경/.test(r.t)?'환경보전비 사용내역서':'영수증·확인서',s:T},{v:'',s:T}])});
   return xlsxBlob([{name:'갑지',rows:gap,cols:[18,40,30,4],merges:['A1:C1','B3:C3','B4:C4','B5:C5','B6:C6','A16:C16','A17:C17']},{name:'원가계산서',rows:cost,cols:[22,26,15,15,13,28],freeze:2},{name:'정산 항목',rows:it,cols:[22,24,15,15,13,24,8],freeze:2}])}
-async function stlForm(p){p=p||curProj();if(!p){toast('먼저 사업을 고르세요.');return}closeSheet();var st=stlOf(p),B=await stlBase(p),v=(await eduDefaults(p,{id:'order'})).v;
+async function stlForm(p){p=p||curProj();if(!p){toast('먼저 사업을 고르세요.');return}closeSheet();var st=stlOf(p),B=await stlBase(p);if(B&&!B.rows.some(function(r){return r.kind==='con'}))B=null;var v=(await eduDefaults(p,{id:'order'})).v;
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});S.m3dClose=closeSheet;
-  var all=false,W={act:Object.assign({},st.act||{}),gp:!!st.gp,r1000:st.r1000!==false,paid:+st.paid||(st.done?0:gisPaid(p)),date:st.date||ymd()};
+  var all=false,W={act:Object.assign({},st.act||{}),gp:st.done||st.gp===true?st.gp:'ins',r1000:st.r1000!==false,paid:+st.paid||(st.done?0:gisPaid(p)),date:st.date||ymd()};
   function head(){return '<div class="es-head"><span class="es-ic">'+ico('sheet')+'</span><div><b>준공 정산서</b><div class="mini">'+esc(p.name)+(B?' — 기준: '+esc(B.lab):'')+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'}
   function redraw(){setTimeout(draw,0)}function draw(){var y=ov.querySelector('.es-box')?ov.querySelector('.es-box').scrollTop:0,h='<div class="es-box stl-box">'+head();
     if(!B){h+='<div class="es-sec"><p>정산할 기준 원가계산서가 없어요. 설계변경에서 계약 산출내역서를 넣었으면 그걸 쓰고, 아니면 <b>계약(또는 변경) 내역서 엑셀</b>을 여기 넣어 주세요 — 원가계산서 시트를 읽어요.</p><button type="button" class="primary" id="stlUp">내역서 엑셀 넣기</button></div></div>';ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);
-      $('stlUp').addEventListener('click',function(){var i=document.createElement('input');i.type='file';i.accept='.xlsx';i.onchange=async function(){var f=i.files[0];if(!f)return;try{var c=costParse(await readXlsx(await f.arrayBuffer()));if(!c){toast('원가계산서 시트를 찾지 못했어요(시트 이름에 ‘원가’).',5000);return}st.cost=c;st.costName=f.name;await PDB.save(S.projs);B=await stlBase(p);redraw()}catch(e){toast('읽지 못했어요: '+e.message,5000)}};i.click()});return}
+      $('stlUp').addEventListener('click',function(){pickFile('.xlsx',async function(F){var f=F[0];try{var c=costParse(await readXlsx(await f.arrayBuffer()));if(!c){toast('원가계산서 시트를 찾지 못했어요(시트 이름에 ‘원가’).',5000);return}st.cost=c;st.costName=f.name;await PDB.save(S.projs);B=await stlBase(p);redraw()}catch(e){toast('읽지 못했어요: '+e.message,5000)}})});return}
     var K=stlCalc(B.rows,W.act,W),con=K.con,f=function(n){return Math.round(n).toLocaleString()};
     h+='<div class="stl-top"><div><span>변경 계약</span><b>'+(con?f(con.b):'-')+'</b></div><div><span>정산 도급액</span><b>'+(con?f(con.c):'-')+'</b></div><div><span>정산 증감</span><b class="'+(con&&con.c<con.b?'dn':con&&con.c>con.b?'up':'')+'">'+(con?(con.c-con.b>0?'+':'')+f(con.c-con.b):'-')+'</b></div><div><span>준공금</span><b>'+(con?f(con.c-W.paid):'-')+'</b></div></div>';
-    h+=(B.adj?'<div class="v7-note bw-n">기준 내역서의 도급액 <b>'+won(B.adj0)+'원</b>이 계약금액과 달라서, 차이를 ‘계약금액 맞춤’ 줄에 넣고 정산 증감만 반영해요.</div>':'')+'<div class="g3"><div class="es-sec"><h4>정산일</h4><input type="date" id="stlD" value="'+esc(W.date)+'"></div><div class="es-sec"><h4>이미 지급한 기성금(원)</h4><input type="number" inputmode="numeric" id="stlPd" value="'+(W.paid||'')+'" placeholder="0"></div></div>';
-    h+='<div class="tr-q"><label class="chip"><input type="checkbox" id="stlGp"'+(W.gp?' checked':'')+'> 일반관리비·이윤도 다시 계산</label><label class="chip"><input type="checkbox" id="stlR"'+(W.r1000?' checked':'')+'> 천원 미만 버림</label><label class="chip"><input type="checkbox" id="stlAll"'+(all?' checked':'')+'> 다른 비목도 고치기</label></div>';
-    h+='<p class="mini" style="margin:8px 0">노란 칸에 업체 <b>납부확인서·사용내역서</b>의 실제 금액을 넣으면 합계·부가세·도급액이 따라 바뀌어요. 비워 두면 계약 금액 그대로예요.</p><div class="stl-tw"><table class="stl-t"><thead><tr><th>비목</th><th>변경 계약</th><th>정산(실제)</th><th>증감</th></tr></thead><tbody>'+
+    var d1=new Date(v.start||''),d2=new Date(v.end||'');if(!isNaN(d1)&&!isNaN(d2)){d1.setMonth(d1.getMonth()+1);if(+d2+864e5<+d1)h+='<div class="v7-note">계약기간이 1개월이 안 돼 보험료는 사후정산 대상이 아니에요(기간이 1개월 이상으로 바뀐 경우는 협의).</div>'}
+    h+=(B.adj?'<div class="v7-note bw-n">기준 내역서의 도급액 <b>'+won(B.adj0)+'원</b>이 계약금액과 달라서, 차이를 ‘계약금액 맞춤’ 줄에 넣고 정산 증감만 반영해요.</div>':'')+'<div class="g3"><div class="es-sec"><h4>정산일</h4><input type="date" id="stlD" value="'+esc(W.date)+'"></div><div class="es-sec"><h4>이미 지급한 선금·기성금(원)</h4><input type="number" inputmode="numeric" id="stlPd" value="'+(W.paid||'')+'" placeholder="0"></div></div>';
+    h+='<div class="tr-q"><label class="chip">일반관리비·이윤 <select id="stlGp" class="ovsel">'+[['ins','보험료분만 같이'],['1','모두 다시 계산'],['','그대로']].map(function(o){return '<option value="'+o[0]+'"'+((W.gp==='ins'?'ins':W.gp?'1':'')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><label class="chip"><input type="checkbox" id="stlR"'+(W.r1000?' checked':'')+'> 천원 미만 버림</label><label class="chip"><input type="checkbox" id="stlAll"'+(all?' checked':'')+'> 다른 비목도 고치기</label></div>';
+    h+='<p class="mini" style="margin:8px 0">노란 칸에 업체 <b>납부확인서·사용내역서</b>의 실제 금액을 넣으면 합계·부가세·도급액이 따라 바뀌어요. 비워 두면 계약 금액 그대로예요. 보험료는 계약 금액보다 늘려 정산하지 않아요. <button type="button" class="linkbtn" data-kec="L:ctg:제1장 제9절 4">정산 기준</button></p><div class="stl-tw"><table class="stl-t"><thead><tr><th>비목</th><th>변경 계약</th><th>정산(실제)</th><th>증감</th></tr></thead><tbody>'+
       K.rows.map(function(r,i){var sum=/^(sub|tot|sup|con|all)$/.test(r.kind),can=!sum&&(STL_RE.test(r.t)||/^(gown|gcon)$/.test(r.kind)||all),d=r.c-r.b;
-        return '<tr class="'+(sum?'s':'')+(STL_RE.test(r.t)?' q':'')+'"><td>'+esc(r.t)+(r.tx?'<small>'+esc(r.tx)+'</small>':'')+'</td><td>'+f(r.b)+'</td><td>'+(can?'<input type="number" inputmode="numeric" data-sa="'+esc(r.t)+'" value="'+(W.act[r.t]!=null?esc(W.act[r.t]):'')+'" placeholder="'+f(r.b)+'">':f(r.c))+'</td><td class="'+(d<0?'dn':d>0?'up':'')+'">'+(d?(d>0?'+':'')+f(d):'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+        return '<tr class="'+(sum?'s':'')+(STL_RE.test(r.t)?' q':'')+'"><td>'+esc(r.t)+(r.tx?'<small>'+esc(r.tx)+'</small>':'')+(r.over?'<small class="up">실제 '+f(r.over)+'원 — 계약 금액까지만 인정</small>':'')+'</td><td>'+f(r.b)+'</td><td>'+(can?'<input type="number" inputmode="numeric" data-sa="'+esc(r.t)+'" value="'+(W.act[r.t]!=null?esc(W.act[r.t]):'')+'" placeholder="'+f(r.b)+'">':f(r.c))+'</td><td class="'+(d<0?'dn':d>0?'up':'')+'">'+(d?(d>0?'+':'')+f(d):'')+'</td></tr>'}).join('')+'</tbody></table></div>';
     h+='<div class="g3 mk-act"><button type="button" id="stlX">엑셀</button><button type="button" id="stlP">인쇄</button><button type="button" id="stlE">준공금 품의서</button><button type="button" class="primary" id="stlOk">정산 확정 · 보관</button></div></div>';
-    ov.innerHTML=h;ov.querySelector('.es-box').scrollTop=y;$('esX').addEventListener('click',closeSheet);
+    ov.innerHTML=h;ov.querySelector('.es-box').scrollTop=y;$('esX').addEventListener('click',closeSheet);bindJumps(ov);
     ov.querySelectorAll('[data-sa]').forEach(function(inp){inp.addEventListener('change',function(){var t=inp.dataset.sa;if(inp.value==='')delete W.act[t];else W.act[t]=+inp.value;redraw()})});
     $('stlD').addEventListener('change',function(){W.date=$('stlD').value||W.date});$('stlPd').addEventListener('change',function(){W.paid=+$('stlPd').value||0;redraw()});
-    $('stlGp').addEventListener('change',function(){W.gp=$('stlGp').checked;redraw()});$('stlR').addEventListener('change',function(){W.r1000=$('stlR').checked;redraw()});$('stlAll').addEventListener('change',function(){all=$('stlAll').checked;redraw()});
+    $('stlGp').addEventListener('change',function(){var g=$('stlGp').value;W.gp=g==='ins'?'ins':!!g;redraw()});$('stlR').addEventListener('change',function(){W.r1000=$('stlR').checked;redraw()});$('stlAll').addEventListener('change',function(){all=$('stlAll').checked;redraw()});
     var keep=function(){Object.assign(st,{act:W.act,gp:W.gp,r1000:W.r1000,paid:W.paid,date:W.date,con:con?con.c:0,conB:con?con.b:0,all:K.all?K.all.c:0,base:B.lab,mt:Date.now()})};
     $('stlX').addEventListener('click',function(){keep();busyBtn($('stlX'),stlXlsx(p,B,K,st,v).then(function(bl){dlBlob(bl,'준공정산서_'+(v.name||p.name).replace(/[\\\/:*?"<>|]/g,'')+'.xlsx')}))});
     $('stlP').addEventListener('click',function(){keep();openPrint(stlPrint(p,B,K,st,v))});
@@ -8464,10 +8453,9 @@ async function stlForm(p){p=p||curProj();if(!p){toast('먼저 사업을 고르�
 /* 예산: 정산 확정한 공사는 정산 도급액을 지금 금액으로 */
 var _budRows96=budRows;budRows=function(p,noOv){var R=_budRows96.apply(this,arguments);R.forEach(function(r){if(r.kind!=='공사'||!r.p)return;var s=(r.p.sup||{}).stl;if(s&&s.done&&s.con&&r.ct){r.chg=s.con-r.ct;r.stl=s.con}});return R};
 var _budSt96=budSt;budSt=function(r){var s=_budSt96(r);return r.stl&&s!=='지급 끝'?'정산':s};
-/* 사업 화면 준공 카드 · 공사 절차 카드에 단추 */
-var _pjBody96=pjBody;pjBody=function(m,t){var b=_pjBody96.apply(this,arguments);if(t.body==='settle'){var s=(m.x.sup||{}).stl;b='<p>사후정산 항목(보험료·퇴직공제·안전관리비 등)을 납부확인서 금액으로 바꾸면 정산 도급액·준공금이 나와요.'+(s&&s.done?' <b>정산 '+Math.round(s.con).toLocaleString()+'원</b>':'')+'</p><div class="v7-btns"><button type="button" class="v7-btn p" data-stl="1">정산서 만들기</button><button type="button" class="v7-btn" data-a="up:x:d_settle">정산 서류 넣기</button><button type="button" class="v7-btn" data-a="edu:x:done">준공금 품의서</button></div><button type="button" class="linkbtn v7-mk" data-mk="x:d_pay">'+(t.done?'완료 취소':'완료로 표시')+'</button>'}return b};
+/* 공사 절차 카드에 단추 */
 
-var _renderCon96=renderCon;renderCon=function(gid){var r=_renderCon96.apply(this,arguments),box=$('v-'+gid),p=curProj();if(!box||!p)return r;var d=box.querySelector('details[data-cs="d_settle"]');if(d&&!d.querySelector('[data-stl2]')){var a=d.querySelector('.con-act'),b=document.createElement('button');b.type='button';b.className='primary';b.dataset.stl2='1';b.textContent='정산서 만들기';b.addEventListener('click',function(){stlForm(p)});if(a)a.insertBefore(b,a.firstChild);else d.appendChild(b)}return r};
+var _renderCon96=renderCon;renderCon=function(gid){var r=_renderCon96.apply(this,arguments),box=$('v-'+gid),p=curProj();if(!box||!p)return r;[['d_settle','정산서 만들기',stlForm],['s_gisung','기성금 계산',gisForm]].forEach(function(q){var d=box.querySelector('details[data-cs="'+q[0]+'"]');if(!d||d.querySelector('[data-stl2]'))return;var a=d.querySelector('.con-act'),b=document.createElement('button');b.type='button';b.className='primary';b.dataset.stl2='1';b.textContent=q[1];b.addEventListener('click',function(){q[2](p)});if(a)a.insertBefore(b,a.firstChild);else d.appendChild(b)});return r};
 
 /* ===================== v9.6 출장복명서 새 서식(tripForm 바꿈) — 출장자·일시(시각)·출장지·목적 / 1. 출장 내용(□ 공사 — 업체·공기 경과, ○ 사진 위치별·지적·끌고 온 기록) / 2. 조치 및 향후 계획(미조치 지적 기한·조치 완료·설계변경·준공 예정) / 설계변경 증감표(내역서에서) / 붙임 현장사진(고른 것만, 2장씩 설명) / 결재란(ed-trip-sign). 오른쪽(폰은 아래) 미리 보기, Claude로 다듬기(무료 — 글만), 저장하면 출장보고 절차·기록 ===================== */
 function tp2Sign(){var s='담당,팀장,과장';try{s=localStorage.getItem('ed-trip-sign')||s}catch(e){}return s.split(',').map(function(x){return x.trim()}).filter(Boolean)}
@@ -8545,6 +8533,64 @@ tripForm=async function(p,opt){opt=opt||{};p=p||curProj();if(!p){toast('먼저 �
 /* 보관한 복명서(새 서식)를 열면 고치던 그대로 복명서 창으로 */
 var _docView96=docView;docView=async function(d){if(d&&d.tp2){var p=(S.projs||[]).filter(function(x){return docsOf(x).indexOf(d)>=0})[0];if(p)return tripForm(p,{date:d.tp2.date})}return _docView96.apply(this,arguments)};
 setTimeout(function(){try{Object.assign(window.__app||{},{stlForm:stlForm,stlCalc:stlCalc,stlBase:stlBase,tripForm:function(p,o){return tripForm(p,o)},tp2Html:tp2Html,budCur:budCur,budSt:function(r){return budSt(r)},budRows9:function(p){return budRows(p)},curProj:curProj,renderPj:function(){return renderPj()}})}catch(e){}},0);
+/* ▶ src/js/455-gisung.js */
+/* ===================== v12.2 기성금(gis*) — 공종별로 '이번까지 몇 %'만 넣으면 이번 기성액·선금 정산·지급액. 엑셀(수식), 검사조서·감독조서, 품의서, 절차 보관까지 한 창에서
+   근거: 선금정산액 = 선금 × 기성 대가상당액 ÷ 계약금액 이상(집행기준 제1장 제2절 5-라) · 기성검사는 감독조서로 갈음, 3회마다 1회는 정식 검사(영 제64조⑥) · 검사 끝난 날부터 5일 안 지급(영 제67조④)
+   자료 p.sup.gis = {adv 선금, L:[{id, no 회차, date 검사일, G:[[공종,금액]…] 그때 공종 금액, r:{공종:이번까지 %}, man 업체 내역 금액으로 직접 넣은 이번 기성액, ct 그때 계약금액, cum 누계 기성액, amt 이번 기성액, ded 누계 선금 정산, dd 이번 정산, pay 지급액, mt}]}. 앞 회차를 고치면 뒤 회차까지 다시 셈(gisRe) ===================== */
+function gisOf(p){return ((p&&p.sup)||{}).gis||{adv:0,L:[]}}
+function gisList(p){return (gisOf(p).L||[]).slice().sort(function(a,b){return a.no-b.no})}
+/* 공종과 금액: 확정한 설계변경까지 반영한 계약 내역서에서. 없으면 공사 전체 한 줄 */
+function gisGrp(p){var C=((p.sup||{}).chg)||{},M={},O=[];if(C.base&&C.base.items){var k=-1;(C.rounds||[]).forEach(function(R,i){if(R.st==='done')k=i});var rows=k>=0?chgRows(C,k).map(function(r){return {g:r.it.g,a:r.q1*r.tp}}):C.base.items.map(function(it){return {g:it.g,a:it.q*it.tp}});
+    rows.forEach(function(r){var g=r.g||'공통';if(!M[g])O.push(M[g]={g:g,a:0});M[g].a+=Math.floor(r.a||0)})}O=O.filter(function(x){return x.a>0});return O.length?O:[{g:'공사 전체',a:1,one:1}]}
+/* 계약 산출내역서를 아직 설계변경 기준으로 안 넣었으면 가장 가까운 내역서(계약 > 발주 > 최종 차수)에서 공종 비율만 읽는다 */
+async function gisGrps(p){var G=gisGrp(p);if(!G[0].one)return G;try{for(var c of (await chgPickBase(p)).slice(0,3)){var b=await PDB.get(c.fid),B=b&&boqItems(await readXlsx(await b.arrayBuffer()));if(!B||!B.items.length)continue;var M={},O=[];B.items.forEach(function(it){var g=it.g||'공통';if(!M[g])O.push(M[g]={g:g,a:0});M[g].a+=Math.floor(it.q*it.tp||0)});O=O.filter(function(x){return x.a>0});if(O.length){O.src=c.name;return O}}}catch(e){}return G}
+function gisCalc(G,ct,adv,x,pv){var T=G.reduce(function(s,g){return s+g.a},0)||1,pc=G.reduce(function(s,g){return s+g.a*Math.min(100,Math.max(0,+x.r[g.g]||0))/100},0)/T,cum=x.man!=null&&x.man!==''?pv.cum+(+x.man||0):pc>.999999?ct:Math.floor(ct*pc/1000+1e-6)*1000;cum=Math.min(ct||cum,cum);
+  var ded=adv?cum>=ct?adv:Math.min(adv,Math.ceil(adv*cum/(ct||1)-1e-6)):0,amt=cum-pv.cum,dd=Math.max(0,ded-pv.ded);return {pc:x.man!=null&&x.man!==''?(ct?cum/ct:0):pc,cum:cum,amt:amt,ded:pv.ded+dd,dd:dd,pay:amt-dd}}
+function gisPrev(L,no){return L.filter(function(x){return x.no<no}).slice(-1)[0]||{cum:0,ded:0,r:{}}}
+function gisRe(p){var g=gisOf(p),L=gisList(p);L.forEach(function(x){var k=gisCalc(x.G?x.G.map(function(q){return {g:q[0],a:q[1]}}):gisGrp(p),x.ct,+g.adv||0,x,gisPrev(L,x.no));['cum','amt','ded','dd','pay'].forEach(function(q){x[q]=k[q]});x.pc=+(k.pc*100).toFixed(2)});g.L=L}
+/* 이미 준 돈 = 선금 + 기성(계산해 둔 회차, 없으면 품의서에 적은 지급액) */
+function gisPaid(p){var g=gisOf(p),by={};gisList(p).forEach(function(x){by[x.no]=x.pay||0});return (+g.adv||0)+Object.keys(by).reduce(function(s,k){return s+by[k]},0)+(p.edu||[]).filter(function(e){return e.form==='gisung'&&by[+((e.v||{}).round)||1]==null}).reduce(function(s,e){return s+(budNum((e.v||{}).pay)||0)},0)}
+async function gisXlsx(p,G,x,pv,adv,v){var H={b:true,fill:'EEF0F3',bd:true,al:'center',wrap:true},T={bd:true,wrap:true},N={bd:true,nf:'#,##0'},NB={bd:true,nf:'#,##0',b:true,fill:'F5F6F8'},TB={bd:true,b:true,fill:'F5F6F8'},P={bd:true,nf:'0.0"%"'},PY={bd:true,nf:'0.0"%"',fill:'FFF4C2',b:true},NY={bd:true,nf:'#,##0',fill:'FFF4C2',b:true},one=G[0].one,ct=x.ct,n=G.length,e=n+3,g2=[[{v:'공종별 기성 (제'+x.no+'회)',s:{b:true,sz:14}}],['공종','계약(직접공사비)','지난번까지','이번까지','지난번 금액','이번 금액','누계 금액','남은 금액'].map(function(t){return {v:t,s:H}})];
+  G.forEach(function(g,i){var r=i+3,a=one?ct:g.a,q0=+(pv.r||{})[g.g]||0,q1=+x.r[g.g]||0;g2.push([{v:g.g,s:T},{v:a,s:N},{v:q0,s:P},{v:q1,s:PY},{v:Math.round(a*q0/100),f:'ROUND(B'+r+'*C'+r+'/100,0)',s:N},{v:Math.round(a*q1/100)-Math.round(a*q0/100),f:'G'+r+'-E'+r,s:N},{v:Math.round(a*q1/100),f:'ROUND(B'+r+'*D'+r+'/100,0)',s:N},{v:a-Math.round(a*q1/100),f:'B'+r+'-G'+r,s:N}])});
+  var sum=function(c){return 'SUM('+c+'3:'+c+(e-1)+')'},tot=G.reduce(function(s,g){return s+(one?ct:g.a)},0),t1=G.reduce(function(s,g){return s+Math.round((one?ct:g.a)*(+x.r[g.g]||0)/100)},0),t0=G.reduce(function(s,g){return s+Math.round((one?ct:g.a)*(+(pv.r||{})[g.g]||0)/100)},0);
+  g2.push([{v:'계',s:TB},{v:tot,f:sum('B'),s:NB},{v:t0/tot*100,f:'IF(B'+e+'=0,0,E'+e+'/B'+e+'*100)',s:P},{v:t1/tot*100,f:'IF(B'+e+'=0,0,G'+e+'/B'+e+'*100)',s:P},{v:t0,f:sum('E'),s:NB},{v:t1-t0,f:sum('F'),s:NB},{v:t1,f:sum('G'),s:NB},{v:tot-t1,f:sum('H'),s:NB}]);
+  var man=x.man!=null&&x.man!=='',L={b:true,bd:true,fill:'EEF0F3',al:'center'},pr="'공종별 기성'!D"+e,g1=[[{v:'기 성 내 역 서 (제'+x.no+'회)',s:{b:true,sz:18,al:'center'}}],[],[{v:'공 사 명',s:L},{v:v.name||p.name,s:T},'','',''],[{v:'계약상대자',s:L},{v:v.vendor||'',s:T},'','',''],[{v:'공사기간',s:L},{v:fdd(v.start)+' ~ '+fdd(v.end),s:T},'','',''],[{v:'계약금액',s:L},{v:ct,s:NY},{v:'선금 지급액',s:L},{v:adv,s:NY},''],[],
+    ['구분','지난번까지','이번','누계','남은 금액'].map(function(t){return {v:t,s:H}}),
+    [{v:'기성액',s:T},{v:pv.cum,s:man?NY:N},man?{v:x.amt,s:NY}:{v:x.amt,f:'D9-B9',s:NB},man?{v:x.cum,f:'B9+C9',s:N}:{v:x.cum,f:'IF('+pr+'>=99.9999,B6,ROUNDDOWN(B6*'+pr+'/100,-3))',s:N},{v:ct-x.cum,f:'B6-D9',s:N}],
+    [{v:'선금 정산',s:T},{v:pv.ded,s:N},{v:x.dd,f:'MAX(0,D10-B10)',s:NB},{v:x.ded,f:'IF(D9>=B6,D6,MIN(D6,ROUNDUP(D6*D9/B6,0)))',s:N},{v:adv-x.ded,f:'D6-D10',s:N}],
+    [{v:'지급액',s:TB},{v:pv.cum-pv.ded,f:'B9-B10',s:N},{v:x.pay,f:'C9-C10',s:NB},{v:x.cum-x.ded,f:'D9-D10',s:N},{v:'',s:T}],[],
+    [{v:'이번 지급액: 일금 '+korWon(x.pay)+'원정',s:{b:true}}],[{v:'선금 정산액 = 선금 × 누계 기성액 ÷ 계약금액 (지방자치단체 입찰 및 계약집행기준 제1장 제2절 5-라)',s:{color:'666666'}}],[],[{v:dotDate(x.date),s:{al:'center'}}]];
+  return xlsxBlob([{name:'기성내역서',rows:g1,cols:[14,20,20,20,20],merges:['A1:E1','B3:E3','B4:E4','B5:E5','A13:E13','A14:E14','A16:E16'],land:true},{name:'공종별 기성',rows:g2,cols:[26,16,11,11,15,15,15,15],freeze:2,land:true}])}
+/* 품의서로: 그 회차 품의가 이미 있으면 그것을 고친다 */
+function gisEdu(p,x){var e=(p.edu||[]).filter(function(q){return q.form==='gisung'&&(+((q.v||{}).round)||1)===x.no})[0];return openEdu(p,'gisung',{_ed:e&&e.id,round:x.no,pay:x.pay,amount:x.ct,gamt:x.amt,gded:String(x.dd||0)})}
+async function gisForm(p,no){p=p||curProj();if(!p){toast('먼저 사업을 고르세요.');return}closeSheet();
+  var v=(await eduDefaults(p,{id:'order'})).v,G=await gisGrps(p),g=gisOf(p),L=gisList(p),old=L.filter(function(x){return x.no===no})[0],n0=old?old.no:(L.slice(-1)[0]||{no:0}).no+1,pv=gisPrev(L,n0),ct0=old&&old.ct||stCtAmt(p).a||chgContract(p)||0,adv=+g.adv||0;
+  var x=old?jClone(old):{no:n0,date:ymd(),r:Object.assign({},pv.r),man:null,ct:ct0};x.ct=ct0;var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});
+  var f=function(n){return Math.round(n).toLocaleString()},K,set=function(){Object.assign(x,(function(k){K=k;return {cum:k.cum,amt:k.amt,ded:k.ded,dd:k.dd,pay:k.pay}})(gisCalc(G,x.ct,adv,x,pv)))},one=G[0].one;
+  function top(){var full=x.no%3===0;return '<div><span>계약금액</span><b>'+(x.ct?f(x.ct):'—')+'</b></div><div><span>이번까지</span><b>'+(K.pc*100).toFixed(1)+' %</b></div><div><span>이번 기성액</span><b>'+f(x.amt)+'</b></div><div><span>지급액</span><b class="'+(x.pay<0?'up':'')+'">'+f(x.pay)+'</b></div>'}
+  function memo(){return [adv?'선금 정산 '+f(x.dd)+'원 = 선금 × 누계 기성액 ÷ 계약금액'+(pv.ded?' − 지난번까지 '+f(pv.ded):''):'',x.no%3===0?'<b>제'+x.no+'회는 정식 기성검사</b> — 3회마다 1회(검사조서)':'감독조서로 기성검사를 갈음할 수 있어요(3회마다 1회는 정식 검사)','지급 기한 '+shortD(dfWorkday(x.date,5))+' — 검사 끝난 날부터 5일(공휴일·토요일 빼고)','현장에 들여만 놓은 자재는 기성으로 치지 않아요'].filter(Boolean).map(function(t){return '<li>'+t+'</li>'}).join('')}
+  function rows(){return G.map(function(o,i){var a=one?x.ct:o.a*(x.ct||0)/(G.reduce(function(s,q){return s+q.a},0)||1),q0=+(pv.r||{})[o.g]||0,q1=+x.r[o.g]||0;return '<tr'+(q1<q0?' class="q"':'')+'><td>'+esc(o.g)+'<small>'+(one?'':'도급액으로 '+f(a))+'</small></td><td>'+(q0?q0+' %':'—')+'</td><td><input type="number" inputmode="decimal" min="0" max="100" step="any" data-gr="'+i+'" value="'+(x.r[o.g]!=null&&x.r[o.g]!==''?esc(x.r[o.g]):'')+'" placeholder="0"></td><td class="gis-a" data-ga="'+i+'">'+f(a*(q1-q0)/100)+'</td></tr>'}).join('')}
+  function up(){set();ov.querySelector('.stl-top').innerHTML=top();ov.querySelector('.gis-m').innerHTML=memo();var T=G.reduce(function(s,q){return s+q.a},0)||1;ov.querySelectorAll('[data-ga]').forEach(function(d){var o=G[+d.dataset.ga],a=one?x.ct:o.a*(x.ct||0)/T;d.textContent=f(a*((+x.r[o.g]||0)-(+(pv.r||{})[o.g]||0))/100)});$('gsMan').placeholder=f(x.amt)}
+  set();ov.innerHTML='<div class="es-box stl-box"><div class="es-head"><span class="es-ic">'+ico('won')+'</span><div><b>기성금 · 제'+x.no+'회</b><div class="mini">'+esc(p.name)+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+
+    (L.length?'<div class="tr-q">'+L.map(function(o){return '<button type="button" class="chip" data-gn="'+o.no+'" aria-pressed="'+(o.no===x.no)+'">'+o.no+'회 '+f(o.pay)+'</button>'}).join('')+(old?'<button type="button" class="chip" data-gn="0">+ 다음 회차</button>':'')+'</div>':'')+'<div class="stl-top">'+top()+'</div>'+
+    (x.ct?'':'<div class="es-sec"><h4>계약금액(원)</h4><input type="number" inputmode="numeric" id="gsCt" placeholder="계약서를 넣으면 저절로 들어와요"></div>')+
+    '<div class="gis-all"><span>모두</span><input type="number" inputmode="decimal" min="0" max="100" id="gsAll" placeholder="%">'+[30,50,70,100].map(function(n){return '<button type="button" class="chip" data-gp="'+n+'">'+n+'%</button>'}).join('')+'</div><div class="stl-tw"><table class="stl-t gis-t"><thead><tr><th>공종</th><th>지난번</th><th>이번까지 %</th><th>이번 금액</th></tr></thead><tbody>'+rows()+'</tbody></table></div>'+
+    (one?'<button type="button" class="linkbtn" id="gsBoq">계약 산출내역서를 넣으면 공종별로 나눠 계산해요</button>':G.src?'<div class="mini">공종 비율: '+esc(G.src)+'</div>':'')+
+    '<div class="g3" style="margin-top:10px"><div class="es-sec"><h4>검사일</h4><input type="date" id="gsD" value="'+esc(x.date)+'"></div><div class="es-sec"><h4>지급한 선금(원)</h4><input type="number" inputmode="numeric" id="gsAdv" value="'+(adv||'')+'" placeholder="없으면 비워 두세요"></div><div class="es-sec"><h4>업체 내역 금액이 다르면(원)</h4><input type="number" inputmode="numeric" id="gsMan" value="'+(x.man!=null?esc(x.man):'')+'" placeholder="'+f(x.amt)+'"></div></div>'+
+    '<ul class="mini gis-m">'+memo()+'</ul><div class="con-law">'+[['L:ctd:제64조','기성검사'],['L:ctd:제67조','대가 지급'],['L:ctg:제1장 제2절 5','선금 정산'],['L:ctg:제9장 제9절 1','자재 인정 범위']].map(function(q){return '<button type="button" class="chip" data-kec="'+esc(q[0])+'">'+esc(q[1])+'</button>'}).join('')+'</div>'+
+    '<div class="g3 mk-act"><button type="button" id="gsX">엑셀</button><button type="button" id="gsF">'+(x.no%3===0?'검사조서':'감독조서')+'</button><button type="button" id="gsE">품의서</button><button type="button" class="primary" id="gsOk">저장</button></div></div>';
+  $('esX').addEventListener('click',closeSheet);bindJumps(ov);var on=function(id,ev,fn){var e=$(id);if(e)e.addEventListener(ev,fn)};
+  ov.querySelectorAll('[data-gn]').forEach(function(b){b.addEventListener('click',function(){gisForm(p,+b.dataset.gn||undefined)})});
+  ov.querySelectorAll('[data-gr]').forEach(function(i){i.addEventListener('input',function(){x.r[G[+i.dataset.gr].g]=i.value===''?'':Math.min(100,+i.value||0);up()})});
+  var all=function(n){G.forEach(function(o){x.r[o.g]=n});ov.querySelectorAll('[data-gr]').forEach(function(i){i.value=n});up()};on('gsAll','input',function(){var n=$('gsAll').value;if(n!=='')all(Math.min(100,+n||0))});ov.querySelectorAll('[data-gp]').forEach(function(b){b.addEventListener('click',function(){$('gsAll').value='';all(+b.dataset.gp)})});
+  on('gsCt','input',function(){x.ct=+$('gsCt').value||0;up()});on('gsD','change',function(){x.date=$('gsD').value||x.date;up()});on('gsAdv','input',function(){adv=+$('gsAdv').value||0;up()});on('gsMan','input',function(){x.man=$('gsMan').value===''?null:+$('gsMan').value||0;up()});on('gsBoq','click',function(){openChg(p)});
+  var bad=function(){if(!x.ct){toast('계약금액을 먼저 넣어 주세요.');return true}if(x.amt<=0){toast('이번까지 진도(%)를 지난번보다 크게 넣어 주세요.');return true}return false};
+  var save=async function(){var s=supOf(p),q=s.gis||(s.gis={adv:0,L:[]});q.adv=adv;q.L=(q.L||[]).filter(function(o){return o.no!==x.no});x.id=x.id||pid();x.mt=Date.now();x.pc=+(K.pc*100).toFixed(2);x.G=G.map(function(o){return [o.g,Math.round(o.a)]});q.L.push(x);gisRe(p);var fv=p.formv=p.formv||{};fv['기성회차']=String(x.no);fv['기성금액']=x.amt.toLocaleString();fv['기성률']=(K.pc*100).toFixed(1);fv['검사일']=dotDate(x.date);await PDB.save(S.projs)};
+  on('gsX','click',function(){if(bad())return;busyBtn($('gsX'),gisXlsx(p,G,x,pv,adv,v).then(function(b){dlBlob(b,'기성내역서_제'+x.no+'회_'+(v.name||p.name).replace(/[\\\/:*?"<>|]/g,'')+'.xlsx')}))});
+  on('gsF','click',function(){if(bad())return;save().then(function(){formMake(p,x.no%3===0?'gisung_insp':'gisung_sup')})});
+  on('gsE','click',function(){if(bad())return;save().then(function(){gisEdu(p,x)})});
+  on('gsOk','click',function(){if(bad())return;busyBtn($('gsOk'),(async function(){await save();var nm='기성내역서_제'+x.no+'회.xlsx',b=await gisXlsx(p,G,x,pv,adv,v),fl=new File([b],nm,{type:b.type}),rec=await fileRec(fl),D=docsOf(p),d=D.filter(function(o){return o.step==='s_gisung'&&o.name===nm})[0];if(d)Object.assign(d,{fid:rec.fid,size:fl.size,ts:Date.now(),synced:false});else D.push({id:pid(),cat:'gisung',step:'s_gisung',name:nm,size:fl.size,type:fl.type,fid:rec.fid,ts:Date.now(),synced:false});
+    await PDB.save(S.projs);syncKick();closeSheet();snack('제'+x.no+'회 기성금 '+f(x.pay)+'원을 저장했어요','품의서',function(){gisEdu(p,x)});if(S.tab==='pj')renderPj()})())})}
 /* ▶ src/js/460-range-claude.js */
 /* ===================== v10.0 도면 범위 → 분야별 분석: 사용자가 간선·분전반·전등·전열 쪽을 정하면 그 쪽만 그 분야 방식으로 ===================== */
 var RNG=[
@@ -8593,7 +8639,6 @@ async function rngChk(k){var P=await allText(),pg=rngPages(k),out=[],txt={};
   if(S.spec&&S.spec.res){var sp=S.spec.res.filter(function(o){return pg.indexOf(o.page)>=0});if(sp.length)out.push({sev:'warn',t:'시방·법규에 걸린 문장 '+sp.length+'개 ('+Array.from(new Set(sp.map(function(o){return o.R.t}))).slice(0,3).join(' · ')+')',go:'spec'})}
   return out}
 var _renderCls10=renderCls;renderCls=function(){_renderCls10.apply(this,arguments);var v=$('v-cls');if(!v)return;var b=$('rngBox');if(!b){b=document.createElement('div');b.id='rngBox';b.className='rng';v.insertBefore(b,v.firstChild)}rngPaint()};
-/* 처음 읽은 도면이면 범위 확인 안내 */
 /* ---- v10.0 글자만으로 읽기(좌표 표 읽기가 못 읽는 도면 — 돌려 저장한 PDF 등): 간선 케이블 목록·분전반 차단기 요약 ---- */
 function rngCables(txt){var o=[],seen={};String(txt).split('\n').forEach(function(l){var re=/(?:([A-Z])\s+)?((?:[A-Z]{1,3}-?[\w가-힣]*[\d,~]*[\w]*)?)\s*F-?CV\s*(\d+(?:\.\d+)?)\s*[°㎟]?\s*(?:sq|SQ|mm2)?\s*[x×]\s*(\d)\s*C(?:\s*[x×]\s*(\d+)\s*L)?\s*,?\s*(?:E|F-?GV|GV)\s*(\d+(?:\.\d+)?)/g,m;
   while((m=re.exec(l))){if(!m[2]){var mt=l.slice(re.lastIndex).match(/\)\s*([A-Z]{1,3}-[\w,~가-힣]+)/);if(mt)m[2]=mt[1]}var S0=+m[3],E0=+m[6],k=(m[2]||'')+'|'+S0+'|'+m[4]+'|'+E0;if(seen[k])continue;seen[k]=1;var need=S0<=16?S0:S0<=35?16:S0/2;o.push({id:m[1]||'',to:m[2]||'',s:S0,c:+m[4],l:m[5]?+m[5]:0,e:E0,need:need,ok:E0>=need-1e-9})}});return o}
@@ -8761,7 +8806,6 @@ function duetText(){return ['나는 교육지원청 학교시설 전기·통신�
   '','일정 이름 머리말:','- [공감] 오늘 할 일 n건 — 설명에 오늘 목록(⚠ 지남 → ● 오늘 → 2주 안)','- [공감 지적] 업체 조치 기한 (설명에 업체·상태)','- [공감 할 일] 착공계 받기·준공 준비','- [공감] 사업명 … — 계약·착공·준공 같은 사업 일정(설명에 업체·계약금액·공기·미조치 지적)','- [제출]·[출장]·[회의]·[현장검사] 등 — 내 달력 메모',
   '','이렇게 알려 줘:','1. 평일 아침 8시 무렵: ‘[공감] 오늘 할 일’ 설명과 오늘·내일 VOLT 일정을 보고, 늦은 것 → 오늘 → 내일 순으로 3~5줄만.','2. [공감 지적] 조치 기한 하루 전과 당일, 준공일 7일 전과 3일 전, 착공일 당일에 한 줄로.','3. [출장]이 있는 날 아침: 그날 들를 학교와 그 학교의 남은 [공감 지적]을 묶어서.','4. Gmail에 시공업체가 착공계·기성·준공·설계변경·실정보고 서류를 보내오면 알려 주고, 첨부는 공감 ‘서류 받는 곳’에 넣으라고 말해 줘.','5. 아무 일도 없는 날은 말 걸지 마.',
   '','금액·날짜·업체 이름은 일정에 적힌 그대로 말하고 지어내지 마. 일정 설명이 오래됐으면(만든 시각이 하루 넘음) “공감을 한 번 열어 주세요”라고 해 줘.'].join('\n')}
-/* 드라이브를 연결할 때 캘린더 권한도 같이(캘린더를 켠 적 있으면) → 앱을 쓰는 동안 저절로 보냄 */
 /* gConnect → gLink(동기화 구역)가 캘린더 권한까지 같이 */
 function gcTokSave(){try{localStorage.setItem('ed-gtokcal',S.gctok?JSON.stringify(S.gctok):'')}catch(e){}}
 try{var _gct=JSON.parse(localStorage.getItem('ed-gtokcal')||'null');if(_gct&&_gct.exp>Date.now())S.gctok=_gct}catch(e){}
@@ -8849,7 +8893,7 @@ function bcForm(p,k){if(!p)return;k=k||'b';closeSheet();var own=bcOwner(p,k),pl=
       '<div class="g3 mk-act"><button type="button" class="primary" id="bcOk">저장</button></div>';
     ov.innerHTML='<div class="es-box">'+h+'</div>';
     $('esX').addEventListener('click',function(){if(dirty&&!confirm('넣은 명함을 저장하지 않고 닫을까요?'))return;closeSheet()});
-    var pick=function(cap){var i=document.createElement('input');i.type='file';i.accept='image/*';if(cap)i.capture='environment';else i.multiple=true;i.addEventListener('change',function(){var fs=[].slice.call(i.files);if(fs.length)run(fs)});i.click()};
+    var pick=function(cap){pickFile('image/*',run,cap?{cam:1}:{many:1})};
     $('bcCam').addEventListener('click',function(){pick(true)});$('bcPick').addEventListener('click',function(){pick(false)});
     ov.querySelectorAll('input').forEach(function(x){x.addEventListener('input',function(){dirty=true})});
     ov.querySelectorAll('[data-bcz]').forEach(function(x){x.addEventListener('click',function(){bcView(x.src)})});
@@ -8877,9 +8921,7 @@ async function bcKeep(own,k,V,keep){var n=0,D=docsOf(own),st=k==='d'?'g_ct':'o_c
 /* 사업 화면: 설계 계약·공사 계약 카드에 업체 줄 */
 var _pjBody104=pjBody;pjBody=function(m,t){var b=_pjBody104.apply(this,arguments);if(t.body==='cct')b+=bcLine(m.x,'b');else if(t.body==='dct')b+=bcLine(m.L,'d');return b};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bcp]');if(!b)return;e.preventDefault();e.stopPropagation();bcForm(projById(b.dataset.bcp),b.dataset.bck||'b')},true);
-/* 사업대장: 줄마다 담당·연락처, 엑셀에 연락처 칸 */
 
-/* 공사 계약서가 들어왔는데 명함이 없으면 한 번 권함 */
 
 /* 구글 캘린더(Duet) 설명에 담당자 연락처 */
 var _gcProjLine104=gcProjLine;gcProjLine=function(p){var s=_gcProjLine104.apply(this,arguments);try{var V=bcOf(p,'b'),P=V.ppl[0];if(P&&(P.n||P.mobile))s+='\n업체 담당: '+[P.n,P.role,P.mobile].filter(Boolean).join(' ');if(V.email||(P&&P.email))s+='\n업체 메일: '+(V.email||P.email)}catch(e){}return s};
@@ -8927,7 +8969,7 @@ govForm=function(x){closeSheet();var G=govOf(x),ov=document.createElement('div')
     ov.querySelectorAll('[data-new]').forEach(function(e){var go=function(){var v=e.value.replace(/[^\d]/g,'');if(!v)return;var it={id:pid(),no:v,n:'',s:'',u:'EA',q:1,p:0};G.items.push(it);e.value='';save();if(govCan())fill(it).then(function(){var f=ov.querySelector('[data-gr="'+G.items.indexOf(it)+'"] input[data-c="q"]');if(f){f.focus();f.select()}});else draw('[data-gr="'+(G.items.length-1)+'"] input[data-c="n"]')};
       e.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();go()}});e.addEventListener('change',go)});
     ov.querySelectorAll('[data-gx]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.gx,it=G.items[i];G.items.splice(i,1);save();draw();snack('‘'+(it.n||it.no||'품목')+'’을 뺐어요','되돌리기',function(){G.items.splice(i,0,it);save();draw()})})});
-    ov.querySelectorAll('[data-gph]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.gph,inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.addEventListener('change',async function(){var f=inp.files[0];if(!f)return;var rec=await fileRec(f);G.items[i].img=rec.fid;G.items[i].imgType=f.type;await save();draw()});inp.click()})});
+    ov.querySelectorAll('[data-gph]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.gph;pickFile('image/*',async function(F){var rec=await fileRec(F[0]);G.items[i].img=rec.fid;G.items[i].imgType=F[0].type;await save();draw()})})});
     $('gvPaste').addEventListener('click',function(){pasteOpen=!pasteOpen;draw(pasteOpen?'#gvPT':null)});
     if($('gvPGo'))$('gvPGo').addEventListener('click',function(){var L=$('gvPT').value.split(/\n/).map(function(l){var m=l.match(/(\d[\d\-\s]{6,}\d)\D+([\d.,]+)?/)||l.match(/(\d{8,})/);if(!m)return null;return {no:m[1].replace(/\D/g,''),q:m[2]?parseFloat(m[2].replace(/,/g,'')):1}}).filter(Boolean);
       if(!L.length){toast('물품식별번호를 찾지 못했어요.');return}var add=L.map(function(o){var it={id:pid(),no:o.no,n:'',s:'',u:'EA',q:o.q||1,p:0};G.items.push(it);return it});pasteOpen=false;save();draw();
@@ -8980,13 +9022,12 @@ var _renderOrd105=renderOrd;renderOrd=function(){_renderOrd105.apply(this,argume
 
 /* 시뮬레이션에서 찾은 것: 내역서 원가계산서의 '관급자설치관급자재'를 못 읽음 → 총공사비−도급액, 정산 기준이 없으면 사업에 넣어 둔 계약·발주 내역서에서 저절로, 낙찰차액은 음수로 세지 않음 */
 var _boqMoney105=boqMoney;boqMoney=async function(p){var R=await _boqMoney105.apply(this,arguments);if(R&&!R.gov&&R.total&&R.contract&&R.total>R.contract)R.gov=R.total-R.contract;return R};
-var _stlBase105=stlBase;stlBase=async function(p){var r=await _stlBase105.apply(this,arguments);if(r)return r;var st=stlOf(p),L=docsOf(p).filter(function(d){return /\.xlsx$/i.test(d.name)&&/^(o_ct|o_boq|o_design|s_change)$/.test(stepOfDoc(d)||'')});
-  var pri={s_change:0,o_ct:1,o_boq:2,o_design:3};L.sort(function(a,b){return (pri[stepOfDoc(a)]-pri[stepOfDoc(b)])||(b.ts-a.ts)});
-  for(var i=0;i<L.length;i++){try{var bl=await PDB.get(L[i].fid);if(!bl)continue;var c=costParse(await readXlsx(await bl.arrayBuffer()));if(c){st.cost=c;st.costName=L[i].name;PDB.save(S.projs);return _stlBase105.apply(this,arguments)}}catch(e){}}return null};
+var _stlBase105=stlBase;stlBase=async function(p){var r=await _stlBase105.apply(this,arguments);if(r)return r;var st=stlOf(p),L=[];try{L=await chgPickBase(p)}catch(e){}
+  for(var i=0;i<L.length;i++){try{var bl=await PDB.get(L[i].fid);if(!bl)continue;var c=costParse(await readXlsx(await bl.arrayBuffer()));if(c&&c.some(function(r){return stlKind(r)==='con'})){st.cost=c;st.costName=L[i].name;PDB.save(S.projs);return _stlBase105.apply(this,arguments)}}catch(e){}}return null};
 var _budSum105=budSum;budSum=function(p){var S0=_budSum105.apply(this,arguments);S0.gap=0;S0.R.forEach(function(r){if(r.ord&&r.ct&&r.ord>=r.ct)S0.gap+=r.ord-r.ct});return S0};
 var _eduDefaults105b=eduDefaults;eduDefaults=async function(p,form){var D=await _eduDefaults105b.apply(this,arguments);try{var v=D.v,prev=(p.edu||[]).filter(function(e){return e.form==='gisung'});
   if(form.id==='gisung'){v.pay='';v.round=prev.length+1}
-  else if(form.id==='done'){var paid=eduSumF(p,'gisung','pay'),st=(p.sup||{}).stl,base=st&&st.done&&+st.con?+st.con:(+v.amount||0);if(base)v.pay=Math.max(0,base-paid)}}catch(e){}return D};
+  else if(form.id==='done'){var paid=gisPaid(p),st=(p.sup||{}).stl,base=st&&st.done&&+st.con?+st.con:(+v.amount||0);if(base)v.pay=Math.max(0,base-paid)}}catch(e){}return D};
 /* v10.5.2 지출 넣기(용역비·관급자재 대금·기타) · 품의 후 원인행위 전 챙기기 */
 function budPayOf(p){var b=budOf(p);if(!b.pay)b.pay={};return b.pay}
 function eduTs(x,f){var e=(x&&x.edu||[]).filter(function(e){return e.form===f}).slice(-1)[0];return e?(e.ts||0):0}
@@ -9496,9 +9537,9 @@ function cxTexts(C,n,all){var f=C.fr[n-1],k=CXW/(f.x1-f.x0),hid=cxHid(C);return 
 function cxAk(C){return C._ak||(C._ak=Uint8Array.from(C.L.map(function(l){return CX_ARC.test(l.n)&&!CX_EL.test(l.n)||/^(251|252|253|8|9)$/.test(l.c)&&!CX_EL.test(l.n)?1:0})))}
 /* PDF인 척하는 껍데기: 글자 훑기·도면 범위·Claude 그림이 DWG에서도 그대로 돌아간다 */
 function cxPdf(C){return {cad:true,C:C,fr:C.fr,numPages:C.fr.length,getPage:async function(n){var f=C.fr[n-1],h=(f.y1-f.y0)*CXW/(f.x1-f.x0);return {cleanup:function(){},
-  getViewport:function(o){var s=o&&o.scale||1;return {width:CXW*s,height:h*s,scale:s,rotation:0,transform:[s,0,0,-s,0,h*s],convertToViewportPoint:function(x,y){return [x*s,(h-y)*s]}}},
+  getViewport:function(o){var s=o&&o.scale||1;return {width:CXW*s,height:h*s,scale:s,ox:o&&o.offsetX||0,oy:o&&o.offsetY||0,rotation:0,transform:[s,0,0,-s,0,h*s],convertToViewportPoint:function(x,y){return [x*s,(h-y)*s]}}},
   getTextContent:async function(){return {items:cxTexts(C,n).map(function(t){var c=Math.cos(t.r||0),s=Math.sin(t.r||0);return {str:t.s,transform:[t.z*c,-t.z*s,t.z*s,t.z*c,t.x,h-t.y],width:t.w,height:t.z}})}},
-  getOperatorList:async function(){return {fnArray:[],argsArray:[]}},render:function(o){return {promise:cxDraw(o.canvasContext,cxSub(C,n),o.viewport.scale,cxHid(C))}}}}}}
+  getOperatorList:async function(){return {fnArray:[],argsArray:[]}},render:function(o){var g=o.canvasContext,v=o.viewport;return {promise:(async function(){g.save();g.translate(v.ox||0,v.oy||0);await cxDraw(g,cxSub(C,n),v.scale,cxHid(C));g.restore()})()}}}}}}
 async function cxDraw(g,C,sc,hid){var P=C.pts,k=0,B={};for(var i=0;i<C.nseg;i++){var n=C.lens[i];if(!hid[C.lay[i]]){var key=C.ak[C.lay[i]]?'#b9c3cc':'#1a2430',p=B[key]||(B[key]=new Path2D());p.moveTo(P[k],P[k+1]);if(n===4)p.lineTo(P[k+2],P[k+3]);else p.bezierCurveTo(P[k+2],P[k+3],P[k+4],P[k+5],P[k+6],P[k+7])}k+=n}
   g.save();g.scale(sc,sc);g.lineWidth=Math.max(.3,.9/sc);['#b9c3cc','#1a2430'].forEach(function(c){if(B[c]){g.strokeStyle=c;g.stroke(B[c])}});if(C.tri){g.fillStyle='#1a2430';g.beginPath();for(i=0;i<C.tri.length;i+=6){g.moveTo(C.tri[i],C.tri[i+1]);g.lineTo(C.tri[i+2],C.tri[i+3]);g.lineTo(C.tri[i+4],C.tri[i+5])}g.fill()}
   g.fillStyle='#1a2430';C.texts.forEach(function(t){if(hid[t.l])return;g.save();g.translate(t.x,t.y);if(t.r)g.rotate(t.r);g.font=t.z+'px sans-serif';if(t.xs&&t.xs!==1)g.scale(t.xs,1);g.fillText(t.s,0,0);g.restore()});g.restore()}
@@ -9726,7 +9767,7 @@ function cxBoqSheet(){closeSheet();var ov=document.createElement('div');ov.class
   (function paint(){var has=S.qx&&Object.keys(S.qx.D).length,h='<div class="es-box gv-box"><div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>도면 수량 ↔ 내역서</b><div class="mini">'+(has?esc((S.qaFiles||[]).map(function(f){return f.name}).join(', ')):'내역서 엑셀을 넣으면 도면에서 센 수량과 맞춰 봐요')+'</div></div><button type="button" id="cbX">✕</button></div>';
     if(!has)h+='<label class="btn primary cx-in">내역서 엑셀 넣기<input type="file" id="cbIn" accept=".xlsx" multiple hidden></label>';
     else{var M=cxMatch(),ok=0,df=0,nn=0,ns=0;M.R.forEach(function(x){if(!x.b){if(x.set)ns++;else nn++}else if(!x.d)ok++;else df++});var ord=function(x){return x.b?(x.d?0:1):x.set?3:2};M.R.sort(function(a,b){return ord(a)-ord(b)||b.r.sum-a.r.sum});
-      h+='<div class="cx-sum"><span class="bad">다름 <b>'+df+'</b></span><span class="ok">같음 <b>'+ok+'</b></span><span>짝 못 찾음 <b>'+nn+'</b></span>'+(ns?'<span>주자재 1식에 포함 <b>'+ns+'</b></span>':'')+'</div><div class="mini cx-tip">짝이 틀렸으면 내역 품목을 바꿔 주세요. 고른 짝은 기억해요. 등기구 표가 있는 도면은 표의 타입별 합계로, 스위치는 구수별로 맞춰요.</div><div class="cx-m">'+
+      h+='<div class="cx-sum"><span class="bad">다름 <b>'+df+'</b></span><span class="ok">같음 <b>'+ok+'</b></span><span>짝 못 찾음 <b>'+nn+'</b></span>'+(ns?'<span>주자재 1식에 포함 <b>'+ns+'</b></span>':'')+'</div><div class="mini cx-tip">짝이 틀렸으면 내역 품목을 바꿔 주세요. 고른 짝은 기억해요.'+(docTr()==='E'?' 등기구 표가 있는 도면은 표의 타입별 합계로, 스위치·콘센트는 구수별로 맞춰요.':' 규격이 여러 줄이면 같은 종류끼리 더해서 맞춰요.')+'</div><div class="cx-m">'+
       M.R.map(function(x,i){var q=x.q,d=x.d;if(!x.b&&x.r.k==='분전반')return '';return '<div class="cx-mr '+(d==null?'no':Math.abs(d)<.01?'ok':'df')+'"><div class="cx-ma"><b>'+esc(x.r.name)+'</b><small>'+esc([x.r.tp?x.r.tp+' 타입':'',x.r.sp,x.r.tb?'등기구 표 합계':x.r.ty?cxTn(x.r.ty)+' 도면':''].filter(Boolean).join(' · '))+'</small></div><div class="cx-mq"><span>도면<b>'+x.r.sum.toLocaleString()+'</b>'+(x.tot!==x.r.sum?'<small>합 '+x.tot.toLocaleString()+'</small>':'')+'</span><span>내역<b>'+(q==null?'–':q.toLocaleString())+'</b></span><em>'+(d==null?'':Math.abs(d)<.01?'같음':(d>0?'+':'')+(+d.toFixed(2)).toLocaleString())+'</em></div>'+(x.r.pt?'<div class="mini cx-tip">도면 '+x.r.pt.length+'가지를 더했어요: '+x.r.pt.map(function(r){return esc(r.name)+' '+r.sum.toLocaleString()}).join(' + ')+'</div>':'')+(x.bs?'<div class="mini cx-tip">내역 '+x.bs.length+'줄을 더했어요: '+x.bs.map(function(b){return esc(cxBs(b))+' '+(b.q||b.g).toLocaleString()}).join(' + ')+'</div>':'')+(x.co?'<div class="mini cx-tip">같이 든 품목: '+x.co.map(function(b){var z=b.q||b.g;return esc(cxCls(b.kd,'',b.s)||b.n)+' '+z.toLocaleString()+(z===x.r.sum?'':' <b class="bad">다름</b>')}).join(' · ')+'</div>':'')+(x.set?'<div class="mini cx-tip">내역에 ‘'+esc(x.set.n.trim())+' 1식’으로 묶여 있어요. 관급·견적 명세서의 수량과 맞춰 보세요.</div>':'')+'<select data-cb="'+i+'"><option value="-">내역에 짝 없음</option>'+x.c.concat(x.b&&!x.c.some(function(c){return c.b===x.b})?[{b:x.b}]:[]).map(function(c){return '<option value="'+esc(c.b.k)+'"'+(x.b===c.b?' selected':'')+'>'+esc(c.b.n+' '+(c.b.s||'')+' — '+(c.b.q||c.b.g)+(c.b.q?'':' (관급)'))+'</option>'}).join('')+'</select></div>'}).join('')+'</div>';
       /* 내역에는 있는데 도면에서 못 찾은 것 */var used=M.U;var rest=M.B.filter(function(b){return !used[b.k]&&!b.dm&&CX_CNT.test(b.kd)});
       var pn=M.R.filter(function(x){return !x.b&&x.r.k==='분전반'});if(pn.length)h+='<details class="cx-d"><summary>분전반 '+pn.length+'면 — 내역에 같은 이름이 없어요</summary><div class="mini">'+pn.map(function(x){return esc(x.r.name.replace(/^분전반\s*/,''))}).join(', ')+'</div></details>';
@@ -9750,7 +9791,7 @@ var cadShow=function(C,file,fp){
   if(S.cad)(S.cad._sub||[]).forEach(function(s){GLX.free(s._glx)}),GLX.free(S.cad._glx),S.cad._glx=null;
   Object.keys(C).forEach(function(k){if(k.charAt(0)==='_')delete C[k]});C.segs=new SegL(C);C.fr=cxFrames(C);PGC.clear();
   S.cad=C;S.cadS=null;S.cxP=[];S.cxKs={};S.cxKn={};S.cxAo=null;S.elF=null;S.cadFp=fp||null;S.fileFp=fp||'';S.cadHid={};(C.L||[]).forEach(function(l,i){if(l.hid)S.cadHid[i]=1});S.cadSolo=null;S.cadCol=ls('ed-cadcol')||'color';S.cadAk=ls('ed-cadak')||(ls('ed-caddim')==='0'?'org':'mid');S.cadDim=S.cadAk!=='org';S.rv=ls('ed-cadbg')!=='0';S.cadPick=null;S.cxShp=null;S.cxCt=null;S.cxAll=false;S.cxTab='sym';S.cadQ='';
-  S.file=file;S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=(function(){var c={},b=0;F.forEach(function(f){if(f.num!=null)c[f.w]=(c[f.w]||0)+1});Object.keys(c).forEach(function(w){if(!b||c[w]>c[b])b=+w});return b||2})();
+  S.file=file;docNew();S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=(function(){var c={},b=0;F.forEach(function(f){if(f.num!=null)c[f.w]=(c[f.w]||0)+1});Object.keys(c).forEach(function(w){if(!b||c[w]>c[b])b=+w});return b||2})();
   S.pdf=F.length?cxPdf(C):null;S.idx=F.length?F.map(function(f,i){return {page:i+1,no:f.num||null,title:f.t||''}}):null;S.loading=false;S.auto={mode:null};S.groups=[];
   $('pageTotal').textContent='/ '+(F.length||1);$('pageNo').max=F.length||1;setTab('qty');if(typeof setInsp==='function')setInsp('qty');setMode('pan');var bb=document.querySelector('#tb2 [data-tb=bg]');if(bb)bb.setAttribute('aria-pressed',S.rv?'true':'false');
   var lp=0;try{lp=parseInt(ls(lastPageKey())||'0',10)||0}catch(e){}
@@ -9980,9 +10021,6 @@ var _cxSimEl=cxSim;cxSim=function(r,b){if(r.cd){var t=(b.n+' '+b.s).toUpperCase(
 function elDump(){var C=S.cad,F=C.fr||[],K={},R=function(v){return +(+v).toFixed(3)};cxLegend(C);var blk={};C.ins.forEach(function(o){if(!blk[o.n]&&o.bb&&o.sn!=null){var sg=[];for(var i=0;i<Math.min(o.sn,120);i++)sg.push([].slice.call(C.segs.at(o.s0+i).p).map(R));blk[o.n]={bb:o.bb.map(R),sg:sg,at:o.at||null}}});
   return {v:1,app:APP_VERSION,pw:C.pw,ph:C.ph,L:C.L.map(function(l){return [l.n,l.c,l.hid?1:0]}),fr:F.map(function(f,i){return {no:f.no,t:f.t,x0:R(f.x0),y0:R(f.y0),x1:R(f.x1),y1:R(f.y1),tx:f.tx.filter(function(j){var t=C.texts[j];return (t.x-f.x0)/(f.x1-f.x0)<.872}).map(function(j){var t=C.texts[j];return [rngMask?rngMask(t.s):t.s,R(t.x),R(t.y),R(t.z),R(t.w||0),R(t.r||0),t.l,t.c]})}}),ins:C.ins.map(function(o){return [o.n,o._k,o.li,R(o.x),R(o.y),R(o.r||0),o.bb?o.bb.map(R):0,o.p]}),blk:blk}}
 async function elDumpSave(){if(!S.cad){toast('CAD 도면을 먼저 열어 주세요.');return}var b=await gzBlob(JSON.stringify(elDump()));dlBlob(b,'도면읽기_개선용_'+ymd()+'.json.gz');toast('저장했어요('+(b.size/1048576).toFixed(1)+'MB). 표제란은 빼고 글자와 심벌 자리만 담았어요. 개발 대화에 올려 주시면 읽는 법을 고칠 수 있어요.',7000)}
-
-/* 도면 범위에서 세기: DWG는 한 장씩 열지 않고 바로 센다(전등·전열 범위의 도면만) */
-
 
 /* 차수 비교: 두 차수가 다 DWG면 심벌 수가 도면마다 어떻게 바뀌었는지도 */
 function cxCmp(A,B){var mp=cxMap().m,get=function(C){var o={},R=cxCount(C,{map:mp,hid:cxHid(C)});R.forEach(function(r){if(r.g!==0||!r.name||/배선 표시/.test(r.k))return;Object.keys(r.by).forEach(function(s){if(s<0)return;var f=C.fr[s],k=(f.no||f.t||('#'+s))+'\u0001'+r.n;o[k]={s:(f.no?f.no+' ':'')+(f.t||''),n:r.name,q:r.by[s]}})});return o},a=get(A),b=get(B),L=[];Object.keys(Object.assign({},a,b)).forEach(function(k){var x=a[k],y=b[k],p=x?x.q:0,q=y?y.q:0;if(p!==q)L.push({s:(y||x).s,n:(y||x).n,a:p,b:q})});return L.sort(function(x,y){return x.s<y.s?-1:x.s>y.s?1:Math.abs(y.b-y.a)-Math.abs(x.b-x.a)})}
@@ -10587,7 +10625,7 @@ async function tfHot(pg){var out=[],near=function(T,q,w){var b=null,d=1e9;T.forE
 async function tfChk(k){var P=await allText(),pg=rngPages(k),out=[],TX=P.filter(function(x){return pg.indexOf(x.page)>=0}).map(function(x){return {p:x.page,L:lines(x.items).map(function(l){return l.s})}}),no=TX.filter(function(x){return x.L.join('').length<40}).map(function(x){return x.p}),all=TX.map(function(x){return x.L.join('\n')}).join('\n');
   if(no.length)out.push({sev:'warn',t:'글자를 거의 못 읽은 쪽: '+rngText(no)+' (그림으로 저장된 PDF는 자동 검토가 안 돼요)'});
   if(/^t_/.test(k)){var ok=0,bad={},see={};TX.forEach(function(x){x.L.forEach(function(s){var q=tfPipe(s);if(!q)return;if(q.p<=32.5){ok++;return}var e=bad[q.t]||(bad[q.t]={q:q,p:[]});if(e.p.indexOf(x.p)<0)e.p.push(x.p)})});
-    Object.keys(bad).forEach(function(s){var e=bad[s],q=e.q;if(see[s])return;see[s]=1;out.push({sev:q.p>40?'bad':'warn',t:'‘'+s.slice(0,44)+'’ — '+q.l+'을 '+q.d+'C에 넣으면 단면적 '+Math.round(q.p)+' % (32 % 이하여야 해요) — '+e.p.map(function(n){return n+'쪽'}).join(', '),page:e.p[0],ref:'구내통신 기술기준(고시) 제28조'})});
+    Object.keys(bad).forEach(function(s){var e=bad[s],q=e.q;if(see[s])return;see[s]=1;out.push({sev:q.p>40?'bad':'warn',t:'‘'+s.slice(0,44)+'’ — '+q.l+'을 '+q.d+'C에 넣으면 단면적 '+Math.round(q.p)+' % (기준 32 % 이하) — '+e.p.map(function(n){return n+'쪽'}).join(', '),page:e.p[0],q:s,ref:'구내통신 기술기준(고시) 제28조'})});
     if(ok)out.push({sev:'ok',t:'UTP·동축 배관 표기 '+ok+'곳은 단면적 32 % 이하예요 (고시 제28조)'})}
   if(k==='f_sys'||k==='f_det'){var FT=P.filter(function(x){return /^f_(sys|det)$/.test(sheetType(((S.idx||[]).filter(function(r){return r.page===x.page})[0]||{}).title||'').k)}),rc=[],zn=0;P.forEach(function(x){lines(x.items).forEach(function(l){var m=l.s.match(/(?:P\s*형|수신[기반])[^\n]{0,14}?(\d{1,3})\s*회\s*[로선]/)||l.s.match(/(\d{1,3})\s*회\s*[로선][^\n]{0,8}(?:P\s*형|수신[기반])/);if(m&&+m[1]>=5)rc.push(+m[1])})});
     /* 경계구역: '경계구역 12' 글자, 또는 동그라미 안 번호가 1부터 이어지는 것 */
@@ -10614,8 +10652,8 @@ var _renderCadTf=renderCadPanel;renderCadPanel=function(){_renderCadTf.apply(thi
 /* ===================== v11.5 뒤로 버튼 = 맨 위에 뜬 것부터 하나씩 (2026-12 사용자: '팝업이나 활성화된 창이 있을 때 뒤로 누르면 그 창에 적용되게') =====================
    폰 뒤로 가기(popstate)·PC Esc 둘 다 bkBack 하나로. ① 떠 있는 창(BK_OV) 중 맨 위 — 창 안에서 한 단계 들어가 있으면(BK_STEP) 그 단계부터 ② 도면 위 상태(고른 심벌·표시 중·지우기·크게) ③ 사진 고르기 ④ 지도(메뉴·건물 카드·찾기·학교 시트) ⑤ 앞 화면(BK.h)
    새 창을 만들 때: .esheet 안 .es-head 마지막 버튼 또는 aria-label="닫기"가 닫기 버튼이면 따로 할 것 없음. 창 안 '← 돌아가기' 버튼은 BK_STEP에 id를 더한다 */
-var BK={h:[],t:0,pop:0},BK_OV='.esheet,.cam,.cam-set,.cs-pick,.m3d,.dwp,.ihelp,.ph-z,.cadprog',BK_STEP='#prBk2,#prBk,#pmBk,#pmX,#iwBack,#lbBack,#psBk,#cmCancel,#pxStop,#mCancel',
-  BK_X='[aria-label="닫기"],#esX,#bdX,#camX,#cvX,#m3dClose,#qxX,#cbX,#ihClose,#cadProgX',BK_RT={home:1,prog:1,stat:1,docs:1,more:1,photo:1,smh:1,sms:1,smf:1,smd:1,cal:1};
+var BK={h:[],t:0,pop:0},BK_OV='.esheet,.lawpk,.cam,.cam-set,.cs-pick,.m3d,.dwp,.ihelp,.ph-z,.cadprog',BK_STEP='#prBk2,#prBk,#pmBk,#pmX,#iwBack,#lbBack,#psBk,#cmCancel,#pxStop,#mCancel',
+  BK_X='[aria-label="닫기"],#esX,#bdX,#camX,#cvX,#m3dClose,#qxX,#cbX,#ihClose,#cadProgX,#lpX',BK_RT={home:1,prog:1,stat:1,docs:1,more:1,photo:1,smh:1,sms:1,smf:1,smd:1,cal:1};
 function bkVis(e){return !!e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'}
 function bkTop(){var top=null,tz=-1;document.querySelectorAll(BK_OV).forEach(function(o){if(!bkVis(o))return;var a=o;while(a.parentElement&&a.parentElement!==document.body)a=a.parentElement;var z=parseInt(getComputedStyle(a).zIndex,10)||0;if(z>=tz){tz=z;top=o}});return top}
 function bkMine(o,sel){return [].slice.call(o.querySelectorAll(sel)).filter(function(b){return bkVis(b)&&b.closest(BK_OV)===o})}
@@ -10684,7 +10722,7 @@ async function smNeed(){var a=!S.photos,b=!(WJ.rows||[]).length;if(!a&&!b||SM.nd
 function smOpen(id){var p=projById(id);if(!p)return;S.cur={p:p.id,r:(S.cur&&S.cur.p===p.id)?S.cur.r:null};v7save();setTab('smi')}
 
 /* ---------- 오늘 ---------- */
-function smHome(){var box=$('v-smh');smNeed();var B=smBiz(),R=todayItems().filter(function(x){return x.go!=='trip'}),td=ymd(),L=B.filter(function(b){return wjActive(b.k)}).length,io=B.reduce(function(a,b){return a+b.io},0),late=R.filter(function(x){return x.late}).length,T=tripLS(),on=tripOn(),h='';
+function smHome(){var box=$('v-smh');smNeed();var B=smBiz(),R=tdMerge(todayItems()).filter(function(x){return x.go!=='trip'}),td=ymd(),L=B.filter(function(b){return wjActive(b.k)}).length,io=B.reduce(function(a,b){return a+b.io},0),late=R.filter(function(x){return x.late}).length,T=tripLS(),on=tripOn(),h='';
   h+='<div class="sm-k"><button type="button" data-sk="sites"><b>'+L+'</b><span>공사 현장</span></button><button type="button" data-sk="iss"'+(io?' class="w"':'')+'><b>'+io+'</b><span>미조치 지적</span></button><button type="button" data-sk="late"'+(late?' class="r"':'')+'><b>'+late+'</b><span>늦은 일</span></button></div>';
   if(on){var P=(T.pids||[]).map(projById).filter(Boolean),nm={};P.forEach(function(p){nm[p.bizName||p.name]=1});h+='<div class="sm-trip on"><b>출장 중</b><span>'+esc(Object.keys(nm).join(', ')||'현장을 고르세요')+'</span><div><button type="button" data-sk="cam">'+ico('camera')+'찍기</button><button type="button" data-sk="trip">현장 '+Object.keys(nm).length+'</button><button type="button" data-sk="tend">끝내기</button></div></div>'}
   else h+='<div class="sm-2"><button type="button" class="sm-big" data-sk="trip">'+ico('pin')+'<span><b>출장 시작</b><small>사진 학교별 정리</small></span></button><button type="button" class="sm-big b" data-sk="cam">'+ico('camera')+'<span><b>사진 찍기</b><small>보드판 넣어서</small></span></button></div>'+tripLastHtml();
@@ -10797,7 +10835,7 @@ function dfNow(){return dfHalf(ymd())}
 /* 처음 쓰기 시작한 날보다 목표일이 앞선 반기는 늦었다고 알리지 않는다(앞 담당자가 한 것) */
 function dfNag(H){return dfCfg().t0<=H.t}
 /* 준공된 날: 정산 확정일 → 준공검사 완료 표시·서류 → 단계를 준공으로 둔 것 */
-function dfDoneOf(p){if(!p)return '';var sp=p.sup||{},sd=sp.stepDone||{},dd=function(v){return typeof v==='number'?ymd(new Date(v)):''},o=dfCfg().v[p.dfk||'p:'+p.id];if(o&&o.done)return o.done;var D=(sp.docs||[]).filter(function(d){return stepOfDoc(d)==='d_insp'})[0];
+function dfDoneOf(p){if(!p)return '';var sp=p.sup||{},sd=sp.stepDone||{},dd=function(v){return typeof v==='number'?ymd(new Date(v)):''},o=dfCfg().v[p.dfk||'p:'+p.id];if(o&&o.done)return o.done;var D=(sp.docs||[]).filter(function(d){return stepOfDoc(d)==='d_insp'&&!docAux(d)})[0];
   if(sp.stl&&sp.stl.done&&/^\d{4}-\d{2}-\d{2}$/.test(sp.stl.date||''))return sp.stl.date;if(sd.d_insp)return dd(sd.d_insp)||ymd();if(D)return D.date||ymd(new Date(D.ts||Date.now()));if(sd.d_pay)return dd(sd.d_pay)||ymd();
   if(/^(done|om)$/.test((p.plan||{}).stage||'')){var c=ctOf(p)||{};return String(c.end||(p.plan||{}).buildEnd||'').slice(0,10)}return ''}
 function dfYr(kd,v,o){if(v&&+v.yr)return +v.yr;var y=0;['전기','통신','소방'].forEach(function(t){if(String(kd).indexOf(t)>=0)y=Math.max(y,+o.yr[t]||1)});return y||1}
@@ -10917,9 +10955,13 @@ function dfWorkday(d,n){while(n>0){d=dayAdd(1,d);var w=new Date(d+'T00:00:00').g
 /* 계약법 기한: 준공검사 14일(영 제64조)·준공금 5일(영 제67조, 공휴일·토요일 빼고)·하자보수보증금은 대금 지급 전(영 제71조)·지연배상금 1일 0.05%, 한도 30%(영 제90조·규칙 제75조) */
 function lawItems(p){var R=[],nm=(p.bizName||p.name)+(p.trade?' · '+p.trade:''),D=docsOf(p),f=function(st,re){return D.filter(function(d){return stepOfDoc(d)===st&&(!re||re.test(d.name))}).sort(function(a,b){return (a.ts||0)-(b.ts||0)})[0]},dd=function(d){return d.date||ymd(new Date(d.ts||Date.now()))},rp=f('d_report'),isp=sdOf(p,'d_insp')||hasDoc(p,'d_insp'),pay=sdOf(p,'d_pay'),c=ctOf(p)||{};
   if(rp&&!isp&&!pay)R.push({d:dayAdd(14,dd(rp)),t:'준공검사 기한',s:nm+' · 준공계 받은 날부터 14일 안',go:'pj',p:p,key:p.id+':insp14'});
+  /* 기성: 검사원 받은 날부터 14일 안 검사, 검사 끝난 날부터 5일 안 지급(영 제64조·제67조④) */
+  var gq=D.filter(function(d){return stepOfDoc(d)==='s_gisung'&&/검사원|신청|청구|기성계/.test(d.name)}).sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0],lg=gisList(p).slice(-1)[0];
+  if(gq&&!rp&&!pay&&(!lg||(gq.ts||0)>(lg.mt||0)))R.push({d:dayAdd(14,dd(gq)),t:'기성검사 기한',s:nm+' · 기성검사원 받은 날부터 14일 안',go:'pj',p:p,key:p.id+':gis14:'+gq.id});
+  if(lg&&!rp&&!pay&&!(p.edu||[]).some(function(e){return e.form==='gisung'&&(+((e.v||{}).round)||1)===lg.no}))R.push({d:dfWorkday(lg.date,5),t:'제'+lg.no+'회 기성금 지급 기한',s:nm+' · 검사 끝난 날부터 5일(공휴일·토요일 빼고)',go:'pj',p:p,key:p.id+':gis5:'+lg.no});
   var cl=f('d_pay',/청구/);if(cl&&!pay)R.push({d:dfWorkday(dd(cl),5),t:'준공금 지급 기한',s:nm+' · 청구받은 날부터 5일(공휴일·토요일 빼고)',go:'pj',p:p,key:p.id+':pay5'});
   if(isp&&!pay&&(+c.amount||0)>3e7&&!D.some(function(d){return /하자.{0,6}(보증|이행)|보증서|증권/.test(d.name)&&/^d_/.test(stepOfDoc(d)||'')}))R.push({d:dayAdd(3,dfDoneOf(p)||ymd()),t:'하자보수보증서 받기',s:nm+' · 준공금 주기 전까지(계약금액 2%면 '+wonS(Math.floor(c.amount*.02))+'원)',go:'pj',p:p,key:p.id+':bond'});return R}
-function lateMoney(p){var c=ctOf(p)||{},r=(((p.sup||{}).chg||{}).rounds||[]).filter(function(x){return x.st==='done'&&x.cost}).slice(-1)[0],a=r&&r.cost&&r.cost.b||+c.amount||0,e=String(c.end||(p.plan||{}).buildEnd||'').slice(0,10);if(!a||!e||e>=ymd()||hasDoc(p,'d_report'))return null;var n=dfDays(e,ymd());return {n:n,day:Math.floor(a*.0005),sum:Math.min(Math.floor(a*.3),Math.floor(a*.0005*n))}}
+function lateMoney(p){var c=ctOf(p)||{},a=stCtAmt(p).a,e=String(c.end||(p.plan||{}).buildEnd||'').slice(0,10);if(!a||!e||e>=ymd()||hasDoc(p,'d_report'))return null;var n=dfDays(e,ymd());return {n:n,day:Math.floor(a*.0005),sum:Math.min(Math.floor(a*.3),Math.floor(a*.0005*n))}}
 var _todayItems114=todayItems;todayItems=function(){var R=_todayItems114.apply(this,arguments).filter(function(x){return !x.key||!/:df:/.test(x.key)}),td=ymd(),lim=dayAdd(14);try{
   /* 준공된 공사·준공 서류가 들어온 공사·준공일이 지난 공사에 '착공계 받기'를 늦은 일로 띄우지 않는다. 준공된 공사는 '준공 지남'도 뺀다 */
   R=R.filter(function(x){if(!x.p||!x.key)return true;var s=x.key===x.p.id+':start',e=x.key===x.p.id+':end';if(!s&&!e)return true;if(dfDoneOf(x.p))return false;return !(s&&(hasDoc(x.p,'d_report')||hasDoc(x.p,'s_gisung')||R.some(function(y){return y.key===x.p.id+':end'&&y.late})))});
@@ -10931,9 +10973,6 @@ var _todayItems114=todayItems;todayItems=function(){var R=_todayItems114.apply(t
 /* 켜고 조금 뒤 대상 목록 준비 */
 setTimeout(function(){dfBuild().then(function(){if(S.tab==='home'&&!document.querySelector('.esheet')&&dfRows().length)renderHome7()}).catch(function(){})},3500);
 if(typeof snSave==='function'){var _snSave114=snSave;snSave=function(){return _snSave114.apply(this,arguments).then(function(r){dfBuild(true).then(function(){if($('dfB'))dfDraw()}).catch(function(){});return r})}}
-/* 들어가는 곳: 사업 진행 현황·더보기 */
-
-
 
 /* ===== v11.6 주간·월간 업무 정리(wk*) — 기록·서류·품의·계약·지적·설계변경·하자검사·출장 사진·달력에서 한 일과 할 일을 모아 보고 글로. 연가·병가·생일은 넣지 않는다 ===== */
 var WKV={k:'w0'};
@@ -11168,7 +11207,7 @@ var wjfHome=function(){var hd=$('wjPnHd'),c=$('wjPnC');if(!hd||!c)return;var X=w
   hd.innerHTML='<div class="wjs-h"><div class="wjs-ht"><b>감독할 현장 '+X.sites.length+'곳</b><span class="wjs-hs">'+(ac?'공사 중 '+ac:'학교를 누르면 정보·공사·사진')+(od?' · <em>기한 지난 지적 '+od+'</em>':'')+'</span></div>'+(hr?'<button type="button" class="mp-here" data-wjf="'+esc(hr.id)+'"><small>지금 여기</small>'+esc(wjShort(hr.name))+' ›</button>':'')+'</div>';
   var tr=wjTripHtml();c.innerHTML='<div id="wjSum"></div><div id="wjTrip">'+(/wj-trip mini/.test(tr)?'':tr)+'</div>'+(A.length?'<div class="mp-srt">'+[['hot','급한 순'],['near','가까운 순'],['nm','이름 순']].map(function(x){return '<button type="button" data-mps="'+x[0]+'" aria-pressed="'+(by===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>':'')+
     '<div id="wjList" class="mp-l">'+(A.map(function(x){var r=x.s.r,ss=x.ss,ids=ss.T.map(function(u){return u.p.id}),on=ids.some(function(i){return inT[i]}),n=sitePhotos(siteSibs(x.s)).length;
-      return '<div class="mp-li" style="--st:'+WJ_SS[ss.k][1]+';--k:'+(WJ_K[wjKind(r)]||'#64748b')+'"><button type="button" class="mp-lm" data-wjf="'+esc(r.id)+'"><i>'+wjKindL(r)+'</i><span><b>'+esc(wjShort(r.name))+'</b><small><u>'+WJ_SS[ss.k][0]+'</u>'+esc([ss.T.map(function(u){return u.p.trade}).filter(Boolean).join('·'),ss.lab||'',n?'사진 '+n:'',x.d!=null?mpKm(x.d):''].filter(Boolean).join(' · '))+(ss.io?' · <em>지적 '+ss.io+'</em>':'')+'</small></span></button><button type="button" class="mp-ad" data-wjtrip="'+esc(ids.join(','))+'" aria-pressed="'+on+'" aria-label="출장에 담기">'+(on?'✓':'+')+'<small>출장</small></button></div>'}).join('')||'<div class="wjs-empty">내 사업이 아직 없어요. 학교를 눌러 학교 정보는 볼 수 있어요.</div>')+'</div>'+
+      return '<div class="mp-li" style="--st:'+WJ_SS[ss.k][1]+';--k:'+(WJ_K[wjKind(r)]||'#64748b')+'"><button type="button" class="mp-lm" data-wjf="'+esc(r.id)+'"><i>'+wjKindL(r)+'</i><span><b>'+esc(wjShort(r.name))+'</b><small><u>'+WJ_SS[ss.k][0]+'</u>'+esc([Array.from(new Set(ss.T.map(function(u){return u.p.trade}).filter(Boolean))).join('·'),new Set(ss.T.map(function(u){return u.p.biz||u.p.id})).size>1?'사업 '+new Set(ss.T.map(function(u){return u.p.biz||u.p.id})).size:'',ss.lab||'',n?'사진 '+n:'',x.d!=null?mpKm(x.d):''].filter(Boolean).join(' · '))+(ss.io?' · <em>지적 '+ss.io+'</em>':'')+'</small></span></button><button type="button" class="mp-ad" data-wjtrip="'+esc(ids.join(','))+'" aria-pressed="'+on+'" aria-label="출장에 담기">'+(on?'✓':'+')+'<small>출장</small></button></div>'}).join('')||'<div class="wjs-empty">내 사업이 아직 없어요. 학교를 눌러 학교 정보는 볼 수 있어요.</div>')+'</div>'+
     (X.noM.length?'<div class="wjs-sec">학교를 못 찾은 사업 <small>'+X.noM.length+'건</small></div>'+X.noM.slice(0,20).map(function(p){return '<div class="mp-nm"><span>'+esc(p.bizName||p.name)+'</span><button type="button" class="v7-btn s" data-wjln="'+esc(p.id)+'">학교 고르기</button></div>'}).join(''):'')+
     (SM.on?'':'<details class="mp-more"><summary>학교 자료 · 나라장터 공고</summary><div id="wjfSnBox">'+wjfSnHtml()+'</div><div class="wjs-sec">나라장터 · 원주 공사 공고</div><div id="wjBid">'+wjBidHtml()+'</div></details>');wjThFill()};
 var wjRefresh=function(){if(!$('wjPnHd'))return;wjChips();wjMarks();if(!WJ.sel)wjfHome();else{var r=wjFind(WJ.sel),D=(WJ.snC||{})[WJ.sel];if(r&&D){mpHead(r,D);var c=$('wjPnC'),y=c.scrollTop;c.innerHTML=wjTabHtml(r,D);c.scrollTop=y;wjThFill()}}};
@@ -11205,17 +11244,21 @@ var wjMarks=function(){var A=WJ.A;if(!A)return;(WJ.mk||[]).forEach(function(h){h
   (WJ.rows||[]).forEach(function(r){var s=by[r.id],ss=s?wjSiteSt(s):null,k=wjKind(r),sel=WJ.sel===r.id;if(!sel){if(md==='df'){if(!(WJ.dfN||{})[r.id])return}else if(md==='fav'){if(!fav[r.id])return}else if(md!=='all'&&!s)return;if(md==='build'&&!wjActive(ss.k))return;if(WJ.kd&&k!==WJ.kd&&(!s||md==='all'))return}var c=WJ_K[k]||WJ_K['기타'],st=o.stu?siOf(r):null;
     var n=document.createElement('div');n.className='wj-mk'+(sel?' ms':s?' mm':'');
     n.innerHTML='<button type="button" class="wj-sbg'+(s?' mine':'')+(sel?' sel':'')+(fav[r.id]?' fv':'')+'" style="--k:'+c+(ss?';--st:'+WJ_SS[ss.k][1]:'')+'" aria-label="'+esc(r.name)+'"><b>'+wjKindL(r)+'</b></button><span class="wj-lb'+(s||sel||fav[r.id]?'':' o')+'">'+esc(wjShort(r.name))+(s&&ss&&ss.lab?' <em class="st" style="color:'+WJ_SS[ss.k][1]+'">'+esc(ss.lab)+'</em>':st?' <em>'+st.stu.toLocaleString()+'명</em>':'')+(ss&&ss.io?' <em class="is">지적 '+ss.io+'</em>':'')+(md==='df'?' <em class="is">하자검사 '+WJ.dfN[r.id]+'</em>':'')+'</span>';
-    n.addEventListener('click',function(e){e.stopPropagation();if(MP.ms)return;wjPanel(r.id)});WJ.byId[r.id]=1;WJ.mk.push(A.dot(r.lat,r.lng,n));MP.mk.push({r:r,n:n,p:sel?-9:ss?WJ_ORD.indexOf(ss.k):fav[r.id]?20:50,mine:!!s})});
-  if(WJ.me){var me=document.createElement('div');me.className='wj-mk me';me.innerHTML='<span class="wj-me"></span>';WJ.mk.push(A.dot(WJ.me.lat,WJ.me.lng,me))}
+    n.addEventListener('click',function(e){e.stopPropagation();if(MP.ms)return;wjPanel(r.id)});WJ.byId[r.id]=1;WJ.mk.push(A.dot(r.lat,r.lng,n,sel?8:s?6:fav[r.id]?5:3));MP.mk.push({r:r,n:n,p:sel?-9:ss?WJ_ORD.indexOf(ss.k):fav[r.id]?20:50,mine:!!s,c:ss?WJ_SS[ss.k][1]:''})});
+  if(WJ.me){var me=document.createElement('div');me.className='wj-mk me';me.innerHTML='<span class="wj-me"></span>';WJ.mk.push(A.dot(WJ.me.lat,WJ.me.lng,me,7))}
   try{wjCons();wjPhMarks()}catch(e){}setTimeout(mpTidy,30)};
+/* 멀리서 볼 때 서로 겹치는 내 현장은 하나로(현장 수 + 이름). 누르면 그 학교들이 보이게 다가간다 */
+function mpClu(M,z){var A=WJ.A,G=[];(MP.cl||[]).forEach(function(h){h.rm()});MP.cl=[];M.forEach(function(m){m.n.classList.remove('gone')});if(WJ.sel||MP.ms||z>=15)return [];M.forEach(function(m){if(!m.mine||!m.on)return;var g=G.filter(function(g){return g.some(function(o){return Math.hypot(o.x-m.x,o.y-m.y)<34})})[0];if(g)g.push(m);else G.push([m])});
+  return G.filter(function(g){return g.length>1}).map(function(g){var a=0,b=0,x=0,y=0,k=g.length,n=document.createElement('div');g.forEach(function(m){m.n.classList.add('gone');m.on=0;a+=m.r.lat/k;b+=m.r.lng/k;x+=m.x/k;y+=m.y/k});var nm=g.map(function(m){return wjShort(m.r.name)});n.className='wj-mk mm cl';n.innerHTML='<button type="button" class="wj-cl" style="--st:'+g[0].c+'" aria-label="내 현장 '+k+'곳: '+esc(nm.join(', '))+'"><b>'+k+'</b></button><span class="wj-lb">'+esc(nm.slice(0,2).join('·'))+(k>2?' 외 '+(k-2):'')+'</span>';
+    n.addEventListener('click',function(e){e.stopPropagation();if(!MP.ms)A.fit(g.map(function(m){return [m.r.lat,m.r.lng]}),70)});MP.cl.push(A.dot(a,b,n,6));return {n:n,x:x,y:y,p:0,on:1,mine:1}})}
 function mpTidy(){var A=WJ.A,el=$('wjMap');if(!A||!A.pt||!el||!el.offsetWidth)return;var W=el.clientWidth,H=el.clientHeight,B=[],M=(MP.mk||[]).slice().sort(function(a,b){return a.p-b.p}),z=A.zoom(),far=z<13,nmall=el.classList.contains('nmall'),hit=function(x,y,w,h){if(x<2||x+w>W-2)return true;for(var i=0;i<B.length;i++){var q=B[i];if(x<q[0]+q[2]&&q[0]<x+w&&y<q[1]+q[3]&&q[1]<y+h)return true}return false};
-  try{M.forEach(function(m){var p=A.pt(m.r.lat,m.r.lng);m.x=p.x;m.y=p.y;m.on=p.x>-40&&p.y>-40&&p.x<W+40&&p.y<H+40;if(m.on){var s=m.mine?17:far?6:12;B.push([p.x-s,p.y-s,s*2,s*2])}})}catch(e){return}
+  try{M.forEach(function(m){var p=A.pt(m.r.lat,m.r.lng);m.x=p.x;m.y=p.y;m.on=p.x>-40&&p.y>-40&&p.x<W+40&&p.y<H+40;});mpClu(M,z).forEach(function(c){M.unshift(c)});M.forEach(function(m){if(m.on){var s=m.mine?17:far?6:12;B.push([m.x-s,m.y-s,s*2,s*2])}})}catch(e){return}
   M.forEach(function(m){if(!m.on)return;var lb=m.n.lastChild,want=m.p<30||nmall||z>=15;if(!want){lb.classList.add('nl');return}lb.classList.remove('nl','lf');var w=lb.offsetWidth,h=lb.offsetHeight||22,off=m.mine?20:15,x=m.x+off,y=m.y-h/2;
     var C=[['',x,y]];if(m.p<30)C.push(['lf',m.x-off-w,y],['dn',m.x-w/2,m.y+(m.mine?21:14)],['up',m.x-w/2,m.y-(m.mine?21:14)-h]);lb.classList.remove('dn','up');for(var i=0;i<C.length;i++)if(!hit(C[i][1],C[i][2],w,h)){if(C[i][0])lb.classList.add(C[i][0]);B.push([C[i][1],C[i][2],w,h]);return}if(m.p>=0)lb.classList.add('nl')})}
 /* 사진: 화면에서 가까운 것끼리 묶음 */
 var wjPhMarks=function(){var A=WJ.A;(WJ.pm||[]).forEach(function(h){h.rm()});WJ.pm=[];if(!A||!WJ.ph)return [];var ps=[];wjSites().sites.forEach(function(s){if(WJ.ph!=='all'&&s.r.id!==WJ.ph)return;ps=ps.concat(siteSibs(s))});
   var L=sitePhotos(ps).filter(function(m){return m.geo});if(WJ.ph!=='all'&&WJ.sel===WJ.ph)L=pfRun(L,pfF('mp'));var C=[];if(A.pt)try{L.forEach(function(m){var p=A.pt(m.geo.lat,m.geo.lng),c=null;for(var i=0;i<C.length;i++)if(Math.abs(C[i].x-p.x)<44&&Math.abs(C[i].y-p.y)<44){c=C[i];break}if(c)c.L.push(m);else C.push({x:p.x,y:p.y,L:[m]})})}catch(e){}
-  C.slice(0,120).forEach(function(c){var m=c.L[0],n=document.createElement('div');n.className='wj-mk ph';n.innerHTML='<button type="button" class="wj-pd" aria-label="사진 '+c.L.length+'장">'+(m.th?'<img alt="" src="'+m.th+'">':ico('camera'))+'</button>'+(c.L.length>1?'<em class="mp-pn">'+c.L.length+'</em>':'');n.addEventListener('click',function(e){e.stopPropagation();if(c.L.length===1){PHV.L=L.map(function(x){return x.id});phView(m.id)}else mpPhs(c.L)});WJ.pm.push(A.dot(m.geo.lat,m.geo.lng,n))});MP.pz=A.zoom();return L};
+  C.slice(0,120).forEach(function(c){var m=c.L[0],n=document.createElement('div');n.className='wj-mk ph';n.innerHTML='<button type="button" class="wj-pd" aria-label="사진 '+c.L.length+'장">'+(m.th?'<img alt="" src="'+m.th+'">':ico('camera'))+'</button>'+(c.L.length>1?'<em class="mp-pn">'+c.L.length+'</em>':'');n.addEventListener('click',function(e){e.stopPropagation();if(c.L.length===1){PHV.L=L.map(function(x){return x.id});phView(m.id)}else mpPhs(c.L)});WJ.pm.push(A.dot(m.geo.lat,m.geo.lng,n,7))});MP.pz=A.zoom();return L};
 function mpPhs(L){var ov=budSheet('<div class="es-head"><span class="es-ic">'+ico('camera')+'</span><div><b>이 자리 사진 '+L.length+'장</b><div class="mini">'+esc(Array.from(new Set(L.map(function(m){return m.loc}).filter(Boolean))).slice(0,4).join(' · '))+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+pfGrid(L,200));wjThFill();return ov}
 
 /* ---------- 내 위치 ---------- */
@@ -11274,7 +11317,7 @@ var renderMap=async function(){var box=$('v-map');if(!box)return;document.body.c
     var qi=$('wjQ'),qr=$('wjQr');qi.addEventListener('focus',mpSr);qi.addEventListener('input',mpSr);$('wjQx').addEventListener('click',function(e){e.preventDefault();qi.value='';qi.focus();mpSr()});
     qi.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=qr.querySelector('[data-wjqf]');if(f)f.click()}else if(e.key==='Escape'){mpSrX();qi.blur()}});
     qr.addEventListener('click',function(e){var t=e.target.closest('[data-wjqf]');if(!t)return;qi.value='';$('wjQx').hidden=true;qi.blur();mpSrX();wjPanel(t.dataset.wjqf)});
-    var mk=wjMapMake($('wjMap'));await wjLoad();wjGeoFill();wjfHome();wjChips();wjsSet(WJ.sel?'half':'peek');
+    var mk=wjMapMake($('wjMap'));mk.catch(function(){});/* 아래에서 기다려 알림 — 그 전에 실패해도 '처리 안 된 오류'가 되지 않게 */await wjLoad();wjGeoFill();wjfHome();wjChips();wjsSet(WJ.sel?'half':'peek');
     try{WJ.A=await mk;wjBase();if(!WJ.sel)mpFit();wjMarks()}catch(e){var el2=$('wjMap');if(el2)el2.innerHTML='<div class="wj-load">'+esc(e.message||String(e))+'</div>'}}
   else{await wjLoad();if(!WJ.sel)wjfHome();else wjRefresh();wjChips();wjMarks()}
   if(WJ.sel&&!(WJ.snC||{})[WJ.sel]){var r0=WJ.sel;WJ.sel=null;wjPanel(r0,WJ.tab)}if(WJ.A)setTimeout(function(){try{WJ.A.resize();wjsSet(($('wjPn')||{dataset:{}}).dataset.st||'peek')}catch(e){}},80);
@@ -11567,6 +11610,7 @@ function mgRows(p){var s=supOf(p),pl=planOf(p),L=bizLead(p)||p,R=[],won=function
   add('품의서',(p.edu||[]).slice().reverse().map(function(e){var f=EDU_FORMS.filter(function(x){return x.id===e.form})[0]||{};return {t:e.title||f.t,s:[f.t,dt(ymd(new Date(e.ts))),won(budNum(e.v&&(e.v.pay||e.v.newAmount||e.v.amount||e.v.gov)))].filter(Boolean).join(' · '),op:function(){closeSheet();openEdu(p,e.form,{_ed:e.id})},rm:function(){eduDel(p,e)}}}));
   var ch=s.chg;add('설계변경',ch&&ch.base?(ch.rounds||[]).map(function(r,i){var last=i===ch.rounds.length-1;return {t:r.no+'회 — '+(r.title||''),s:[r.st==='done'?'확정':'작성 중',dt(r.date)].filter(Boolean).join(' · '),op:function(){closeSheet();openChg(p,i)},rm:last?function(){chgRm(p,r)}:null,why:'뒤 회차부터 지워 주세요.'}}).concat(ch.rounds&&ch.rounds.length?[]:[{t:'기준 내역서',s:ch.base.name||'',op:function(){closeSheet();openChg(p)},rm:function(){edClr(p,'sup.chg','설계변경 기준 내역서',{ic:'table'})}}]):[]);
   add('관급자재',[s.gov&&(s.gov.items||[]).length?{t:'발주내역서 '+s.gov.items.length+'품목',s:'',op:function(){closeSheet();govForm(p)},rm:function(){edClr(p,'sup.gov','관급자재 발주내역서',{ic:'table'})}}:null].concat(dlvOf(p).map(function(z){return {t:'납품요구 '+(z.no||'')+' '+(z.n||''),s:[won(z.amt),z.vendor,dt(z.date)].filter(Boolean).join(' · '),op:function(){dlvEdit(p,z)},rm:function(){edRm(p,'sup.dlv',z,'납품요구 '+(z.no||z.n||''),{t:'납품요구서',ic:'sheet'})}}})));
+  add('기성',gisList(p).slice().reverse().map(function(x,i){return {t:'제'+x.no+'회 기성금',s:[won(x.pay),dt(x.date)].filter(Boolean).join(' · '),op:function(){closeSheet();gisForm(p,x.no)},rm:i?null:function(){edRm(p,'sup.gis.L',x,'제'+x.no+'회 기성금',{t:'기성',ic:'won'})},why:'뒤 회차부터 지워 주세요.'}}));
   add('정산',[s.stl&&(s.stl.done||s.stl.mt||Object.keys(s.stl.act||{}).length)?{t:s.stl.done?'준공 정산 (확정)':'준공 정산 (작성 중)',s:[won(s.stl.con),dt(s.stl.date)].filter(Boolean).join(' · '),op:function(){closeSheet();stlForm(p)},rm:function(){edClr(p,'sup.stl','준공 정산',{ic:'sheet'})}}:null]);
   add('지적사항',issuesOf(p).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).map(function(i){return {t:(i.loc?i.loc+' — ':'')+i.txt,s:[i.df?'하자':'',i.st==='done'?'조치 완료':i.st==='sent'?'요청함':'미조치',dt(i.date)].filter(Boolean).join(' · '),op:function(){issueForm(p,i)},rm:function(){issDel(p,i)}}}));
   add('기록',(s.logs||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0)}).map(function(l){return {t:l.title||l.kind,s:[l.kind,dt(l.date)].filter(Boolean).join(' · '),op:function(){logForm(l,false,p)},rm:function(){logDel(p,l)}}}));
@@ -11776,7 +11820,6 @@ var _closeSheetPr=closeSheet;closeSheet=function(){var o=document.querySelector(
 function fileTake(L){var D=L.filter(function(f){return /\.(dwg|dxf)$/i.test(f.name)}),P=L.filter(function(f){return /\.pdf$/i.test(f.name)});if(PR.ov&&PR.ov.isConnected&&PR.add){PR.add(L);return}if(document.querySelector('.esheet')){toast('열린 창을 닫고 다시 놓아 주세요.');return}
   if(D.length+P.length===L.length&&L.length>1&&(D.length||S.tab==='qty'||S.tab==='cls'))return plSheet(L);if(L.length===1&&(D.length||P.length&&(S.tab==='qty'||S.tab==='cls'))){openPdf(L[0]);if(P.length)PDFSAVE.put(L[0]).catch(function(){});return}
   if(D.length){plSheet(D);if(L.length>D.length)toast('도면만 넣었어요. 서류는 따로 놓아 주세요.',3500);return}inboxRun(L,'drop')}
-/* 열자마자 지금 모드의 메뉴로(간단 모드에서 옛 메뉴가 먼저 뜨던 것) */
 /* ▶ src/js/610-flow-pj.js */
 /* ===================== v11.9 서류 읽기: 떨어진 글자 붙이기 · 계약서 새로 =====================
    PDF는 '계 약 금 액'처럼 글자가 한 자씩 떨어져 들어 있는 것이 많다 → 자리(x·글자 크기)를 보고 붙여 줄로 만든다(pkLines).
@@ -11823,9 +11866,11 @@ function stDocDay(x,id){var L=stDocs(x,id).map(function(d){return d.ts||0}).filt
 function stGov(x){var sp=x.sup||{},n=((sp.gov||{}).items||[]).length,dl=(sp.dlv||[]).length,ed=eduHas(x,'gov'),eo=eduLast(x,'order'),on=n||dl||ed||hasDoc(x,'o_gov')||(eo&&budNum(eo.gov)>0);
   return {on:!!on,n:n,dl:dl,ed:ed,done:!!(ed||dl||sdOf(x,'o_gov')),sum:[n?'내역서 '+n+'품목':'',ed?'품의함':'',dl?'납품요구 '+dl+'건':''].filter(Boolean).join(' · ')}}
 function stCh(x){return ((((x.sup||{}).chg||{}).rounds)||[])}
-/* 지금 계약금액: 변경계약 품의·확정 설계변경이 있으면 그 금액 */
-function stCtAmt(x){var c=ctOf(x,'공사'),a=c?budNum(c.amount):0,e=eduLast(x,'change'),s=(x.sup||{}).stl;if(s&&s.done&&+s.con)return {a:+s.con,b:a,k:'정산'};if(e&&budNum(e.newAmount)&&budNum(e.newAmount)!==a)return {a:budNum(e.newAmount),b:a,k:'변경'};return {a:a,b:a,k:''}}
-pjModel=function(p,x){x=x||p;var sib=bizSibs(p);if(!sib.length)sib=[p];var L=bizLead(p),lp=L.plan||{},M=[],pl=x.plan||{};
+/* 지금 계약금액은 여기서만 정한다: 정산 > 나중에 넣은 변경계약서 > 변경계약 품의 > 확정한 설계변경(품의·변경계약서가 아직 없을 때) > 계약 */
+function ctChg(x){var K=((x.plan||{}).contracts||[]).filter(function(c){return c.kind!=='용역'&&(c.contractor||c.amount)}),c=K[K.length-1],E=(x.edu||[]).filter(function(e){return e.form==='change'}).slice(-1)[0],n=E?budNum((E.v||{}).newAmount):0;return !c||!n||K.length>1&&(c.ts||0)>(E.ts||0)?0:n-budNum(c.amount)}
+function stCtAmt(x){var c=ctOf(x,'공사'),a=c?budNum(c.amount):0,s=(x.sup||{}).stl,d,q;if(s&&s.done&&+s.con)return {a:+s.con,b:a,k:'정산'};d=ctChg(x);if(d)return {a:a+d,b:a,k:'변경'};
+  if(a&&!eduLast(x,'change')&&((x.plan||{}).contracts||[]).filter(function(z){return z.kind!=='용역'&&z.amount}).length===1&&(q=chgLast(x))&&q.b&&q.b!==a)return {a:q.b,b:a,k:'변경'};return {a:a,b:a,k:''}}
+function pjModel(p,x){x=x||p;var sib=bizSibs(p);if(!sib.length)sib=[p];var L=bizLead(p),lp=L.plan||{},M=[],pl=x.plan||{};
   var it=function(k,t,done,sum,body,o){return Object.assign({k:k,t:t,done:!!done,sum:String(sum||'').replace(/^[\s·.]+|[\s·.]+$/g,'').replace(/·\s*·/g,'·'),body:body||''},o||{})};
   var dt=function(d){return String(d||'?').replace(/^20(\d\d)-(\d\d)-(\d\d)$/,'$1.$2.$3')},per=function(c){return c&&(c.start||c.end)?dt(c.start)+' ~ '+dt(c.end):''},lc=ctOf(L,'용역');
   M.push({k:'dsg',t:'설계',items:[
@@ -11859,8 +11904,7 @@ pjModel=function(p,x){x=x||p;var sib=bizSibs(p);if(!sib.length)sib=[p];var L=biz
   /* 관급자재가 있는데 품의·납품요구 전이면 계약 뒤라도 남은 일로 알림(지금 할 일을 막지는 않음) */
   M.forEach(function(s,i){s.skip=!s.ok&&i<last});var cur=null;M.forEach(function(s,i){if(cur==null&&!s.ok&&!s.skip)cur=i});var all=cur==null;if(all)cur=3;
   var ci=all?null:M[cur].items.filter(function(t){return !t.done&&!t.skip})[0];if(ci)ci.cur=true;
-  return {M:M,cur:cur,item:ci||null,next:ci?M[cur].t+' · '+ci.t:'모두 끝남',end:all,L:L,sib:sib,x:x}};
-pjModel=mmOf('pj',pjModel);
+  return {M:M,cur:cur,item:ci||null,next:ci?M[cur].t+' · '+ci.t:'모두 끝남',end:all,L:L,sib:sib,x:x}}
 /* 여러 공종 가운데 가장 앞에 있는 것(아직 할 일이 있는 것) */
 var bizStage=function(p){var sib=bizSibs(p);if(!sib.length)sib=[p];var best=null;sib.forEach(function(s){var m=pjModel(s);if(!best||(best.end&&!m.end)||(!m.end&&m.cur<best.cur))best=m});return best};
 var ST_G=[['dsg','설계 현황','설계'],['ord','발주 현황','발주'],['con','공사 현황','공사'],['don','준공 · 정산','준공'],['end','끝난 공사','끝']];
@@ -11906,7 +11950,7 @@ var _pjBody119=pjBody;pjBody=function(m,t){var x=m.x,B=function(a,l,p){return '<
     return h}
   if(t.body==='order')return '<p>최종 납품 내역서의 공사금액이 품의서에 자동으로 들어가요.</p><div class="v7-btns">'+B('edu:x:order','공사 품의서',1)+B('up:x:o_boq','발주 도면·내역서 넣기')+'</div>'+mk('x:o_edu');
   if(t.body==='gov'){var g=stGov(x);return '<p>물품식별번호로 발주내역서를 만들면 조달수수료까지 품의서에 들어가요. 없으면 그냥 두면 돼요.</p><ol class="pj-ol"><li class="'+(g.n?'d':'')+'">발주내역서 '+(g.n?g.n+'품목':'')+'</li><li class="'+(g.ed?'d':'')+'">구매 품의</li><li class="'+(g.dl?'d':'')+'">분할납품요구서'+(g.dl?' '+g.dl+'건':'')+'</li></ol><div class="v7-btns">'+B('gov','관급자재 내역서',!g.n)+B('edu:x:gov','관급 품의서',g.n&&!g.ed)+B('dlv','납품요구서 넣기',g.ed&&!g.dl)+'</div>'+mk('x:o_gov')}
-  if(t.body==='mid')return G('현장',B('trip','출장복명서',1)+iss()+'<button type="button" class="v7-btn" data-pjt="photo">사진</button>')+G('변경',B('form:silj','실정보고')+B('chg','설계변경')+B('up:x:o_ct','변경계약서 넣기'))+G('기성',ml('gisung','업체 안내')+B('form:gisung_insp','검사조서')+B('edu:x:gisung','기성금 품의'));
+  if(t.body==='mid')return G('현장',B('trip','출장복명서',1)+iss()+'<button type="button" class="v7-btn" data-pjt="photo">사진</button>')+G('변경',B('form:silj','실정보고')+B('chg','설계변경')+B('up:x:o_ct','변경계약서 넣기'))+G('기성',B('gis','기성금 계산')+ml('gisung','업체 안내')+B('edu:x:gisung','기성금 품의'));
   if(t.body==='drep')return '<p>업체가 낸 준공계를 넣으면 14일 준공검사 기한이 자동으로 잡혀요.</p><div class="v7-btns">'+B('up:x:d_report','준공계 넣기',1)+ml('done','준공 서류 안내')+B('form:done_req','준공계 양식')+iss()+'</div>'+mk('x:d_report','서류 없이 완료로 표시');
   if(t.body==='dins'){var n=issOpen(x).length;return (n?'<p class="pj-w">미조치 지적 '+n+'건 — 검사 전에 조치 사진을 받으세요.</p>':'')+'<div class="v7-btns">'+B('form:done_insp','준공검사 조서',1)+B('up:x:d_insp','검사 서류 넣기')+iss()+'</div>'+mk('x:d_insp','검사 끝 — 완료로 표시')}
   if(t.body==='settle'){var s=(x.sup||{}).stl;return '<p>보험료·퇴직공제·안전관리비 같은 사후정산 항목을 납부확인서 금액으로 바꾸면 정산 도급액과 준공금이 나와요.'+(s&&s.done?' <b>정산 '+wonS(Math.round(s.con))+'원</b>':'')+'</p><div class="v7-btns"><button type="button" class="v7-btn p" data-stl="1">정산서 만들기</button>'+B('up:x:d_settle','정산 서류 넣기')+'</div>'+mk('x:d_settle','정산할 것 없음 — 완료로 표시')}
@@ -11951,8 +11995,8 @@ var renderPj=function(){var box=$('v-pj');if(!box)return;var p=curProj();if(!p){
   all('[data-tr]',function(b,d){V7.tr=d.tr;V7.sel=null;V7.stage=null;var s=projById(d.tr);if(s&&S.cur){S.cur={p:s.id,r:S.cur.p===s.id?S.cur.r:null};v7save()}renderPj();try{v9SideFill()}catch(e){}});
   $('v7Back').addEventListener('click',function(){if(!bkPrev())setTab('home')});$('v7Info').addEventListener('click',function(){projForm(p)});if($('pjCur'))$('pjCur').addEventListener('click',function(){V7.sel=null;renderPjKeep()});
   var L=m.L,P=function(w){return w==='L'?L:x};
-  all('[data-a]',function(b,d){var a=d.a.split(':');if(a[0]==='up'){var st=a[2];pjUp(P(a[1]),st,/ct$/.test(st)?'.pdf,application/pdf,.hwp,.hwpx,image/*':'')}else if(a[0]==='edu')openEdu(P(a[1]),a[2]);else if(a[0]==='form')formMake(x,a[1]);else if(a[0]==='chg')openChg(x);else if(a[0]==='trip')tripForm(x);else if(a[0]==='gov')govForm(x);
-    else if(a[0]==='dlv'){var i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.xlsx,.pdf,.hwpx,image/*';i.onchange=function(){var fs=[].slice.call(i.files);if(!fs.length)return;busyBtn(b,(async function(){for(var f of fs){var txt='';try{txt=await docPeek(f)}catch(e){}dlvForm(x,dlvParse(txt),f,null)}})())};i.click()}});
+  all('[data-a]',function(b,d){var a=d.a.split(':');if(a[0]==='up'){var st=a[2];pjUp(P(a[1]),st,/ct$/.test(st)?'.pdf,application/pdf,.hwp,.hwpx,image/*':'')}else if(a[0]==='edu')openEdu(P(a[1]),a[2]);else if(a[0]==='form')formMake(x,a[1]);else if(a[0]==='chg')openChg(x);else if(a[0]==='gis')gisForm(x);else if(a[0]==='trip')tripForm(x);else if(a[0]==='gov')govForm(x);
+    else if(a[0]==='dlv')pickFile('.xlsx,.pdf,.hwpx,image/*',function(fs){busyBtn(b,(async function(){for(var f of fs){var txt='';try{txt=await docPeek(f)}catch(e){}dlvForm(x,dlvParse(txt),f,null);if(fs.length>1)await new Promise(function(ok){var t=setInterval(function(){if(!document.querySelector('.esheet')){clearInterval(t);ok()}},250)})}})())},{many:1})});
   all('[data-mk]',function(b,d){var a=d.mk.split(':');pjMark(P(a[0]),a[1])});
   all('[data-pjt]',function(b,d){S.cur={p:x.id,r:S.cur&&S.cur.p===x.id?S.cur.r:null};v7save();setTab(d.pjt)});all('[data-pjdf]',function(){dfSheet()});
   all('[data-al]',function(b,d){var q=al[+d.al];if(q.fn)q.fn();else if(q.go==='iss')issueList(x);else if(/준공검사/.test(q.t)){V7.sel='done:e1';V7.selD=undefined;renderPjKeep()}else if(q.go==='trip')tripMode();else{V7.sel=null;renderPjKeep()}});
@@ -11974,7 +12018,7 @@ function pjFinal(s,rid){var r=s.revs.filter(function(z){return z.id===rid})[0];i
 var _boqMoney119=boqMoney;boqMoney=async function(p){var r=await _boqMoney119.apply(this,arguments);if(r&&(r.total||r.contract))return r;var s=rvSrc(p);if(s!==p){r=await _boqMoney119.call(this,s);if(r&&(r.total||r.contract))r.from=s.trade+' 내역서'}return r};
 
 /* ---------- 받은 도면·내역 한꺼번에 넣기: 파일 이름·첫 쪽으로 공종을 나눠 새 차수로 ---------- */
-function rvPick(p){var i=document.createElement('input');i.type='file';i.multiple=true;i.accept='application/pdf,.pdf,.dwg,.dxf,.xlsx';i.onchange=function(){var f=[].slice.call(i.files);if(f.length)rvMulti(p,f)};i.click()}
+function rvPick(p){pickFile('application/pdf,.pdf,.dwg,.dxf,.xlsx',function(f){rvMulti(p,f)},{many:1})}
 function rvTradeOf(name,txt){var N=String(name||''),H=[['전기',/전기/],['통신',/통신|방송|CCTV/i],['소방',/소방/]].filter(function(q){return q[1].test(N)}).map(function(q){return q[0]});if(H.length===1)return H[0];if(H.length>1)return '*';
   var T=String(txt||'').slice(0,4000),c=[['전기',(T.match(/전기\s*(설비)?\s*공사|\bE-?\d{2,3}/g)||[]).length],['통신',(T.match(/통신\s*(설비)?\s*공사|\b(T|IT|ET)-?\d{2,3}/g)||[]).length],['소방',(T.match(/소방\s*(설비|전기)?\s*공사|\b(F|FE|EF)-?\d{2,3}/g)||[]).length]].filter(function(q){return q[1]}).sort(function(a,b){return b[1]-a[1]});
   return !c.length?'':c.length>1&&c[1][1]>=3&&c[1][1]*3>=c[0][1]?'*':c[0][0]}
@@ -12086,7 +12130,7 @@ var renderProg=function(){var box=$('v-prog');if(!box)return;var L=S.projs||[],v
   var qt;$('bdQ').addEventListener('input',function(){clearTimeout(qt);var q=$('bdQ').value;qt=setTimeout(function(){BD.q=q;renderProg();var i=$('bdQ');if(i){i.focus();i.setSelectionRange(q.length,q.length)}},220)});
   $('bdX').addEventListener('click',function(){bdOut(v,R,ti,'x',$('bdX'))});$('bdP').addEventListener('click',function(){bdOut(v,R,ti,'p')});$('bdR').addEventListener('click',function(){setTab('reg')});
   if($('bdDf'))$('bdDf').addEventListener('click',function(){dfSheet()});
-  if($('bdDlv'))$('bdDlv').addEventListener('click',function(){var i=document.createElement('input');i.type='file';i.accept='.pdf,.hwpx,.xlsx,image/*';i.onchange=function(){if(i.files[0])dlvFromFile(i.files[0])};i.click()});
+  if($('bdDlv'))$('bdDlv').addEventListener('click',function(){pickFile('.pdf,.hwpx,.xlsx,image/*',function(f){dlvFromFile(f[0])})});
   var tb=box.querySelector('.bd2-t button[aria-selected=true]');if(tb&&tb.scrollIntoView&&innerWidth<700){var w=tb.parentNode;w.scrollLeft=tb.offsetLeft-w.clientWidth/2+tb.offsetWidth/2}};
 /* 관급자재: 발주내역서 → 품의 → 납품요구 */
 function bdGov(){var G=[];(S.projs||[]).forEach(function(x){if(!bdPass(x))return;var g=stGov(x),o=stOf(x);if(!g.on||o.g==='end'||o.g==='don')return;G.push({x:x,g:g,f:govFin(x),D:dlvOf(x)})});if(!G.length)return '';
@@ -12117,7 +12161,7 @@ function v9On(x,t){if(x[4].indexOf(t)<0)return false;if(!x[5])return true;if(t==
 function v9Go(x){if(x[5])bdGo(x[5]);else setTab(x[3])}
 var _v9SideFill119=v9SideFill;v9SideFill=function(){_v9SideFill119.apply(this,arguments);var sb=$('v9side');if(!sb||innerWidth<1100)return;clearTimeout(BD.t);BD.t=setTimeout(function(){var C;try{C=bdCnt()}catch(e){return}sb.querySelectorAll('[data-v9t]').forEach(function(b){var x=V9NAV[+b.dataset.v9t],e=b.querySelector('em');if(!x||!x[5]||!e)return;var n=C[x[5]],l=C.late[x[5]]&&x[5]!=='all';e.className='n'+(l?' l':'');e.textContent=n||'';e.hidden=!n;b.title=x[1]+(n?' '+n+(l?' (기한 지남 '+C.late[x[5]]+')':''):'')})},60)};
 /* 서류 넣기: 화면을 옮기지 않고 그 자리에서 파일 고르기 */
-function inbPick(){var i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=function(){var f=[].slice.call(i.files);if(f.length)inboxRun(f)};i.click()}
+function inbPick(){pickFile('',function(f){inboxRun(f)},{many:1})}
 (function(){var a=$('v9side');if(a){a.innerHTML=v9SideHtml();v9SideFill()}})();
 
 /* 간단 모드 현장 목록도 같은 단계로 */
@@ -12156,19 +12200,20 @@ var _eduDefaults119=eduDefaults;eduDefaults=async function(p,form){var D=await _
   if(id==='design'){if(!v.name||v.name===p.name.replace(/공사$/,'')+' 설계용역')v.name=dsName(p)}else if(!v.name||v.name===p.name)v.name=cnName(p);
   if(!v.ref||id==='gisung')v.ref={design:[v.school,y+'년 시설사업 계획'].filter(Boolean).join(' '),order:dsName(p)+' 납품',gov:v.name+' 계약 의뢰',change:v.name+' 실정보고',gisung:v.name+' 기성검사원 제출',done:v.name+' 준공계 제출'}[id]||'';
   if((id==='design'||id==='order')&&!v.daysN)v.daysN=v.start&&v.end?dayCount(v.start,v.end):G&&G.v&&+G.v.daysN||'';
-  if(/^(change|gisung|done)$/.test(id)){var a=stCtAmt(p);if(a.a)v.amount=a.a}
-  if(id==='gisung'){var fv=p.formv||{},r0=+String(fv['기성회차']||'').replace(/[^\d]/g,''),am=+String(fv['기성금액']||'').replace(/[^\d]/g,'');if(am&&(!r0||r0>=v.round))v.pay=am;if(r0>v.round)v.round=r0}
+  if(/^(change|gisung|done)$/.test(id)){var a=stCtAmt(p),q=id==='change'&&chgLast(p);if(q){v.amount=q.a;v.newAmount=q.b;v.reason=q.R.reason||q.R.title||''}else if(a.a)v.amount=a.a}
+  if(id==='gisung'&&gisList(p).length){var gx=gisList(p).slice(-1)[0];v.round=gx.no;v.pay=gx.pay;v.gamt=gx.amt;v.gded=gx.dd}else if(id==='gisung'){var fv=p.formv||{},r0=+String(fv['기성회차']||'').replace(/[^\d]/g,''),am=+String(fv['기성금액']||'').replace(/[^\d]/g,'');if(am&&(!r0||r0>=v.round))v.pay=am;if(r0>v.round)v.round=r0}
   if(!v.budget){var bc=budOf(p).code;if(bc)v.budget=bc}
 }catch(e){}return D};
 /* 기성금 품의를 저장하면 검사조서와 같은 회차·금액 */
-var _eduPut119=eduPut;eduPut=async function(p,form,v){if(form.id==='gisung'){var f=p.formv=p.formv||{},am=+v.amount||0;f['기성회차']=String(v.round||1);if(+v.pay){f['기성금액']=(+v.pay).toLocaleString();if(am)f['기성률']=(v.pay/am*100).toFixed(1)}}return _eduPut119.apply(this,arguments)};
+var _eduPut119=eduPut;eduPut=async function(p,form,v){if(form.id==='gisung'&&!gisList(p).some(function(x){return x.no===(+v.round||1)})){var f=p.formv=p.formv||{},am=+v.amount||0;f['기성회차']=String(v.round||1);if(+v.pay){f['기성금액']=(+v.pay).toLocaleString();if(am)f['기성률']=(v.pay/am*100).toFixed(1)}}return _eduPut119.apply(this,arguments)};
 /* 서식: 계약금액은 변경까지 반영한 지금 금액, 검사자·감독자는 내 정보, 기성금액 ↔ 기성률은 서로 채움 */
 var _formData119=formData;formData=async function(p){var D=await _formData119.apply(this,arguments);try{var sv=p.formv||{},a=stCtAmt(p),me=meInfo(),w=meWho();if(a.a&&!sv['계약금액']){D['계약금액']=a.a.toLocaleString();D['계약금액한글']=korWon(a.a);if(a.k==='변경'&&!D['변경계약금액'])D['변경계약금액']=a.a.toLocaleString()}
   ['감독자','검사자'].forEach(function(k){if(!D[k])D[k]=w});if(!D['검사자소속']&&me.inst)D['검사자소속']=me.inst;if(me.inst&&!sv['발주기관'])D['발주기관']=me.inst;
-  if(!D['기성회차']||!sv['기성회차'])D['기성회차']=String((p.edu||[]).filter(function(e){return e.form==='gisung'}).length+1);
+  if(!D['기성회차']||!sv['기성회차'])D['기성회차']=String(gisList(p).length||(p.edu||[]).filter(function(e){return e.form==='gisung'}).length+1);
   if(!sv['대표자']){var B=bcOf(p,'b');if(B&&B.ceo&&!D['대표자'])D['대표자']=B.ceo}}catch(e){}return D};
-var _formMake119=formMake;formMake=async function(p){var r=await _formMake119.apply(this,arguments);try{var ov=[].slice.call(document.querySelectorAll('.esheet')).pop(),g=function(k){return ov&&ov.querySelector('[data-fk="'+k+'"]')},m=g('기성금액'),q=g('기성률'),c=g('계약금액');if(m&&c){var n=function(e){return mnV(e.value)};
-  m.addEventListener('change',function(){if(n(m))m.value=n(m).toLocaleString();if(q&&n(c))q.value=n(m)?(n(m)/n(c)*100).toFixed(1):''});if(q)q.addEventListener('change',function(){var v=parseFloat(q.value);if(v&&n(c)&&!n(m))m.value=(Math.floor(n(c)*v/100/1000)*1000).toLocaleString();else if(v&&n(c)&&Math.abs(n(m)/n(c)*100-v)>.06)m.value=(Math.floor(n(c)*v/100/1000)*1000).toLocaleString()})}}catch(e){}return r};
+var _formMake119=formMake;formMake=async function(p,id){var r=await _formMake119.apply(this,arguments);try{var ov=[].slice.call(document.querySelectorAll('.esheet')).pop(),g=function(k){return ov&&ov.querySelector('[data-fk="'+k+'"]')},m=g('기성금액'),q=g('기성률'),c=g('계약금액');if(/^(gisung|done)_insp$/.test(id)&&stCtAmt(p||curProj()).a>3e8){var hd=ov&&ov.querySelector('.es-head');if(hd){hd.insertAdjacentHTML('afterend','<div class="v7-note bw-n">계약금액이 3억 원을 넘어 공사감독을 한 사람이 검사를 같이 할 수 없어요(감리하는 공사·유지보수 공사 등은 예외). <button type="button" class="linkbtn" data-kec="L:ctd:제66조">근거</button></div>');bindJumps(ov)}}
+  if(m&&c){var n=function(e){return mnV(e.value)},no=g('기성회차'),pv=function(){return gisPrev(gisList(p||curProj()),no?+no.value||1:1).cum};
+  m.addEventListener('change',function(){if(n(m))m.value=n(m).toLocaleString();if(q&&n(c))q.value=n(m)?((pv()+n(m))/n(c)*100).toFixed(1):''});if(q)q.addEventListener('change',function(){var v=parseFloat(q.value);if(v&&n(c)&&(!n(m)||Math.abs((pv()+n(m))/n(c)*100-v)>.06))m.value=Math.max(0,Math.floor(n(c)*v/100/1000+1e-6)*1000-pv()).toLocaleString()})}}catch(e){}return r};
 /* ---------- 사업 추가·사업 정보: 한 화면(넓으면 두 칸), 저장은 늘 아래에, 만들면 바로 그 사업으로 ---------- */
 projForm=useW(function(p){closeSheet();var isNew=!p,pl=p?planOf(p):{year:new Date().getFullYear(),stage:'auto'},sib=p?(p.biz?bizSibs(p):[p]):[],tr=p?sib.map(function(x){return x.trade||'전기'}):['전기'],cat=pl.cat||'',autoS=isNew,
     F={n:p?cnBase(p):'',s:pl.school||'',y:pl.year||'',m:pl.memo||'',f:pl.fee||'',ds:pl.designStart||'',de:pl.designEnd||'',bs:pl.buildStart||'',be:pl.buildEnd||'',st:pl.stage||'auto',b:{}};
@@ -12216,7 +12261,7 @@ async function biImport(f){var sh;try{sh=await readXlsx(await f.arrayBuffer())}c
         T.forEach(function(t,j){var had=L.concat(add).filter(function(x){return x.biz===BZ[k]&&x.trade===t})[0];if(had){if(r.budget&&T.length===1)planOf(had).budget=(+planOf(had).budget||0)+(add.indexOf(had)>=0?r.budget:0)||r.budget;return}add.push({id:pid(),name:tradeName(bn,t),biz:BZ[k],bizName:bn,trade:t,ts:Date.now()+add.length,revs:[],plan:{school:r.school,cat:r.cat,budget:j===0||T.length===1?r.budget:0,year:y,memo:r.memo,stage:'auto'}})})});
       busyBtn($('bzOk'),PDB.save(L.concat(add)).then(function(){closeSheet();setTab('prog');var ids=add.map(function(x){return x.id});snack(Object.keys(BZ).length+'개 사업(공종 '+add.length+'개)을 넣었어요','되돌리기',function(){PDB.save((S.projs||[]).filter(function(x){return ids.indexOf(x.id)<0})).then(function(){if(S.tab==='prog')renderProg()})})}))})}
   draw()}
-function biPick(){var i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls';i.onchange=function(){if(i.files[0])biImport(i.files[0])};i.click()}
+function biPick(){pickFile('.xlsx,.xls',function(f){biImport(f[0])})}
 /* ---------- 사업 고르기 목록: 진행 중인 것 먼저, 사업마다 묶어서 공종 ---------- */
 function pjOpts(sel,first){var by={},G=[],o={con:0,ord:1,dsg:2,don:3,end:4};(S.projs||[]).forEach(function(p){var k=p.biz||p.id;if(!by[k])G.push(by[k]={n:cnBase(p),L:[],r:9});by[k].L.push(p);try{by[k].r=Math.min(by[k].r,o[stOf(p).g])}catch(e){}});
   var T=tripLS();if(T&&T.on)G.forEach(function(g){if(g.L.some(function(p){return (T.pids||[]).indexOf(p.id)>=0}))g.r=-1});G.sort(function(a,b){return a.r-b.r||a.n.localeCompare(b.n)});
@@ -12272,7 +12317,6 @@ function eduHint(k,v){return !+v?'':k==='daysN'?'':k==='round'?'':wonK(+v)}
 function eduLive(ov,form,v){var T=eduText(form,v),b=ov.querySelector('.edu-t b'),q=ov.querySelector('.edu-pv pre');if(b)b.textContent=T.title;if(q)q.textContent=T.body;ov.querySelectorAll('[data-eh]').forEach(function(s){s.textContent=eduHint(s.dataset.eh,v[s.dataset.eh])})}
 if(!ICON.doc)ICON.doc=ICON.sheet||ICON.file;
 if(!ICON.inbox)ICON.inbox=V9I.inbox;
-/* 열자마자 새 메뉴로 */
 
 /* 설계 품의는 설계 절차(g_edu)로 — 전에는 공사 발주 품의(o_edu)에 들어가 공사 발주가 끝난 것으로 보였다 */
 var _migrateN=migrate;migrate=function(L){L=_migrateN.apply(this,arguments);L.forEach(function(p){(p.edu||[]).forEach(function(e){if(e.form!=='design'||!e.doc)return;((p.sup||{}).docs||[]).forEach(function(d){if(d.id===e.doc&&d.step==='o_edu')d.step='g_edu'})})});return L};
@@ -12300,21 +12344,28 @@ function rv2List(){var L=[],Q=rv2Q(),n0={};
     R.cross.forEach(function(o){if(o.sev==='bad'||o.sev==='warn')add({c:o.c||'간선',s:o.sev,t:o.t,w:o.pg?'':'도면끼리 대조',pg:o.pg||0,ps:o.ps&&o.ps.length>1?o.ps:null,f:o.f||[]})});
     R.panels.forEach(function(o){o.findings.forEach(function(f){if(f.sev==='bad'||f.sev==='warn')add({c:'분전반',s:f.sev,t:f.t,w:o.name,pg:o.page,f:[o.name]})})})}
   var nm={};RNG.forEach(function(g){nm[g.k]=g.tr==='T'?'통신':g.tr==='F'?'소방':g.nm});Object.keys(nm).forEach(function(k){((S.rngRes||{})[k]||{list:[]}).list.forEach(function(x){if(x.go||x.sev==='ok')return;var un=/읽지 못했|못 읽은/.test(x.t),raw=String(x.raw||x.t),ns=(raw.match(/\d+(?=쪽)/g)||[]).map(Number),pg=x.page||ns[0]||rngPages(k)[0]||0;
-    add({c:nm[k],s:un||x.sev!=='warn'&&x.sev!=='bad'?'info':x.sev,t:raw.replace(/^•\s*/,'').replace(/^\(?\s*\d{1,3}\s*쪽\s*\)?\s*/,'').replace(/(\d+)쪽/g,function(a,n){return rv2Sh(+n)}),w:x.cl?x.src:un?'앱이 못 읽음 — 눈으로 확인':'',pg:+pg,ps:ns.length>1?ns.filter(function(v,i,a){return a.indexOf(v)===i}):null,ref:x.ref||'',fr:{k:k,f:x},f:raw.match(/[A-Z]{1,3}-?\d+[\w,~]*|세탁|화장실|샤워|조리실|급식실|세척|욕실|옥외|발코니/g)||[]})})});
+    add({c:nm[k],s:un||x.sev!=='warn'&&x.sev!=='bad'?'info':x.sev,t:raw.replace(/^•\s*/,'').replace(/^\(?\s*\d{1,3}\s*쪽\s*\)?\s*/,'').replace(/(\d+)쪽/g,function(a,n){return rv2Sh(+n)}),w:x.cl?x.src:un?'앱이 못 읽음 — 눈으로 확인':'',pg:+pg,ps:ns.length>1?ns.filter(function(v,i,a){return a.indexOf(v)===i}):null,ref:x.ref||'',fr:{k:k,f:x},f:x.q?[x.q]:raw.match(/[A-Z]{1,3}-?\d+[\w,~]*|세탁|화장실|샤워|조리실|급식실|세척|욕실|옥외|발코니/g)||[]})})});
   if(S.spec&&S.spec.res){var by={};S.spec.res.forEach(function(o){(by[o.R.id]||(by[o.R.id]=[])).push(o)});SPEC_RULES.forEach(function(r){var l=by[r.id];if(!l)return;var ps=[];l.forEach(function(o){if(ps.indexOf(o.page)<0)ps.push(o.page)});
     add({id:'spec-'+r.id,c:'시방',s:r.lv==='chk'?'info':r.lv==='warn'?'warn':'bad',t:r.t,q:l[0].s,d:r.d,w:l.length>1?l.length+'곳':'',pg:l[0].page,ps:ps,x:l[0].x,y:l[0].y,ref:(r.tr&&r.tr[docTr()]||r.r).map(rv2Law).join(', ')})})}
   var X=!S.cad&&pxAGet();if(X)pxTot(X).forEach(function(r){r.pg.forEach(function(q){if(q.st[0]!=='bad')return;var k=X.pg[q.p].k;add({c:CX_TG.test(r.c.kd)?'통신':CX_FG.test(r.c.kd)&&k!=='light'?'소방':k==='outlet'?'전열':'전등',s:'bad',t:pxLab(r.c)+(r.c.tag?' '+r.c.tag:'')+' — 수량표 '+q.e.q+' · 도면 '+q.e.n,w:'',pg:q.p,px:r.i,f:[r.c.ty,r.c.nm]})})});
-  /* 계통도 ↔ 평면도 */if(S.tfS&&S.tfS.k===scanKey())S.tfS.L.forEach(function(x){var tr=/^f_/.test(sheetType((S.idx.filter(function(r){return r.page===x.pa})[0]||{}).title||'').k)?'소방':'통신';add({c:tr,s:'bad',t:x.nm+' '+x.fl+' — 계통도 '+x.a+' · 평면도 '+x.b,w:'계통도와 평면도 수량이 달라요',pg:x.pa,ps:[x.pa,x.pb],x:S.cad?null:x.x,y:S.cad?null:x.y,f:[x.nm]})});
+  /* 도면에서 센 수 ↔ 내역(확실한 짝만) */rv2Cx().forEach(function(x){add(x)});
+  /* 계통도 ↔ 평면도 */if(S.tfS&&S.tfS.k===scanKey())S.tfS.L.forEach(function(x){var tr=/^f_/.test(sheetType((S.idx.filter(function(r){return r.page===x.pa})[0]||{}).title||'').k)?'소방':'통신';add({c:tr,s:'bad',t:x.nm+' '+x.fl+' — 계통도 '+x.a+' · 평면도 '+x.b,w:'계통도와 평면도 수량이 달라요',pg:x.pa,ps:[x.pa,x.pb],x:x.x,y:x.y,f:[x.nm]})});
   if(S.idx){S.idx.forEach(function(r){if(r.diff)add({c:'도면',s:'warn',t:'도면명이 목록표와 다름 — “'+rv2Tt(r.title)+'” / 목록표 “'+rv2Tt(r.listTitle)+'”',w:'',pg:r.page})});var no=S.idx.filter(function(r){return !r.no||!r.title});if(no.length&&no.length<S.idx.length)add({c:'도면',s:'info',t:'도면번호·도면명을 못 읽은 쪽 '+no.length+'장',w:'',pg:no[0].page,ps:no.map(function(r){return r.page})})}
   if(S.spx){var a=S.spx.filter(function(x){return x.inD&&!x.inB});if(a.length)add({c:'내역',s:'warn',t:'도면에는 있는데 내역서에 없는 규격 '+a.length+'개 — '+a.slice(0,6).map(function(x){return x.k}).join(', ')+(a.length>6?' 외':''),w:'',pg:a[0].pages[0],ps:a[0].pages.slice(0,6)})}
   if(S.qaRes)qxRank(S.qaRes).forEach(function(o){var x=o.x,lv=x.lv||o.c.lv.trim();add({id:'qx-'+x._k,c:'내역',s:lv==='bad'?'bad':lv==='warn'?'warn':'info',t:x.m||o.c.t,q2:x.a+(x.b?' → '+x.b:''),w:o.c.t+(x.w?' · '+x.w:''),won:qxWonS(x),wv:Math.abs(x.won||0),pg:0,qx:x})});
   var C=S.cmp,cr=curRev();if(C&&!C.busy&&cr&&C.b===cr)C.marks.forEach(function(x){if(x.m.st==='done'||!/변화 없음/.test(x.st))return;var same=x.m.q&&L.filter(function(z){return z.id===x.m.q})[0];if(same){same.s='bad';same.w='지난 의견 '+x.m.id+'번이 그대로예요';return}add({c:'지난 의견',s:'bad',t:x.m.txt,w:rvName(curProj(),C.a)+' 의견 '+x.m.id+'번 — 그 자리가 그대로예요',pg:x.s?x.s.b.page:0,x:x.m.x,y:x.m.y})});
   var rk={bad:0,warn:1,info:2};L.sort(function(a,b){return rk[a.s]-rk[b.s]||RV2_C.indexOf(a.c)-RV2_C.indexOf(b.c)||(b.wv||0)-(a.wv||0)||(a.pg||0)-(b.pg||0)});return L}
+/* 도면에서 센 수량과 내역이 다른 품목. 짝이 확실한 것(내가 고른 짝·같은 갈래·같은 타입)만 목록에 — 나머지는 '내역과 맞추기' 창에서 */
+function rv2Cx(){var q=S.qx,X=S.cad?null:pxAGet();if(!q||!q.D||!S.cad&&!X)return [];var mp=cxMap(),k=[scanKey(),X?X.at:'',Object.keys(q.D).map(function(d){return d+q.D[d].nae.length}).join('.'),JSON.stringify(mp).length].join('|');if(S._rcx&&S._rcx.k===k)return S._rcx.L;var L=[];
+  try{cxMatch().R.forEach(function(x){var r=x.r,ty=x.b&&(x.b.n.match(/["“”'‘’]\s*([A-Z]{1,2}\d?)\s*["“”'‘’]/)||[])[1],sure=x.m&&x.m!=='-'||x.b&&x.cl&&cxCls(x.b.kd,x.b.n,x.b.s)===x.cl||ty&&r.tp===ty,pg=[];if(x.b?!sure||!x.d:x.set||x.m==='-'||!cxSame(r.k,r.k)&&!/^(콘센트|비상조명등)$/.test(r.k)||!x.cl&&r.k!=='비상조명등')return;
+      if(r.by)Object.keys(r.by).forEach(function(s){if(+s>=0&&cxTypes((S.cad.fr[s]||{}).t).indexOf(r.ty)>=0)pg.push(+s+1)});else if(X)Object.keys(X.pg).forEach(function(p){if(X.pg[p].it.some(function(e){return 'px:'+pxKey((X.C[e.c].ty||'')+X.C[e.c].nm+(X.C[e.c].tag||''))===r.n}))pg.push(+p)});
+      L.push({id:'cx-'+strHash(r.n),c:'내역',s:'warn',t:(r.tp?r.tp+' 타입 ':'')+r.name+(x.b?' — 도면 '+x.tot+' · 내역 '+x.q:' — 도면 '+r.sum+' · 내역에 없음'),w:x.b?'내역: '+(x.b.n+' '+(x.b.s||'')).slice(0,46):'품목이 빠졌는지 확인',pg:pg[0]||0,ps:pg.length>1?pg:null,cm:1,f:[r.name]})})}catch(e){console.warn(e)}
+  S._rcx={k:k,L:L};return L}
 async function rv2Run(){var k=scanKey();if(RV2.busy||!S.pdf||!S.rev)return;RV2.k=k;RV2.busy=1;var live=function(){return scanKey()===k&&S.pdf},st=function(t){RV2.step=t;var e=$('rv2St');if(e)e.textContent=t;else if(S.tab==='sum')renderSum()};
   try{st('도면 글자 읽는 중');await allText();if(!live())return;st('시방·주기 보는 중');await specRun();if(!live())return;
     S.rngRes=S.rngRes||{};for(var i=0;i<RNG.length;i++){var g=RNG[i];if(!rngPages(g.k).length)continue;st(g.nm+' 도면 보는 중');var l=await rngChk(g.k);if(!live())return;var old=(S.rngRes[g.k]||{}).list||[];S.rngRes[g.k]={list:l.concat(old.filter(function(x){return x.ai&&!l.some(function(y){return y.t===x.t})}))}}
     if(S.qaFiles&&S.qaFiles.length){st('도면 규격 ↔ 내역 보는 중');await specCross();if(!live())return}
-    if(!S.cad&&innerWidth>=900&&pxPages().length&&!pxAGet()&&!S.pxBusy){st('심벌 세는 중');await pxAll()}else if((S.idx||[]).some(function(r){return /^[tf]_sys$/.test(sheetType(r.title||'').k)})){st('계통도와 평면도 맞추는 중');await tfSys()}
+    if(!S.cad&&pxPages().length&&(innerWidth>=900||pxPages().length<=12)&&!pxAGet()&&!S.pxBusy){st('심벌 세는 중');await pxAll()}else if((S.idx||[]).some(function(r){return /^[tf]_sys$/.test(sheetType(r.title||'').k)})){st('계통도와 평면도 맞추는 중');await tfSys()}
   }catch(e){console.warn(e);toast('검토하다 멈췄어요: '+(e&&e.message||e),5000)}finally{RV2.busy=0;RV2.step='';if(S.tab==='sum')renderSum();if(S.tab==='cls')renderCls()}}
 /* 의견 글: 앱 말투를 문서 말투로 */
 function rv2Op(x){var t=String(x.t).replace(/\s*\((?:KEC|기술기준)[^)]*\)/g,'').replace(/습니다\.?$/,'음').replace(/\.$/,''),h=x.w&&/^(간선|분전반)$/.test(x.c)?'['+x.w+'] ':'';
@@ -12331,7 +12382,7 @@ async function rv2Vote(x,v){var M=mkLoad(),Q=rv2Q(),cur=x.v,nv=cur===v?'':v;
     var m={id:++M.n,pg:pg,x:at.x,y:at.y,cat:x.c==='시방'&&/접지/.test(x.t)?'접지·피뢰':RV2_CAT[x.c]||'기타',lv:x.s==='bad'?'fix':'chk',txt:rv2Op(x),ref:rv2Ref(x),st:'open',ts:Date.now(),q:x.id};if(none)m.np=1;M.list.push(m);rv2Snap(m).then(function(ok){if(ok)mkSave()})}
   mkSave();renderSum();if(S.segs.length)draw()}
 /* 그 자리 그림(쪽을 열지 않고) */
-async function rv2Snap(m){try{if(m.img||m.np||!S.pdf||S.cad)return false;var pg=await S.pdf.getPage(m.pg),v1=pg.getViewport({scale:1}),sc=4600/Math.max(v1.width,v1.height),W=330,H=210,ox=Math.max(0,Math.min(v1.width*sc-W,m.x*sc-W/2)),oy=Math.max(0,Math.min(v1.height*sc-H,m.y*sc-H/2)),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+async function rv2Snap(m){try{if(m.img||m.np||!S.pdf)return false;var pg=await S.pdf.getPage(m.pg),v1=pg.getViewport({scale:1}),sc=4600/Math.max(v1.width,v1.height),W=330,H=210,ox=Math.max(0,Math.min(v1.width*sc-W,m.x*sc-W/2)),oy=Math.max(0,Math.min(v1.height*sc-H,m.y*sc-H/2)),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
   await pg.render({canvasContext:g,viewport:pg.getViewport({scale:sc,offsetX:-ox,offsetY:-oy})}).promise;var x=m.x*sc-ox,y=m.y*sc-oy;g.strokeStyle=mkLv(m.lv)[2];g.lineWidth=3;g.beginPath();g.arc(x+14,y-4,26,0,7);g.stroke();m.img=c.toDataURL('image/jpeg',.72);return true}catch(e){return false}}
 /* 차수에 의견 건수 */
 var _rv2ct=0;
@@ -12347,7 +12398,7 @@ var _paintMarks119=paintMarks;paintMarks=function(k){_paintMarks119.apply(this,a
 function rv2Row(x,i){var sh=x.ps&&x.ps.length>1?x.ps.slice(0,5).map(function(p){return '<button type="button" class="rv2-pg" data-rg="'+i+'|'+p+'">'+esc(rv2Sh(p))+'</button>'}).join('')+(x.ps.length>5?'<i>외 '+(x.ps.length-5)+'장</i>':''):x.pg?'<button type="button" class="rv2-pg" data-rg="'+i+'">'+esc(rv2Sh(x.pg))+'</button>':'';
   var m=x.v==='rep'&&!x.qx?mkLoad().list.filter(function(q){return q.q===x.id})[0]:null;
   return '<div class="rv2-r '+x.s+(x.v?' '+x.v:'')+'"><i class="rv2-d"></i><div class="rv2-b"><div class="rv2-t"><span class="rv2-c">'+esc(x.c)+'</span><b>'+lk(x.t)+'</b>'+(x.won?'<em>'+esc(x.won)+'</em>':'')+'</div>'+(x.q?'<div class="rv2-q">“'+esc(x.q)+'”</div>':'')+(x.q2?'<div class="rv2-q">'+esc(x.q2)+'</div>':'')+(x.d?'<div class="mini">'+esc(x.d)+'</div>':'')+
-    '<div class="rv2-w">'+sh+(x.w?'<span>'+esc(x.w)+'</span>':'')+(x.qx&&x.qx.bk?'<button type="button" class="linkbtn" data-qb2="'+esc(x.qx.bk[0])+'|'+x.qx.bk[1]+'">일위대가</button>':'')+(m?'<button type="button" class="linkbtn" data-rme="'+m.id+'">'+m.id+'번 의견 문구</button>':'')+'</div></div>'+
+    '<div class="rv2-w">'+sh+(x.w?'<span>'+esc(x.w)+'</span>':'')+(x.qx&&x.qx.bk?'<button type="button" class="linkbtn" data-qb2="'+esc(x.qx.bk[0])+'|'+x.qx.bk[1]+'">일위대가</button>':'')+(x.cm?'<button type="button" class="linkbtn" data-rcm="1">내역과 맞추기</button>':'')+(m?'<button type="button" class="linkbtn" data-rme="'+m.id+'">'+m.id+'번 의견 문구</button>':'')+'</div></div>'+
     '<div class="rv2-a"><button type="button" data-rq="'+i+'|rep" aria-pressed="'+(x.v==='rep')+'">의견에</button><button type="button" data-rq="'+i+'|ok" aria-pressed="'+(x.v==='ok')+'">정상</button></div></div>'}
 function rv2Html(L){var n={bad:0,warn:0},ok=0,by={},h='',A=L.filter(function(x){if(x.v==='ok'){ok++;return false}return true});A.forEach(function(x){if(x.v!=='rep'&&n[x.s]!=null)n[x.s]++;by[x.c]=(by[x.c]||0)+(x.s==='info'?0:1)});
   var N=rv2N(),p=curProj(),r=curRev(),R=p?revsOf(p):[],pv=r&&R[R.indexOf(r)-1],w=innerWidth>=700;
@@ -12363,13 +12414,14 @@ var _renderSum119=renderSum;renderSum=function(){_renderSum119.apply(this,argume
   var y=window.scrollY,m=box.querySelector('.rv-m'),bn=box.querySelector('.banner.warn'),rest=[].slice.call(box.children).filter(function(e){return e!==m&&e!==bn&&!e.matches('.stats')}),L=RV2.L=rv2List(),d=document.createElement('div');d.innerHTML=rv2Html(L);
   box.textContent='';if(bn)box.appendChild(bn);while(d.firstChild)box.appendChild(d.firstChild);
   if(m){var c=m.querySelector('[data-rm=cmp]');if(c)c.remove();box.appendChild(m)}
-  var de=document.createElement('details');de.className='rv2-o';de.innerHTML='<summary>수전 방식·전압강하 기준</summary>';rest.forEach(function(e){if(/먼저 확인할 것/.test((e.querySelector&&e.querySelector('h2')||{}).textContent||''))return;de.appendChild(e)});if(de.children.length>1)box.appendChild(de);
+  if(docTr()!=='E'&&!(S.rev&&(S.rev.cables||[]).length))rest=[];var de=document.createElement('details');de.className='rv2-o';de.innerHTML='<summary>수전 방식·전압강하 기준</summary>';rest.forEach(function(e){if(/먼저 확인할 것/.test((e.querySelector&&e.querySelector('h2')||{}).textContent||''))return;de.appendChild(e)});if(de.children.length>1)box.appendChild(de);
   var on=function(id,f){var e=$(id);if(e)e.addEventListener('click',f)};on('rv2Re',function(){S.spec=null;S.rngRes={};S.pxA=null;try{localStorage.removeItem(pxKey2())}catch(e){}RV2.k='';rv2Run()});on('rv2Rep',function(){rv2Rep()});on('rv2More',function(){RV2.all=1;renderSum()});
   var ii=box.querySelector('.rv2-i');if(ii)ii.addEventListener('toggle',function(){RV2.io=ii.open});
   box.querySelectorAll('[data-rf]').forEach(function(b){b.addEventListener('click',function(){RV2.f=b.dataset.rf;renderSum()})});
   box.querySelectorAll('.rv2-pv').forEach(function(b){b.addEventListener('click',function(){setTab('cmp')})});
   box.querySelectorAll('[data-rq]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.rq.split('|');rv2Vote(L[+a[0]],a[1])})});
   box.querySelectorAll('[data-rg]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.rg.split('|');rv2Go(L[+a[0]],a[1]?+a[1]:0)})});
+  box.querySelectorAll('[data-rcm]').forEach(function(b){b.addEventListener('click',function(){cxBoqSheet()})});
   box.querySelectorAll('[data-qb2]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.qb2.split('|');qxSheet(a[0],+a[1])})});
   box.querySelectorAll('[data-rme]').forEach(function(b){b.addEventListener('click',function(){var q=mkLoad().list.filter(function(z){return z.id===+b.dataset.rme})[0];if(q)mkForm(q,false)})});
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)};
@@ -12478,7 +12530,6 @@ function aftDraw(){if(AFT.sv<=AFT.dr||bkTop())return;var a=document.activeElemen
 /* 준공정산: 기준 내역서 도급액이 계약금액(변경 포함)과 다르면(설계내역서를 넣은 경우 등) 차이를 한 줄로 맞춰, 정산 도급액 = 계약금액 + 증감이 되게 — 전에는 내역서 도급액이 그대로 계약·예산 금액으로 들어갔음 */
 var _stlBase119=stlBase;stlBase=async function(p){var B=await _stlBase119.apply(this,arguments);if(!B)return B;var ct=stCtAmt(Object.assign({},p,{sup:Object.assign({},p.sup||{},{stl:null})})).a,R=B.rows,i=-1;R.forEach(function(r,n){if(i<0&&r.kind==='con')i=n});if(!ct||i<0||!R[i].b)return B;var d=ct-R[i].b;if(Math.abs(d)<=1000)return B;
   B.adj=d;B.adj0=R[i].b;var N=R.map(function(r,n){return n>=i&&/^(con|all)$/.test(r.kind)?Object.assign({},r,{b:r.b+d}):r});N.splice(i,0,{t:'계약금액 맞춤',sec:R[i].sec,rt:null,tx:'계약금액과 내역서 도급액의 차이',kind:'fix',b:d});B.rows=N;return B};
-function gisPaid(p){return (p.edu||[]).filter(function(e){return e.form==='gisung'}).reduce(function(s,e){return s+(budNum((e.v||{}).pay)||0)},0)}
 /* 준공금 품의를 쓴 뒤 정산을 고쳤으면 금액이 다르다고 알림 */
 function stPayTx(x){var e=eduLast(x,'done'),s=(x.sup||{}).stl,q=e?budNum(e.pay):0,w=s&&s.done&&+s.con?+s.con-(+s.paid||0):0;return q&&w&&Math.abs(q-w)>1?'품의 '+q.toLocaleString()+'원 — 정산 준공금 '+w.toLocaleString()+'원과 달라요':'품의서 작성함'}
 /* 도면을 연 채 '검토'로 옮겨 오면(화면은 미리 그려져 있음) 그때 검토를 시작 — 안 하면 검토도 안 했는데 '걸린 것이 없어요'로 보였음(폰) */
@@ -12884,7 +12935,7 @@ var SET_G=[
   {t:'동기화 상태',d:'기기마다 마지막으로 맞춘 때 · 날마다 남긴 모습으로 되돌리기',v:CLOUD.err?'오류':syncOn()?'보기':'연결 안 됨',go:function(){sySheet()}},
   {t:'올릴 것 고르기',d:'큰 파일·원본 사진·와이파이',q:'용량 데이터 와이파이 아끼기',v:'고르기',go:function(){syncPolSheet()}},
   {t:'백업 파일 만들기',d:'사업·서류·사진을 파일 하나로',v:agoStr(+ls('ed-bk-at')||0),go:function(){backupSheet()}},
-  {t:'백업에서 되살리기',v:'파일 고르기',go:function(){var i=document.createElement('input');i.type='file';i.accept='.volt,application/octet-stream';i.onchange=function(){if(i.files[0])restoreSheet(i.files[0])};i.click()}},
+  {t:'백업에서 되살리기',v:'파일 고르기',go:function(){pickFile('.volt,application/octet-stream',function(f){restoreSheet(f[0])})}},
   {t:'지운 것 되살리기',d:'30일 동안 이 기기에 남아 있어요',q:'휴지통',v:'열기',go:function(){trSheet()}},
   {t:'저장 공간',d:'이 기기에서 공감이 쓰는 크기',html:function(){return '<span class="set-v" id="suSp">재는 중…</span>'},il:1,bind:function(){try{navigator.storage.estimate().then(function(e){var x=$('suSp');if(x)x.textContent=setMB(e.usage)+(e.quota?' / '+setMB(e.quota):'')})}catch(e){}}},
   {t:'도면 읽은 기억 지우기',d:'한 번 연 도면을 빨리 여는 기억이에요. 지우면 다음에 한 번 다시 읽어요',q:'캐시 용량 줄이기',v:'지우기',go:function(){setCadClr()}}]}},
