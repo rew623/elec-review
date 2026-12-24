@@ -91,7 +91,7 @@ var SET_G=[
   {t:'문장 틀',d:'출장복명서 초안에 쓰는 말투',v:'고치기',go:function(){phrEdit()}}]}},
  {k:'app',t:'앱 · 업데이트',ic:'info',c:'#64748b',sum:function(){return 'v'+APP_VERSION},rows:function(){return [
   {t:'업데이트 확인',d:'새 버전이 있으면 바뀐 파일만 받아요',v:'v'+APP_VERSION,go:function(){$('verBtn').click()}},
-  {t:'켤 때 저절로 업데이트',d:'끄면 위에 막대로 물어봐요',sw:function(){return ls('ed-upd')!=='ask'},set:function(v){ls('ed-upd',v?null:'ask')}},
+  {t:'저절로 업데이트',d:'앱을 켤 때나 홈에서 다른 앱에 다녀올 때 바꿔요. 끄면 위에 막대로 물어봐요',sw:function(){return ls('ed-upd')!=='ask'},set:function(v){ls('ed-upd',v?null:'ask')}},
   {t:'새로워진 점',v:'보기',go:function(){nwSheet()}},
   {t:'앱으로 설치',d:'바탕화면·홈 화면에서 바로 열려요',hide:stApp(),v:'설치',go:function(){$('installBtn').click()}},
   {t:'처음 설정',d:'새 기기에서 할 일을 순서대로',v:'보기',go:function(){stSheet()}},

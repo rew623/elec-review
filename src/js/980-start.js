@@ -1,7 +1,7 @@
 /* ===================== 앱 켜기 — 모든 조각이 준비된 뒤 한 번만 그린다 =====================
    새 기능을 만들 때 '맨 바깥에서 바로 그리기'를 넣지 말고 여기 차례에 더한다(앞 조각에서 그리면 뒤 조각이 고쳐 쓴 화면이 두 번 그려지고, 아직 없는 함수를 부르게 된다) */
-renderGroups();resize();draw();renderAll();
-projLoad().then(function(){if(S.tab==='home'||SM.on)renderHome()});
+function appStart(){renderGroups();resize();draw();renderAll();projLoad().then(function(){if(S.tab==='home'||SM.on)renderHome()})}
+if(!updFirst(appStart))appStart();   /* 받아 둔 새 버전이 있으면 먼저 바꾼다 */
 function checkLib(n){
   if(lib()){if(!S.file)setStatus('');return}
   if(n>0){setTimeout(function(){checkLib(n-1)},800);return}

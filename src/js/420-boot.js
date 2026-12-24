@@ -13,28 +13,37 @@
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-/* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름: 새 버전을 뒤에서 받아 둠 → 쓰는 중이면 위에 막대, 앱을 새로 켰고 창이 하나뿐이면 저절로 바뀜(ed-upd='ask'면 묻기만) → 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
+/* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
+   ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
+   ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
 var APP_VERSION='__VERSION__';
+var UPD={want:false,busy:false};
+/* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
+   여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
+function updSwap(w,type,no){if(UPD.busy)return;UPD.busy=UPD.want=true;var end=function(){if(!UPD.busy)return;UPD.busy=UPD.want=false;if(no)no()},m=new MessageChannel();m.port1.onmessage=function(e){if(!e.data)end()};w.postMessage({type:type},[m.port2]);
+  [600,1600,3200].forEach(function(t){setTimeout(function(){if(UPD.busy)try{window.stop()}catch(e){}},t)});setTimeout(end,5000)}
+function updAsk(){try{return localStorage.getItem('ed-upd')==='ask'}catch(e){return false}}
+/* 켤 때: index.html이 미리 본 '기다리는 새 버전'이 있으면 화면을 그리기 전에 바꾼다. 못 바꾸면 그대로 켠다 */
+function updFirst(go){var w=window.__updW;if(!w||w.state!=='installed'||updAsk()||/[?&]win=2/.test(location.search)||location.hash)return false;
+  var d=document.createElement('div');d.id='updSp';d.setAttribute('style','position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:var(--bg);color:var(--muted);font-size:15px');d.textContent='새 버전으로 바꾸는 중…';document.body.appendChild(d);updSwap(w,'SKIP_IF_ALONE',function(){d.remove();go()});return true}
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
   var reg=null;
-  var t0=Date.now(),used=false;['pointerdown','keydown'].forEach(function(k){window.addEventListener(k,function(){used=true},{capture:true,once:true})});
-  function showUpdate(w){var bar=$('updateBar');if(!bar)return;var ask=function(){bar.hidden=false;$('updateBtn').onclick=function(){w.postMessage({type:'SKIP_WAITING'});$('updateBtn').textContent='업데이트 중…';nudge()}};
-    if(used||Date.now()-t0>4000||localStorage.getItem('ed-upd')==='ask'||/[?&]win=2/.test(location.search)||location.hash){ask();return}/* 막 켰고 아직 아무것도 안 눌렀으면 저절로 */
-    var m=new MessageChannel(),done=false;m.port1.onmessage=function(e){done=true;if(e.data)nudge(ask);else ask()};w.postMessage({type:'SKIP_IF_ALONE'},[m.port2]);setTimeout(function(){if(!done)ask()},2500);}
-  /* 옛 서비스워커가 붙잡고 있는 요청(다 안 읽은 응답 등)이 있으면 교체가 미뤄짐 → 2.5초 안에 안 바뀌면 화면을 한 번 새로 열어 놓아 줌(되풀이하지 않게 1분에 한 번) */
-  function nudge(no){setTimeout(function(){var t=+sessionStorage.getItem('ed-updr')||0;if(Date.now()-t<60000){if(no)no();return}try{sessionStorage.setItem('ed-updr',String(Date.now()))}catch(e){}location.reload()},2500)}
+  function showUpdate(w){var bar=$('updateBar');if(!bar||UPD.busy)return;bar.hidden=false;$('updateBtn').textContent='업데이트';$('updateBtn').onclick=function(){$('updateBtn').textContent='업데이트 중…';updSwap(w,'SKIP_WAITING',function(){$('updateBtn').textContent='업데이트';toast('앱을 완전히 닫았다가 다시 열면 새 버전으로 바뀌어요.',5000)})}}
+  /* ④ 홈에서 아무것도 안 하고 있을 때만 */
+  var idle=function(){var a=document.activeElement;return document.visibilityState==='hidden'&&!updAsk()&&/^(home|smh)$/.test(S.tab)&&!S.pdf&&!S.cad&&!bkTop()&&!CLOUD.busy&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
   if(web){
+    var had=!!navigator.serviceWorker.controller,gone=false;
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
       reg=r;
       if(r.waiting&&navigator.serviceWorker.controller)showUpdate(r.waiting);
       r.addEventListener('updatefound',function(){var w=r.installing;if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(w)})});
       setInterval(function(){r.update().catch(function(){})},30*60*1000);
-      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update().catch(function(){})});
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update().catch(function(){});else if(r.waiting&&idle())setTimeout(function(){if(r.waiting&&idle())updSwap(r.waiting,'SKIP_IF_ALONE')},1500)});
     }).catch(function(){});
-    var reloading=false;
-    navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;reloading=true;location.reload()});
+    /* 바뀌면 새로 연다. 처음 설치(전에 없던 서비스워커가 붙음)면 그대로 두고, 다른 창에서 바꾼 것이면 묻는다 */
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had){had=true;return}if(gone)return;if(UPD.want){gone=true;UPD.busy=false;/* window.stop이 이 이동을 끊지 않게 */location.reload();return}var b=$('updateBar');if(b){b.hidden=false;$('updateBtn').textContent='다시 열기';$('updateBtn').onclick=function(){location.reload()}}});
   }
   setTimeout(nwSeen,1500);
   if(vb)vb.addEventListener('click',function(){

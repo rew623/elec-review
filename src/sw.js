@@ -31,7 +31,7 @@ self.addEventListener('activate', (e) => {
     const o = (await shells()).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
     for (const k of o.slice(0, -1)) await caches.delete(k);   // 바로 앞 버전 하나만 남김
     await (await caches.open(CTL)).delete(at('__use')); USE = null;
-    await self.clients.claim();
+    self.clients.claim();   // 기다리지 않는다 — 바뀐 화면이 새로 열리는 동안 '바뀌는 중'이 1초쯤 길어진다
   })());
 });
 self.addEventListener('message', (e) => {
