@@ -1175,10 +1175,22 @@ body .ovsel{background-color:var(--panel)!important;box-shadow:var(--sh1)!import
 .v9-pl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v9-emp{font-size:12.5px;color:var(--faint);padding:4px 10px}
 .v9-ft{margin-top:auto;padding:14px 10px 2px;font-size:11.5px;color:var(--faint)}
-@media(min-width:1280px){#v-home.v9-2c:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:24px;align-items:start}
+/* PC 홈(1000px↑ 모두 같은 배치): 가운데 달력(아래 할 일), 오른쪽 사업 목록 */
+@media(min-width:1000px){#v-home.v9-2c:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) clamp(290px,27vw,480px);gap:20px;align-items:start}
   #v-home .v9-hm,#v-home .v9-ha{display:flex;flex-direction:column;gap:12px;min-width:0}
-  #v-home .v9-ha{position:sticky;top:16px}
-  #v-home .v9-ha .v71-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+  #v-home .v9-hm .v71-kpi{margin:0!important}
+  #v-home .v9-hm .ck-home{margin:0!important;padding:18px 18px 14px!important}
+  #v-home .v9-hm .ck-d{min-height:var(--ckh,100px)}
+  #v-home .v9-hm .ck-dh{justify-content:flex-start;align-items:center;gap:6px}
+  #v-home .v9-hm .ck-wx{flex-direction:row;gap:2px;margin:0}
+  #v-home .v9-hm .ck-tt{font-size:24px}
+  #v-home .v9-ha .v9-hero{font-size:20px;margin:0}#v-home .v9-ha .v9-hero br{display:none}
+  #v-home .v9-ha .v71-sh{margin:4px 0 0}
+  #v-home .v9-hm .td-box{margin:0}
+  #v-home .v9-ha .v7-pc{padding:14px 16px!important;margin:0;border-radius:18px!important}
+  #v-home .v9-ha .v7-pc b{font-size:15.5px!important}#v-home .v9-ha .pc-tr{margin-top:6px;gap:4px 12px}
+  #v-home .v9-ha .v7-pc .pc-tr b{font-size:13px!important}}
+@media(min-width:1100px) and (max-width:1399px){body.v9-hasside #v-home.v9-2c{margin-inline:-16px;gap:16px}}
 
 .v71-ph{display:flex;align-items:center;gap:12px}.v71-ph>select{width:auto!important;flex:none;max-width:180px;margin-left:auto}
 /* v9 PC: 학교 판이 열리면 지도가 왼쪽으로 비킴(판이 지도 위 메뉴를 가리지 않게) */
@@ -2060,7 +2072,7 @@ body.trip-on .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)!importa
                  · v8.4 지도 엔진 WJ.A(wjAdK 카카오맵 KAKAO_KEY0·wjAdL Leaflet, wjMapMake) · 출장 중 막대 tmBar · 뒤로 가기가 창·카메라부터 닫음(popstate)
                  · v8.5 예산(plan.bud·budRows·budSum·budChecks·renderBud·budForm, 형제 공종 budSync) · 에듀파인 엑셀 eduRead(예산현액 표·원인행위·지출부·낙찰차액)·eduImport·eduMap · 납품요구서 dlvParse·dlvForm·dlvScan(sup.dlv) · 엑셀 budXlsx · 현황 탭 stat(bud·ord·map) · 달력 메모 cm*(ed-cal, renderCal 새로) · 구글 캘린더 gc*(ed-gcal) · 화면 ui*(ed-ui) · 바로 가기 ?go=
                  · v8.6 현장 지도 공사 동·내용(plan.site 공종마다 — wjSiteForm·wjPick·wjCons 공종 색 테두리) · 학교 건물 내장 자료 data/wonju-bld.json(wjSbOf·wjSbShow — 사업노트 gwsbld, 키 없이) · 지도 사진(wjPhMarks·wjThumbs, 건물 안 사진 wjBldPop) · 1분마다 동기화 확인·사진 올리면 곧 동기화
-                 · v9.0 이름 공감(APP_NAME·V9LOGO) · 디자인 층(v9 CSS — 첫 </style> 앞 맨 뒤) · PC 왼쪽 메뉴(V9NAV·v9Side·v9SideFill, 접기 ed-v9col) · 홈 두 칸(v9HomeCols)·한 줄 요약(.v9-hero) · 더보기 아이콘(v9MoreDeco·V9_ML)
+                 · v9.0 이름 공감(APP_NAME·V9LOGO) · 디자인 층(v9 CSS — 첫 </style> 앞 맨 뒤) · PC 왼쪽 메뉴(V9NAV·v9Side·v9SideFill, 접기 ed-v9col) · 홈 두 칸(v9HomeCols·v9CalH — 1000px↑ 가운데 달력·아래 할 일, 오른쪽 사업 목록)·한 줄 요약(.v9-hero) · 더보기 아이콘(v9MoreDeco·V9_ML)
                  · v9.1 달력 새로(ck* — renderCal·ckMonthHtml·ckWeekHtml·ckHome·cmDay 날짜 창·빠른 넣기 cmQuick) · 음력·공휴일 계산(LU·cmHol·cmLun, 반복 cmExpand) · 날씨(wx* — 기상청 ed-g2b-key → 도우미 → Open-Meteo, ed-wx·ed-wxreg·특보 ed-wxwarn)
                  · v9.2 현장 지도 새로(전체 화면 body.wjfs — wjfHtml 위 막대·찾기·칩·층 메뉴, 아래 시트 wjs(peek/half/full, PC는 오른쪽 판) 탭 WJT 한눈에·공사·건물·사진기록, 건물 카드 wjBldCard, wjDrawSchool) · 학교 자료 SN(사업노트 백업 .saeop에서 원주만 — snFromFile·IndexedDB meta 'sndata'·드라이브 school-data.json, 저장소엔 안 넣음) · 동기화 아끼기(syncPol ed-syncpol·bigWait·gzBlob/blobText·strHash 같으면 안 올림·syncPolSheet) · 홈 달력 월/주(ed-hcalv)
                  · v9.3 나이스 복무 가져오기(nxSheet·nxParse·nxApply — 근무상황 엑셀·복사 → 달력 메모 src:'neis', 달력 ⋯ 메뉴·서류 받는 곳)
@@ -8322,7 +8334,8 @@ function ckHome(box){var card=box.querySelector('.v71-cal');if(!card)return;wxEn
   var hv=S.hView;if(!hv){try{hv=localStorage.getItem('ed-hcalv')}catch(e){}hv=S.hView=hv==='w'?'w':'m'}
   var w0=S.hWk||(S.hWk=cmMon(new Date())),w6=new Date(w0);w6.setDate(w0.getDate()+6);
   var tt=hv==='w'?'<b class="ck-tt">'+(w0.getMonth()+1)+'.'+w0.getDate()+'~'+(w6.getMonth()!==w0.getMonth()?(w6.getMonth()+1)+'.':'')+w6.getDate()+'</b>':'<b class="ck-tt">'+(m+1)+'월</b><small class="ck-yy">'+y+'</small>';
-  card.classList.add('ck-home');card.innerHTML='<div class="ck-hd">'+tt+'<button type="button" class="ck-nb" data-hmv="-1" aria-label="이전">‹</button><button type="button" class="ck-nb" data-hmv="1" aria-label="다음">›</button><span class="ck-sp"></span><span class="ck-seg"><button type="button" data-hcv="m" aria-pressed="'+(hv==='m')+'">월</button><button type="button" data-hcv="w" aria-pressed="'+(hv==='w')+'">주</button></span>'+ckRegBtn()+'</div>'+ckWarnHtml()+(hv==='w'?ckWeekHtml(w0):ckMonthHtml(y,m,{max:2,mini:1}))+
+  var hw=v9Wide()&&!SM.on,hh=v9CalH(Math.ceil((new Date(y,m,1).getDay()+new Date(y,m+1,0).getDate())/7));card.style.setProperty('--ckh',hh+'px');
+  card.classList.add('ck-home');card.innerHTML='<div class="ck-hd">'+tt+'<button type="button" class="ck-nb" data-hmv="-1" aria-label="이전">‹</button><button type="button" class="ck-nb" data-hmv="1" aria-label="다음">›</button><span class="ck-sp"></span><span class="ck-seg"><button type="button" data-hcv="m" aria-pressed="'+(hv==='m')+'">월</button><button type="button" data-hcv="w" aria-pressed="'+(hv==='w')+'">주</button></span>'+ckRegBtn()+'</div>'+ckWarnHtml()+(hv==='w'?ckWeekHtml(w0):ckMonthHtml(y,m,hw?{max:Math.max(1,Math.floor((hh-34)/23))}:{max:2,mini:1}))+
     '<div class="ck-uh"><b>다가오는 일정</b><button type="button" class="linkbtn" data-ckall>달력 크게 ›</button></div><div class="ck-up">'+ckUpHtml(ckUpcoming(15),'다가오는 일정이 없어요 — 날짜를 눌러 넣어 보세요.',3)+'</div>';
   ckBind(card);var hmv=function(k){if(S.hView==='w'){var d=new Date(S.hWk);d.setDate(d.getDate()+7*k);S.hWk=d;S.hYm=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}else{var dt=new Date(y,m+k,1);S.hYm=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')}ckHome(box)};
   card.querySelectorAll('[data-hmv]').forEach(function(b){b.addEventListener('click',function(){hmv(+b.dataset.hmv)})});
@@ -8821,12 +8834,15 @@ function v9MoreDeco(){var box=$('v-more');if(!box)return;box.querySelectorAll('.
 var _renderMore90=renderMore;renderMore=function(){var r=_renderMore90.apply(this,arguments);try{v9MoreDeco()}catch(e){}return r};
 /* 홈 — 오늘 날짜 아래 큰 문장 하나(토스식 '지금 할 일') */
 var _renderHome790=renderHome7;renderHome7=function(){var r=_renderHome790.apply(this,arguments);try{v9HomeCols()}catch(e){}try{var box=$('v-home'),h=box&&box.querySelector('.v7-hello');if(h&&!box.querySelector('.v9-hero')){var L=[];try{L=todayItems()}catch(e){}var late=L.filter(function(x){return x.late}).length,n=L.length,act=(S.projs||[]).filter(function(p){try{return wjActive(wjSup(p).k)}catch(e){return false}}).length;
-    var d=document.createElement('div');d.className='v9-hero';d.innerHTML=!(S.projs||[]).length?'사업을 하나 넣으면<br>할 일을 챙겨 드릴게요':late?'늦은 일 <em class="bad">'+late+'건</em>부터<br>챙겨 볼까요?':n?'오늘 볼 일 <em>'+n+'건</em>이 있어요':act?'공사 중 현장 <em>'+act+'곳</em>, 오늘은 조용해요':'오늘은 급한 일이 없어요';h.parentNode.insertBefore(d,h.nextSibling)}}catch(e){}return r};
+    var d=document.createElement('div');d.className='v9-hero';d.innerHTML=!(S.projs||[]).length?'사업을 하나 넣으면<br>할 일을 챙겨 드릴게요':late?'늦은 일 <em class="bad">'+late+'건</em>부터 <br>챙겨 볼까요?':n?'오늘 볼 일 <em>'+n+'건</em>이 있어요':act?'공사 중 현장 <em>'+act+'곳</em>, 오늘은 조용해요':'오늘은 급한 일이 없어요';h.parentNode.insertBefore(d,h.nextSibling);if(late&&v9Wide()){d.style.cursor='pointer';d.title='할 일 보기';d.addEventListener('click',function(){var t=box.querySelector('.td-box');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})})}}}catch(e){}return r};
 (function(){var rz=function(){if(WJ&&WJ.A)setTimeout(function(){try{WJ.A.resize()}catch(e){}},240)};var o1=wjPanel,o2=wjPanelClose;wjPanel=function(){var r=o1.apply(this,arguments);rz();return r};wjPanelClose=function(){var r=o2.apply(this,arguments);rz();return r}})();
-function v9HomeCols(){var box=$('v-home');if(!box)return;var wide=innerWidth>=1280;box.classList.toggle('v9-2c',wide);if(!wide)return;
+function v9Wide(){return innerWidth>=1000}
+/* 홈 달력 칸 높이: 화면 높이에 맞춰 달 전체가 한눈에 */
+function v9CalH(weeks){return Math.round(Math.max(76,Math.min(190,(innerHeight-250)/weeks)))}
+function v9HomeCols(){var box=$('v-home');if(!box)return;var wide=v9Wide();box.classList.toggle('v9-2c',wide);if(!wide)return;
   var side=box.querySelector(':scope>.v9-ha');if(side)return;side=document.createElement('div');side.className='v9-ha';var main=document.createElement('div');main.className='v9-hm';
-  Array.prototype.slice.call(box.children).forEach(function(k){(k.matches('.v71-kpi,.v71-cal,.v71-el,.v7-links')?side:main).appendChild(k)});box.appendChild(main);box.appendChild(side)}
-var _v9rsT=null;addEventListener('resize',function(){clearTimeout(_v9rsT);_v9rsT=setTimeout(function(){var box=$('v-home');if(!box||S.tab!=='home')return;var w=innerWidth>=1280;if(w!==box.classList.contains('v9-2c'))try{renderHome()}catch(e){}},300)});
+  Array.prototype.slice.call(box.children).forEach(function(k){(k.matches('.v71-kpi,.v71-cal,.v71-el,.v7-links,.td-box')?main:side).appendChild(k)});var cal=main.querySelector('.v71-cal');if(cal)main.insertBefore(cal,main.firstChild);var td=main.querySelector(':scope>.td-box');if(td&&cal)main.insertBefore(td,cal.nextSibling);box.appendChild(main);box.appendChild(side)}
+var _v9rsT=null;addEventListener('resize',function(){clearTimeout(_v9rsT);_v9rsT=setTimeout(function(){var box=$('v-home');if(!box||S.tab!=='home')return;var w=v9Wide();try{if(w!==box.classList.contains('v9-2c'))renderHome();else if(w)ckHome(box)}catch(e){}},300)});
 /* PC 왼쪽 메뉴 */
 var V9NAV=[['q','출장 시작','trip',function(){tripMode()}],['q','서류 넣기','inbox',function(){setTab('docs');setTimeout(function(){var c=$('inbIn');if(c)c.click()},250)}],['q','새 사업','plus',function(){projForm()}],
   ['h','업무'],['t','오늘','home','home',['home']],['t','사업','biz','prog',['prog','pj','qty','sum','spec','cab','qa','claude','cmp','dsg','cord','site','cdone','slog','reg']],['t','달력','cal','cal',['cal']],['t','현장 지도','map','map',['map']],['t','사진','cam','photo',['photo']],['t','서류','doc','docs',['docs']],['t','예산·발주','chart','bud',['bud','ord']],
@@ -9180,8 +9196,9 @@ function renderTabs(){
   if(S.tab==='flow')renderFlow();
   flowBarRender();
 }
+/* 묶음 이름과 같은 이름의 화면이 있으면(prog 등) 그 화면으로 — 안 그러면 묶음에서 마지막에 본 화면(예산)으로 되돌아감 */
 function setTab(t){
-  for(var i=0;i<TAB_G.length;i++)if(TAB_G[i][0]===t){t=TAB_LAST[t]||TAB_G[i][2][0];break}
+  for(var i=0;i<TAB_G.length;i++)if(TAB_G[i][0]===t){if(TAB_G[i][2].indexOf(t)<0)t=TAB_LAST[t]||TAB_G[i][2][0];break}
   NAV.length=0;if(t==='flow')S.flowSel=null;S.tab=t;renderTabs();
   if(t==='qty'){resize();if(S.segs.length)fitView();draw()}
   window.scrollTo({top:0})
@@ -10426,7 +10443,7 @@ setTimeout(function(){if(window.__app){window.__app.assignFromBox=assignFromBox;
     clearTimeout(exitT);exitT=setTimeout(function(){waitExit=false;guard()},2000);
   });
 })();
-var APP_VERSION='11.9.0';
+var APP_VERSION='11.9.1';
 (function(){
   var vb=$('verBtn');if(vb)vb.textContent='v'+APP_VERSION;
   var web=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
@@ -10457,6 +10474,7 @@ var APP_VERSION='11.9.0';
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(ib)ib.hidden=false});
   var standalone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(ib&&web&&!standalone)ib.hidden=false;
+  try{matchMedia('(display-mode: standalone)').addEventListener('change',function(e){if(e.matches&&ib)ib.hidden=true})}catch(e){}/* 설치하면 열려 있던 탭이 그대로 앱 창이 됨 */
   if(ib)ib.addEventListener('click',function(){
     if(deferred){deferred.prompt();deferred.userChoice.finally(function(){deferred=null});return}
     var sam=/SamsungBrowser/i.test(navigator.userAgent);
@@ -12885,7 +12903,7 @@ SM.on=smPhone()&&ls('ed-simple')!=='0';if(SM.on)BK_RT.map=1;
   var t=document.createElement('div');t.id='smTop';t.hidden=true;$('tabs2').parentNode.insertBefore(t,$('tabs2'));document.body.classList.toggle('smp',SM.on);if(SM.on&&S.tab==='home')S.tab='smh';
   setTimeout(function(){try{if(sessionStorage.getItem('sm-t')){sessionStorage.removeItem('sm-t');toast(SM.on?'간단 모드로 바꿨어요.':'모든 기능을 보여요 — 더보기 › 화면에서 간단 모드를 다시 켤 수 있어요.',4000)}else if(SM.on&&!ls('ed-simple')&&(S.projs||[]).length){ls('ed-simple','1');snack('폰은 간단 모드로 열려요 — 현장·사진·도면 보기·일정만','모든 기능 보기',function(){smGo(false)})}}catch(e){}},1200)})();
 function smGo(on){ls('ed-simple',on?'1':'0');try{sessionStorage.setItem('sm-t','1')}catch(e){}location.reload()}
-var _setTab115=setTab;setTab=function(t){for(var i=0;i<TAB_G.length;i++)if(TAB_G[i][0]===t){t=TAB_LAST[t]||TAB_G[i][2][0];break}
+var _setTab115=setTab;setTab=function(t){for(var i=0;i<TAB_G.length;i++)if(TAB_G[i][0]===t){if(TAB_G[i][2].indexOf(t)<0)t=TAB_LAST[t]||TAB_G[i][2][0];break}
   if(SM.on){if(SM.raw===t)SM.raw=null;else t=SM_MAP[t]||t}else t={smh:'home',sms:'prog',smi:'pj',smd:'prog',smf:'photo'}[t]||t;bkPush(t);return _setTab115.call(this,t)};
 function smDraw(){if(!SM.on)return;var q=$('smQ');if(q&&S.tab==='smi'&&(q.value||document.activeElement===q)&&!SM.fr)return;SM.fr=0;try{if(S.tab==='smh')smHome();else if(S.tab==='sms')smSites();else if(S.tab==='smi')smSite();else if(S.tab==='smd')smDraws();else if(S.tab==='smf')smPhotos()}catch(e){console.warn(e)}}
 var _renderTabs115=renderTabs;renderTabs=function(){_renderTabs115.apply(this,arguments);['smh','sms','smi','smd','smf'].forEach(function(k){$('v-'+k).hidden=S.tab!==k});var top=$('smTop');syDot();if(!SM.on){top.hidden=true;return}
