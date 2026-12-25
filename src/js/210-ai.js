@@ -85,7 +85,7 @@ function revForm(p,useCur){
   h+='<div class="es-sec"><h4>차수 이름</h4><input type="text" id="rvL" value="'+esc(revLabel(n))+'"></div>';
   h+='<div class="es-sec"><h4>받은 날짜</h4><input type="text" id="rvD" value="'+new Date().toISOString().slice(0,10)+'"></div>';
   h+='<div class="es-sec"><h4>도면 (PDF·DWG)</h4>'+(useCur&&S.file?'<div class="mini">지금 연 도면: '+esc(S.file.name)+'</div>':'')+'<input type="file" id="rvP" accept="application/pdf,.pdf,.dwg,.dxf"></div>';
-  h+='<div class="es-sec"><h4>내역 엑셀(여러 개)</h4>'+(useCur&&S.qaRaw&&S.qaRaw.length?'<div class="mini">지금 넣은 내역: '+S.qaRaw.map(function(f){return esc(f.name)}).join(', ')+'</div>':'')+'<input type="file" id="rvX" accept=".xlsx" multiple></div>';
+  h+='<div class="es-sec"><h4>내역서(엑셀·PDF, 여러 개)</h4>'+(useCur&&S.qaRaw&&S.qaRaw.length?'<div class="mini">지금 넣은 내역: '+S.qaRaw.map(function(f){return esc(f.name)}).join(', ')+'</div>':'')+'<input type="file" id="rvX" accept=".xlsx,.pdf" multiple></div>';
   h+='<div class="es-sec"><h4>메모</h4><input type="text" id="rvM" placeholder="예: 1차 검토의견 반영본, 조명 타입 변경"></div>';
   h+='<div class="g3 mk-act"><button type="button" class="primary" id="rvOk">보관하고 열기</button></div>';
   var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="새 차수">'+h+'</div>';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});S.m3dClose=closeSheet;
@@ -94,7 +94,7 @@ function revForm(p,useCur){
     var pf=$('rvP').files[0]||(useCur?S.file:null),xs=[].slice.call($('rvX').files);if(!xs.length&&useCur&&S.qaRaw)xs=S.qaRaw.slice();
     if(!pf&&!xs.length){toast('도면 PDF나 내역 엑셀을 하나 이상 골라 주세요.');return}
     $('rvOk').disabled=true;$('rvOk').textContent='보관하는 중…';
-    try{var r={id:pid(),label:$('rvL').value.trim()||revLabel(n),date:$('rvD').value.trim(),memo:$('rvM').value.trim(),ts:Date.now(),pdf:pf?await fileRec(pf):null,xlsx:[]};
+    try{var r={id:pid(),label:$('rvL').value.trim()||revLabel(n),date:$('rvD').value.trim(),memo:$('rvM').value.trim(),ts:Date.now(),pdf:pf?await fileRec(pf):null,xlsx:[]};xs=await boqFiles(xs);
       for(var i=0;i<xs.length;i++)r.xlsx.push(await fileRec(xs[i]));
       var L=(S.projs||[]).slice(),P=L.filter(function(x){return x.id===p.id})[0];P.revs.push(r);await PDB.save(L);closeSheet();
       if(!useCur)await revOpen(P,r);else{S.cur={p:P.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}renderHome();toast('지금 연 도면·내역을 '+r.label+'(으)로 보관했어요.')}

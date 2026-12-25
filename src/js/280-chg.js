@@ -38,10 +38,10 @@ async function openChg(p,ri,opt){p=p||curProj();if(!p){toast('먼저 사업을 �
   async function draw(){if(!ov.isConnected)return;var h='<div class="es-box chg-box"><div class="es-head"><span class="es-ic">'+ico('table')+'</span><div><b>설계변경 · 당초·변경 대비</b><div class="mini">'+esc(p.name)+'</div></div><button type="button" id="esX">✕</button></div>';
     if(!C.base){var cand=await chgPickBase(p);if(cand.length===1&&!V.noAuto){V.noAuto=1;try{await chgLoadBase(p,cand[0].fid,cand[0].name);return draw()}catch(e){}}h+='<div class="es-sec"><h4>기준 내역서 고르기</h4><div class="mini">업체가 계약 때 낸 산출내역서(낙찰률이 반영된 것)를 고르세요.</div>'+
       (cand.length?cand.map(function(c,i){return '<button type="button" class="cs-r" data-bf="'+i+'"><span>'+esc(c.name)+'</span><em class="mini">'+esc(c.where)+'</em></button>'}).join(''):'<div class="mini" style="margin-top:6px">아직 넣은 내역서 엑셀이 없어요.</div>')+
-      '<label class="btn" style="margin-top:8px">'+ico('open')+' 내역서 엑셀 새로 넣기<input type="file" id="chgIn" accept=".xlsx" hidden></label></div></div>';
+      '<label class="btn" style="margin-top:8px">'+ico('open')+' 내역서 새로 넣기(엑셀·PDF)<input type="file" id="chgIn" accept=".xlsx,.pdf" hidden></label></div></div>';
       ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);
       ov.querySelectorAll('[data-bf]').forEach(function(b){b.addEventListener('click',function(){var c=cand[+b.dataset.bf];busyBtn(b,chgLoadBase(p,c.fid,c.name).then(draw).catch(function(e){toast(e.message,5000)}))})});
-      $('chgIn').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;(async function(){var add=await stepUpload(p,'o_ct',[f]);await chgLoadBase(p,add[0].fid,f.name);draw()})().catch(function(e){toast(e.message,5000)})});return}
+      $('chgIn').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;(async function(){f=(await boqFiles([f]))[0];if(!f)return;var add=await stepUpload(p,'o_ct',[f]);await chgLoadBase(p,add[0].fid,f.name);draw()})().catch(function(e){toast(e.message,5000)})});return}
     if(V.ri<0){h+='<div class="es-sec"><div class="mini">기준: <b>'+esc(C.base.name)+'</b> · '+esc(C.base.sheet)+' · 품목 '+C.base.items.length+'개 <button type="button" class="linkbtn" id="chgRe">다른 내역서</button></div>'+chgBaseNote(p,C)+'</div><div class="g3 mk-act"><button type="button" class="primary" id="chgNew">1회 설계변경 시작</button></div></div>';
       ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);$('chgNew').addEventListener('click',newRound);$('chgRe').addEventListener('click',function(){V.noAuto=1;C.base=null;draw()});return}
     if(V.mode==='ilwi'){ilwiDraw(h0());return}if(V.mode==='lib'){libDraw(h0());return}if(V.mode==='paste'){pasteDraw();return}
@@ -293,7 +293,7 @@ async function winSheet(){var p=curProj(),R=p?(p.revs||[]).filter(function(r){re
 async function winBoot(){var q=new URLSearchParams(location.search);if(q.get('win')!=='2')return;S.win2=true;document.body.classList.add('win2');document.title='공감 · 비교 창';S.winFollow=q.get('f')==='1';winCh();
   for(var i=0;i<60&&!S.projs;i++)await new Promise(function(r){setTimeout(r,100)});
   var p=(S.projs||[]).filter(function(x){return x.id===q.get('p')})[0],r=p&&(p.revs||[]).filter(function(x){return x.id===q.get('r')})[0],f=null;
-  if(r&&r.pdf){f=await fileOf(r.pdf);S.cur={p:p.id,r:r.id}}else{var L=await PDFSAVE.get().catch(function(){return null});if(L)f=new File([L.blob],L.meta.name||'도면.pdf',{type:'application/pdf',lastModified:L.meta.mod||0})}
+  if(r&&r.pdf){f=await fileOf(r.pdf);S.cur={p:p.id,r:r.id}}else{var L=await PDFSAVE.get().catch(function(){return null});if(L)f=vwTag(new File([L.blob],L.meta.name||'도면.pdf',{type:'application/pdf',lastModified:L.meta.mod||0}),L.meta.vw)}
   if(!f){toast('열 도면을 찾지 못했어요.');return}setTab('qty');await openPdf(f);
   var no=q.get('no')!==''&&q.get('no')!=null?+q.get('no'):null,pg=+q.get('pg')||1;for(var k=0;k<200;k++){if(S.idx&&S.idx.length&&(no==null||S.idx.some(function(x){return x.no===no})||!/읽는 중/.test($('status').textContent)))break;await new Promise(function(r){setTimeout(r,150)})}
   var row=no!=null&&S.idx?S.idx.filter(function(x){return x.no===no})[0]:null;S.winQuiet=true;loadPage(row?row.page:pg);

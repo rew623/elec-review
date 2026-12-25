@@ -64,7 +64,7 @@ function pcKick(){if(!pcCan())return;pcLoad().then(function(){if(PC.h&&PC.ok)pcS
 async function pcSync(loud){if(!PC.h||!PC.ok||PC.busy)return;PC.busy=true;var n=0,err=0;try{
   for(var P of (S.projs||[])){var pn=P.name;
     for(var d of ((P.sup&&P.sup.docs)||[])){try{var b=await PDB.get(d.fid);if(b&&await pcPut(docPath(P,d),d.name,b))n++}catch(e){err++}}
-    for(var r of (P.revs||[])){for(var f of [].concat(r.pdf?[r.pdf]:[],r.xlsx||[])){try{var b2=await PDB.get(f.fid);if(b2&&await pcPut(projPath(P).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]),f.name,b2))n++}catch(e){err++}}}}
+    for(var r of (P.revs||[])){for(var f of revFiles(r)){try{var b2=await PDB.get(f.fid);if(b2&&await pcPut(projPath(P).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]),f.name,b2))n++}catch(e){err++}}}}
   var PH=S.photos||await phLoad();for(var m of PH){try{var nm=(m.date||'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc:'')+'.jpg',sn=m.pname||'미분류',PP=(S.projs||[]).filter(function(x){return x.id===m.pid})[0],pp=PP?projPath(PP):[sn];var pb=await PHDB.blob(m.id);if(pb&&await pcPut(pp.concat(['공사감독','현장사진',m.date||'날짜없음']),nm,pb))n++;if(m.orig){var ob=await PHDB.blob(m.id+'_o');if(ob&&await pcPut(pp.concat(['공사감독','현장사진',m.date||'날짜없음','원본(보드판 없음)']),nm,ob))n++}}catch(e){err++}}
 }finally{PC.busy=false}if(loud||n)toast(n?'PC 폴더에 '+n+'개를 정리해 넣었어요.'+(err?' ('+err+'개 실패)':''):'PC 폴더가 이미 최신이에요.');if(S.tab==='docs')renderDocs()}
 function pcBox(){if(!pcCan())return '<div class="mini" style="margin-top:8px">PC(크롬·엣지)에서 열면 내 컴퓨터 폴더에 사업별로 자동 정리할 수 있어요.</div>';

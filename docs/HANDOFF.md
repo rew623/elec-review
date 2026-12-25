@@ -37,7 +37,7 @@
 | IndexedDB `elec-review-proj` | `meta.list` = 사업 목록(아래 모델), `blob` = 도면 PDF·내역 xlsx·문서함 파일(키 = fid), `meta.pcdir` = 내 컴퓨터 폴더 핸들 |
 | IndexedDB `elec-review-photo` | 현장 사진 메타(`meta`, keyPath id)·사진(`blob`, 원본은 `id+'_o'`) |
 | IndexedDB `elec-review-pdf` | 마지막으로 연 도면 PDF |
-| localStorage `ed-*` | 설정·작은 상태. 주요 키: `ed-udb`(단가 자료 — {L:[{id,name,t,m:[[품명,규격,단위,단가,출처]],w:{직종:노임},wd,il}]}, 4개까지, 동기화), `ed-cur`(지금 사업), `ed-mk-*`(검토 표시), `ed-grp-*`(심벌 지정), `ed-cam`(카메라), `ed-board2`·`ed-myboards`(보드판), `ed-gcid`(구글 OAuth ID), `ed-ak`·`ed-am`·`ed-amcp`·`ed-aoc`(Claude 키·모델·법령 MCP), `ed-g2b-*`(나라장터 기관·키), `ed-boq`, `ed-cadmap`, `ed-vs`, `ed-rv`, `ed-fl-*`, `ed-in-*`, `dm-groups-v1`(옛 심벌 그룹) |
+| localStorage `ed-*` | 설정·작은 상태. 주요 키: `ed-pxed-지문`(PDF에서 고친 수량 — {mt,p:{쪽:{심벌:{a:더한 자리,x:뺀 자리,q:직접 쓴 수}}}}, 동기화), `ed-udb`(단가 자료 — {L:[{id,name,t,m:[[품명,규격,단위,단가,출처]],w:{직종:노임},wd,il}]}, 4개까지, 동기화), `ed-cur`(지금 사업), `ed-mk-*`(검토 표시), `ed-grp-*`(심벌 지정), `ed-cam`(카메라), `ed-board2`·`ed-myboards`(보드판), `ed-gcid`(구글 OAuth ID), `ed-ak`·`ed-am`·`ed-amcp`·`ed-aoc`(Claude 키·모델·법령 MCP), `ed-g2b-*`(나라장터 기관·키), `ed-boq`, `ed-cadmap`, `ed-vs`, `ed-rv`, `ed-fl-*`, `ed-in-*`, `dm-groups-v1`(옛 심벌 그룹) |
 
 사업(프로젝트) 모델:
 ```

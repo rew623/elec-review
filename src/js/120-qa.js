@@ -125,8 +125,8 @@ async function qaAddFiles(list){
 function renderQA(){
   var box=$('v-qa');if(!box)return;var F=S.qaFiles||[],R=S.qaRes,h='';
   var roleNm={san:'산출서',jip:'집계표',nae:'내역서',ilwi:'일위대가',dan:'단가대비표',fsan:'수량산출서',fjip:'수량산출집계'};
-  h+='<div class="card"><h2>내역 검토</h2><div class="mini">수량산출서·집계표·내역서(일위대가·단가대비표 포함) xlsx를 전기·통신·소방 구분 없이 한꺼번에 넣으세요. 숫자끼리 맞춰 보는 검토라 <b>도면 인식보다 훨씬 정확</b>해요. 파일은 이 기기 안에서만 읽어요.</div>'+
-    '<label class="btn primary" style="margin-top:10px;width:100%;box-sizing:border-box;cursor:pointer">엑셀 파일 고르기(여러 개)<input type="file" id="qaIn" accept=".xlsx" multiple hidden></label>';
+  h+='<div class="card"><h2>내역 검토</h2><div class="mini">수량산출서·집계표·내역서(일위대가·단가대비표 포함)를 전기·통신·소방 구분 없이 한꺼번에 넣으세요. 스캔한 PDF 내역서도 글자를 읽어 엑셀 모양으로 바꿔 넣어요. 숫자끼리 맞춰 보는 검토라 <b>도면 인식보다 훨씬 정확</b>해요. 파일은 이 기기 안에서만 읽어요.</div>'+
+    '<label class="btn primary" style="margin-top:10px;width:100%;box-sizing:border-box;cursor:pointer">내역 파일 고르기(엑셀·PDF, 여러 개)<input type="file" id="qaIn" accept=".xlsx,.pdf" multiple hidden></label>';
   if(F.length)h+='<div class="qa-files">'+F.map(function(f){var rs={};f.parts.forEach(function(p){rs[roleNm[p.role]]=(rs[roleNm[p.role]]||0)+1});
     return '<div class="qa-file"><span class="qa-disc">'+esc(f.disc)+'</span><div><b>'+esc(f.name)+'</b><div class="mini">'+(Object.keys(rs).length?Object.keys(rs).map(function(k){return k+(rs[k]>1?' '+rs[k]:'')}).join(' · '):'<span style="color:#c92a2a">알아본 시트 없음</span>')+'</div></div><button type="button" data-qx="'+esc(f.name)+'" aria-label="빼기">✕</button></div>'}).join('')+'</div>';
   h+='</div>';

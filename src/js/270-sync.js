@@ -15,7 +15,7 @@ PDB.save=function(L){var now=Date.now(),seen={},T=null;(L||[]).forEach(function(
   Object.keys(PSNAP).forEach(function(id){if(!seen[id]){T=T||tombs();T[id]=now;delete PSNAP[id]}});if(T)try{localStorage.setItem('ed-tomb',JSON.stringify(T))}catch(e){}
   var r=_pdbSave0.call(PDB,L);cloudSoon();r.then(function(){syTell('p')}).catch(function(){});return r};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,String(v))}catch(e){return null}}
-var BK_SECRET=/^ed-(ver$|upd|simple|dfc|nx|ak|aoc|amcp|g2b-key|gtok|sync-|syncpol|bk-|vwkey|vwdomain|ccrv|kakaokey|wj-eng|sikey|sistu|wx)/;   /* 키·토큰·기기별 상태는 백업·동기화에 넣지 않는다 */
+var BK_SECRET=/^ed-(ver$|upd|pgm-|simple|dfc|nx|ak|aoc|amcp|g2b-key|gtok|sync-|syncpol|bk-|vwkey|vwdomain|ccrv|kakaokey|wj-eng|sikey|sistu|wx)/;   /* 키·토큰·기기별 상태는 백업·동기화에 넣지 않는다 */
 function lsPick(re){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(re.test(k)&&!BK_SECRET.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function fmtMB(n){return n>=1048576?(n/1048576).toFixed(n>=104857600?0:1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
 function agoStr(t){if(!t)return '없음';var d=Math.floor((Date.now()-t)/864e5);if(d<1){var h=Math.floor((Date.now()-t)/36e5);return h<1?'방금':h+'시간 전'}return d+'일 전'}
@@ -77,7 +77,7 @@ async function gUpR(meta,blob,fileId){var r;
     throw new Error('드라이브 '+u.status)}}
 async function gDown(id){var r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+S.gtok.t}});if(!r.ok)throw new Error('드라이브 '+r.status);return r.blob()}
 /* 다른 기기에서 넣은 파일은 이 기기에 없다 → 드라이브에 올라가 있으면(gid) 열 때 받아와 저장 */
-function gidOfFid(fid){for(var p of S.projs||[]){for(var d of (p.sup&&p.sup.docs)||[])if(d.fid===fid&&d.gid&&(d.gf?d.gf===fid:d.synced))return d.gid;for(var r of p.revs||[])for(var f of [].concat(r.pdf?[r.pdf]:[],r.xlsx||[]))if(f.fid===fid&&f.gid)return f.gid}return null}
+function gidOfFid(fid){for(var p of S.projs||[]){for(var d of (p.sup&&p.sup.docs)||[])if(d.fid===fid&&d.gid&&(d.gf?d.gf===fid:d.synced))return d.gid;for(var r of p.revs||[])for(var f of revFiles(r))if(f.fid===fid&&f.gid)return f.gid}return null}
 PDB.get=async function(id){var b=await PDB.get0(id);if(b||!syncOn())return b;var gid=gidOfFid(id);if(!gid)return b;try{toast('드라이브에서 파일을 받는 중…',2000);b=await gDown(gid);await PDB.put(id,b);return b}catch(e){return undefined}};
 PHDB.blob=async function(id){var b=await PHDB.blob0(id);if(b||!syncOn())return b;var o=/_o$/.test(id),m=(S.photos||[]).filter(function(x){return x.id===id.replace(/_o$/,'')})[0],gid=m&&(o?m.gido:m.gid);if(!gid)return b;try{b=await gDown(gid);await PHDB.tx(['blob'],'readwrite',function(t){t.objectStore('blob').put(b,id)});return b}catch(e){return undefined}};
 /* 로그인 토큰(1시간)은 이 기기에 잠깐 보관 — 앱을 다시 열어도 그 사이엔 다시 로그인하지 않게 */
@@ -94,7 +94,7 @@ function devName(){return /Mobi|Android/i.test(navigator.userAgent)?'폰':'PC'}
    같은 기기의 다른 창은 BroadcastChannel 'gk-data'로 바로 맞추고, 드라이브에는 한 창만(navigator.locks) 올린다.
    드라이브 연결은 1시간짜리라 SYA가 아래 메뉴를 누를 때 저절로 다시 잇는다. 날마다 한 번 이 기기 모습을 'sybak:날짜'로 5개까지 남긴다(되돌리기 — sySheet). */
 var CLOUD={id:null,busy:false,t:0,at:0,err:'',step:''};
-var SY_LS=/^ed-(mk-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$)/;
+var SY_LS=/^ed-(mk-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|pxed-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$)/;
 var SY_PHX={th:1,synced:1,synced0:1,lb:1};   /* 사진에서 기기마다 다른 것 */
 var SY={act:Date.now(),q:false,last:0,wait:0,ch:null,wid:Math.random().toString(36).slice(2),n:null};
 function syDev(){var d=ls('ed-sync-dev');if(!d){d=Math.random().toString(36).slice(2,10);ls('ed-sync-dev',d)}return d}
@@ -194,7 +194,7 @@ async function syCore(o,R){for(var t=0;t<5;t++){
 /* 옛 이름으로 부르는 곳 */
 function cloudPull(loud){return cloudSync({loud:!!loud})}
 /* 도면검토 차수 파일(도면 PDF·내역 엑셀) 올리기 */
-async function syRevFiles(){var ch=false,fail=[];CLOUD.step='도면검토 파일 올리기';for(var p of (S.projs||[]).slice())for(var r of p.revs||[])for(var f of [].concat(r.pdf?[r.pdf]:[],r.xlsx||[])){if(f.gid||!syncOn())continue;
+async function syRevFiles(){var ch=false,fail=[];CLOUD.step='도면검토 파일 올리기';for(var p of (S.projs||[]).slice())for(var r of p.revs||[])for(var f of revFiles(r)){if(f.gid||!syncOn())continue;
       try{var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gFolder('전기검토');for(var nm of projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]))fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}catch(e){if(!e.skip)fail.push(f.name+': '+e.message)}}
   if(ch)await PDB.save(S.projs);CLOUD.warn=fail.length?'도면 파일 '+fail.length+'개는 다음에 다시 올려요 ('+fail[0]+')':SYNCW.n?syncWaitTxt():''}
 

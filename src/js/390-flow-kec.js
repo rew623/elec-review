@@ -197,7 +197,7 @@ function scanCacheKey(){return S.fileFp?'fp:'+S.fileFp:scanKey()}
 function lastPageKey(){return 'ed-last-'+scanKey()}
 async function scanAll(){
   try{var sv=await SCANSAVE.get(scanCacheKey());
-    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===5&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages){
+    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===5&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages&&(sv.an.textPages>0||!(S.pdf.scan&&S.pdf.scan.done))){
       S.idx=sv.rows;S.an=sv.an;S.noW=sv.an.noW||0;S.noP=sv.an.noP||'';S.noPs=sv.an.noPs||null;S.rev=null;S.autoOpened=true;S.userPicked=false;
       if(S.an.supply&&S.an.supply.kv&&!S.set.recvManual)S.set.recv=S.an.supply.kv>=1?'high':'low';
       loadIn();setProg(1);setStatus('저장해 둔 분석 결과를 불러왔습니다 · '+S.file.name+' · '+S.an.pages+'쪽');
@@ -205,12 +205,13 @@ async function scanAll(){
       var lp=0;try{lp=parseInt(localStorage.getItem(lastPageKey())||'0',10)}catch(e){}
       var first=lp||((S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)==='5'&&/평면도/.test(r.title||'')&&!/확대|PIT/.test(r.title||'')})[0]||S.idx.filter(function(r){return r.no})[0]||{page:1}).page);
       if(!S.segs.length){loadPage(first)}
-      return;
+      if(!sv.an.textPages)dsStart();return;
     }
   }catch(e){}
   var pdf=S.pdf,n=pdf.numPages,rows=[],LT={},panels=[],scheds=[],trays={},supply={kv:0,kva:0,kvs:{},tr:[]},textPages=0,lst=[];
   S.noW=0;S.noP='';S.noPs=null;S.idx=null;S.rev=null;S.autoOpened=false;S.userPicked=false;S.an={sched:[],schedPage:0,panels:[],supply:null,textPages:0,pages:n};
   renderAll();
+  var VT=S.file&&S.file.vw&&S.file.vw.tt;/* 폰용 PDF: 도면 번호·이름은 DWG에서 읽은 것 그대로 */if(VT){S.noPs=S.file.vw.ps&&S.file.vw.ps.length>1?S.file.vw.ps:null;S.noP=(S.file.vw.ps||[])[0]||'';S.noW=S.file.vw.w||2}
   var TP=txPool(pdf,S.file),TX=[];try{
   for(var p=1;p<=n;p++){
     if(pdf!==S.pdf)return;
@@ -220,7 +221,8 @@ async function scanAll(){
     if(it.length>30)textPages++;
     var no=findSheetNo(it,vp.width,vp.height),no2=no?0:findSheetNo2(it,vp.width,vp.height);if(!no&&no2){no=no2;S.noW=2}
     var ttl=no?blockTitle(it,vp.width,vp.height):'';if(no2){ttl=cleanTitle(ttl);if(ttl.replace(/[^가-힣]/g,'').length<3){ttl=cleanTitle(blockTitle2(it,vp.width,vp.height));var fb=1}}
-    rows.push({page:p,no:no,title:ttl,fb:typeof fb!=='undefined'&&fb?1:0});var fb=0;if(!no||ttl.replace(/[^가-힣]/g,'').length<3)rows[rows.length-1].hd=hdPage(it,vp.width,vp.height);if(p<=6)lst.push([it,vp.width,vp.height]);
+    if(VT&&VT[p-1]){no=VT[p-1][0]||0;ttl=VT[p-1][1]||'';fb=0}
+    rows.push({page:p,no:no,title:ttl,fb:typeof fb!=='undefined'&&fb?1:0});var fb=0;if(!VT&&(!no||ttl.replace(/[^가-힣]/g,'').length<3))rows[rows.length-1].hd=hdPage(it,vp.width,vp.height);if(p<=6)lst.push([it,vp.width,vp.height]);
     if(p===6&&!S.segs.length&&!S.userPicked&&!S.autoOpened){
       var nos=Object.keys(LT).map(Number).sort(function(a,b){return a-b}),tgt=nos.filter(function(k){return k>=500&&k<600&&/전등/.test(LT[k])&&/평면도/.test(LT[k])&&!/확대|PIT/.test(LT[k])})[0];
       var off=rows.filter(function(r){return r.no===nos[0]})[0];
@@ -228,8 +230,8 @@ async function scanAll(){
     }
     var lr=rows[rows.length-1];
     if(!S.segs.length&&!S.userPicked&&!S.autoOpened&&cellKey(lr.no,p)==='5'&&/평면도/.test(lr.title)&&!/확대|PIT/.test(lr.title)){S.autoOpened=true;S.idx=rows.slice();fillPageSelect();loadPage(p)}
-    if(no>=1&&no<=3){var lp=parseListPos(it,vp.width,vp.height);for(var k in lp)if(!LT[k])LT[k]=lp[k]}
-    if(p<=6&&/도면목록/.test(tc.items.map(function(x){return x.str}).join('').replace(/\s+/g,''))){var lp2=parseListLines(it,vp.width,vp.height);for(var k3 in lp2)if(!LT[k3])LT[k3]=lp2[k3]}
+    if(!VT&&no>=1&&no<=3){var lp=parseListPos(it,vp.width,vp.height);for(var k in lp)if(!LT[k])LT[k]=lp[k]}
+    if(!VT&&p<=6&&/도면목록/.test(tc.items.map(function(x){return x.str}).join('').replace(/\s+/g,''))){var lp2=parseListLines(it,vp.width,vp.height);for(var k3 in lp2)if(!LT[k3])LT[k3]=lp2[k3]}
     try{
       var sc=parseSchedule(it,vp.width,vp.height);
       if(sc&&sc.length)scheds.push({page:p,no:no,rows:sc,complete:sc.filter(function(r){return r.complete}).length});
@@ -245,12 +247,13 @@ async function scanAll(){
   }}finally{TP.end()}
   S._at={k:scanKey(),p:TX};
   /* E-000 모양이 아닌 도면번호(T-·F-·통신-…)와 도면명 */
-  var hf=hdFix(rows);if(hf){if(hf.pres.length>1||hf.pres[0]!=='E-'){S.noP=hf.pres[0];S.noPs=hf.pres;if(hf.w)S.noW=hf.w}if(!Object.keys(LT).length||hf.pres[0]!=='E-')lst.forEach(function(a){if(!/도면목록|목록표/.test(a[0].map(function(x){return x.str}).join('').replace(/\s+/g,'')))return;var L=hdList(a[0],a[1],a[2],hf.pres);for(var k in L)if(!LT[k])LT[k]=L[k]})}
+  var hf=VT?null:hdFix(rows);if(hf){if(hf.pres.length>1||hf.pres[0]!=='E-'){S.noP=hf.pres[0];S.noPs=hf.pres;if(hf.w)S.noW=hf.w}if(!Object.keys(LT).length||hf.pres[0]!=='E-')lst.forEach(function(a){if(!/도면목록|목록표/.test(a[0].map(function(x){return x.str}).join('').replace(/\s+/g,'')))return;var L=hdList(a[0],a[1],a[2],hf.pres);for(var k in L)if(!LT[k])LT[k]=L[k]})}
   rows.forEach(function(r){
     if(!r.no)return;var lt=LT[r.no]||'';r.listTitle=lt;
     if(lt&&(!r.title||r.fb)){r.title=lt}
     else if(r.title&&lt&&normTitle(r.title)!==normTitle(lt)){var a1=normTitle(String(r.title).replace(/[(（][^)）]*[)）]/g,'')),b1=normTitle(String(lt).replace(/[(（][^)）]*[)）]/g,''));if(a1!==b1&&a1.indexOf(b1)<0&&b1.indexOf(a1)<0)r.diff=true}
   });
+  if(S.pdf.scan)dsTitle(rows);
   var bk=0;for(var k2 in supply.kvs){if(supply.kvs[k2]>bk){bk=supply.kvs[k2];supply.kv=parseFloat(k2)}}
   if(supply.kvs[22.9])supply.kv=22.9;
   supply.kva=supply.tr.length?Math.max.apply(null,supply.tr):0;
@@ -266,6 +269,7 @@ async function scanAll(){
   fillPageSelect();
   var first=rows.filter(function(r){return cellKey(r.no,r.page,r.title)==='5'&&/평면도/.test(r.title||'')&&!/확대|PIT/.test(r.title||'')})[0]||rows.filter(function(r){return r.no})[0];
   if(first&&!S.segs.length&&!S.autoOpened){loadPage(first.page)}
+  if(!textPages)dsStart();
 }
 function setProg(f){var b=$('prog');if(!b)return;b.parentNode.hidden=f>=1;b.style.width=Math.round(f*100)+'%'}
 function runReview(){
@@ -322,7 +326,7 @@ function renderSum(){
   if(!S.rev){box.innerHTML='<div class="card hero"><div class="big"></div><h2>도면을 읽는 중입니다…</h2><div class="mini">쪽 수가 많으면 1~2분 걸릴 수 있어요. 이 화면을 닫지 마세요.</div></div>';return}
   var an=S.an,c=counts();
   if(an.textPages<an.pages*0.3){
-    h+='<div class="banner warn">이 PDF는 글자가 거의 없는 <b>스캔본(그림)</b>입니다. 도면번호·분전반·간선을 자동으로 읽을 수 없어요. 글자가 살아 있는 원본(CAD에서 낸 PDF)을 올려 주세요. 수량 검토도 선이 없는 스캔본은 어렵습니다.</div>';
+    h+='<div class="banner warn">글자가 거의 없는 <b>그림 도면(스캔)</b>이에요. '+(S.pdf&&S.pdf.scan&&S.pdf.scan.done?'글자를 읽어 도면 이름과 수량표를 찾았어요. 흐린 글자는 틀릴 수 있으니 그림과 함께 봐 주세요.':'글자를 읽으면 도면 이름과 ‘심볼·규격·수량’ 표를 찾아 내역과 맞춰 봐요.')+' 심벌을 하나씩 세려면 CAD에서 낸 PDF나 DWG가 더 정확해요.</div>';
   }
   var noC=S.idx?S.idx.filter(function(r){return r.no}).length:0;
   h+='<div class="stats">'+

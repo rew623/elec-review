@@ -44,6 +44,8 @@
 | `js/390-flow-kec.js` | 업무 흐름지도·검토 가이드·설정 저장·전체 분석·탭(renderTabs·setTab)·KEC 검색 |
 | `js/400-tray-legend.js` | 배관·트레이·범례 자동 인식·도면 자동 분석·가닥수 |
 | `js/410-xlsx-read.js` | 엑셀 읽기·산출서/집계표 비교 |
+| `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, `boqFiles`(파일 목록에서 PDF만 xlsx로) |
+| `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 읽은 글자를 PDF 글자처럼 `dsApply` |
 | `js/420-boot.js` | 종료·버전·서비스워커·설치 |
 | `js/430-map-full.js` | 현장 지도 전체 화면·학교 자료(SN)·동기화 아끼기·통합정보망 SHP |
 | `js/440-neis.js` | 나이스 복무·인증서 바로 로그인 |
@@ -60,6 +62,7 @@
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
 | `js/535-tf-chk.js` | 통신·소방 점검: 계통도↔평면도 `tfSys`, 배관 충전율·수신기 회로·감지기 종류 `tfChk` |
+| `js/537-edit-qty.js` | 수량 고치기(모든 도면 같은 막대 `eqBar`): 빼기·더하기 `eqTap`·네모 `eqBox`·처음으로 `eqReset`, PDF 고친 것 `pxEd`(ed-pxed-지문) |
 | `js/540-back-simple.js` | 뒤로 버튼·사진 크게·폰 간단 모드·출장 끝·학교 연결 |
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
 | `js/560-cards-nav.js` | 그림 카드·화면 전환 |

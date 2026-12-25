@@ -27,7 +27,7 @@ body.smp header.top,body.smp #status:not(.bad),body.smp #privNote{display:none!i
 .wj-lk{display:flex;align-items:center;gap:8px}.wj-lk span{flex:1;min-width:0}.wj-lk button{flex:none;border:0;background:var(--bg);color:var(--muted);border-radius:10px;font-size:12px;font-weight:600;min-height:36px;padding:4px 11px}
 #wlQ{width:100%;max-width:none;min-height:46px;border-radius:14px;padding:8px 14px}
 /* 간단 모드의 도면·사진 화면: 보기와 메모만 */
-body.smp #inspTabs,body.smp #tb2 [data-tb="tool"],body.smp #v-qty #pageInfo{display:none!important}body.smp[data-tab="qty"] .side>:not(#markPanel){display:none!important}
+body.smp #inspTabs,body.smp #tb2 [data-tb="tool"],body.smp #tb2 [data-tb="memo"],body.smp #v-qty #pageInfo{display:none!important}body.smp[data-tab="qty"] .side>:not(#markPanel){display:none!important}
 body.smp #markPanel{padding:14px 16px}
 body.smp #v-photo .sync-row,body.smp #v-photo .card:first-child>.ph,body.smp #v-photo .card:first-child>.seg{display:none}
 /* ---------- v11.5 사진 크게·뒤로 ---------- */

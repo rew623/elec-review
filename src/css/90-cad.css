@@ -109,6 +109,16 @@ body.stbig{overflow:hidden}body.stbig #v-qty .stage{position:fixed!important;ins
 @media(min-width:980px){#v-qty .stage{height:calc(100vh - 232px);min-height:460px}#tb2{flex-direction:row}#mdBar{right:auto}}
 @media(max-width:700px){.toast{width:max-content}.toast.snack{width:calc(100vw - 32px);justify-content:space-between}}
 .stage[data-mode="er"] #tb2{display:none}.stage[data-mode="er"] #erPop{top:10px}
+/* v12.4 폰: 단추를 도면 아래 한 줄로(가로로 긴 도면을 덮지 않게). 폰을 가로로 돌리면 오른쪽 세로줄로 */
+#tb2 .rot{display:none}
+@media(max-width:979px){body.stfs #tb2 .rot{display:flex}}
+@media(max-width:979px) and (orientation:portrait){
+ #tb2{left:8px;right:8px;top:auto;bottom:8px;flex-direction:row;gap:0;padding:3px;border-radius:16px;justify-content:space-around}
+ #tb2 button{flex:1 1 0;width:auto;min-width:0;min-height:44px;padding:3px 0}
+ #mdBar{right:10px}#v-qty .hint{bottom:66px}.cx-pop{bottom:66px}.ds-bar{bottom:66px}
+ .stage[data-mode="fix"] #tb2{display:none}
+}
+@media(max-width:979px) and (orientation:landscape){#tb2{top:6px;right:6px;gap:0;padding:3px}#tb2 button{width:46px;min-height:40px;padding:2px 0}.stage[data-mode="fix"] #tb2{display:none}}
 /* v12.1 소방시설 설치 대상 */
 .fs-l{margin:6px 0}.fs-i{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.fs-i>div{flex:1;min-width:0}.fs-i b{display:block;font-size:14px}.fs-i small{display:block;color:var(--muted);font-size:12px;line-height:1.45}.fs-i em{font-style:normal;font-size:12px;color:var(--ok);white-space:nowrap}.fs-i.no em{color:var(--bad)}.fs-b{margin:4px 0 10px}#fsU{margin-bottom:8px;flex-wrap:wrap}#kecQt{max-width:260px}
 .k-sel #kecQuick,.k-sel #kecQt,.k-sel #kecSrc{display:none}
@@ -121,3 +131,23 @@ body.stbig{overflow:hidden}body.stbig #v-qty .stage{position:fixed!important;ins
 .iw-au{display:flex;gap:10px;align-items:center;margin:2px 0 10px;flex-wrap:wrap}.iw-au button.primary{padding:11px 16px;border-radius:12px;font-weight:700}.iw-au .mini{flex:1 1 200px}
 #udQ{width:100%;max-width:none;box-sizing:border-box}#udR .cs-r,.chg-sug .cs-r{text-align:left}#udR .cs-r>span,.chg-sug .cs-r>span{text-align:left;flex:1;min-width:0}#udR .cs-r em,.chg-sug .cs-r em{font-style:normal;white-space:nowrap}.ud-b{display:block;font-size:11px;color:var(--muted);margin-top:1px}.ud-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ud-r:last-child{border-bottom:0}
 .iw-nm input{width:100%;max-width:none;box-sizing:border-box}@media(max-width:699px){.iw-nm{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:0 8px}.iw-nm>:first-child{grid-column:1/-1}}
+
+/* 그림 도면 글자 읽기 띠 */
+.ds-bar{position:absolute;left:12px;right:12px;bottom:14px;z-index:30;display:flex;gap:10px;align-items:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 14px;max-width:520px;margin:0 auto}.ds-bar>div{flex:1;min-width:0;display:grid;gap:3px}.ds-bar b{font-size:14px}.ds-bar span{font-size:13px;color:var(--muted)}.ds-bar i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.ds-bar u{display:block;height:100%;background:var(--accent)}.ds-bar button{white-space:nowrap}
+/* PDF 내역서 읽기 — 확인할 줄 */
+.sc-l{display:grid;gap:10px;margin:8px 0}.sc-r{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}.sc-r>b{font-size:14px}.sc-r>small{font-size:12px;color:var(--muted)}
+.sc-im{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.sc-im img{display:block;height:34px;max-width:none}
+.sc-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}.sc-f label{font-size:12px;color:var(--muted);display:grid;gap:3px}.sc-f input{width:100%;box-sizing:border-box;font-size:15px;text-align:right}
+/* v12.4 수량 고치기 막대 */
+body.stbig .esheet{z-index:80}/* 도면을 크게 봐도 창은 그 위에 */
+body:has(#edBar) .toast{bottom:190px!important}body:has(#dsBar) .toast{bottom:110px!important}
+.ed-bar{position:absolute;left:12px;right:12px;bottom:12px;z-index:31;max-width:560px;margin:0 auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.24);padding:10px 12px;display:grid;gap:7px}
+.ed-1{display:flex;align-items:center;gap:8px}.ed-1 i{width:12px;height:12px;border-radius:4px;flex:none}.ed-1 b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-1 strong{font-size:18px;white-space:nowrap}
+.ed-2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink2)}.ed-2 em{font-style:normal;font-weight:700}.ed-2 em.ok{color:var(--ok,#2b8a3e)}.ed-2 em.bad{color:var(--bad,#c92a2a)}
+.ed-3 small{font-size:12px;color:var(--muted)}.ed-4{display:flex;flex-wrap:wrap;gap:6px}.ed-4 button,.ed-1 button{min-height:36px;padding:0 11px;font-size:13px;white-space:nowrap}.ed-4 button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}.ed-4 button[data-ed=cmp]{margin-left:auto}
+.ed-rs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}.ed-rs button{display:grid;gap:3px;text-align:left;padding:12px;min-height:60px}.ed-rs b{font-size:14px}.ed-rs span{font-size:12px;color:var(--muted)}
+@media(max-width:620px){.ed-bar{left:6px;right:6px;bottom:6px;padding:8px 9px;gap:5px}.ed-3{display:none}.ed-4{flex-wrap:nowrap}.ed-4 button{flex:1 1 0;padding:0 3px;font-size:12.5px;min-width:0}.ed-4 button span{display:none}.ed-4 button[data-ed=cmp]{margin-left:0}}
+/* v12.4 이 파일에 없어 안 보이는 것 */
+.cx-ms{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:var(--warnbg);color:var(--ink);font-size:12.5px;line-height:1.5}
+.cx-ms svg{flex:none;width:17px;height:17px;margin-top:1px;color:var(--warn)}
+.cx-ms small{color:var(--muted)}

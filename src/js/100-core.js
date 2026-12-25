@@ -28,7 +28,7 @@ async function openPdf(file){
       S.pdf=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
     }catch(e2){S.loading=false;$('hint').textContent='PDF를 열 수 없습니다.';setStatus('PDF를 열 수 없습니다: '+(e2&&e2.message||e2),true);toast('PDF를 열 수 없습니다.',6000);return}
   }
-  S.file=file;docNew();S.fileFp=await fileFp(file);PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
+  S.file=file;docNew();S.fileFp=await fileFp(file);await dsLoad();PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
   $('pageTotal').textContent='/ '+S.pdf.numPages;$('pageNo').max=S.pdf.numPages;
   /* (앱을 켤 때마다 뜨던 '총 n쪽' 안내는 뺌 — 목차·쪽 선택은 자동으로 채워진다) */
   $('hint').textContent='쪽 번호를 입력하고 ‘열기’를 누르세요.';
@@ -46,6 +46,11 @@ function parseColor(args){
   if(args.length===1&&typeof a==='number'){return (a>1?a/255:a)<0.3}
   return null;
 }
+/* 색(0~255 세 값): 색 그대로 보기와 색깔 도면 세기에 씀 */
+function rgbOf(args){if(!args||!args.length)return null;var a=args[0];if(typeof a==='string'){var h=a.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16);return isNaN(n)?null:[n>>16&255,n>>8&255,n&255]}if(typeof a!=='number')return null;var v=args.length>=3?[args[0],args[1],args[2]]:[a,a,a];if(Math.max(v[0],v[1],v[2])<=1)v=v.map(function(x){return Math.round(x*255)});return v}
+/* 가장 가까운 CAD 색 번호. 검정 7 · 흰색 255 */
+var _aciM=new Map();
+function aciNear(c){if(!c)return 7;var r=c[0],g=c[1],b=c[2],k=r<<16|g<<8|b,i=_aciM.get(k);if(i)return i;var bd=1e9;if(Math.max(r,g,b)<40)i=7;else if(Math.min(r,g,b)>246)i=255;else for(var j=1;j<255;j++){if(j===7)continue;var q=ACI[j],d=(q[0]-r)*(q[0]-r)*3+(q[1]-g)*(q[1]-g)*4+(q[2]-b)*(q[2]-b)*2;if(d<bd){bd=d;i=j}}_aciM.set(k,i);return i}
 async function loadPage(n){
   if(!S.pdf){toast('먼저 PDF를 열어 주세요.');return}
   n=Math.max(1,Math.min(S.pdf.numPages,n|0));pgSnapSave();S.pageLoading=true;var seq=S.pgSeq=(S.pgSeq||0)+1;/* 쪽을 빨리 넘기거나 두 곳에서 동시에 열면 늦게 끝난 옛 쪽이 화면을 덮지 않게 */
@@ -56,8 +61,8 @@ async function loadPage(n){
   if(seq!==S.pgSeq)return;var hit=PGC.get(S.pdf,n);if(hit){pageApply(n,vp,hit.segs,hit.fills,hit.texts,hit);pgAhead(n);return}
   var pdf0=S.pdf,PR=await pageParse(page,vp,false,function(){return seq!==S.pgSeq});if(!PR)return;var segs=PR.segs,fills=PR.fills,texts=PR.texts;
   /* 글자 정보(ToUnicode)가 없는 PDF는 읽은 글자가 깨져 도면 위 글자가 안 보인다 → pdf.js가 그린 글자 그림을 바탕으로 깔아 준다 */
-  S.bg=null;
-  if(PR.odd){
+  S.bg=null;var scan=!segs.length||S.pdf.scan&&!S.pdf.scan.vec;
+  if(PR.odd||scan){
     (async function(){
       try{
         var sc=Math.min(4,Math.sqrt(1.2e7/(vp.width*vp.height))),vp2=page.getViewport({scale:sc});
@@ -67,22 +72,22 @@ async function loadPage(n){
       }catch(e){}
     })();
   }
-  if(seq!==S.pgSeq)return;
+  if(seq!==S.pgSeq)return;/* 그림 쪽도 표시·고치기가 되게 보이지 않는 선 하나 */if(!segs.length)segs=[{p:[0,0,.01,.01],lw:.01,dk:false}];
   pageApply(n,vp,segs,fills,texts,null);
-  if(!segs.length)toast('이 쪽에서 선을 읽지 못했습니다. 스캔본이거나 지원하지 않는 형식일 수 있습니다.',6000);
+  if(scan)return;/* 그림 쪽은 열 때마다 그림을 새로 그린다 */
   PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles});pgAhead(n);
 }
 /* 다음 쪽 미리 읽기: 한가할 때 다음(PC는 앞쪽도) 쪽을 조금씩 읽어 두면 넘길 때 바로 뜬다 */
 var PGAT=0;
 function pgAhead(n){clearTimeout(PGAT);if(!S.pdf||S.win2)return;var mob=/Android|iPhone|iPad/i.test(navigator.userAgent),pdf=S.pdf;if(mob&&navigator.deviceMemory&&navigator.deviceMemory<4)return;
   PGAT=setTimeout(async function(){var L=mob?[n+1]:[n+1,n-1];for(var i=0;i<L.length;i++){var p=L[i];if(p<1||p>pdf.numPages||PGC.has(pdf,p))continue;for(var w=0;w<40&&(S.pageLoading||S.auto&&S.auto.busy||S.symBusy||S.aiBusy||S.scanOn);w++)await new Promise(function(r){setTimeout(r,400)});if(S.pdf!==pdf||S.pageNum!==n||document.hidden)return;
-      try{var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),stop=function(){return S.pdf!==pdf||S.pageNum!==n||S.pageLoading},R=await pageParse(pg,vp,true,stop);if(!R||R.odd||stop())return;await sleep0();var o=darkOf(R.segs);await sleep0();if(stop())return;if(R.segs.length)R.segs._glx=GLX.build(GLX.fromSegs(R.segs,R.fills),vp.width,vp.height);PGC.put(pdf,p,{segs:R.segs,fills:R.fills,texts:R.texts,D:o.D,grid:o.grid,cell:o.cell,circles:o.circles},true)}catch(e){return}}},900)}
+      try{var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),stop=function(){return S.pdf!==pdf||S.pageNum!==n||S.pageLoading},R=await pageParse(pg,vp,true,stop);if(!R||R.odd||!R.segs.length||pdf.scan&&!pdf.scan.vec||stop())return;await sleep0();var o=darkOf(R.segs);await sleep0();if(stop())return;if(R.segs.length)R.segs._glx=GLX.build(GLX.fromSegs(R.segs,R.fills),vp.width,vp.height);PGC.put(pdf,p,{segs:R.segs,fills:R.fills,texts:R.texts,D:o.D,grid:o.grid,cell:o.cell,circles:o.circles},true)}catch(e){return}}},900)}
 /* PDF 한 쪽의 선·칠·글자 읽기. slow=true면 화면이 멈추지 않게 조금씩 쉬어 가며 */
 async function pageParse(page,vp,slow,stop){
   var OPS=lib().OPS,V=vp.transform;
   var ol=await page.getOperatorList();if(stop())return null;
   var fn=ol.fnArray,ar=ol.argsArray;
-  var ctm=[1,0,0,1,0,0],lw=1,dark=true,fdark=true,stack=[],cur=[];
+  var ctm=[1,0,0,1,0,0],lw=1,dark=true,fdark=true,scl=7,fcl=7,stack=[],cur=[];
   var segs=[],fills=[],pf=[],nf=0,tick=Date.now();
   function full(){return mul(V,ctm)}
   function sc(){var m=full();return Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))}
@@ -91,7 +96,7 @@ async function pageParse(page,vp,slow,stop){
   function commit(){
     var pc=polyCircle();if(pc&&dark)fills.push(pc);
     var s=sc(),w=lw*s,dk=dark;
-    for(var i=0;i<cur.length;i++){segs.push({p:cur[i],lw:w,dk:dk})}
+    for(var i=0;i<cur.length;i++){segs.push({p:cur[i],lw:w,dk:dk,c:scl})}
     cur=[];
   }
   function polyCircle(){ /* 짧은 직선 여러 개로 근사한 원(채운 점·선으로 그린 고리)을 찾는다 */
@@ -102,9 +107,9 @@ async function pageParse(page,vp,slow,stop){
     if(w<0.2||Math.abs(w-h)>0.08*(w+h)/2)return null;
     var cx=(x0+x1)/2,cy=(y0+y1)/2,r=(w+h)/4;
     for(i=0;i<cur.length;i++)if(Math.abs(Math.hypot(cur[i][0]-cx,cur[i][1]-cy)-r)>0.1*r)return null;
-    return {cx:cx,cy:cy,r:r};
+    return {cx:cx,cy:cy,r:r,n:cur.length};
   }
-  function commitFill(){var c=fdark!==false?polyCircle():null;if(c){c.filled=true;fills.push(c)}if(fdark!==false&&cur.length>1&&cur.length<240){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(var i=0;i<cur.length;i++){var q=cur[i];for(var j=0;j<q.length;j+=2){if(q[j]<x0)x0=q[j];if(q[j]>x1)x1=q[j];if(q[j+1]<y0)y0=q[j+1];if(q[j+1]>y1)y1=q[j+1]}}if(Math.max(x1-x0,y1-y0)<40&&nf<60000){var t=fillPolyOf(cur);if(t.length){nf++;if(c)c.poly=t;else pf.push({poly:t})}}}cur=[]}
+  function commitFill(){var c=fdark!==false?polyCircle():null;if(c){c.filled=true;c.c=fcl;fills.push(c)}/* lt: 연한·색 칠 — 색 그대로 보기에서만 그린다 */if((fdark!==false||fcl!==255)&&cur.length>1&&cur.length<240){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(var i=0;i<cur.length;i++){var q=cur[i];for(var j=0;j<q.length;j+=2){if(q[j]<x0)x0=q[j];if(q[j]>x1)x1=q[j];if(q[j+1]<y0)y0=q[j+1];if(q[j+1]>y1)y1=q[j+1]}}if(Math.max(x1-x0,y1-y0)<40&&nf<60000){var t=fillPolyOf(cur);if(t.length){nf++;if(c)c.poly=t;else pf.push(fdark!==false?{poly:t,c:fcl}:{poly:t,c:fcl,lt:1})}}}cur=[]}
   function readPath(ops,coords){ // 구버전 형식
     var m=full(),ci=0,px=CP[0],py=CP[1],sx=CP[2],sy=CP[3],pt;
     for(var i=0;i<ops.length;i++){
@@ -141,16 +146,16 @@ async function pageParse(page,vp,slow,stop){
   for(var i=0;i<fn.length;i++){
     if(slow&&(i&255)===0&&Date.now()-tick>12){await sleep0();if(stop())return null;tick=Date.now()}
     var f=fn[i],a=ar[i];
-    if(f===OPS.save){stack.push([ctm,lw,dark,fdark])}
-    else if(f===OPS.restore){var st=stack.pop();if(st){ctm=st[0];lw=st[1];dark=st[2];fdark=st[3]}}
+    if(f===OPS.save){stack.push([ctm,lw,dark,fdark,scl,fcl])}
+    else if(f===OPS.restore){var st=stack.pop();if(st){ctm=st[0];lw=st[1];dark=st[2];fdark=st[3];scl=st[4];fcl=st[5]}}
     else if(f===OPS.transform){ctm=mul(ctm,a)}
-    else if(f===OPS.paintFormXObjectBegin){stack.push([ctm,lw,dark,fdark]);if(a&&a[0])ctm=mul(ctm,a[0])}
-    else if(f===OPS.paintFormXObjectEnd){var st2=stack.pop();if(st2){ctm=st2[0];lw=st2[1];dark=st2[2];fdark=st2[3]}}
+    else if(f===OPS.paintFormXObjectBegin){stack.push([ctm,lw,dark,fdark,scl,fcl]);if(a&&a[0])ctm=mul(ctm,a[0])}
+    else if(f===OPS.paintFormXObjectEnd){var st2=stack.pop();if(st2){ctm=st2[0];lw=st2[1];dark=st2[2];fdark=st2[3];scl=st2[4];fcl=st2[5]}}
     else if(f===OPS.setLineWidth){lw=a[0]}
     else if(f===OPS.setGState){var g=a[0]||[];for(var k=0;k<g.length;k++){if(g[k][0]==='LW')lw=g[k][1]}}
-    else if(f===OPS.setStrokeRGBColor||f===OPS.setStrokeGray||f===OPS.setStrokeColor){var c=parseColor(a);if(c!==null)dark=c}
-    else if(f===OPS.setFillRGBColor||f===OPS.setFillGray||f===OPS.setFillColor){var fc=parseColor(a);if(fc!==null)fdark=fc}
-    else if(f===OPS.setStrokeCMYKColor){dark=(a.length>=4)?(1-Math.min(1,(a[0]+a[3])))<0.3&&true:dark}
+    else if(f===OPS.setStrokeRGBColor||f===OPS.setStrokeGray||f===OPS.setStrokeColor){var c=parseColor(a);if(c!==null){dark=c;scl=aciNear(rgbOf(a))}}
+    else if(f===OPS.setFillRGBColor||f===OPS.setFillGray||f===OPS.setFillColor){var fc=parseColor(a);if(fc!==null){fdark=fc;fcl=aciNear(rgbOf(a))}}
+    else if(f===OPS.setStrokeCMYKColor){dark=(a.length>=4)?(1-Math.min(1,(a[0]+a[3])))<0.3&&true:dark;if(a.length>=4)scl=aciNear([0,1,2].map(function(z){return Math.round(255*(1-Math.min(1,a[z]+a[3])))}))}
     else if(f===OPS.constructPath){
       if(typeof a[0]==='number'){ // 신버전: [그리기코드, [데이터], minMax]
         var d=a[1][0]||a[1];readPathNew(d);
@@ -161,6 +166,8 @@ async function pageParse(page,vp,slow,stop){
     else if(f===OPS.fill||f===OPS.eoFill){commitFill()}
     else if(f===OPS.endPath){cur=[]}
   }
+  /* 색깔로 찍은 도면: 검은 선이 거의 없고 색 선이 대부분이면 색 선을 '진한 선'으로 본다(전에는 색 선을 건축 바탕처럼 여겨 하나도 못 셌음) */
+  var nb=0,ncl=0;segs.forEach(function(s){if(s.dk)nb++;else if(s.c>9&&s.c<250&&s.c%10<6||s.c<7)ncl++});if(ncl>200&&ncl>nb*3)segs.forEach(function(s){if(!s.dk&&(s.c>9&&s.c<250&&s.c%10<6||s.c<7))s.dk=true}),pf.forEach(function(f){if(f.lt&&(f.c<7||f.c>9&&f.c<250&&f.c%10<6))delete f.lt});segs.nc=ncl;
   /* 글자 */
   var texts=[];
   try{
