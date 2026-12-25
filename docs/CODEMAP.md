@@ -43,7 +43,7 @@
 | `js/370-map-school.js` | 현장 지도 학교 정보·학생 수 |
 | `js/380-shell.js` | 공감 껍데기: 로고·PC 왼쪽 메뉴·홈 배치 |
 | `js/390-flow-kec.js` | 업무 흐름지도·검토 가이드·설정 저장·전체 분석·탭(renderTabs·setTab)·KEC 검색 |
-| `js/400-tray-legend.js` | 배관·트레이·범례 자동 인식·도면 자동 분석·가닥수 |
+| `js/400-tray-legend.js` | 배관·트레이·범례 자동 인식·도면 자동 분석 |
 | `js/410-xlsx-read.js` | 엑셀 읽기·산출서/집계표 비교 |
 | `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, `boqFiles`(파일 목록에서 PDF만 xlsx로) |
 | `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 읽은 글자를 PDF 글자처럼 `dsApply` |
@@ -60,6 +60,9 @@
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
+| `js/505-feeder.js` | 전력간선 길이 fd*: 번호표 `fdTab`·`fdSch`, 선 그래프 `fdNet`·`fdPath`, 트레이 `fdTray`·`fdBand`, 번호 동그라미 `fdMark`, 층 맞추기 `fdFit`·`fdLink`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) |
+| `js/506-wire.js` | 배선 구간 wr*: 빗금 `wrTick`, 도면의 견본에서 약속 배우기 `wrSpec`, 구간 `wrRuns`, 번호 규격 `wrNos`, 귀로 화살표 `wrHome`, 쪽 하나 `wrPage` |
+| `js/507-len.js` | 배선·간선 길이 화면 ln*: 카드 `lnRender`(#lnPanel), 저절로 재기 `lnKick`, 도면에 표시 `lnPaint`, 고치기 `lnTap`·`lnBox`(537의 막대), 모든 도면 `lnAll`, 내역 비교 `lnCmp`, 엑셀 `lnXl` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진 |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
@@ -67,6 +70,7 @@
 | `js/537-edit-qty.js` | 수량 고치기(모든 도면 같은 막대 `eqBar`): 빼기·더하기 `eqTap`·네모 `eqBox`·처음으로 `eqReset`, PDF 고친 것 `pxEd`(ed-pxed-지문) |
 | `js/538-draft.js` | 재기·덧그리기·글자 찾기(DR): 명령표 `DR_A`, 모양 `drGeo`, 붙기 `drSnap`, 막대 `drBar`, 인쇄에 섞기 `plSub`(DWG)·`drLib`(PDF), 저장 ed-dr- |
 | `js/539-preview.js` | 설치 전 미리 보기(PV): 방 나누기 `pvGrid`, 조명 `pvLight`, 감지기 `pvDet`, 헤드 `pvHead`, 거리 `pvDist`, 와이파이 `pvAp`, CCTV `pvCam`, 방 이름 지시선 `pvLbl`·`pvLead`, 코트 선 합치기 `pvCourt`, 막대 `pvBar` — 종류를 더할 때 `PV_K`·`pvKs`·`pvRun` |
+| `js/544-gym-light.js` | 체육관 조명 점검 gl*: 바꿔 보기 `glP`·`glGrid`, 내역의 승하강장치·보호망 `glBoq`, 창 `glSheet` |
 | `js/545-arch.js` | 건축 도면 정보 ah*: 마감표 `ahTab`·층 높이 `ahLv`·보 `ahBm`·CH `ahCH` → `ahScan`·`ahPack`(plan.arch), 방 짝짓기 `ahFind`·`ahRooms`, 점검 `ahChkPg`·`ahChk`·`ahAll`, 꼬리표 `ahMk`·`ahPaint`, 창 `ahSheet`·`ahRoom`, 저절로 읽기 `ahAuto` |
 | `js/546-sound.js` | 방송·음향 미리 보기 sd*(PV_X.snd): 울림·소리 크기·STI `sdRun`, 스피커 갈래 `SD_T`, 흡음률 `sdAl`, 앰프·장비 점검 `sdSheet`(`SD_EQ`) |
 | `js/540-back-simple.js` | 뒤로 버튼·사진 크게·폰 간단 모드·출장 끝·학교 연결 |
@@ -106,6 +110,7 @@
 | `css/100-simple.css` | 간단 모드·사진 크게·그림 카드·전환 |
 | `css/110-map.css` | 현장 지도·사진 찾기 |
 | `css/120-v118.css` | 고치기·인쇄·사업 화면·현황판·서류·출장·설정 |
+| `css/128-len.css` | 배선·간선 길이, 체육관 조명 |
 | `css/130-theme.css` | 테마 색·더보기·설정 모양 |
 
 ## 기능 → 함수 이름
@@ -115,7 +120,7 @@
 VOLT 코드 지도 — 이 파일 하나에 앱 전체가 들어 있다. 찾을 때는 아래 '구역 표시'(/* ===== …)를 검색.
    자세한 설명·데이터 저장 위치·점검 방법은 docs/HANDOFF.md.
    [도면 엔진]   PDF 열기·쪽 추출(loadPage) → 심벌 찾기(findHits) → 그리기(paint) → 도면 분석기(글자) → 검토 판정
-                 → 범례 자동 인식(runLegend)·원형 심벌·도면 중심 자동 분석(autoPage)·배선 가닥수·산출서 비교
+                 → 범례 자동 인식(runLegend)·원형 심벌·도면 중심 자동 분석(autoPage)·배선·간선 길이(505~507)·산출서 비교
    [내역]        내역 검토 엔진(readXlsx·parseBoq) · 도면·내역 대조(v2.3·v2.5·v2.6)
    [CAD·3D]      DWG·DXF(cad-worker.js) · 배광(IES) · 검토 모델링 · 3D 보기 · 3D 조감도(openBird)
    [검토 작업대] v2.1 검토 표시(mk*)·겹쳐보기(ov*) · v2.2 검사창·보기 방식 · 검토의견서 · v2.7~2.9 Claude 2차 검토·표시 PDF

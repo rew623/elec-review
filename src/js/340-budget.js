@@ -168,7 +168,7 @@ var _inboxRun85=inboxRun;inboxRun=function(files,src){files=files||[];var E=file
   if(E.length){eduImport(E).then(function(){if(src&&src.dir)E.forEach(function(f){try{src.dir.removeEntry(f.name)}catch(e){}})});if(!O.length)return Promise.resolve()}
   var r=_inboxRun85.call(this,O,src);setTimeout(function(){dlvScan()},4000);return r};
 /* ---- 엑셀: 예산현황·집행 건·공사현황·관급 발주현황·에듀파인 ---- */
-function xSheet(name,head,rows,title,cols){var H={b:true,fill:'EEF0F3',bd:true,al:'center',wrap:true},B={bd:true,wrap:true},N={bd:true,nf:'#,##0'},R=[[{v:title,s:{b:true,sz:14}}],head.map(function(h){return {v:h,s:H}})];rows.forEach(function(r){R.push(r.map(function(c){return {v:c==null?'':c,s:typeof c==='number'?N:B}}))});
+function xSheet(name,head,rows,title,cols){var H={b:true,fill:'EEF0F3',bd:true,al:'center',wrap:true},B={bd:true,wrap:true},N={bd:true,nf:'#,##0'},R=[[{v:title,s:{b:true,sz:14}}],head.map(function(h){return {v:h,s:H}})];rows.forEach(function(r){R.push(r.map(function(c){/* {f:식,v:값} 도 받는다 */return c&&typeof c==='object'?{f:c.f,v:c.v,s:Object.assign({},N,{nf:'#,##0.0#'})}:{v:c==null?'':c,s:typeof c==='number'?c%1?Object.assign({},N,{nf:'#,##0.0#'}):N:B}}))});
   return {name:name,rows:R,cols:cols||head.map(function(h){return Math.max(9,Math.min(34,String(h).length*2+5))}),freeze:2,land:true,titles:'2:2',merges:['A1:'+xcol(head.length-1)+'1']}}
 async function budXlsx(B){B=B||budYearList();var s1=[],s2=[],s3=[],s4=[],s5=[];
   B.forEach(function(p){var Sx=budSum(p),b=Sx.b,bn=String(p.bizName||p.name).split(' · ')[0],pl=planOf(p),E=Sx.E;

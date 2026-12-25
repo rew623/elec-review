@@ -94,7 +94,7 @@ function devName(){return /Mobi|Android/i.test(navigator.userAgent)?'폰':'PC'}
    같은 기기의 다른 창은 BroadcastChannel 'gk-data'로 바로 맞추고, 드라이브에는 한 창만(navigator.locks) 올린다.
    드라이브 연결은 1시간짜리라 SYA가 아래 메뉴를 누를 때 저절로 다시 잇는다. 날마다 한 번 이 기기 모습을 'sybak:날짜'로 5개까지 남긴다(되돌리기 — sySheet). */
 var CLOUD={id:null,busy:false,t:0,at:0,err:'',step:''};
-var SY_LS=/^ed-(mk-|dr-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|pxed-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$)/;
+var SY_LS=/^ed-(mk-|dr-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|pxed-|lned-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$)/;
 var SY_PHX={th:1,synced:1,synced0:1,lb:1};   /* 사진에서 기기마다 다른 것 */
 var SY={act:Date.now(),q:false,last:0,wait:0,ch:null,wid:Math.random().toString(36).slice(2),n:null};
 function syDev(){var d=ls('ed-sync-dev');if(!d){d=Math.random().toString(36).slice(2,10);ls('ed-sync-dev',d)}return d}
@@ -235,7 +235,7 @@ function syLs(k,bv,lv,rv,since){var l,r,b=null;if(bv!==null&&bv===lv)return rv;i
   if(/^ed-mk-/.test(k)&&l.list&&r.list){var ln=jMap(l.list,'id'),m0=b?jm3(b,l,r,nw):jm2(l,r,nw,0),nmax=0,used={};m0=jClone(m0);(r.list||[]).forEach(function(x){used[x.n]=x.id;nmax=Math.max(nmax,+x.n||0)});m0.list.forEach(function(x){nmax=Math.max(nmax,+x.n||0)});m0.list.forEach(function(x){if(x.n!=null&&used[x.n]&&used[x.n]!==x.id)x.n=++nmax;used[x.n]=x.id});m0.n=Math.max(nmax,+l.n||0,+r.n||0);m0.list.sort(function(a,b){return (+a.n||0)-(+b.n||0)});return JSON.stringify(m0)}
   var m=b?jm3(b,l,r,nw):jm2(l,r,nw,0);return jEq(m,l)?lv:jEq(m,r)?rv:JSON.stringify(m)}
 /* 메모리에 들고 있는 설정은 다시 읽게 */
-function syLsCh(k){try{if(/^ed-mk-/.test(k)){S.mkFor=null;S.mk=null}else if(k==='ed-cxmap'){S.cxM=null;S.cxCt=null}else if(k==='ed-udb')S.udb=null;else if(k==='ed-set-v1'&&typeof loadSet==='function')loadSet();else if(/^ed-cxer-/.test(k)&&S.cad)S.cad._er=null;else if(/^ed-cxadd-/.test(k)&&S.cad){S.cad._ad=null;S.cad._adx=null;S.cad._hr=null;S.cxCt=null}}catch(e){}}
+function syLsCh(k){try{if(/^ed-mk-/.test(k)){S.mkFor=null;S.mk=null}else if(k==='ed-cxmap'){S.cxM=null;S.cxCt=null}else if(k==='ed-udb')S.udb=null;else if(k==='ed-set-v1'&&typeof loadSet==='function')loadSet();else if(/^ed-cxer-/.test(k)&&S.cad)S.cad._er=null;else if(/^ed-lned-/.test(k)){LN.E=null;LN.dirty=1}else if(/^ed-cxadd-/.test(k)&&S.cad){S.cad._ad=null;S.cad._adx=null;S.cad._hr=null;S.cxCt=null}}catch(e){}}
 async function syPhReload(){var old=S.photos||[],L;try{L=await PHDB.all()}catch(e){return}if(!S.photos){S.photos=L;return}var m=jMap(old,'id');S.photos.length=0;L.forEach(function(x){var o=m[x.id];S.photos.push(o?jInto(o,x):x)})}
 /* 받은 뒤 지금 화면만 다시 그리기(보던 자리 그대로) */
 function syRefresh(force){if(syHold()&&!force){SY.paint=1;return}SY.paint=0;try{var y=window.scrollY,H=document.querySelector('.esheet');if(S.tab==='map'){if(typeof wjRefresh==='function')wjRefresh()}else if(S.tab!=='qty'){renderTabs();if(typeof smDraw==='function')smDraw();window.scrollTo(0,y)}else if(typeof renderMarkPanel==='function'){renderMarkPanel();draw()}if(H&&!H.isConnected)document.body.appendChild(H)}catch(e){console.warn(e)}}

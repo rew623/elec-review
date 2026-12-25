@@ -218,14 +218,14 @@ function renderAutoPanel(){
         '<div class="ab"><button type="button" data-go="'+g.id+'"'+(S.focusOnly===g.id?' class="on"':'')+'>'+(S.focusOnly===g.id?'모두 보기':'보기')+'</button><button type="button" data-as="'+g.id+'">'+(g.status==='none'?'도면에서 지정':'다시 지정')+'</button></div></div>';
     });
     h+='</div><div class="mini" style="margin-top:8px">‘보기’를 누르면 그 타입으로 인식한 것만 도면에 남습니다(다시 누르면 모두). 틀린 동그라미는 도면에서 눌러 ‘이건 빼기’, 빠진 것은 도구 › ‘빠진 것 넣기·빼기’로 고쳐요. ‘지정’은 도면에서 그 심벌 하나를 네모로 감싸면 그 모양으로 다시 셉니다.</div>'+
-      '<div class="g3" style="margin-top:8px"><button type="button" id="aCopy">집계표 복사</button><button type="button" id="aAll">모두 보기</button></div>'+(A.busy?'':wireHtml()+boqHtml());
+      '<div class="g3" style="margin-top:8px"><button type="button" id="aCopy">집계표 복사</button><button type="button" id="aAll">모두 보기</button></div>'+(A.busy?'':boqHtml());
     box.innerHTML=h;
     box.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var id=+b.dataset.go;
       if(S.focusOnly===id){S.focusOnly=null;S.active=null;S.groups.forEach(function(g){g.show=true});fitView();renderAutoPanel();draw();return}
       S.focusOnly=id;S.active=id;S.groups.forEach(function(g){g.show=g.id===id});var g=S.groups.filter(function(x){return x.id===id})[0];var pts=g.hits.filter(function(x){return !x.off});if(pts.length)zoomToPts(pts);else fitView();renderAutoPanel();draw();toast(g.type+'형으로 인식한 것만 표시합니다('+count(g)+'개). 다시 누르면 모두 보기.',3500)})});
     box.querySelectorAll('[data-as]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();S.assign=+b.dataset.as;var g=S.groups.filter(function(x){return x.id===S.assign})[0];setMode('sel');toast('도면을 확대한 뒤, '+g.type+'형 심벌 하나를 네모로 감싸 주세요.',5000)})});
     $('aAll').addEventListener('click',function(){S.groups.forEach(function(g){g.show=true});S.active=null;S.focusOnly=null;fitView();renderAutoPanel();draw()});
-    if(!A.busy){bindBoq(box);bindWire(box);legStore()}
+    if(!A.busy){bindBoq(box);legStore()}
     $('aCopy').addEventListener('click',function(){var rows=[['도면','타입','설명','찾은 수','표 수량','차이','상태']];A.items.forEach(function(g){var n=count(g);rows.push([S.pageName||S.pageNum,g.type,g.desc,n,g.qty==null?'':g.qty,g.qty==null?'':n-g.qty,{auto:'자동',manual:'지정',guess:'추정',none:'못 찾음'}[g.status]])});copyText(rows.map(function(r){return r.join('\t')}).join('\n'))});
     return;
   }

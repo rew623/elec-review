@@ -141,7 +141,6 @@ function paint(){
     }
     ctx.setTransform(k,0,0,k,tx0,ty0);
   }
-  paintWire(k);
   paintMdl(k);
   paintCad(k);
   /* 표시 */
