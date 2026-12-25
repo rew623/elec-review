@@ -3,7 +3,7 @@ var DOC_CATS=[['contract','계약서',/계약서|계약\s*체결|수의\s*계약
 function docGuess(s){s=String(s||'');for(var i=0;i<DOC_CATS.length-1;i++)if(DOC_CATS[i][2].test(s))return DOC_CATS[i][0];return 'etc'}
 async function docPeek(f){
   try{if(/\.pdf$/i.test(f.name)){var L=lib(),d=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,t='';for(var i=1;i<=Math.min(2,d.numPages);i++){var tc=await (await d.getPage(i)).getTextContent();t+=tc.items.map(function(x){return x.str}).join(' ')+' '}return t.slice(0,4000)}
-    if(/\.xlsx$/i.test(f.name)){var sh=await readXlsx(await f.arrayBuffer());return sh.map(function(x){return x.name+' '+x.rows.slice(0,40).map(function(r){return (r||[]).join(' ')}).join(' ')}).join(' ').slice(0,4000)}}catch(e){}
+    if(isXl(f.name)){var sh=await readXlsx(await f.arrayBuffer());return sh.map(function(x){return x.name+' '+x.rows.slice(0,40).map(function(r){return (r||[]).join(' ')}).join(' ')}).join(' ').slice(0,4000)}}catch(e){}
   return ''}
 function docsOf(p){var s=supOf(p);if(!s.docs)s.docs=[];return s.docs}
 /* ---------- 공통 UI: 스낵바(되돌리기)·버튼 로딩·빈 화면·카메라 버튼 ---------- */

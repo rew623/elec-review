@@ -205,7 +205,7 @@ var _renderOrd105=renderOrd;renderOrd=function(){_renderOrd105.apply(this,argume
 /* 시뮬레이션에서 찾은 것: 내역서 원가계산서의 '관급자설치관급자재'를 못 읽음 → 총공사비−도급액, 정산 기준이 없으면 사업에 넣어 둔 계약·발주 내역서에서 저절로, 낙찰차액은 음수로 세지 않음 */
 var _boqMoney105=boqMoney;boqMoney=async function(p){var R=await _boqMoney105.apply(this,arguments);if(R&&!R.gov&&R.total&&R.contract&&R.total>R.contract)R.gov=R.total-R.contract;return R};
 var _stlBase105=stlBase;stlBase=async function(p){var r=await _stlBase105.apply(this,arguments);if(r)return r;var st=stlOf(p),L=[];try{L=await chgPickBase(p)}catch(e){}
-  for(var i=0;i<L.length;i++){try{var bl=await PDB.get(L[i].fid);if(!bl)continue;var c=costParse(await readXlsx(await bl.arrayBuffer()));if(c&&c.some(function(r){return stlKind(r)==='con'})){st.cost=c;st.costName=L[i].name;PDB.save(S.projs);return _stlBase105.apply(this,arguments)}}catch(e){}}return null};
+  for(var i=0;i<L.length;i++){try{var bl=await PDB.get(L[i].fid);if(!bl)continue;var c=costParse(await boqSheets(await bl.arrayBuffer()));if(c&&c.some(function(r){return stlKind(r)==='con'})){st.cost=c;st.costName=L[i].name;PDB.save(S.projs);return _stlBase105.apply(this,arguments)}}catch(e){}}return null};
 var _budSum105=budSum;budSum=function(p){var S0=_budSum105.apply(this,arguments);S0.gap=0;S0.R.forEach(function(r){if(r.ord&&r.ct&&r.ord>=r.ct)S0.gap+=r.ord-r.ct});return S0};
 var _eduDefaults105b=eduDefaults;eduDefaults=async function(p,form){var D=await _eduDefaults105b.apply(this,arguments);try{var v=D.v,prev=(p.edu||[]).filter(function(e){return e.form==='gisung'});
   if(form.id==='gisung'){v.pay='';v.round=prev.length+1}

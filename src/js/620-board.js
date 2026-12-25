@@ -79,7 +79,7 @@ var renderProg=function(){var box=$('v-prog');if(!box)return;var L=S.projs||[],v
   var qt;$('bdQ').addEventListener('input',function(){clearTimeout(qt);var q=$('bdQ').value;qt=setTimeout(function(){BD.q=q;renderProg();var i=$('bdQ');if(i){i.focus();i.setSelectionRange(q.length,q.length)}},220)});
   $('bdX').addEventListener('click',function(){bdOut(v,R,ti,'x',$('bdX'))});$('bdP').addEventListener('click',function(){bdOut(v,R,ti,'p')});$('bdR').addEventListener('click',function(){setTab('reg')});
   if($('bdDf'))$('bdDf').addEventListener('click',function(){dfSheet()});
-  if($('bdDlv'))$('bdDlv').addEventListener('click',function(){pickFile('.pdf,.hwpx,.xlsx,image/*',function(f){dlvFromFile(f[0])})});
+  if($('bdDlv'))$('bdDlv').addEventListener('click',function(){pickFile('.pdf,.hwpx,.xlsx,.xls,image/*',function(f){dlvFromFile(f[0])})});
   var tb=box.querySelector('.bd2-t button[aria-selected=true]');if(tb&&tb.scrollIntoView&&innerWidth<700){var w=tb.parentNode;w.scrollLeft=tb.offsetLeft-w.clientWidth/2+tb.offsetWidth/2}};
 /* 관급자재: 발주내역서 → 품의 → 납품요구 */
 function bdGov(){var G=[];(S.projs||[]).forEach(function(x){if(!bdPass(x))return;var g=stGov(x),o=stOf(x);if(!g.on||o.g==='end'||o.g==='don')return;G.push({x:x,g:g,f:govFin(x),D:dlvOf(x)})});if(!G.length)return '';

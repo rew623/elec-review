@@ -32,7 +32,7 @@ function flowGuide(p,focus){p=p||curProj();closeSheet();var F=p?flowState(p):nul
     if(!p){toast('먼저 홈에서 사업을 만들거나 골라 주세요.');S.homeView='dash';setTab('home');return}flowGoStage(p,k)})})}
 document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-guide]');if(g){e.preventDefault();flowGuide()}});
 /* 내역 대조에 넣은 엑셀은 열린 차수에도 보관 — 공사발주·설계변경이 그대로 가져가게 */
-var _qaAdd1=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list).filter(function(f){return /\.xlsx$/i.test(f.name)});var res=await _qaAdd1(list);
+var _qaAdd1=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list).filter(function(f){return isXl(f.name)});var res=await _qaAdd1(list);
   try{var p=curProj(),r=curRev();if(p&&r&&a.length){var L=S.projs,P=L.filter(function(x){return x.id===p.id})[0],R=P&&P.revs.filter(function(x){return x.id===r.id})[0];if(R){R.xlsx=R.xlsx||[];var n=0;
     for(var i=0;i<a.length;i++){if(R.xlsx.some(function(x){return x.name===a[i].name&&x.size===a[i].size}))continue;R.xlsx=R.xlsx.filter(function(x){return x.name!==a[i].name});R.xlsx.push(await fileRec(a[i]));n++}
     if(n){await PDB.save(L);toast('‘'+R.label+'’ 차수에 내역서 '+n+'개도 보관했어요 — 공사발주에서 그대로 가져가요.',4000)}}}}catch(e){}
@@ -183,8 +183,8 @@ async function govFill(it){var key=localStorage.getItem('ed-g2b-key')||'';if(!ke
   if(d.img){var bl=await (await fetch(d.img)).blob(),rec=await fileRec(new File([bl],'g2b_'+it.no+'.jpg',{type:bl.type||'image/jpeg'}));it.img=rec.fid;it.imgType=bl.type||'image/jpeg'}
   return it}
 function govOf(x){var sp=supOf(x);if(!sp.gov)sp.gov={rate:0.54,items:[]};return sp.gov}
-async function govFromBoq(x){var D=docsOf(x),cand=[];D.forEach(function(d){if(/\.xlsx$/i.test(d.name)&&/o_design|o_boq|o_ct|s_change/.test(stepOfDoc(d)))cand.push(d)});(x.revs||[]).slice().reverse().forEach(function(r){(r.xlsx||[]).forEach(function(f){cand.push(f)})});
-  for(var i=0;i<cand.length;i++){try{var bl=await PDB.get(cand[i].fid);if(!bl)continue;var sh=await readXlsx(await bl.arrayBuffer()),B=boqItems(sh);if(!B)continue;var cls=grpClass(sh,B.groups),out=B.items.filter(function(it){var c=cls[it.g];return (c==='gown'||c==='gcon')&&!/조달\s*수수료|수수료/.test(it.n)});
+async function govFromBoq(x){var D=docsOf(x),cand=[];D.forEach(function(d){if(isXl(d.name)&&/o_design|o_boq|o_ct|s_change/.test(stepOfDoc(d)))cand.push(d)});(x.revs||[]).slice().reverse().forEach(function(r){(r.xlsx||[]).forEach(function(f){cand.push(f)})});
+  for(var i=0;i<cand.length;i++){try{var bl=await PDB.get(cand[i].fid);if(!bl)continue;var sh=await boqSheets(await bl.arrayBuffer()),B=boqItems(sh);if(!B)continue;var cls=grpClass(sh,B.groups),out=B.items.filter(function(it){var c=cls[it.g];return (c==='gown'||c==='gcon')&&!/조달\s*수수료|수수료/.test(it.n)});
       if(out.length)return {name:cand[i].name,items:out.map(function(it){var m=String(it.note||'').match(/\d{8}\s*-?\s*\d{8}|\d{10,16}/);return {id:pid(),no:m?m[0].replace(/\s/g,''):'',n:it.n,s:it.s||'',u:it.u||'',q:+it.q||0,p:+it.mp||+it.tp||0,g:it.g,cls:cls[it.g]}})}}catch(e){}}
   return null}
 function govForm(x){closeSheet();var G=govOf(x),ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});

@@ -112,7 +112,7 @@ function wonFull(n){n=Math.round(+n||0);return '금'+n.toLocaleString()+'원(금
 function dotDate(s){var m=String(s||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?m[1]+'. '+(+m[2])+'. '+(+m[3])+'.':String(s||'')}
 function dayCount(a,b){if(!a||!b)return 0;return Math.round((new Date(b)-new Date(a))/864e5)+1}
 /* 내역서(xlsx)에서 총공사비·도급액·관급자재 찾기 — 원가계산서 줄의 마지막 큰 숫자 */
-async function boqMoney(p){var D=docsOf(p),cand=[];D.forEach(function(d){if(/\.xlsx$/i.test(d.name)&&/o_boq|o_design|s_change/.test(stepOfDoc(d)||''))cand.push({fid:d.fid,ts:d.ts})});(p.revs||[]).slice().reverse().forEach(function(r){(r.xlsx||[]).forEach(function(x){cand.push({fid:x.fid,ts:0})})});
+async function boqMoney(p){var D=docsOf(p),cand=[];D.forEach(function(d){if(isXl(d.name)&&/o_boq|o_design|s_change/.test(stepOfDoc(d)||''))cand.push({fid:d.fid,ts:d.ts})});(p.revs||[]).slice().reverse().forEach(function(r){(r.xlsx||[]).forEach(function(x){cand.push({fid:x.fid,ts:0})})});
   cand.sort(function(a,b){return b.ts-a.ts});var R={};for(var c of cand.slice(0,3)){try{var bl=await PDB.get(c.fid);if(!bl)continue;var sh=await readXlsx(await bl.arrayBuffer());sh.forEach(function(x){(x.rows||[]).forEach(function(row){var t=(row||[]).join(' ').replace(/\s+/g,''),nums=(row||[]).map(function(v){return +String(v).replace(/,/g,'')}).filter(function(v){return v>=1e5});if(!nums.length)return;var v=nums[nums.length-1];
     if(!R.total&&/총공사비|총사업비/.test(t))R.total=v;if(!R.contract&&/도급(공사비|액|금액)|도급계/.test(t))R.contract=v;if(!R.gov&&/관급(자재)?(비|대|금액|계)/.test(t))R.gov=v;if(!R.vat&&/부가가치세/.test(t))R.vat=v})});if(R.total||R.contract)break}catch(e){}}
   if(!R.total&&R.contract)R.total=R.contract+(R.gov||0);return R}

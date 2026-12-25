@@ -3,14 +3,15 @@
 function boqNum(v){if(typeof v==='number')return v;if(v==null||v==='')return null;var n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?null:n}
 function boqHead(cells){var f=function(re){for(var i=0;i<cells.length;i++)if(re.test(cells[i].replace(/\s+/g,'')))return i;return -1};
   var H={n:f(/^품명$/),s:f(/^규격$/),u:f(/^단위$/),q:f(/^수량$/),m:f(/^재료비$/),l:f(/^노무비$/),e:f(/^경비$/),t:f(/^합계$/),b:f(/^비고$/)};if(H.t<0)H.t=f(/^단가$/);return H.n>=0&&H.q>=0&&(H.t>=0||H.m>=0)?H:null}
-function boqItems(sheets){var best=null;
-  sheets.forEach(function(sh){if(/집계|일위|단가대비|원가|산출|공량|목차|표지|설계서/.test(sh.name))return;var H=null,g='',items=[],groups=[];
+function boqItems(sheets){var best=null,all=[];
+  sheets.forEach(function(sh){if(/집계|일위|단가대비|원가|산출|공량|목차|표지|설계서|비교용/.test(sh.name))return;var H=null,g='',items=[],groups=[];
     sh.rows.forEach(function(r){if(!r)return;var cells=Array.from(r,function(x){return x==null?'':String(x)});if(!H){H=boqHead(cells);return}
       var n=(cells[H.n]||'').trim();if(!n||/^\[|소\s*계|합\s*계|총\s*계|^계$/.test(n.replace(/\s+/g,' ')))return;var q=boqNum(r[H.q]);
-      var pr=function(i){return i>=0?boqNum(r[i])||0:0},mp=pr(H.m),lp=pr(H.l),ep=pr(H.e),tp=H.t>=0?(boqNum(r[H.t])||0):0;if(!tp)tp=mp+lp+ep;
+      var pr=function(i){return i>=0?boqNum(r[i])||0:0},mp=pr(H.m),lp=pr(H.l),ep=pr(H.e),tp=H.t>=0?(boqNum(r[H.t])||0):0;if(!tp)tp=mp+lp+ep;var one=tp&&!mp&&!lp&&!ep;/* 재료·노무·경비로 안 나뉜 내역서 */if(one)mp=tp;
       if(q==null&&!tp){g=n;if(groups.indexOf(n)<0)groups.push(n);return}
-      if(q==null)return;items.push({id:'b'+items.length,g:g,n:n,s:(cells[H.s]||'').trim(),u:(cells[H.u]||'').trim(),q:q,mp:mp,lp:lp,ep:ep,tp:tp,note:H.b>=0?(cells[H.b]||'').trim():''})});
-    if(items.length&&(!best||items.length>best.items.length||/공종별\s*내역/.test(sh.name)&&!/공종별\s*내역/.test(best.sheet)))best={sheet:sh.name,items:items,groups:groups}});
+      if(q==null)return;items.push({id:'b'+items.length,g:g,n:n,s:(cells[H.s]||'').trim(),u:(cells[H.u]||'').trim(),q:q,mp:mp,lp:lp,ep:ep,tp:tp,note:H.b>=0?(cells[H.b]||'').trim():''});if(one)items[items.length-1].one=1});
+    if(items.length){all.push({sheet:sh.src||sh.name,items:items,groups:groups,chg:sh.chg,end:sh.end});var L=all[all.length-1];if(!best||items.length>best.items.length||/공종별\s*내역/.test(sh.src||sh.name)&&!/공종별\s*내역/.test(best.sheet))best=L}});
+  /* 공종마다 시트가 따로인 내역서: 한 시트가 전체를 담고 있지 않고 품목이 겹치지 않으면 이어 붙인다 */if(all.length>1&&!best.chg){var k=function(i){return i.g+'|'+i.n+'|'+i.s},own={},n=0,dup=0;best.items.forEach(function(i){own[k(i)]=1});all.forEach(function(L){if(L!==best)L.items.forEach(function(i){n++;if(own[k(i)])dup++})});if(n>best.items.length*.5&&dup<n*.2){var I=[],G=[];all.forEach(function(L){L.items.forEach(function(i){I.push(Object.assign({},i,{id:'b'+I.length}))});L.groups.forEach(function(g){if(G.indexOf(g)<0)G.push(g)})});return {sheet:all.map(function(L){return L.sheet}).join(', '),items:I,groups:G}}}
   return best}
 /* 신규 품목 단가 찾기용: 일위대가 목록(품명·규격·단위·재료비·노무비·경비·합계) */
 function boqLib(sheets){var L=[];sheets.forEach(function(sh){if(!/일위\s*대가\s*목록|단가\s*산출|일위대가목록/.test(sh.name.replace(/\s+/g,'')+sh.name))return;var H=null;
@@ -26,9 +27,9 @@ function chgRows(C,k){var st={};C.base.items.forEach(function(it){st[it.id]={it:
   return []}
 function chgSum(rows){var a=0,b=0;rows.forEach(function(r){a+=Math.floor(r.q0*r.tp);b+=Math.floor(r.q1*r.tp)});return {a:a,b:b,d:b-a}}
 function chgContract(p){var C=((p.plan&&p.plan.contracts)||[]).filter(function(c){return c.kind!=='용역'}).slice(-1)[0];return (C&&C.amount)||((p.sup&&p.sup.info&&+p.sup.info.amount)||0)}
-async function chgPickBase(p){var D=docsOf(p),cand=[];D.forEach(function(d){if(/\.xlsx$/i.test(d.name))cand.push({fid:d.fid,name:d.name,where:(function(){var c=conStep(stepOfDoc(d));return c?c.g.t+' › '+c.s.t:'사업 폴더'})()})});(p.revs||[]).forEach(function(r){(r.xlsx||[]).forEach(function(x){cand.push({fid:x.fid,name:x.name,where:'도면검토 '+r.label})})});return cand}
-async function chgLoadBase(p,fid,name){var bl=await PDB.get(fid);if(!bl)throw new Error('파일을 찾지 못했어요');var sh=await readXlsx(await bl.arrayBuffer()),B=boqItems(sh);if(!B)throw new Error('품명·규격·수량·단가 머리줄이 있는 내역서 표를 찾지 못했어요');
-  var C=chgOf(p);C.base={fid:fid,name:name,sheet:B.sheet,items:B.items,groups:B.groups,at:Date.now()};C.lib=boqLib(sh).slice(0,3000);C.ilwi=boqIlwi(sh).slice(0,1500);C.base.cost=costParse(sh);C.base.cls=grpClass(sh,B.groups);C.iv=2;await PDB.save(S.projs);return C}
+async function chgPickBase(p){var D=docsOf(p),cand=[];D.forEach(function(d){if(isXl(d.name))cand.push({fid:d.fid,name:d.name,where:(function(){var c=conStep(stepOfDoc(d));return c?c.g.t+' › '+c.s.t:'사업 폴더'})()})});(p.revs||[]).forEach(function(r){(r.xlsx||[]).forEach(function(x){cand.push({fid:x.fid,name:x.name,where:'도면검토 '+r.label})})});return cand}
+async function chgLoadBase(p,fid,name){var bl=await PDB.get(fid);if(!bl)throw new Error('파일을 찾지 못했어요');var sh=await boqSheets(await bl.arrayBuffer()),B=boqItems(sh);if(!B)throw new Error('품명·규격·수량·단가 머리줄이 있는 내역서 표를 찾지 못했어요');
+  var C=chgOf(p),Z=B.chg&&!C.rounds.length?bfRound(B):null;C.base={fid:fid,name:name,sheet:B.sheet,items:Z?Z.items:B.items,groups:B.groups,at:Date.now()};if(Z){sh=sh.map(function(s){return s.old?Object.assign({},s,{rows:s.old}):s});if(Z.n){var R1={id:pid(),no:1,title:B.end?'준공 정산':'1회 설계변경',date:ymd(),reason:'',items:Z.q,add:Z.add,st:'draft',rate:100};C.rounds.push(R1);setTimeout(function(){snack('당초·변경이 함께 있는 내역서라 '+(B.end?'정산':'1회 설계변경')+'까지 채웠어요(바뀐 품목 '+Z.n+'개).','되돌리기',function(){C.rounds=C.rounds.filter(function(r){return r!==R1});PDB.save(S.projs);closeSheet();openChg(p)})},300)}}C.lib=boqLib(sh).slice(0,3000);C.ilwi=boqIlwi(sh).slice(0,1500);C.base.cost=costParse(sh);C.base.cls=grpClass(sh,B.groups);C.iv=2;await PDB.save(S.projs);return C}
 function chgLibFind(C,q){q=String(q||'').replace(/\s+/g,'');if(q.length<2)return [];var L=(C.lib||[]).concat(C.base.items.map(function(it){return {n:it.n,s:it.s,u:it.u,mp:it.mp,lp:it.lp,ep:it.ep,tp:it.tp,no:'내역'}})),seen={},o=[];
   for(var i=0;i<L.length&&o.length<12;i++){var x=L[i],k=x.n+'|'+x.s;if(seen[k])continue;if((x.n+x.s).replace(/\s+/g,'').indexOf(q)>=0){seen[k]=1;o.push(x)}}return o}
 function wonS(v){return Math.round(v).toLocaleString()}
@@ -38,7 +39,7 @@ async function openChg(p,ri,opt){p=p||curProj();if(!p){toast('먼저 사업을 �
   async function draw(){if(!ov.isConnected)return;var h='<div class="es-box chg-box"><div class="es-head"><span class="es-ic">'+ico('table')+'</span><div><b>설계변경 · 당초·변경 대비</b><div class="mini">'+esc(p.name)+'</div></div><button type="button" id="esX">✕</button></div>';
     if(!C.base){var cand=await chgPickBase(p);if(cand.length===1&&!V.noAuto){V.noAuto=1;try{await chgLoadBase(p,cand[0].fid,cand[0].name);return draw()}catch(e){}}h+='<div class="es-sec"><h4>기준 내역서 고르기</h4><div class="mini">업체가 계약 때 낸 산출내역서(낙찰률이 반영된 것)를 고르세요.</div>'+
       (cand.length?cand.map(function(c,i){return '<button type="button" class="cs-r" data-bf="'+i+'"><span>'+esc(c.name)+'</span><em class="mini">'+esc(c.where)+'</em></button>'}).join(''):'<div class="mini" style="margin-top:6px">아직 넣은 내역서 엑셀이 없어요.</div>')+
-      '<label class="btn" style="margin-top:8px">'+ico('open')+' 내역서 새로 넣기(엑셀·PDF)<input type="file" id="chgIn" accept=".xlsx,.pdf" hidden></label></div></div>';
+      '<label class="btn" style="margin-top:8px">'+ico('open')+' 내역서 새로 넣기(엑셀·PDF)<input type="file" id="chgIn" accept=".xlsx,.xlsm,.xls,.pdf" hidden></label></div></div>';
       ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);
       ov.querySelectorAll('[data-bf]').forEach(function(b){b.addEventListener('click',function(){var c=cand[+b.dataset.bf];busyBtn(b,chgLoadBase(p,c.fid,c.name).then(draw).catch(function(e){toast(e.message,5000)}))})});
       $('chgIn').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;(async function(){f=(await boqFiles([f]))[0];if(!f)return;var add=await stepUpload(p,'o_ct',[f]);await chgLoadBase(p,add[0].fid,f.name);draw()})().catch(function(e){toast(e.message,5000)})});return}
@@ -131,7 +132,7 @@ async function openChg(p,ri,opt){p=p||curProj();if(!p){toast('먼저 사업을 �
     W.auM=(O.A?'품셈 '+esc(O.A.bn+' '+O.A.sec+' '+O.A.lab):'')+(mq?'품셈에서 맞는 품을 못 찾았어요 — ‘품셈에서 인공’에서 골라 주세요.':'')+(mp.length?(O.A||mq?' · ':'')+'단가를 넣을 것 '+mp.length+'개':'')+(ml.length?' · 노임 '+ml.length+'개':'')+((mp.length||ml.length)&&!udAll().L.length?' <button type="button" class="linkbtn" id="wUd">단가 엑셀 넣기</button>':'')+(W.alt?' <button type="button" class="linkbtn" id="wAlt">다른 단가 '+(W.alt.length-1)+'개</button>':'');
     ilwiDraw(h0());if(JSON.parse(bk)[0].length)snack('일위대가를 다시 채웠어요.','되돌리기',function(){var x=JSON.parse(bk);W.rows=x[0];W.u=x[1];W.auM=x[2];W.auto=0;if(ov.isConnected&&V.mode==='ilwi')ilwiDraw(h0())})}
   function auBind(){var W=V.iw,b=$('wAu');if(!b)return;b.addEventListener('click',function(){W.n=$('wN').value;W.s=$('wS').value;W.u=$('wU').value;auRun()});
-    var u=$('wUd');if(u)u.addEventListener('click',function(){pickFile('.xlsx,.xlsm',async function(F){if(await udAdd(F)&&ov.isConnected&&V.mode==='ilwi')auRun(1)},{many:true})});
+    var u=$('wUd');if(u)u.addEventListener('click',function(){pickFile('.xlsx,.xlsm,.xls',async function(F){if(await udAdd(F)&&ov.isConnected&&V.mode==='ilwi')auRun(1)},{many:true})});
     var a=$('wAlt');if(a)a.addEventListener('click',function(){var B=$('wSug');B.innerHTML='<div class="mini">누르면 주재료 단가가 바뀌어요.</div>'+udList(W.alt,'wal');B.querySelectorAll('[data-wal]').forEach(function(x){x.addEventListener('click',function(){var h=W.alt[+x.dataset.wal],m0=W.rows.filter(function(r){return r.k==='m'&&r.pct==null})[0];if(!m0)return;var p0=m0.p;W.rows.forEach(function(r){if(r.k==='m'&&r.pct==null&&r.n===m0.n&&r.p===p0){r.p=h.p;if(r===m0)r.ref=udRef(h)}});ilwiDraw(h0())})});B.scrollIntoView({block:'nearest'})})}
   /* 공종 목록(기준 공종 + 이 회차까지 새로 생긴 공종) · '+ 새 공종…' */
   function gOpts(cur){var L=C.base.groups.slice();chgRows(C,V.ri).forEach(function(r){var g=r.it.g;if(g&&L.indexOf(g)<0)L.push(g)});if(cur&&L.indexOf(cur)<0)L.push(cur);return L.map(function(g){return '<option'+(g===cur?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'<option value="__new">+ 새 공종…</option>'}

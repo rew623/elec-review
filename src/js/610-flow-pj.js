@@ -173,7 +173,7 @@ var renderPj=function(){var box=$('v-pj');if(!box)return;var p=curProj();if(!p){
   $('v7Back').addEventListener('click',function(){if(!bkPrev())setTab('home')});$('v7Info').addEventListener('click',function(){projForm(p)});if($('pjCur'))$('pjCur').addEventListener('click',function(){V7.sel=null;renderPjKeep()});
   var L=m.L,P=function(w){return w==='L'?L:x};
   all('[data-a]',function(b,d){var a=d.a.split(':');if(a[0]==='up'){var st=a[2];pjUp(P(a[1]),st,/ct$/.test(st)?'.pdf,application/pdf,.hwp,.hwpx,image/*':'')}else if(a[0]==='edu')openEdu(P(a[1]),a[2]);else if(a[0]==='form')formMake(x,a[1]);else if(a[0]==='chg')openChg(x);else if(a[0]==='gis')gisForm(x);else if(a[0]==='trip')tripForm(x);else if(a[0]==='gov')govForm(x);
-    else if(a[0]==='dlv')pickFile('.xlsx,.pdf,.hwpx,image/*',function(fs){busyBtn(b,(async function(){for(var f of fs){var txt='';try{txt=await docPeek(f)}catch(e){}dlvForm(x,dlvParse(txt),f,null);if(fs.length>1)await new Promise(function(ok){var t=setInterval(function(){if(!document.querySelector('.esheet')){clearInterval(t);ok()}},250)})}})())},{many:1})});
+    else if(a[0]==='dlv')pickFile('.xlsx,.xls,.pdf,.hwpx,image/*',function(fs){busyBtn(b,(async function(){for(var f of fs){var txt='';try{txt=await docPeek(f)}catch(e){}dlvForm(x,dlvParse(txt),f,null);if(fs.length>1)await new Promise(function(ok){var t=setInterval(function(){if(!document.querySelector('.esheet')){clearInterval(t);ok()}},250)})}})())},{many:1})});
   all('[data-mk]',function(b,d){var a=d.mk.split(':');pjMark(P(a[0]),a[1])});
   all('[data-pjt]',function(b,d){S.cur={p:x.id,r:S.cur&&S.cur.p===x.id?S.cur.r:null};v7save();setTab(d.pjt)});all('[data-pjdf]',function(){dfSheet()});
   all('[data-al]',function(b,d){var q=al[+d.al];if(q.fn)q.fn();else if(q.go==='iss')issueList(x);else if(/준공검사/.test(q.t)){V7.sel='done:e1';V7.selD=undefined;renderPjKeep()}else if(q.go==='trip')tripMode();else{V7.sel=null;renderPjKeep()}});
@@ -195,12 +195,12 @@ function pjFinal(s,rid){var r=s.revs.filter(function(z){return z.id===rid})[0];i
 var _boqMoney119=boqMoney;boqMoney=async function(p){var r=await _boqMoney119.apply(this,arguments);if(r&&(r.total||r.contract))return r;var s=rvSrc(p);if(s!==p){r=await _boqMoney119.call(this,s);if(r&&(r.total||r.contract))r.from=s.trade+' 내역서'}return r};
 
 /* ---------- 받은 도면·내역 한꺼번에 넣기: 파일 이름·첫 쪽으로 공종을 나눠 새 차수로 ---------- */
-function rvPick(p){pickFile('application/pdf,.pdf,.dwg,.dxf,.xlsx',function(f){rvMulti(p,f)},{many:1})}
+function rvPick(p){pickFile('application/pdf,.pdf,.dwg,.dxf,.xlsx,.xlsm,.xls',function(f){rvMulti(p,f)},{many:1})}
 function rvTradeOf(name,txt){var N=String(name||''),H=[['전기',/전기/],['통신',/통신|방송|CCTV/i],['소방',/소방/]].filter(function(q){return q[1].test(N)}).map(function(q){return q[0]});if(H.length===1)return H[0];if(H.length>1)return '*';
   var T=String(txt||'').slice(0,4000),c=[['전기',(T.match(/전기\s*(설비)?\s*공사|\bE-?\d{2,3}/g)||[]).length],['통신',(T.match(/통신\s*(설비)?\s*공사|\b(T|IT|ET)-?\d{2,3}/g)||[]).length],['소방',(T.match(/소방\s*(설비|전기)?\s*공사|\b(F|FE|EF)-?\d{2,3}/g)||[]).length]].filter(function(q){return q[1]}).sort(function(a,b){return b[1]-a[1]});
   return !c.length?'':c.length>1&&c[1][1]>=3&&c[1][1]*3>=c[0][1]?'*':c[0][0]}
-async function rvMulti(p,files){if(!p||!files.length)return;var sib=bizSibs(p);if(!sib.length)sib=[p];var ok=files.filter(function(f){return /\.(pdf|dwg|dxf|xlsx)$/i.test(f.name)}),R=[];if(!ok.length){toast('도면(PDF·DWG·DXF)이나 내역 엑셀(xlsx)을 골라 주세요.');return}
-  toast(ok.length+'개 파일을 살펴보는 중…',2000);for(var f of ok){var t='',xl=/\.xlsx$/i.test(f.name),g=rvTradeOf(f.name,'');if(!g&&sib.length>1&&/\.(pdf|xlsx)$/i.test(f.name)){try{t=await docPeek(f)}catch(e){}g=rvTradeOf('',t)}
+async function rvMulti(p,files){if(!p||!files.length)return;var sib=bizSibs(p);if(!sib.length)sib=[p];var ok=files.filter(function(f){return /\.(pdf|dwg|dxf|xlsx|xlsm|xls)$/i.test(f.name)}),R=[];if(!ok.length){toast('도면(PDF·DWG·DXF)이나 내역 엑셀을 골라 주세요.');return}
+  toast(ok.length+'개 파일을 살펴보는 중…',2000);for(var f of ok){var t='',xl=isXl(f.name),g=rvTradeOf(f.name,'');if(!g&&sib.length>1&&/\.(pdf|xlsx|xlsm|xls)$/i.test(f.name)){try{t=await docPeek(f)}catch(e){}g=rvTradeOf('',t)}
     if(g==='*'&&(xl||sib.length<2))g='';R.push({f:f,xl:xl,g:g==='*'?'*':sib.some(function(s){return s.trade===g})?g:p.trade})}
   closeSheet();var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});var day=ymd();
   function draw(){var by={};R.forEach(function(r){(by[r.g]=by[r.g]||[]).push(r)});

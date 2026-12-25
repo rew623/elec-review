@@ -34,8 +34,8 @@ async function readXlsx(buf){
   for(var i=0;i<list.length;i++){
     var tg=(rm[list[i].rid]||('worksheets/sheet'+(i+1)+'.xml')).replace(/^\/?xl\//,'').replace(/^\//,'');
     var xml=await z.get('xl/'+tg);if(!xml)continue;
-    var rows=[],rowRe=/<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g,rm2;
-    while((rm2=rowRe.exec(xml))){var row=[],cellRe=/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g,cm,body2=rm2[1]||'';
+    var rows=[],rowRe=/<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g,rm2;
+    while((rm2=rowRe.exec(xml))){/* 빈 줄은 파일에 안 적히기도 한다 → 줄 번호가 엑셀과 같게 채운다 */var rn=rm2[1].match(/\sr="(\d+)"/);if(rn&&rn[1]-1>rows.length&&rn[1]-rows.length<3000)while(rows.length<rn[1]-1)rows.push([]);var row=[],cellRe=/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g,cm,body2=rm2[2]||'';
       while((cm=cellRe.exec(body2))){var at=cm[1],inner=cm[2]||'',ref=xmlAttr(at,'r')||'',mr=ref.match(/^([A-Z]+)/),col=0;if(mr)for(var j=0;j<mr[1].length;j++)col=col*26+mr[1].charCodeAt(j)-64;col--;
         var t2=xmlAttr(at,'t'),vm=inner.match(/<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/),v=vm?xmlUnesc(vm[1]):null,val=null;
         if(t2==='s'&&v!=null)val=ss[+v];
@@ -168,7 +168,7 @@ function boqHtml(){
       h+='<div class="mini" style="margin:4px 0"><b>'+floorName(f)+'</b> 비교</div>'+boqTable(boqRows(pr));
     }
   }
-  h+='<div class="g3" style="margin-top:8px"><label class="btn" style="text-align:center;cursor:pointer">'+(BOQ?'다른 파일':'산출서 불러오기')+'<input type="file" id="boqFile" accept=".xlsx" hidden></label>'+(BOQ?'<button type="button" id="boqAll">전체 층 비교</button><button type="button" id="boqCopy">비교표 복사</button>':'')+'</div>';
+  h+='<div class="g3" style="margin-top:8px"><label class="btn" style="text-align:center;cursor:pointer">'+(BOQ?'다른 파일':'산출서 불러오기')+'<input type="file" id="boqFile" accept=".xlsx,.xlsm,.xls" hidden></label>'+(BOQ?'<button type="button" id="boqAll">전체 층 비교</button><button type="button" id="boqCopy">비교표 복사</button>':'')+'</div>';
   h+='<details class="mini" style="margin-top:8px"><summary>도면·내역 비교 순서(권장)</summary><ol style="padding-left:18px;margin:6px 0">'+
     '<li>도면 PDF를 올리고 전등 평면도 쪽마다 자동 집계를 봅니다.</li>'+
     '<li>타입별 ‘보기’로 잘못 잡은 것을 ‘보정’으로 빼고 더해 <b>도면 수량을 먼저 확정</b>합니다(전등표와 다르면 전등표 오타일 수도 있음).</li>'+

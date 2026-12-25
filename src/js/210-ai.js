@@ -85,7 +85,7 @@ function revForm(p,useCur){
   h+='<div class="es-sec"><h4>차수 이름</h4><input type="text" id="rvL" value="'+esc(revLabel(n))+'"></div>';
   h+='<div class="es-sec"><h4>받은 날짜</h4><input type="text" id="rvD" value="'+new Date().toISOString().slice(0,10)+'"></div>';
   h+='<div class="es-sec"><h4>도면 (PDF·DWG)</h4>'+(useCur&&S.file?'<div class="mini">지금 연 도면: '+esc(S.file.name)+'</div>':'')+'<input type="file" id="rvP" accept="application/pdf,.pdf,.dwg,.dxf"></div>';
-  h+='<div class="es-sec"><h4>내역서(엑셀·PDF, 여러 개)</h4>'+(useCur&&S.qaRaw&&S.qaRaw.length?'<div class="mini">지금 넣은 내역: '+S.qaRaw.map(function(f){return esc(f.name)}).join(', ')+'</div>':'')+'<input type="file" id="rvX" accept=".xlsx,.pdf" multiple></div>';
+  h+='<div class="es-sec"><h4>내역서(엑셀·PDF, 여러 개)</h4>'+(useCur&&S.qaRaw&&S.qaRaw.length?'<div class="mini">지금 넣은 내역: '+S.qaRaw.map(function(f){return esc(f.name)}).join(', ')+'</div>':'')+'<input type="file" id="rvX" accept=".xlsx,.xlsm,.xls,.pdf" multiple></div>';
   h+='<div class="es-sec"><h4>메모</h4><input type="text" id="rvM" placeholder="예: 1차 검토의견 반영본, 조명 타입 변경"></div>';
   h+='<div class="g3 mk-act"><button type="button" class="primary" id="rvOk">보관하고 열기</button></div>';
   var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="새 차수">'+h+'</div>';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});S.m3dClose=closeSheet;
@@ -103,7 +103,7 @@ function revForm(p,useCur){
 }
 
 function ctSummary(p){var C=(p.plan&&p.plan.contracts)||[];if(!C.length)return '';return '<div class="card"><div class="ph"><h2>'+ico('folder')+'계약</h2><button type="button" class="linkbtn" id="ctGo">사업 폴더</button></div>'+C.map(function(c){return '<div class="g2b-r"><div class="g2b-h"><span class="g2b-st" style="background:'+(c.kind==='공사'?'var(--ink)':'var(--accent)')+'">'+esc(c.kind)+(c.sui?' · 수의':'')+'</span><b>'+esc(c.name||'')+'</b></div><div class="g2b-tl"><span><em>계약 상대자</em>'+esc(c.contractor||'-')+'</span><span><em>금액</em>'+(c.amount?won(c.amount)+'원':'-')+'</span><span><em>기간</em>'+esc(dStr(c.start)+'~'+dStr(c.end))+'</span></div></div>'}).join('')+'</div>'}
-var _qaAdd0=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list);S.qaRaw=(S.qaRaw||[]).filter(function(f){return !a.some(function(x){return x.name===f.name})}).concat(a.filter(function(f){return /\.xlsx$/i.test(f.name)}));return _qaAdd0(list)};
+var _qaAdd0=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list);S.qaRaw=(S.qaRaw||[]).filter(function(f){return !a.some(function(x){return x.name===f.name})}).concat(a.filter(function(f){return isXl(f.name)}));return _qaAdd0(list)};
 
 /* ---------- 차수 비교 ---------- */
 async function cmpIndex(pdf,tick){var out=[];for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1}),it=tc.items,no=null,t='';if(pdf.cad){no=pdf.fr[i-1].num;t=pdf.fr[i-1].t}else try{no=findSheetNo(it,vp.width,vp.height);t=no?blockTitle(it,vp.width,vp.height):''}catch(e){}
@@ -128,7 +128,7 @@ function pxDiff(A,B,keep){
 function strDiff(a,b){var ca={},cb={};a.forEach(function(s){ca[s]=(ca[s]||0)+1});b.forEach(function(s){cb[s]=(cb[s]||0)+1});var rm=[],ad=[];Object.keys(ca).forEach(function(s){for(var i=0;i<ca[s]-(cb[s]||0);i++)rm.push(s)});Object.keys(cb).forEach(function(s){for(var i=0;i<cb[s]-(ca[s]||0);i++)ad.push(s)});
   var f=function(s){return s.length>1&&!/^[\d.,\-\/:]+$/.test(s)};return {rm:rm.filter(f),ad:ad.filter(f)}}
 function shKey(r){return r.no!=null?'N'+String(r.no).replace(/\s/g,''):'T'+String(r.title).replace(/\s/g,'')}
-async function boqMap(files){var M={};for(var i=0;i<files.length;i++){var f=await fileOf(files[i]);if(!f)continue;try{var sh=await readXlsx(await f.arrayBuffer()),parts=qaClassify(sh,f.name),disc=QA_DISC(f.name);if(disc==='기타'){var tx=sh.slice(0,4).map(function(x){return x.rows.slice(0,8).map(function(r){return (r||[]).join(' ')}).join(' ')+' '+x.name}).join(' ');disc=/소방/.test(tx)?'소방':/통신/.test(tx)?'통신':/전기/.test(tx)?'전기':'기타'}
+async function boqMap(files){var M={};for(var i=0;i<files.length;i++){var f=await fileOf(files[i]);if(!f)continue;try{var sh=await boqSheets(await f.arrayBuffer()),parts=qaClassify(sh,f.name),disc=QA_DISC(f.name);if(disc==='기타'){var tx=sh.slice(0,4).map(function(x){return x.rows.slice(0,8).map(function(r){return (r||[]).join(' ')}).join(' ')+' '+x.name}).join(' ');disc=/소방/.test(tx)?'소방':/통신/.test(tx)?'통신':/전기/.test(tx)?'전기':'기타'}
   parts.forEach(function(p){if(p.role!=='nae')return;var R=p.rows;for(var j=Math.max(0,p.h+1);j<R.length;j++){var r=R[j]||[],nm=qS(r,0).trim(),sp=qS(r,1).trim(),q=qNum(r[3]);if(!nm||q==null)continue;var k=disc+'|'+nm+'|'+sp;(M[k]||(M[k]={d:disc,nm:nm,sp:sp,u:qS(r,2),q:0})).q+=q}})}catch(e){}}return M}
 function mkStore(file){try{var k='ed-mk-'+file.name+'|'+file.size+'|'+(file.mod||0);return {k:k,v:JSON.parse(localStorage.getItem(k)||'null')}}catch(e){return {k:'',v:null}}}
 async function cmpRun(p,ra,rb){

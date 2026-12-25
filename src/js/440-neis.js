@@ -25,8 +25,7 @@ function nxParse(rows){var H=null,hi=-1,col={};
 function nxTitle(x){return x.lab.replace(/\(\)/,'')+(x.time?' '+x.time+(x.tend?'~'+x.tend:''):'')+(x.type==='trip'&&x.where?' · '+x.where:'')}
 /* 파일 → 행. xlsx · csv · 나이스의 HTML '엑셀'(.xls 실제 HTML) */
 async function nxRows(f){var buf=await f.arrayBuffer(),u=new Uint8Array(buf.slice(0,8));
-  if(u[0]===0x50&&u[1]===0x4b){var sh=await readXlsx(buf),R=[];sh.forEach(function(s){(s.rows||[]).forEach(function(r){R.push(r||[])})});return R}
-  if(u[0]===0xd0&&u[1]===0xcf)throw new Error('old-xls');
+  if(u[0]===0x50&&u[1]===0x4b||u[0]===0xd0&&u[1]===0xcf){var sh=await readXlsx(buf),R=[];sh.forEach(function(s){(s.rows||[]).forEach(function(r){R.push(r||[])})});return R}
   var t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('euc-kr').decode(buf)}
   return nxTextRows(t)}
 function nxTextRows(t){t=String(t||'');if(/<t[dh][\s>]/i.test(t)){var doc=new DOMParser().parseFromString(t,'text/html');return Array.from(doc.querySelectorAll('tr')).map(function(tr){return Array.from(tr.children).map(function(c){return c.textContent.replace(/\s+/g,' ').trim()})})}
@@ -50,7 +49,7 @@ function nxSheet(pre){var last=null;try{last=JSON.parse(localStorage.getItem('ed
    '<div id="nxP"></div><label class="mini nx-pr"><input type="checkbox" id="nxPr" checked> 이 기간에 나이스에서 없어진 것(취소·반려)은 달력에서도 지우기</label>'+
    '<div class="nx-act"><button type="button" class="btn pri" id="nxGo" disabled>달력에 넣기</button></div>');
   var L=[],show=function(rows,src){L=nxParse(rows);$('nxP').innerHTML=L.length?'<div class="mini nx-cnt">'+esc(src)+' — <b>'+L.length+'건</b> 찾았어요</div>'+nxPrevHtml(L):'<div class="mini nx-none">근무상황(연가·병가·출장…)과 날짜가 있는 줄을 못 찾았어요. 나이스 근무상황 목록을 그대로 저장·복사했는지 봐 주세요.</div>';$('nxGo').disabled=!L.length};
-  ov.querySelector('#nxF').addEventListener('change',async function(){var f=this.files[0];if(!f)return;try{show(await nxRows(f),f.name)}catch(e){$('nxP').innerHTML='<div class="mini nx-none">'+(e.message==='old-xls'?'옛 엑셀(.xls) 형식이라 못 읽어요. 엑셀에서 열어 ‘다른 이름으로 저장 › .xlsx’로 저장하거나, 표를 복사해 붙여 넣어 주세요.':'파일을 읽지 못했어요.')+'</div>'}});
+  ov.querySelector('#nxF').addEventListener('change',async function(){var f=this.files[0];if(!f)return;try{show(await nxRows(f),f.name)}catch(e){$('nxP').innerHTML='<div class="mini nx-none">'+'파일을 읽지 못했어요('+esc(e.message)+'). 표를 복사해 붙여 넣어도 돼요.'+'</div>'}});
   var tt=null;ov.querySelector('#nxT').addEventListener('input',function(){var v=this.value;clearTimeout(tt);tt=setTimeout(function(){if(v.trim())show(nxTextRows(v),'붙여 넣은 표')},250)});
   ov.querySelector('#nxGo').addEventListener('click',function(){var pick=L.filter(function(x,i){var c=ov.querySelector('[data-nxi="'+i+'"]');return !c||c.checked});if(!pick.length){toast('넣을 건을 골라 주세요.');return}
     var r=nxApply(pick,$('nxPr').checked);closeSheet();toast('나이스 복무 — 새로 '+r.add+'건'+(r.upd?' · 고침 '+r.upd+'건':'')+(r.del?' · 지움 '+r.del+'건':'')+' 달력에 넣었어요.',5000);try{useHit('nx')}catch(e){}try{if($('v-cal')&&!$('v-cal').hidden)renderCal();else renderHome()}catch(e){}});

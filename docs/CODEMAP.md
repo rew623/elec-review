@@ -45,8 +45,10 @@
 | `js/390-flow-kec.js` | 업무 흐름지도·검토 가이드·설정 저장·전체 분석·탭(renderTabs·setTab)·KEC 검색 |
 | `js/400-tray-legend.js` | 배관·트레이·범례 자동 인식·도면 자동 분석 |
 | `js/410-xlsx-read.js` | 엑셀 읽기·산출서/집계표 비교 |
-| `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, `boqFiles`(파일 목록에서 PDF만 xlsx로) |
-| `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 읽은 글자를 PDF 글자처럼 `dsApply` |
+| `js/411-xls.js` | 옛 엑셀 `readXls`(BIFF)·웹 표·엑셀 XML·CSV를 `readXlsx`가 앞 바이트로 가려 읽음, 엑셀 이름 `isXl` |
+| `js/412-boq-form.js` | 내역서 서식 맞추기: 낱말 뜻 `bfLab`·머리줄 `bfHead`·줄 읽기 `bfRows`(당초/변경 두 줄 포함)·위에 적은 합계 `bfTop`·시트 `bfSheet`→`bfNorm`, 내역으로 읽을 때는 `boqSheets`. 당초·변경은 `sh.chg`, 기성은 `sh.gis`, 셈 확인 `bfChk`, 요약 `bfCard`, 설계변경 1회 만들기 `bfRound`. 시험 `tools/boq-test.js` |
+| `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, 표 그대로 옮기기 `scRaw`(글자 PDF·표준 아닌 스캔), `boqFiles`(파일 목록에서 PDF만 xlsx로) |
+| `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 도면 목록표로 이름 채우기 `dsList`·`dsNames`, 읽은 글자를 PDF 글자처럼 `dsApply` |
 | `js/420-boot.js` | 종료·버전·서비스워커·설치 |
 | `js/430-map-full.js` | 현장 지도 전체 화면·학교 자료(SN)·동기화 아끼기·통합정보망 SHP |
 | `js/440-neis.js` | 나이스 복무·인증서 바로 로그인 |
