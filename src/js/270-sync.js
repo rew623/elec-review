@@ -83,7 +83,7 @@ PHDB.blob=async function(id){var b=await PHDB.blob0(id);if(b||!syncOn())return b
 /* 로그인 토큰(1시간)은 이 기기에 잠깐 보관 — 앱을 다시 열어도 그 사이엔 다시 로그인하지 않게 */
 function gtokSave(){ls('ed-gtok',S.gtok?JSON.stringify(S.gtok):null)}
 try{var _gt=JSON.parse(ls('ed-gtok')||'null');if(_gt&&_gt.exp>Date.now())S.gtok=_gt}catch(e){}
-function devName(){return /Mobi|Android/i.test(navigator.userAgent)?'폰':'PC'}
+function devName(){return IOS&&!/iPhone|iPod/i.test(navigator.userAgent)?'아이패드':MOB||/Mobi/i.test(navigator.userAgent)?'폰':'PC'}
 
 /* ---------- v11.8 폰↔PC 동기화(새로) — 드라이브 '큰 폴더(gRoot)/VOLT 동기화/volt-sync.json' 한 파일(gzip) ----------
    한 번 맞추기(cloudSync) = ① 파일이 바뀌었나 보고(modifiedTime) 바뀌었으면 받아 합치기(cloudMerge) ② 이 기기에만 있는 것이 있으면 올리기 ③ 사진·서류·도면 파일 올리기 ④ 그 사이 바뀐 것 한 번 더.

@@ -6,7 +6,7 @@ var HD_NO=/^((?:[A-Z]{1,3}|전기|통신|소방|기계|건축|전|통|소))\s*([
     HD_LB=/도\s*면\s*번\s*호|DWG\.?\s*N|DRAWING\s*N|SHEET\s*N|DRG\.?\s*N/i,HD_LT=/도\s*면\s*(명|제\s*목)|(DRAWING|SUBJECT|SHEET|DWG\.?)\s*(TITLE|NAME)/i,
     HD_BAD=/참조|참고|연결|바랍|한다|할\s*것|하며|하고|위하여|"|“|공사명|감리|기술사/;
 /* 글자 하나씩 떨어진 것 잇기('평 면 도' → 평면도, '1 층' → 1층) */
-function hdTidy(s){s=String(s||'').replace(/\s+/g,' ').trim();s=s.replace(/(?:(?:^|(?<=\s))[가-힣]\s){2,}[가-힣](?=\s|$|[(\-–,.·])/g,function(m){return m.replace(/\s/g,'')});return s.replace(/(\d) (?=층|차|동|호)/g,'$1').replace(/\s+([)\]])/g,'$1').replace(/([(\[])\s+/g,'$1').trim()}
+function hdTidy(s){s=String(s||'').replace(/\s+/g,' ').trim();s=s.replace(/(^|\s)((?:[가-힣]\s){2,}[가-힣])(?=\s|$|[(\-–,.·])/g,function(m,a,b){return a+b.replace(/\s/g,'')});return s.replace(/(\d) (?=층|차|동|호)/g,'$1').replace(/\s+([)\]])/g,'$1').replace(/([(\[])\s+/g,'$1').trim()}
 /* PDF 글자 조각 → 한 덩어리 글(가까운 조각만 잇는다. 멀리 떨어진 칸은 따로) */
 function hdRuns(items,w,h){var G=[];items.forEach(function(it){var s=it.str||'';if(!s.trim())return;var t=it.transform,z=Math.hypot(t[2],t[3])||Math.hypot(t[0],t[1])||5;if(Math.abs(t[1])>Math.abs(t[0])*.2)return;G.push({s:s,x:t[4],y:h-t[5],z:z,w:it.width||s.length*z*.6})});
   G.sort(function(a,b){return a.y-b.y||a.x-b.x});var L=[];G.forEach(function(g){for(var i=L.length-1;i>=0&&i>=L.length-8;i--)if(Math.abs(L[i].y-g.y)<Math.max(.8,.4*Math.min(L[i].z,g.z))){L[i].g.push(g);return}L.push({y:g.y,z:g.z,g:[g]})});

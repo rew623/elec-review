@@ -10,9 +10,11 @@ var MK_LV=[['chk','확인 요청','#2563eb'],['fix','수정 필요','#d97706'],[
 function mkId(){return scanKey()||('cad|'+(S.pageName||''))}
 function mkLoad(){var id=mkId();if(S.mkFor===id&&S.mk)return S.mk;S.mkFor=id;S.mk=null;try{S.mk=JSON.parse(localStorage.getItem('ed-mk-'+id)||'null')}catch(e){}if(!S.mk||!S.mk.list)S.mk={list:[],chk:{},n:0};if(!S.mk.chk)S.mk.chk={};return S.mk}
 function mkSave(){try{S.mk.mt=Date.now();localStorage.setItem('ed-mk-'+mkId(),JSON.stringify(S.mk))}catch(e){toast('저장 공간이 부족해 검토 표시를 저장하지 못했어요.')}}
-function mkHere(){return mkLoad().list.filter(function(m){return m.pg===S.pageNum})}
+/* m.also = [[쪽,x,y]…] 같은 의견의 관련 도면 자리(같은 번호로 그림) */
+function mkOn(m,p){if(m.pg===p)return [m.x,m.y];var a=(m.also||[]).filter(function(q){return q[0]===p})[0];return a?[a[1],a[2]]:null}
+function mkHere(){return mkLoad().list.filter(function(m){return mkOn(m,S.pageNum)})}
 function mkLv(l){for(var i=0;i<MK_LV.length;i++)if(MK_LV[i][0]===l)return MK_LV[i];return MK_LV[0]}
-function mkHit(pt){var b=null,bd=16/S.view.z;mkHere().forEach(function(m){var d=Math.hypot(m.x-pt.x,m.y-pt.y);if(d<bd){bd=d;b=m}});return b}
+function mkHit(pt){var b=null,bd=16/S.view.z;mkHere().forEach(function(m){var q=mkOn(m,S.pageNum),d=Math.hypot(q[0]-pt.x,q[1]-pt.y);if(d<bd){bd=d;b=m}});return b}
 function mkGuess(){var k=(pageElems().st||{}).k;if(/^[tf]_/.test(k))return k.charAt(0)==='t'?'약전·통신':'소방';return {light:'전등',outlet:'전열',power:'동력',hvac:'동력',feeder:'간선',riser:'간선',sld:'간선',panel:'분전반',earth:'접지·피뢰',weak:'약전·통신',arch:'건축 간섭'}[k]||'기타'}
 function mkDocNo(pg){var r=S.idx&&S.idx.filter(function(x){return x.page===pg})[0];return r?{no:r.no||'',t:r.title||''}:{no:'',t:pg===S.pageNum?pageTitle():''}}
 function paintMarks(k){
@@ -21,10 +23,10 @@ function paintMarks(k){
   if(!L.length)return;
   var u=dpr/k;
   L.forEach(function(m){
-    var r=11*u,c=m.st==='done'?'#6b7280':mkLv(m.lv)[2],sel=S.mkSel===m.id;
-    ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-r*.55,m.y-r*1.2);ctx.lineTo(m.x+r*.55,m.y-r*1.2);ctx.closePath();ctx.fillStyle=c;ctx.fill();
-    ctx.beginPath();ctx.arc(m.x,m.y-r*1.9,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=(sel?3:1.6)*u;ctx.strokeStyle=sel?'#facc15':'#fff';ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font='700 '+(m.id>99?9:11)*u+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.st==='done'?'✓':String(m.id),m.x,m.y-r*1.9+.5*u);
+    var r=11*u,c=m.st==='done'?'#6b7280':mkLv(m.lv)[2],sel=S.mkSel===m.id,q=mkOn(m,S.pageNum),mx=q[0],my=q[1];
+    ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx-r*.55,my-r*1.2);ctx.lineTo(mx+r*.55,my-r*1.2);ctx.closePath();ctx.fillStyle=c;ctx.fill();
+    ctx.beginPath();ctx.arc(mx,my-r*1.9,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=(sel?3:1.6)*u;ctx.strokeStyle=sel?'#facc15':'#fff';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='700 '+(m.id>99?9:11)*u+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.st==='done'?'✓':String(m.id),mx,my-r*1.9+.5*u);
   });
   ctx.textAlign='start';ctx.textBaseline='alphabetic';
 }
@@ -55,7 +57,7 @@ function mkForm(m,isNew){
   }
   if(isNew)setTimeout(function(){var t=$('mkTxt');if(t)t.focus()},60);
 }
-function mkRows(){var M=mkLoad();return M.list.slice().sort(function(a,b){return a.pg-b.pg||a.id-b.id}).map(function(m){var d=mkDocNo(m.pg);return [m.id,d.no,d.t||(m.pg+'쪽'),m.cat,mkLv(m.lv)[1],m.txt,m.ref||'',m.st==='done'?'해결':'미해결']})}
+function mkRows(){var M=mkLoad();return M.list.slice().sort(function(a,b){return a.pg-b.pg||a.id-b.id}).map(function(m){var d=mkDocNo(m.pg),al=(m.also||[]).map(function(q){return mkDocNo(q[0]).no||q[0]+'쪽'});return [m.id,[d.no].concat(al).filter(Boolean).join(', '),(d.t||(m.pg+'쪽'))+(al.length?' 외 '+al.length+'장':''),m.cat,mkLv(m.lv)[1],m.txt,m.ref||'',m.st==='done'?'해결':'미해결']})}
 var MK_HEAD=['번호','도면번호','도면명','분류','등급','검토 의견','근거','상태'];
 function mkCopy(){var R=mkRows();if(!R.length){toast('검토 표시가 아직 없어요.');return}var t=[MK_HEAD].concat(R).map(function(r){return r.map(function(c){return String(c).replace(/[\t\n]+/g,' ')}).join('\t')}).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('검토 의견 '+R.length+'건을 복사했어요. 엑셀·한글 표에 붙여 넣으세요.')},function(){prompt('복사해서 쓰세요',t)})}
@@ -68,7 +70,7 @@ function renderMarkPanel(){
   h+='<div class="seg full"><button type="button" id="mkMode" aria-pressed="'+(S.mode==='mark')+'">'+(S.mode==='mark'?'표시 중 — 도면을 누르세요':'도면에 표시하기')+'</button></div><div class="seg full" style="margin-top:6px"><button type="button" id="mkRep">검토의견서</button><button type="button" id="mkPdf">표시 PDF</button><button type="button" id="mkXls">엑셀</button><button type="button" id="mkCopy">복사</button><button type="button" id="mkCsv">CSV</button></div>';
   if(here.length)h+='<div class="mk-list">'+here.slice().sort(function(a,b){return a.id-b.id}).map(function(m){return '<button type="button" class="mk-row'+(m.st==='done'?' done':'')+(S.mkSel===m.id?' sel':'')+'" data-mk="'+m.id+'"><span class="mk-n" style="background:'+(m.st==='done'?'#6b7280':mkLv(m.lv)[2])+'">'+m.id+'</span>'+(m.img?'<img class="mk-img" src="'+m.img+'" alt="">':'')+'<span class="mk-b"><b>'+esc(m.cat)+' · '+esc(mkLv(m.lv)[1])+(m.st==='done'?' · 해결':'')+'</b><span>'+esc(m.txt)+'</span>'+(m.ref?'<em>'+esc(m.ref)+'</em>':'')+'</span></button>'}).join('')+'</div>';
   else h+='<div class="mini mk-empty">이상한 곳을 발견하면 ‘도면에 표시하기’를 누르고 그 자리를 누르세요. 분류·등급·근거와 함께 저장되고, 모아서 검토의견서로 내보낼 수 있어요.</div>';
-  var other={};M.list.forEach(function(m){if(m.pg!==S.pageNum)other[m.pg]=(other[m.pg]||0)+1});var ok=Object.keys(other);
+  var other={};M.list.forEach(function(m){if(!mkOn(m,S.pageNum))other[m.pg]=(other[m.pg]||0)+1});var ok=Object.keys(other);
   if(ok.length)h+='<div class="mini" style="margin-top:8px">다른 도면: '+ok.map(function(p){var d=mkDocNo(+p);return '<button type="button" class="linkbtn" data-pgo="'+p+'">'+esc(d.no||p+'쪽')+' ('+other[p]+')</button>'}).join(' ')+'</div>';
   box.innerHTML=h;
   $('mkMode').addEventListener('click',function(){setMode(S.mode==='mark'?'pan':'mark')});

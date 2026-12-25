@@ -145,7 +145,7 @@ setTimeout(function(){try{Object.assign(window.__app||{},{SN:SN,snLoad:snLoad,sn
 /* ===================== v9.2 동기화 아끼기 — 바뀐 게 없으면 안 올림·압축(gzip)·큰 파일은 와이파이에서·기기별 크기 한도(넘으면 그 기기에만)·원본 사진 올리기 여부·드라이브 용량 =====================
    설정은 이 기기에만(ed-syncpol — 동기화·백업 안 함). 비용: 구글 드라이브 무료 15GB 안에서, 폰 데이터는 큰 파일을 와이파이로 미룸. */
 var SYNCW={n:0,sz:0};
-function syncPol(){var ph=/Mobi|Android/i.test(navigator.userAgent),d={wifi:0,max:ph?50:0,orig:ph?0:1,ask:0,rl:1,v:2};try{var o=JSON.parse(ls('ed-syncpol')||'{}');if(o.v!==2){delete o.wifi;delete o.ask;delete o.max}return Object.assign(d,o)}catch(e){return d}}
+function syncPol(){var ph=MOB||/Mobi/i.test(navigator.userAgent),d={wifi:0,max:ph?50:0,orig:ph?0:1,ask:0,rl:1,v:2};try{var o=JSON.parse(ls('ed-syncpol')||'{}');if(o.v!==2){delete o.wifi;delete o.ask;delete o.max}return Object.assign(d,o)}catch(e){return d}}
 function netCell(){var c=navigator.connection;return !!(c&&(c.type==='cellular'||c.saveData))}
 function bigWait(sz,nm){var P=syncPol();if(P.wifi&&netCell()&&sz>3145728)return 'wifi';if(P.max&&sz>P.max*1048576){var k=(nm||'')+'|'+sz,L={};try{L=JSON.parse(ls('ed-sync-big')||'{}')}catch(e){}
     if(L[k]==null){L[k]=confirm((nm?'「'+nm+'」 ':'')+mbTxt(sz)+' 파일을 드라이브에 올릴까요?\n\n올리면 다른 기기에서도 열 수 있어요. 아니면 이 기기에만 둬요.\n(이 크기 기준은 설정 › 동기화 · 백업 › 올릴 것 고르기에서 바꿔요)')?1:0;ls('ed-sync-big',JSON.stringify(L))}

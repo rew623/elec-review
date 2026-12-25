@@ -46,7 +46,7 @@ async function prBuild(L,cfg,prog){if(!L.length)return null;if(L.every(function(
   return new Blob([await out.save({useObjectStreams:true})],{type:'application/pdf'})}
 function prOutline(P,doc,T){try{var x=doc.context,pg=doc.getPages(),R=x.nextRef(),I=T.map(function(){return x.nextRef()}),N=P.PDFName.of;T.forEach(function(t,i){var o={Title:P.PDFHexString.fromText(t),Parent:R,Dest:[pg[i].ref,'Fit']};if(i)o.Prev=I[i-1];if(i<T.length-1)o.Next=I[i+1];x.assign(I[i],x.obj(o))});x.assign(R,x.obj({Type:'Outlines',First:I[0],Last:I[I.length-1],Count:T.length}));doc.catalog.set(N('Outlines'),R)}catch(e){}}
 /* 인쇄 창 한 번 (PC). 폰은 공유창에서 프린터를 고른다 */
-function prCanPrint(){return navigator.pdfViewerEnabled!==false&&!/Android|iPhone|iPad/i.test(navigator.userAgent)}
+function prCanPrint(){return navigator.pdfViewerEnabled!==false&&!MOB}
 function prPrint(bl,nm){var o=document.getElementById('prFr');if(o)o.remove();var u=URL.createObjectURL(bl),fr=document.createElement('iframe');fr.id='prFr';fr.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;border:0;opacity:.01';fr.onload=function(){setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){dlBlob(bl,nm);toast('이 브라우저에서는 인쇄 창을 바로 못 열어 PDF로 저장했어요.',4500)}},300)};fr.src=u;document.body.appendChild(fr);setTimeout(function(){fr.remove();URL.revokeObjectURL(u)},600000)}
 
 /* ---------- 화면 ---------- */

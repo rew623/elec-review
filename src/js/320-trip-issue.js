@@ -54,6 +54,8 @@ function phImportPick(opt,done){pickFile('image/*',async function(f){toast('사�
 /* ---------- 사진 공유: 공유창(카톡·밴드·메일) · 드라이브 보기 링크 ---------- */
 async function phFiles(A,max){var fs=[];for(var m of A.slice(0,max||30)){if(m.video)continue;var bl=await PHDB.blob(m.id);if(bl)fs.push(new File([bl],m.date.replace(/-/g,'')+'_'+(m.loc?m.loc.replace(/[\\\/:*?"<>|\s]/g,'')+'_':'')+m.id+'.jpg',{type:'image/jpeg'}))}return fs}
 /* 파일 고르기는 모두 이것으로: 칸을 화면에(안 보이게) 붙여 두고 누른다 — 붙이지 않으면 폰에서 고르는 사이 브라우저가 칸을 치워 고른 파일이 사라질 수 있다. o = {many 여러 개, cam 카메라} */
+/* 아이폰·아이패드는 모르는 확장자(.dwg·.hwpx)를 적어 두면 그 파일이 흐려져 못 고른다 → 종류를 가리지 않는다 */
+if(IOS)document.addEventListener('click',function(e){var i=e.target;if(i&&i.matches&&i.matches('input[type=file]')&&/\./.test(i.accept||''))i.removeAttribute('accept')},true);
 function pickFile(acc,cb,o){var i=document.createElement('input'),x=$('pickF');if(x)x.remove();o=o||{};i.type='file';i.id='pickF';i.hidden=true;if(acc)i.accept=acc;if(o.many)i.multiple=true;if(o.cam)i.capture='environment';i.addEventListener('change',function(){var f=[].slice.call(i.files);i.remove();if(f.length)cb(f)});document.body.appendChild(i);i.click()}
 function dlBlob(bl,name){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},800)}
 async function clipCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();var ok=false;try{ok=document.execCommand('copy')}catch(e2){}x.remove();return ok}}
@@ -66,7 +68,7 @@ async function phDayLink(A){if(!syncOn()){toast('드라이브가 연결돼 있�
   for(var k in by){var m0=by[k][0],PP=projById(m0.pid),f=await gDir(phPath(m0));
     try{await gApi('https://www.googleapis.com/drive/v3/files/'+f+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})})}catch(e){toast('링크 공개를 못 했어요: '+e.message,5000);return}
     lines.push('['+((PP&&(PP.bizName||PP.name))||m0.pname)+(PP&&PP.trade?' · '+PP.trade:'')+'] '+m0.date+' 현장사진 '+by[k].length+'장\nhttps://drive.google.com/drive/folders/'+f)}
-  var t=lines.join('\n\n');await clipCopy(t);if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({text:t});return}catch(e){}}toast('링크를 복사했어요 — 링크가 있는 사람은 로그인 없이 볼 수 있어요.',4500)}
+  var t=lines.join('\n\n');await clipCopy(t);if(navigator.share&&MOB){try{await navigator.share({text:t});return}catch(e){}}toast('링크를 복사했어요 — 링크가 있는 사람은 로그인 없이 볼 수 있어요.',4500)}
 
 /* 사진 보기: 말로 메모, 지적사항으로, 사업 바꾸기 */
 var _phView80=phView;phView=async function(id){await _phView80.apply(this,arguments);var m=(S.photos||[]).filter(function(x){return x.id===id})[0],ov=document.querySelector('.esheet'),mi=$('phMemo');if(!m||!ov||!mi)return;
@@ -246,5 +248,5 @@ var _renderClaude82=renderClaude;renderClaude=function(){_renderClaude82.apply(t
   $('cfNote').addEventListener('change',function(){rvNoteSave(this.value)});
   $('cfCase').addEventListener('click',function(){clipCopy(clCase(R)).then(function(){toast('복사했어요 — Claude Code 대화에 붙여 넣고 “이걸로 검토 규칙 고쳐 줘”라고 하세요.',5000)})})};
 /* Claude 앱 열기: 긴 글은 주소에 넣지 않음(잘린 글이 들어가지 않게) */
-var toClaude=async function(prompt){var ok=await clipCopy(prompt);if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({text:prompt});return 'share'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
+var toClaude=async function(prompt){var ok=await clipCopy(prompt);if(navigator.share&&MOB){try{await navigator.share({text:prompt});return 'share'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
   window.open(prompt.length>1800?'https://claude.ai/new':'https://claude.ai/new?q='+encodeURIComponent(prompt),'_blank','noopener');if(!ok)toast('복사가 막혔어요 — 다시 눌러 주세요.');return 'open'};

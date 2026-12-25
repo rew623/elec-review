@@ -291,11 +291,11 @@ function buildReview(ctx){
     if(fp&&tk){fp.br.concat(fp.main?[fp.main]:[]).forEach(function(b){if(!src&&b.name&&keyFromName(b.name)===tk){src=b;srcBy='발신측('+fp.name+') 차단기'}})}
     var fromIsPanel=!!fp||/^LV\/\d|^SS|^MDB/.test(o.fromKey);
     if(!src&&tp&&tp.main&&fromIsPanel){src=tp.main;srcBy='수전측('+tp.name+') 인입 차단기'}
-    if(src){o.at=src.at;o.af=src.af;o.atBy=srcBy;r.designI=src.at*(S.loadRate||100)/100}
+    /* 관련 도면: 보내는 쪽·받는 쪽 결선도 */o.fpg=fp&&fp.page||0;o.tpg=tp&&tp.page||0;o.apg=src?/^발신/.test(srcBy)?o.fpg:o.tpg:0;o.fnm=fp&&fp.name||'';o.tnm=tp&&tp.name||'';if(src){o.at=src.at;o.af=src.af;o.atBy=srcBy;r.designI=src.at*(S.loadRate||100)/100}
     if(o.iz!=null&&o.at){
       var m=o.iz/o.at;o.margin=m;
-      if(m<1)o.findings.push({sev:'bad',t:'허용전류 '+fmt(o.iz,0)+'A < 차단기 AT '+o.at+'A ('+srcBy+') — 케이블이 차단기보다 먼저 과열될 수 있습니다 (KEC 212.4.1).'});
-      else if(m<1.1)o.findings.push({sev:'warn',t:'허용전류 '+fmt(o.iz,0)+'A로 차단기 AT '+o.at+'A와 여유가 '+fmt((m-1)*100,0)+'%뿐입니다.'});
+      if(m<1)o.findings.push({sev:'bad',t:'허용전류 '+fmt(o.iz,0)+'A < 차단기 AT '+o.at+'A ('+srcBy+') — 케이블이 차단기보다 먼저 과열될 수 있습니다 (KEC 212.4.1).',pp:[o.apg]});
+      else if(m<1.1)o.findings.push({sev:'warn',t:'허용전류 '+fmt(o.iz,0)+'A로 차단기 AT '+o.at+'A와 여유가 '+fmt((m-1)*100,0)+'%뿐입니다.',pp:[o.apg]});
     }else if(!o.at)o.findings.push({sev:'info',t:fromIsPanel?'비교할 차단기 AT를 도면에서 찾지 못했습니다.':'발신측('+(r.from||'-')+')이 분전반 결선도가 아니어서 차단기 비교를 생략했습니다.'});
     /* 보호도체 */
     if(c.pe){var need=peMin(c.size);o.pe=c.pe;o.peNeed=need;
@@ -306,9 +306,9 @@ function buildReview(ctx){
     conduitFindings(o.conduit,S).forEach(function(x){o.findings.push(x)});
     /* 상 구성 */
     if(fromIsPanel&&tp&&tp.phase){var is3=c.core===4||c.lines===4,is1=c.core===2;
-      if(is3&&tp.phase!=='3Ø4W'||is1&&tp.phase!=='1Φ2W')o.findings.push({sev:'warn',t:'케이블은 '+(is3?'3상4선':'단상2선')+'인데 '+tp.name+' 분전반은 '+tp.phase+'로 표기되어 있습니다.'})}
+      if(is3&&tp.phase!=='3Ø4W'||is1&&tp.phase!=='1Φ2W')o.findings.push({sev:'warn',t:'케이블은 '+(is3?'3상4선':'단상2선')+'인데 '+tp.name+' 분전반은 '+tp.phase+'로 표기되어 있습니다.',pp:[o.tpg]})}
     /* 도면 일치 */
-    if(fromIsPanel&&tp&&tp.from&&o.fromKey&&tp.from!==o.fromKey)o.findings.push({sev:'warn',t:'간선 목록 FROM은 '+r.from+', '+tp.name+' 결선도의 FROM은 '+tp.from+'로 다릅니다.'});
+    if(fromIsPanel&&tp&&tp.from&&o.fromKey&&tp.from!==o.fromKey)o.findings.push({sev:'warn',t:'간선 목록 FROM은 '+r.from+', '+tp.name+' 결선도의 FROM은 '+tp.from+'로 다릅니다.',pp:[o.tpg]});
     if(!r.complete)o.findings.push({sev:'info',t:'목록표 줄을 완전히 읽지 못했습니다. 도면 원문과 대조하세요.'});
     o.row=r;res.cables.push(o);
   });

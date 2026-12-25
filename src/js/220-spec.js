@@ -199,7 +199,7 @@ async function exportMarkedPdf(ret){
   try{await loadPdfLib()}catch(e){toast(e.message,5000);return}
   if(!ret)toast('표시 넣은 PDF를 만드는 중…');
   var P=window.PDFLib,doc=await P.PDFDocument.load(await S.file.arrayBuffer(),{ignoreEncryption:true}),font=await doc.embedFont(P.StandardFonts.HelveticaBold),pages=doc.getPages();
-  var col={chk:[.15,.39,.92],fix:[.85,.47,.02],crit:[.86,.15,.15]},byPg={};M.list.forEach(function(m){(byPg[m.pg]||(byPg[m.pg]=[])).push(m)});
+  var col={chk:[.15,.39,.92],fix:[.85,.47,.02],crit:[.86,.15,.15]},byPg={};M.list.forEach(function(m){(byPg[m.pg]||(byPg[m.pg]=[])).push(m);(m.also||[]).forEach(function(q){(byPg[q[0]]||(byPg[q[0]]=[])).push(Object.assign({},m,{pg:q[0],x:q[1],y:q[2]}))})});
   for(var pg in byPg){var page=pages[+pg-1];if(!page)continue;var vp=(await S.pdf.getPage(+pg)).getViewport({scale:1}),ctx=doc.context,annots=page.node.lookup(P.PDFName.of('Annots'))||ctx.obj([]);
     byPg[pg].forEach(function(m){var q=vp.convertToPdfPoint(m.x,m.y-10),c=m.st==='done'?[.42,.45,.5]:(col[m.lv]||col.fix),r=Math.max(7,Math.min(vp.width,vp.height)/120);
       page.drawCircle({x:q[0],y:q[1],size:r,color:P.rgb(c[0],c[1],c[2]),borderColor:P.rgb(1,1,1),borderWidth:1});

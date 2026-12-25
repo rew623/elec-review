@@ -14,7 +14,7 @@ function cadCap(mobile){var g=navigator.deviceMemory||8;return mobile?(g>=8?9e6:
 async function cadTooBig(file,mb,mobile){if(mb<=(mobile?90:400))return false;var v='';if(!/\.dxf$/i.test(file.name))try{v=await file.slice(0,6).text()}catch(e){}return !/^AC10(15|18|21|24|27|32)$/.test(v)||mb>(mobile?450:1600)}
 /* DWG·DXF 읽기: 전에 읽은 파일이면 기억해 둔 결과를, 아니면 작업자(cad-worker)로 판독. 돌려주는 값 = 도면 자료 C(C.fp = 파일 지문) */
 async function cadRead(file){
-  var mb=file.size/1048576,mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  var mb=file.size/1048576,mobile=MOB;
   var old=null,fp=await fileFp(file).catch(function(){return null});if(fp){var sv=await CADSAVE.get(fp).catch(function(){return null});if(sv&&sv.v===CADVER){if(sv.pv>=CADPV){sv.name=file.name;sv.fp=fp;return sv}old=sv/* 전 방식으로 읽어 둔 것: 저장한 자리를 옮기는 데 쓰고 버림 */}}
   if(await cadTooBig(file,mb,mobile)&&!confirm('파일이 '+Math.round(mb)+'MB예요. '+(mobile?'폰에서는 메모리가 모자라 실패할 가능성이 커요.':'열기에 몇 분 걸리고 메모리를 많이 써요.')+'\n\nCAD에서 필요한 시트만 따로 저장(WBLOCK)해 열면 빠르고 확실해요.\n그래도 열어 볼까요?'))throw new Error('');
   if(CADW){CADW.terminate();CADW=null}

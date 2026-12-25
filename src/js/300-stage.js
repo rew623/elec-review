@@ -123,7 +123,7 @@ function pjChip(){var p=curProj();return '<button type="button" class="v7-pick" 
 
 /* ---------- 그리기 바꿔 끼우기 ---------- */
 var renderHome=function(){if(S.tab==='pj')renderPj();else if(S.tab==='home')renderHome7();else if(S.tab==='photo'||S.tab==='docs'||S.tab==='more')renderTabs()};
-function v7backBar(sb,lab,to){sb.innerHTML='<button type="button" class="v7-rb-back" id="v7RB">'+ico('back')+'<span>'+esc(lab)+'</span></button><span class="v7-rb-t">'+esc(TAB_SUB[S.tab]||'')+'</span>';$('v7RB').addEventListener('click',function(){setTab(to)})}
+function v7backBar(sb,lab,to){sb.innerHTML='<button type="button" class="v7-rb-back" id="v7RB">'+ico('back')+'<span>'+esc(lab)+'</span></button><span class="v7-rb-t">'+esc(TAB_SUB[S.tab]||'')+'</span>';$('v7RB').addEventListener('click',function(){BK.up=1;setTab(to);BK.up=0})}
 
 
 (function(){var m=$('modeMdl');if(!m)return;var b=document.createElement('button');b.type='button';b.id='v7Tools';b.setAttribute('aria-pressed','false');b.textContent='⋯';b.title='도구 더 보기(심벌 지정·보정·모델링)';b.addEventListener('click',function(){var on=document.body.classList.toggle('v7-tools');b.setAttribute('aria-pressed',on);b.textContent=on?'접기':'⋯'});m.parentNode.appendChild(b)})();

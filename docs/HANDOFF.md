@@ -77,7 +77,7 @@ node tools/update-test.js                   # 업데이트·이전 버전으로(
 CPU=4 node tools/perf.js 도면.pdf [CAD.dxf]  # 여는 속도
 ```
 - 앱 안을 들여다보는 시험은 `require('./tools/build.js').single()`(한 파일)로 띄우고 `window.__app={` 앞에 `window.__ev=function(s){return eval(s)};`를 넣으면 편하다.
-- 시험용 도면·내역은 저장소에 넣지 않는다.
+- 시험용 도면·내역은 저장소에 넣지 않는다. CAD를 읽어 둔 시험 자료는 판독기(cad-*.js)를 고칠 때마다 새로 만든다 — 옛 자료로 찍은 화면에는 이미 고친 문제가 또 보인다.
 
 ## 7-1. 속도 기준 (2026-12-01, 폰처럼 CPU 4배 느리게)
 - 180쪽 PDF: 첫 쪽 5초, 전체 분석 25초 → 다시 열기 약 1초(분석 결과 기억). 전에 본 쪽으로 돌아가기 0.1초.

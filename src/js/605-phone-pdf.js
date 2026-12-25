@@ -1,7 +1,7 @@
 /* ===== v12.4 폰용 PDF: PC에서 DWG를 도면마다 한 쪽인 PDF로 바꿔 차수에 같이 보관(r.vw) → 폰은 무거운 DWG 대신 이 PDF를 연다 =====
    r.vw = {fid,name,size,type,mod, of: 어느 도면 파일(r.pdf.fid)에서 만들었나, mk: 그 도면의 저장 이름, tt: [[도면번호,이름]…], ps: 번호 머리들, w: 번호 자릿수}
    쪽 번호 = 도면 차례, 쪽 좌표 = CAD 도면 좌표(폭 1190.55) 그대로 → 폰에서 남긴 메모·검토 표시가 PC의 DWG에도 같은 자리에 보인다(File.mkAs로 같은 저장 이름을 쓴다) */
-function vwPhone(){return /Android|iPhone|iPad/i.test(navigator.userAgent)}
+function vwPhone(){return MOB}
 function vwCad(r){return !!(r&&r.pdf&&/\.(dwg|dxf)$/i.test(r.pdf.name||''))}
 function vwOk(r){return vwCad(r)&&r.vw&&r.vw.of===r.pdf.fid?r.vw:null}
 function vwW(F){var c={},b=0;F.forEach(function(f){if(f.num!=null)c[f.w]=(c[f.w]||0)+1});Object.keys(c).forEach(function(w){if(!b||c[w]>c[b])b=+w});return b||2}

@@ -1,4 +1,6 @@
 var $=function(id){if(id==='esX'){var L=document.querySelectorAll('#esX');return L[L.length-1]||null}return document.getElementById(id)};
+/* 기기: 아이패드 사파리는 자기를 맥(Macintosh)이라고 하므로 손가락 터치로 가려낸다. MOB = 폰·태블릿, IOS = 아이폰·아이패드 */
+var IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1,MOB=IOS||/Android/i.test(navigator.userAgent);
 var COLORS=['#d9480f','#1c7ed6','#2f9e44','#ae3ec9','#e8590c','#0b7285','#c2255c','#5c940d'];
 var S={pdf:null,file:null,pageNum:0,pw:1190,ph:842,segs:[],D:[],texts:[],grid:null,
   view:{x:0,y:0,z:1},mode:'pan',groups:[],active:null,sel:null,loading:false,fitZ:1};
@@ -79,7 +81,7 @@ async function loadPage(n){
 }
 /* 다음 쪽 미리 읽기: 한가할 때 다음(PC는 앞쪽도) 쪽을 조금씩 읽어 두면 넘길 때 바로 뜬다 */
 var PGAT=0;
-function pgAhead(n){clearTimeout(PGAT);if(!S.pdf||S.win2)return;var mob=/Android|iPhone|iPad/i.test(navigator.userAgent),pdf=S.pdf;if(mob&&navigator.deviceMemory&&navigator.deviceMemory<4)return;
+function pgAhead(n){clearTimeout(PGAT);if(!S.pdf||S.win2)return;var mob=MOB,pdf=S.pdf;if(mob&&navigator.deviceMemory&&navigator.deviceMemory<4)return;
   PGAT=setTimeout(async function(){var L=mob?[n+1]:[n+1,n-1];for(var i=0;i<L.length;i++){var p=L[i];if(p<1||p>pdf.numPages||PGC.has(pdf,p))continue;for(var w=0;w<40&&(S.pageLoading||S.auto&&S.auto.busy||S.symBusy||S.aiBusy||S.scanOn);w++)await new Promise(function(r){setTimeout(r,400)});if(S.pdf!==pdf||S.pageNum!==n||document.hidden)return;
       try{var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),stop=function(){return S.pdf!==pdf||S.pageNum!==n||S.pageLoading},R=await pageParse(pg,vp,true,stop);if(!R||R.odd||!R.segs.length||pdf.scan&&!pdf.scan.vec||stop())return;await sleep0();var o=darkOf(R.segs);await sleep0();if(stop())return;if(R.segs.length)R.segs._glx=GLX.build(GLX.fromSegs(R.segs,R.fills),vp.width,vp.height);PGC.put(pdf,p,{segs:R.segs,fills:R.fills,texts:R.texts,D:o.D,grid:o.grid,cell:o.cell,circles:o.circles},true)}catch(e){return}}},900)}
 /* PDF 한 쪽의 선·칠·글자 읽기. slow=true면 화면이 멈추지 않게 조금씩 쉬어 가며 */
@@ -184,7 +186,7 @@ async function pageParse(page,vp,slow,stop){
   return {segs:segs,fills:fills,texts:texts,odd:texts.length>20&&odd/texts.length>.25};
 }
 /* 최근에 연 쪽 6개(폰 3개)는 읽은 선·글자를 기억해 두고 다시 열 때 PDF를 다시 해석하지 않는다 */
-var PGC={L:[],max:/Android|iPhone|iPad/i.test(navigator.userAgent)?3:6,
+var PGC={L:[],max:MOB?3:6,
   has:function(pdf,n){return this.L.some(function(e){return e.pdf===pdf&&e.n===n})},
   get:function(pdf,n){for(var i=0;i<this.L.length;i++){var e=this.L[i];if(e.pdf===pdf&&e.n===n){this.L.splice(i,1);this.L.unshift(e);return e.v}}return null},
   put:function(pdf,n,v,ahead){this.L=this.L.filter(function(e){return !(e.pdf===pdf&&e.n===n)});if(ahead)this.L.splice(1,0,{pdf:pdf,n:n,v:v});else this.L.unshift({pdf:pdf,n:n,v:v});if(this.L.length>this.max)this.L.length=this.max},

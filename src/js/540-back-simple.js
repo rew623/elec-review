@@ -15,8 +15,8 @@ function bkBack(){var o=bkTop();if(o)return bkClose(o);
   if(S.tab==='photo'&&Object.keys(S.phSel||{}).length){S.phSel={};renderPhoto();return true}
   if(S.tab==='map'){var m=$('wjLyM'),q=$('wjQ'),r=$('wjQr'),b=$('wjBc');if(bkVis(m)){m.hidden=true;return true}if(bkVis(b)){wjBcClose();return true}if(q&&(q.value||bkVis(r))){q.value='';if(r)r.hidden=true;q.blur();return true}var w=[].slice.call(document.querySelectorAll('.wj-px')).filter(bkVis)[0];if(w){w.click();return true}if(WJ.sel){wjPanelClose();return true}}
   return false}
-/* 앞 화면: setTab이 지나온 화면을 쌓고, 화면 위 ← 로 돌아가면 쌓지 않는다 */
-function bkPush(t){if(t===S.tab)return;if(BK.pop){BK.pop=0;return}var hm=SM.on?'smh':'home';if(t===hm){BK.h=[];return}if(BK.h[BK.h.length-1]===t){BK.h.pop();return}if(BK_RT[t]){BK.h=[hm];return}BK.h.push(S.tab);if(BK.h.length>14)BK.h.shift()}
+/* 앞 화면: setTab이 지나온 화면을 본 순서대로 쌓는다(같은 화면은 마지막에 본 것 하나만). 도면 → 검토 → (지적의 도면 번호) 도면처럼 전에 본 화면으로 다시 가도 '되돌아간 것'이 아니라 앞으로 간 것 → 뒤로 누르면 검토로. 화면 위 ← (BK.up)만 그 화면까지 되돌린다 */
+function bkPush(t){if(t===S.tab)return;if(BK.pop){BK.pop=0;return}var hm=SM.on?'smh':'home',up=BK.up;BK.up=0;if(t===hm){BK.h=[];return}if(BK_RT[t]){BK.h=[hm];return}if(up){var i=BK.h.lastIndexOf(t);BK.h=i>=0?BK.h.slice(0,i):[hm];return}BK.h=BK.h.filter(function(x,i){return i===0&&x===hm||x!==S.tab&&x!==t});BK.h.push(S.tab);if(BK.h.length>14)BK.h.shift()}
 document.addEventListener('keydown',function(e){if(e.key!=='Escape'||e.defaultPrevented)return;if(bkTop()||S.tab==='qty'||S.tab==='map'||S.tab==='photo'){if(bkBack())e.preventDefault()}});
 /* 폰: 손가락을 떼는 순간 새로 뜬 창이 같은 터치의 click을 받아 바로 닫히지 않게(도면에 표시하기 등) — 창 밖에서 시작한 터치는 창에 전하지 않는다 */
 (function(){var ps=null,of=function(t){return t&&t.closest?t.closest('.esheet,.ph-z'):null};document.addEventListener('pointerdown',function(e){ps=of(e.target)},true);document.addEventListener('click',function(e){if(!e.isTrusted||!e.detail)return;var s=of(e.target);if(s&&s!==ps){e.stopImmediatePropagation();e.preventDefault()}},true)})();

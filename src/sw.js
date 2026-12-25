@@ -5,7 +5,8 @@
 const VERSION = '__VERSION__';
 const FILES = /*FILES*/{};
 const CACHE = 'shell-' + VERSION, CTL = 'ctl-v1', FONT_CACHE = 'fonts-v1', LIB_CACHE = 'libs-v1';
-const CORE = /^(index\.html|app\.(js|css))$/;
+/* 서로 맞아야 하는 코드. 깃허브 서버는 주소 뒤 ?h= 를 무시하고 옛 저장본을 줄 수 있어, 지문이 다르면 받지 않고 다음에 다시(도면 판독기가 섞이면 도면을 옛 방식으로 읽는다) */
+const CORE = /^(index\.html|app\.(js|css)|cad-[\w-]+\.js|pdf\.[\w.]*js)$/;
 const at = (f) => new URL(f, self.registration.scope).href;
 const sha = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
 const shells = async () => (await caches.keys()).filter(k => k.startsWith('shell-') && k !== CACHE);

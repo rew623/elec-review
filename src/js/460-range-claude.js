@@ -34,14 +34,14 @@ async function rngChk(k){var P=await allText(),pg=rngPages(k),out=[],txt={};
     var c=S.rev?(S.rev.cables||[]).filter(function(x){return !x.skip}).length:0;out.push(c?{sev:'ok',t:'간선표에서 케이블 '+c+'개를 읽었어요'+(S.rngUsed&&S.rngUsed.sched?' ('+S.rngUsed.sched+'쪽)':'')}:{sev:'warn',t:'간선표를 읽지 못했어요 — 간선표(케이블 규격·길이 표)가 있는 쪽을 간선 범위에 넣어 주세요'});
     if(!/\d+(\.\d+)?\s*m\b|길이|거리/i.test(all))out.push({sev:'info',t:'간선 길이 표기를 찾지 못했어요 — 전압강하는 설정의 길이 기본값으로 계산돼요 (KEC 232.3.9)'})}
   if(k==='panel'){var n=S.rev?(S.rev.panels||[]).length:0;out.push(n?{sev:'ok',t:'분전반 '+n+'면을 읽었어요'}:{sev:'warn',t:'분전반 결선도를 읽지 못했어요 — 결선도 쪽이 맞는지 확인'});
-    if(pg.length&&!/ELB|누전|ELCB|RCD|RCBO/i.test(all))out.push({sev:'warn',t:'누전차단기(ELB) 표기를 찾지 못했어요 — 콘센트·물기 있는 곳 회로 확인 (KEC 211.2.4)'});
-    if(pg.length&&!/예비|SPARE/i.test(all))out.push({sev:'info',t:'예비 회로 표기를 찾지 못했어요 — 증설 여유 확인'})}
+    if(pg.length&&!/ELB|누전|ELCB|RCD|RCBO/i.test(all))out.push({sev:'warn',t:'누전차단기(ELB) 표기를 찾지 못했어요 — 콘센트·물기 있는 곳 회로 확인 (KEC 211.2.4)',pp:pg});
+    if(pg.length&&!/예비|SPARE/i.test(all))out.push({sev:'info',t:'예비 회로 표기를 찾지 못했어요 — 증설 여유 확인',pp:pg})}
   if(k==='light'){var ltx=all+'\n'+(S.idx||[]).map(function(r){return r.title||''}).join('\n')+'\n'+(S.cad&&S.cad._el&&S.cad._el.lights.length?'등기구 일람':'');if(!/전등표|조명\s*기구\s*(일람|표|상세)|기구\s*(일람|상세)|등기구\s*(일람|표|상세)|LIGHTING\s*FIXTURE/i.test(ltx)&&!(S.cad&&cxLegend(S.cad).boxes.some(function(b){return pg.indexOf(b.s+1)>=0})))out.push({sev:'warn',t:'전등표(조명기구 일람)를 찾지 못했어요 — 타입별 수량 대조가 어려워요. 전등표가 있는 쪽(범례 등)도 확인'});
-    if(/교실/.test(all))out.push({sev:'info',t:'교실이 있어요 — 조도(학교보건법 시행규칙 기준 300 lx 이상)·칠판 조명 확인'});
-    if(/비상\s*조명|비상등|유도등/.test(all))out.push({sev:'info',t:'비상조명·유도등 표기가 있어요 — 소방(NFTC) 도서와 겹치는지 확인'})}
+    var pw=function(re){return pg.filter(function(p){return re.test(txt[p]||'')})};if(/교실/.test(all))out.push({sev:'info',t:'교실이 있어요 — 조도(학교보건법 시행규칙 기준 300 lx 이상)·칠판 조명 확인',pp:pw(/교실/),q:'교실'});
+    if(/비상\s*조명|비상등|유도등/.test(all))out.push({sev:'info',t:'비상조명·유도등 표기가 있어요 — 소방(NFTC) 도서와 겹치는지 확인',pp:pw(/비상\s*조명|비상등|유도등/)})}
   if(k==='outlet'){var wet=[],oc={};if(S.cad)cxCount(S.cad,{map:cxMap().m,off:cxOff()}).forEach(function(r){if(r.k==='콘센트')Object.keys(r.by).forEach(function(q){oc[+q+1]=(oc[+q+1]||0)+r.by[q]})});pg.forEach(function(p){var s=txt[p]||'',ti=((S.idx||[]).filter(function(r){return r.page===p})[0]||{}).title||'';if(S.cad?!oc[p]:/간선|통신|소방|계통/.test(ti))return;var m=s.match(/화장실|샤워|조리실|급식실|세척|세탁|욕실|수영장|옥외|발코니/g);if(m&&!/방수|방적|방우|WP|W\.P/i.test(s))wet.push(p+'쪽('+Array.from(new Set(m)).slice(0,3).join('·')+')')});
     if(wet.length)out.push({sev:'warn',t:'물기 있는 곳이 있는데 방수(방적)형 표기가 없는 쪽: '+wet.join(', ')+' (KEC 234.5)'});
-    var ep=S.cad&&S.cad._el?S.cad._el.panels:[],nq=0,nb=0;ep.forEach(function(q){q.P.forEach(function(p){p.br.forEach(function(b){if(b.sp||!/전열|콘센트/.test(b.desc||''))return;nq++;if(!/^(ELB|ELCB|ELD|RCBO|RCCB|CBR)$/.test(b.type))nb++})})});if(nq)out.push({sev:'ok',t:nb?'결선도의 전열 회로 '+nq+'개 중 '+nb+'개가 누전차단기가 아니에요':'결선도의 전열 회로 '+nq+'개가 모두 누전차단기예요 (KEC 211.2.4)'});else if(pg.length&&!/ELB|누전/i.test(all))out.push({sev:'info',t:'전열 평면도에 누전차단기 표기가 없어요 — 분전반 결선도에서 전열 회로 ELB 확인 (KEC 211.2.4)'})}
+    var ep=S.cad&&S.cad._el?S.cad._el.panels:[],nq=0,nb=0;ep.forEach(function(q){q.P.forEach(function(p){p.br.forEach(function(b){if(b.sp||!/전열|콘센트/.test(b.desc||''))return;nq++;if(!/^(ELB|ELCB|ELD|RCBO|RCCB|CBR)$/.test(b.type))nb++})})});if(nq)out.push({sev:'ok',t:nb?'결선도의 전열 회로 '+nq+'개 중 '+nb+'개가 누전차단기가 아니에요':'결선도의 전열 회로 '+nq+'개가 모두 누전차단기예요 (KEC 211.2.4)'});else if(pg.length&&!/ELB|누전/i.test(all))out.push({sev:'info',t:'전열 평면도에 누전차단기 표기가 없어요 — 분전반 결선도에서 전열 회로 ELB 확인 (KEC 211.2.4)',pp:rv2KP(/결선도/).concat(pg)})}
   if(S.spec&&S.spec.res){var sp=S.spec.res.filter(function(o){return pg.indexOf(o.page)>=0});if(sp.length)out.push({sev:'warn',t:'시방·법규에 걸린 문장 '+sp.length+'개 ('+Array.from(new Set(sp.map(function(o){return o.R.t}))).slice(0,3).join(' · ')+')',go:'spec'})}
   return out}
 var _renderCls10=renderCls;renderCls=function(){_renderCls10.apply(this,arguments);var v=$('v-cls');if(!v)return;var b=$('rngBox');if(!b){b=document.createElement('div');b.id='rngBox';b.className='rng';v.insertBefore(b,v.firstChild)}rngPaint()};
@@ -57,8 +57,8 @@ var _rngChk10=rngChk;rngChk=async function(k){var out=await _rngChk10(k);if(k!==
       out.push({sev:'info',t:'차단기 정격↔허용전류(KEC 212.4.1)·전압강하(KEC 232.3.9)는 간선마다 차단기·길이가 필요해요 — 자세히(간선·분전반)에서 확인'})}}
   if(k==='panel'&&!(S.rev&&(S.rev.panels||[]).length)){var Q=rngPanelSum(T);if(Q.at){out=out.filter(function(f){return !/분전반 결선도를 읽지 못했어요|누전차단기\(ELB\) 표기를|예비 회로 표기를/.test(f.t)});
       out.unshift({sev:'ok',t:'결선도 글자에서 차단기 정격 표기 '+Q.at+'개 · 누전(ELB) 표기 '+Q.elb+' · 배선용(MCCB) '+Q.mccb+' · 예비 '+Q.sp+'회로'+(Q.lp.length?' · '+Q.lp.slice(0,6).join(', ')+(Q.lp.length>6?' …':''):'')});
-      if(!Q.elb)out.push({sev:'warn',t:'누전차단기가 보이지 않아요 — 전열·물기 있는 곳 회로 확인 (KEC 211.2.4)'});else if(!Q.ma)out.push({sev:'info',t:'감도전류 15 mA 표기가 없어요 — 욕실·샤워 콘센트 회로는 15 mA 인체감전보호용 (KEC 234.5)'});
-      if(!Q.sp)out.push({sev:'info',t:'예비(SPARE) 회로가 없어요 — 증설 여유 확인'})}}
+      if(!Q.elb)out.push({sev:'warn',t:'누전차단기가 보이지 않아요 — 전열·물기 있는 곳 회로 확인 (KEC 211.2.4)',pp:pg});else if(!Q.ma)out.push({sev:'info',t:'감도전류 15 mA 표기가 없어요 — 욕실·샤워 콘센트 회로는 15 mA 인체감전보호용 (KEC 234.5)',pp:pg});
+      if(!Q.sp)out.push({sev:'info',t:'예비(SPARE) 회로가 없어요 — 증설 여유 확인',pp:pg})}}
   if(k==='light'&&/LIGHT\s*TYPE|조명\s*기구|등기구\s*타입|TYPE\s*[A-Z]\b/i.test(T)){out=out.filter(function(f){return !/전등표\(조명기구 일람\)를 찾지 못했어요/.test(f.t)});var lt=P.filter(function(x){return pg.indexOf(x.page)>=0&&/LIGHT\s*TYPE|조명\s*기구/i.test(x.items.map(function(i){return i.s}).join(''))}).map(function(x){return x.page});out.unshift({sev:'ok',t:'전등표(기구 타입별 수량 표)가 있는 쪽: '+(lt.length?rngText(lt):'범위 안')+' — 등기구 세기 결과와 맞춰 봐요'})}
   return out};
 /* ---- v10.0 분야마다 Claude와 주고받기(무료 — Claude 앱): 글이 기본, 도면 그림은 고를 때만. 공사명·학교·업체 글자는 가림 ---- */
@@ -110,7 +110,7 @@ async function clHand(pr,F,nm){if(!F||!F.length)return toClaude(pr);var out=null
   if(!out){out=[];for(var i=0;i<F.length;i++){var j=await clJpeg(F[i].blob,F[i].max);if(j)out.push({name:F[i].name.replace(/\.\w+$/,'')+'.jpg',blob:j})}}
   if(!out.length)return toClaude(pr);
   var fs=out.map(function(f){return new File([f.blob],f.name,{type:f.blob.type})});await clipCopy(pr);
-  if(navigator.share&&navigator.canShare&&/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text:pr});return 'share'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
+  if(navigator.share&&navigator.canShare&&MOB&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text:pr});return 'share'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
   out.forEach(function(f,i){setTimeout(function(){dlBlob(f.blob,f.name)},i*400)});setTimeout(function(){window.open('https://claude.ai/new','_blank','noopener')},out.length*400+200);return 'files'}
 /* 돌아오면 저절로 붙이기: Claude 답을 복사해서 앱으로 돌아오면(화면이 다시 보일 때) 클립보드를 읽어 그 칸에 넣고 after() */
 var CLW=null;function clWait(ta,after,pr){CLW={ta:ta,after:after,pr:String(pr||'').trim(),ts:Date.now()}}

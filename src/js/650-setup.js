@@ -2,11 +2,11 @@
    더보기 묶음 정리(stMore) — 업무 / 서식·문장 / 자료(폰) / 연결 / 이 기기 */
 var SU_WEB='https://rew623.github.io/elec-review/',SU_GID=/^#gid=([\w-]+\.apps\.googleusercontent\.com)$/;
 function stApp(){return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)}
-function stPC(){return !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)}
+function stPC(){return !MOB&&!/Mobile/i.test(navigator.userAgent)}
 function stEdge(){return /Edg\//.test(navigator.userAgent)}
 function stList(){var L=[],me=meInfo(),pc=stPC(),key='';try{key=localStorage.getItem('ed-g2b-key')||''}catch(e){}
-  L.push({k:'app',t:'앱으로 설치',d:pc?'바탕화면·작업표시줄에서 바로 열려요':'홈 화면에서 바로 열려요',ok:stApp(),b:'설치'});
-  L.push({k:'gd',t:'구글 드라이브 연결',d:'폰·집 PC·사무실 PC가 같은 내용이 돼요',ok:!!gcid()&&(syncOn()||!!ls('ed-gtokmail')),b:gcid()?'로그인':'연결'});
+  L.push({k:'app',t:'앱으로 설치',d:IOS?'사파리 › 공유 › 홈 화면에 추가':pc?'바탕화면·작업표시줄에서 바로 열려요':'홈 화면에서 바로 열려요',ok:stApp(),b:'설치'});
+  L.push({k:'gd',t:'구글 드라이브 연결',d:'폰·아이패드·PC가 같은 내용이 돼요',ok:!!gcid()&&(syncOn()||!!ls('ed-gtokmail')),b:gcid()?'로그인':'연결'});
   L.push({k:'me',t:'내 정보',d:meWho()?[me.inst,meWho(),me.tel].filter(Boolean).join(' · '):'품의서·복명서·검사조서·메일에 저절로 들어가요',ok:!!meWho(),b:meWho()?'고치기':'적기'});
   L.push({k:'gc',t:'구글 캘린더',d:'폰 달력·위젯에 착공·준공·제출 기한이 떠요',ok:!!gcLS().on,b:'켜기',o:1});
   if(pc&&pcCan())L.push({k:'pc',t:'내 컴퓨터 폴더',d:PC.h?'‘'+PC.h.name+'’에 사업별로 정리해요':'서류·도면·사진이 사업별 폴더로 저절로 정리돼요',ok:!!PC.h,b:'폴더 고르기',o:1});
