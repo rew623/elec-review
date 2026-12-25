@@ -50,7 +50,7 @@ function prCanPrint(){return navigator.pdfViewerEnabled!==false&&!/Android|iPhon
 function prPrint(bl,nm){var o=document.getElementById('prFr');if(o)o.remove();var u=URL.createObjectURL(bl),fr=document.createElement('iframe');fr.id='prFr';fr.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;border:0;opacity:.01';fr.onload=function(){setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){dlBlob(bl,nm);toast('이 브라우저에서는 인쇄 창을 바로 못 열어 PDF로 저장했어요.',4500)}},300)};fr.src=u;document.body.appendChild(fr);setTimeout(function(){fr.remove();URL.revokeObjectURL(u)},600000)}
 
 /* ---------- 화면 ---------- */
-plSheet=function(files,o){o=o||{};if(files&&!files.length&&files.length!==0)files=null;var cfg=plCfg(),V={s:null,n:1,z:0,x:.5,y:.5,step:'set',big:-1},out=null,busy=false,stop=false,cur=null,by=function(i){return document.getElementById(i)};
+plSheet=function(files,o){ahPrep();/* 건축 꼬리표(545) 미리 */o=o||{};if(files&&!files.length&&files.length!==0)files=null;var cfg=plCfg(),V={s:null,n:1,z:0,x:.5,y:.5,step:'set',big:-1},out=null,busy=false,stop=false,cur=null,by=function(i){return document.getElementById(i)};
   PR.src.slice().forEach(prDrop);
   if(!files){if(S.cad&&(S.cad.fr||[]).length){cur=prCad(S.cad,S.file,S.cadFp);if(S.cad.oi)oiAll(S.cad);cur.id=++PR.id;cur.on={};cur.hid=S.cadHid;(S.pageNum>=1?[S.pageNum]:cur.pg.map(function(_,i){return i+1})).forEach(function(i){cur.on[i]=1});PR.src.push(cur);V.n=S.pageNum>=1?S.pageNum:1}
     else if(S.pdf&&S.file&&!S.cad){cur={id:++PR.id,name:S.file.name,file:S.file,st:'read',msg:'',pg:[],on:{}};PR.src.push(cur);V.n=S.pageNum||1}}

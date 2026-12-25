@@ -63,4 +63,4 @@ div.set-r{cursor:default}.set-t{flex:1;min-width:0;display:grid;gap:1px}.set-t b
 :root[data-dk]{--info:#93c5fd}
 [data-dk] :is(.fl-road a,.fl-lab,.fl-badge,.fl-arr,.bd-kd,.gb-s){color:color-mix(in srgb,var(--c,#7b97ff) 52%,#fff)}
 :is([data-tone=paper],[data-tone=sun]) :is(.bd-kd,.gb-s){color:color-mix(in srgb,var(--c) 68%,#000)}
-/* 어두운 테마: 파란 단추의 흰 글자가 또렷하게 */:root[data-dk] button.primary,:root[data-dk] .btn.primary{background:color-mix(in srgb,var(--accent) 76%,#0b1d3f)!important}
+/* 어두운 테마: 파란 단추의 흰 글자가 또렷하게 */:root[data-dk] button.primary,:root[data-dk] .btn.primary,:root[data-dk] .dr-t button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 76%,#0b1d3f)!important}

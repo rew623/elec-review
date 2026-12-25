@@ -2,7 +2,7 @@
    모으는 곳 rv2List(간선·분전반 S.rev, 범위 점검 S.rngRes, 시방 S.spec, 수량 pxTot, 내역 qxRank, 규격 S.spx, 차수 비교 S.cmp). 판정은 검토 표시와 같은 자료 S.mk.q[id]='ok'|'rep'(동기화), 내역은 ed-qxv.
    '의견에'를 누르면 도면 위 검토 표시가 생김(m.q=id). 새 검사를 더하면 rv2List에 add 한 줄 */
 var RV2={k:'',busy:0,step:'',f:'all',ok:0,all:0};
-var RV2_C=['간선','분전반','전등','전열','통신','소방','시방','도면','내역','지난 의견'],RV2_CAT={'간선':'간선','분전반':'분전반','전등':'전등','전열':'전열','통신':'약전·통신','소방':'소방','시방':'표기 오류','도면':'표기 오류','내역':'수량·내역','지난 의견':'기타'};
+var RV2_C=['간선','분전반','전등','전열','통신','소방','건축','시방','도면','내역','지난 의견'],RV2_CAT={'간선':'간선','분전반':'분전반','전등':'전등','전열':'전열','통신':'약전·통신','소방':'소방','건축':'건축 간섭','시방':'표기 오류','도면':'표기 오류','내역':'수량·내역','지난 의견':'기타'};
 function rv2Txt(pg){var A=S._at&&S._at.k===scanKey()?S._at.p:null;return A&&(A.filter(function(x){return x.page===pg})[0]||{}).items||null}
 function rv2Find(pg,ws){var I=rv2Txt(pg);if(!I)return null;ws=(ws||[]).filter(function(w){return w&&String(w).length>1}).map(function(w){return String(w).replace(/\s/g,'')});
   for(var k=0;k<ws.length;k++){var e=I.filter(function(t){return t.s.replace(/\s/g,'')===ws[k]})[0]||I.filter(function(t){return t.s.replace(/\s/g,'').indexOf(ws[k])>=0})[0];if(e)return {x:e.x,y:e.y}}
@@ -28,6 +28,7 @@ function rv2List(){var L=[],Q=rv2Q(),n0={};
   /* 복사해 둔 갯수표·합계가 안 맞는 표 */if(X)Object.keys(X.pg).forEach(function(p){var g=X.pg[p],c=rv2Kd(g.k);if(g.cp)add({c:c,s:'bad',t:'갯수표가 '+rv2Sh(g.cp)+'와 똑같아요 — 다른 층 표를 복사해 두고 안 고친 것 같아요',w:rv2Tt(g.t),pg:+p,ps:[+p,g.cp]});(g.tt||[]).forEach(function(v){add({c:c,s:'warn',t:'갯수표 합계가 안 맞아요 — 적힌 합계 '+v[0]+' · 더하면 '+v[1],w:rv2Tt(g.t),pg:+p})})});
   /* 도면에서 센 수 ↔ 내역(확실한 짝만) */rv2Cx().forEach(function(x){add(x)});
   /* 평면도 ↔ 확대평면도 */if(S.cad){cxZoomL().forEach(function(x){add(x)});cxPipe().forEach(function(x){if(x.st!=='ok')add({id:'pipe-'+x.nm,c:'내역',s:'warn',t:x.nm+' 길이 — 도면 '+x.a+' m · 내역 '+x.b+' m',w:x.st==='short'?'내역이 평면 길이보다 짧아요':'내역이 평면의 '+x.r.toFixed(1)+'배예요',pg:x.pg[0],ps:x.pg})})}
+  /* 건축 마감·층고 ↔ 내 도면(545) */ahAll().forEach(function(e){if(e.k!=='no')add({id:e.id,c:'건축',s:e.s,t:e.t,w:e.w,pg:e.pg,x:e.x,y:e.y,ref:e.ref||'',op:e.op,f:[e.rm]})});
   /* 계통도 ↔ 평면도 */if(S.tfS&&S.tfS.k===scanKey())S.tfS.L.forEach(function(x){var tr=/^f_/.test(sheetType((S.idx.filter(function(r){return r.page===x.pa})[0]||{}).title||'').k)?'소방':'통신';add({c:tr,s:'bad',t:x.nm+' '+x.fl+' — 계통도 '+x.a+' · 평면도 '+x.b,w:'계통도와 평면도 수량이 달라요',pg:x.pa,ps:[x.pa,x.pb],x:x.x,y:x.y,f:[x.nm]})});
   if(S.idx){S.idx.forEach(function(r){if(r.diff)add({c:'도면',s:'warn',t:'도면명이 목록표와 다름 — “'+rv2Tt(r.title)+'” / 목록표 “'+rv2Tt(r.listTitle)+'”',w:'',pg:r.page})});var no=S.idx.filter(function(r){return !r.no||!r.title});if(no.length&&no.length<S.idx.length)add({c:'도면',s:'info',t:'도면번호·도면명을 못 읽은 쪽 '+no.length+'장',w:'',pg:no[0].page,ps:no.map(function(r){return r.page})})}
   if(S.spx){var a=S.spx.filter(function(x){return x.inD&&!x.inB});if(a.length)add({c:'내역',s:'warn',t:'도면에는 있는데 내역서에 없는 규격 '+a.length+'개 — '+a.slice(0,6).map(function(x){return x.k}).join(', ')+(a.length>6?' 외':''),w:'',pg:a[0].pages[0],ps:a[0].pages.slice(0,6)})}
@@ -45,9 +46,10 @@ async function rv2Run(){var k=scanKey();if(RV2.busy||!S.pdf||!S.rev)return;RV2.k
     S.rngRes=S.rngRes||{};for(var i=0;i<RNG.length;i++){var g=RNG[i];if(!rngPages(g.k).length)continue;st(g.nm+' 도면 보는 중');var l=await rngChk(g.k);if(!live())return;var old=(S.rngRes[g.k]||{}).list||[];S.rngRes[g.k]={list:l.concat(old.filter(function(x){return x.ai&&!l.some(function(y){return y.t===x.t})}))}}
     if(S.qaFiles&&S.qaFiles.length){st('도면 규격 ↔ 내역 보는 중');await specCross();if(!live())return}
     if(!S.cad&&pxPages().length&&(innerWidth>=900||pxPages().length<=12)&&!pxAGet()&&!S.pxBusy){st('심벌 세는 중');await pxAll()}else if((S.idx||[]).some(function(r){return /^[tf]_sys$/.test(sheetType(r.title||'').k)})){st('계통도와 평면도 맞추는 중');await tfSys()}
+    if(ahGet()){st('건축 마감·층고와 맞춰 보는 중');await ahChk(1);if(!live())return}
   }catch(e){console.warn(e);toast('검토하다 멈췄어요: '+(e&&e.message||e),5000)}finally{RV2.busy=0;RV2.step='';if(S.tab==='sum')renderSum();if(S.tab==='cls')renderCls()}}
 /* 의견 글: 앱 말투를 문서 말투로 */
-function rv2Op(x){var t=String(x.t).replace(/\s*\((?:KEC|기술기준)[^)]*\)/g,'').replace(/습니다\.?$/,'음').replace(/\.$/,''),h=x.w&&/^(간선|분전반)$/.test(x.c)?'['+x.w+'] ':'';
+function rv2Op(x){if(x.op)return x.op;var t=String(x.t).replace(/\s*\((?:KEC|기술기준)[^)]*\)/g,'').replace(/습니다\.?$/,'음').replace(/\.$/,''),h=x.w&&/^(간선|분전반)$/.test(x.c)?'['+x.w+'] ':'';
   if(x.c==='시방')t=x.t+': “'+String(x.q||'').slice(0,60)+'”'+(x.ps&&x.ps.length>1?' 등 '+x.ps.slice(0,6).map(rv2Sh).join(', '):'');
   if(x.c==='지난 의견')return t+' — 지난 검토의견이 반영되지 않음. 반영 바랍니다.';
   return h+t+' — '+(x.s==='bad'?'수정 바랍니다.':'확인 바랍니다.')}
