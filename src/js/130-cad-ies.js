@@ -29,21 +29,4 @@ async function cadRead(file){
       m.C.fp=fp;m.C.pv=CADPV;if(old){m.C.ofr=old.ofr||cxFr(old);m.C.opg=cxPgMap(old,m.C);try{cxErMig(old,m.C,fp)}catch(e){try{console.warn('cxErMig',e)}catch(x){}}old=null}ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&e.message==='SIZE'?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
     w.postMessage({cap:cadCap(mobile),buf:buf,name:file.name,isDxf:/\.dxf$/i.test(file.name)},[buf])})}
 async function openCad(file){var C;try{C=await cadRead(file)}catch(e){if(e.message)toast(e.message,8000);return}cadShow(C,file,C.fp)}
-/* ===================== 등기구 배광(IES LM-63) 읽기 ===================== */
-function parseIES(txt){
-  var lines=String(txt).split(/\r?\n/),i=0;while(i<lines.length&&!/^TILT\s*=/.test(lines[i].trim()))i++;
-  if(i>=lines.length)throw new Error('IES 형식이 아니에요(TILT 줄 없음)');
-  var tilt=lines[i].trim().split('=')[1].trim();i++;if(tilt==='INCLUDE')i+=4;
-  var nums=lines.slice(i).join(' ').trim().split(/[\s,]+/).map(Number).filter(function(x){return !isNaN(x)});
-  var p=0,nl=nums[p++],lm=nums[p++],mult=nums[p++],nv=nums[p++],nh=nums[p++];p+=2;p+=3;p+=3;
-  var va=nums.slice(p,p+nv);p+=nv;var ha=nums.slice(p,p+nh);p+=nh;
-  var cd=[];for(var h=0;h<nh;h++){cd.push(nums.slice(p,p+nv).map(function(c){return c*mult}));p+=nv}
-  /* 수평각 평균(대칭 근사) */
-  var avg=va.map(function(_,j){var s=0;cd.forEach(function(r){s+=r[j]||0});return s/cd.length});
-  /* 전광속: 아래 반구 적분(평균 배광으로) */
-  var F=0;for(var j=1;j<va.length;j++){var a0=va[j-1]*Math.PI/180,a1=va[j]*Math.PI/180;F+=2*Math.PI*(avg[j-1]+avg[j])/2*(Math.cos(a0)-Math.cos(a1))}
-  var lmTot=lm>0?lm*nl:F;
-  return {va:va,cd:avg,lm:Math.round(lmTot),F:Math.round(F)};
-}
-function iesI(ies,th){/* th: 연직각(도) */var v=ies.va,c=ies.cd;if(th<=v[0])return c[0];for(var i=1;i<v.length;i++)if(th<=v[i])return c[i-1]+(c[i]-c[i-1])*(th-v[i-1])/(v[i]-v[i-1]);return 0}
 

@@ -88,13 +88,12 @@ async function syBack(k){var v=await syBase(k);if(!v)return;var d=k.slice(6);if(
   var by=jMap(S.projs,'id'),now=Date.now(),n=0,T=tombs();v.projs.forEach(function(p){var l=by[p.id],c=jClone(p);if(l&&jEq(syNoMt(l),syNoMt(c)))return;n++;c.mt=now;delete T[p.id];if(l)jInto(l,c);else S.projs.push(c)});ls('ed-tomb',JSON.stringify(T));Object.keys(v.ls||{}).forEach(function(x){if(SY_LS.test(x)){ls(x,v.ls[x]);syLsCh(x)}});
   await PDB.save(S.projs);closeSheet();syRefresh(true);toast(d+' 모습으로 되돌렸어요 — 사업 '+n+'개',4000)}
 /* ---- 서류·사진 올리기: 자리만 바뀐 것은 옮기고(다시 올리지 않음), 다시 만든 서류는 드라이브의 같은 파일을 새 내용으로 ---- */
-async function gMove(id,name,parent){var m=await gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,parents,trashed');if(m.trashed)throw new Error('드라이브 404');var old=(m.parents||[]).filter(function(x){return x!==parent});
-  return gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id'+((m.parents||[]).indexOf(parent)<0?'&addParents='+parent:'')+(old.length?'&removeParents='+old.join(','):''),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name})})}
-var gUploadDoc=async function(p,d){var f2=await gRoot();for(var nm of docPath(p,d))f2=await gFolder(pcName(nm),f2);
-  if(d.gid){try{var same=d.gf?d.gf===d.fid:!(await PDB.get0(d.fid));if(!same){var nb=await PDB.get0(d.fid);if(!nb)return;await gUp({},nb,d.gid)}await gMove(d.gid,d.name,f2);d.synced=true;d.gf=d.fid;return}catch(e){if(!/404/.test(e.message))throw e;d.gid=null}}
-  var bl=await PDB.get(d.fid);if(!bl)return;var r=await gUp({name:d.name,parents:[f2]},bl);d.synced=true;d.gid=r.id;d.gf=d.fid};
-var _gUpload118=gUpload;gUpload=async function(m){if(m.gid){try{var root=await gRoot(),PP=projById(m.pid),f=root;for(var n of (PP?projPath(PP):[m.pname||'미분류']))f=await gFolder(pcName(n),f);f=await gFolder(m.date,await gFolder('현장사진',await gFolder('공사감독',f)));await gMove(m.gid,gPhName(m),f);if(m.gido)await gMove(m.gido,gPhName(m).replace(/\.jpg$/,'_원본.jpg'),await gFolder('원본(보드판 없음)',f));m.synced=true;await PHDB.meta(m);return}catch(e){if(!/404/.test(e.message))throw e;m.gid=null}}
-  return _gUpload118(m)};
+async function gMove(id,name,parent){var m=await gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,name,parents,trashed');if(m.trashed)throw new Error('드라이브 404');var old=(m.parents||[]).filter(function(x){return x!==parent}),r=m;
+  if(old.length||m.name!==name||(m.parents||[]).indexOf(parent)<0)r=await gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id'+((m.parents||[]).indexOf(parent)<0?'&addParents='+parent:'')+(old.length?'&removeParents='+old.join(','):''),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name})});
+  old.forEach(function(x){GDE[x]=1});return r}
+var gUploadDoc=async function(p,d){var P=docPath(p,d),f2=await gDir(P);
+  if(d.gid){try{var same=d.gf?d.gf===d.fid:!(await PDB.get0(d.fid));if(!same){var nb=await PDB.get0(d.fid);if(!nb)return;await gUp({},nb,d.gid)}await gMove(d.gid,d.name,f2);d.synced=true;d.gf=d.fid;d.gp=fpKey(P);return}catch(e){if(!/404/.test(e.message))throw e;d.gid=null}}
+  var bl=await PDB.get(d.fid);if(!bl)return;var r=await gUp({name:d.name,parents:[f2]},bl);d.synced=true;d.gid=r.id;d.gf=d.fid;d.gp=fpKey(P)};
 function gPhName(m){return m.date.replace(/-/g,'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc.replace(/[\\\/:*?"<>|]/g,''):'')+(m.tags&&m.tags.length?'_'+m.tags.join('-'):'')+(m.video?(/mp4/.test(m.mime||'')?'.mp4':'.webm'):'.jpg')}
 /* ===================== v11.8 화면 이동·전환 =====================
    ① 계산 한 번만: 한 화면을 그리는 동안 같은 사업의 단계·상태·할 일을 여러 곳에서 다시 세던 것을 그 순간만 기억(MM — 저장·화면 바뀜·그 순간이 끝나면 버림)

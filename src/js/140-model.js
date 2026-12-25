@@ -18,12 +18,12 @@ function mdlLoad(){
   var M=null;try{M=JSON.parse(localStorage.getItem(mdlKey())||'null')}catch(e){}
   if(!M)M={k:0,ks:'',items:[]};
   if(!M.k&&S.cad){M.k=1/(S.cadS||S.cad).f;M.ks='CAD 원본 치수(mm)'}
-  if(!M.k){var dk=drDimK(),sc=mdlScaleText();if(dk){M.k=dk.k;M.ks='도면 치수 '+dk.n+'곳에서 자동'}else if(sc){M.k=0.3528*sc;M.ks='도면 축척 1/'+sc+'(자동)'}}
+  if(!M.k){var sc=drSc(S.segs||[],S.texts||[],S.pw,S.ph,drDimK());if(sc){M.k=sc.k;M.ks=sc.s}}
   S.mdl=M;S.mSel=null;S.mPend=[];
 }
 function mdlSave(){try{localStorage.setItem(mdlKey(),JSON.stringify(S.mdl))}catch(e){toast('이 브라우저에서는 모델을 저장할 수 없어요.')}}
-function mdlScaleText(){
-  var tx=(S.texts||[]).map(function(t){return t.s}).join(' '),m,a3=Math.abs(Math.max(S.pw||0,S.ph||0)-1190.55)<6;
+function mdlScaleText(T,w,h){
+  var tx=(T||[]).map(function(t){return t.s}).join(' '),m,a3=Math.abs(Math.max(w||0,h||0)-1190.55)<6;
   if(a3&&(m=tx.match(/A3\s*[:：]\s*1\s*\/\s*(\d{2,4})/)))return +m[1];
   if((m=tx.match(/A1\s*[:：]\s*1\s*\/\s*(\d{2,4})/))){var s=+m[1];return a3?s*2:s}
   if((m=tx.match(/(?:S|SCALE|축척)\s*[:：]?\s*1\s*\/\s*(\d{2,4})/i)))return +m[1];
@@ -105,13 +105,15 @@ function roomLux(rm){
   var step=Math.max((x1-x0),(y1-y0))/28,grid=[],sum=0,n=0;
   for(var gy=y0+step/2;gy<y1;gy+=step)for(var gx=x0+step/2;gx<x1;gx+=step){
     if(!inPoly(gx,gy,rm.pts))continue;var e=0;
-    fx.forEach(function(o){var dx=(gx-o.x)*S.mdl.k/1000,dy=(gy-o.y)*S.mdl.k/1000,d2=dx*dx+dy*dy+hm*hm,d=Math.sqrt(d2);if(o.ies)e+=iesI(o.ies,Math.acos(hm/d)*180/Math.PI)*hm/(d2*d);else e+=(o.lm||0)/Math.PI*hm*hm/(d2*d2)});
+    fx.forEach(function(o){var dx=(gx-o.x)*S.mdl.k/1000,dy=(gy-o.y)*S.mdl.k/1000,d2=dx*dx+dy*dy+hm*hm,d=Math.sqrt(d2);var lt=o.ies&&mdLx(o.ies);if(lt)e+=lxI(lt,Math.atan2(dy,dx),Math.acos(hm/d))*hm/(d2*d);else e+=(o.lm||0)/Math.PI*hm*hm/(d2*d2)});
     grid.push([gx,gy,e]);sum+=e;n++;
   }
   var f=n&&sum>0?Eavg/(sum/n):0,mn=Infinity,mx=0;
   grid.forEach(function(g){g[2]*=f;mn=Math.min(mn,g[2]);mx=Math.max(mx,g[2])});
   return {A:A,K:K,U:U,MF:MF,N:fx.length,F:F,Eavg:Eavg,min:n?mn:0,max:mx,grid:grid,step:step,uni:mn>0?mx/mn:Infinity};
 }
+/* 배광: 보관함 번호(문자) 또는 옛 저장본 {va,cd} */
+function mdLx(v){if(typeof v==='string')return lxTb(v);if(!v||!v.va)return null;if(!v._t)Object.defineProperty(v,'_t',{value:lxMk({A:[0],G:v.va,I:[v.cd]},function(a,g){return [0,g]})});return v._t}
 function luxCol(e){var t=Math.max(0,Math.min(1,e/(LUX_STD*2))),h=(1-t)*240;return 'hsla('+h+',85%,50%,0.45)'}
 /* ---------- 그리기 ---------- */
 function paintMdl(k){
@@ -185,7 +187,7 @@ function mdlTap(pt){
   }else if(tool==='eq'){
     var T=eqT(S.mEqT||'lv');mdlNew('eq',{t:T[0],x:pt.x,y:pt.y,r:0,w:T[2],d:T[3],h:T[4],nm:''});
   }else if(tool==='lum'){
-    mdlNew('lum',S.mIes?{x:pt.x,y:pt.y,lm:S.mIes.lm,ies:S.mIes}:{x:pt.x,y:pt.y,lm:S.mLm||4000});
+    mdlNew('lum',S.mIes&&lxLib()[S.mIes]?{x:pt.x,y:pt.y,lm:lxLib()[S.mIes].lm,ies:S.mIes}:{x:pt.x,y:pt.y,lm:S.mLm||4000});
   }
   renderMdlPanel();draw();
 }
@@ -226,7 +228,7 @@ function renderMdlPanel(){
   h+='<div class="chips" style="margin:6px 0">'+MDL_TOOLS.map(function(t){return '<button type="button" class="chip" data-mt="'+t[0]+'" aria-pressed="'+(tool===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
   h+='<div class="mini">'+MDL_HINT[tool]+'</div>';
   if(tool==='eq')h+='<select id="mEqT" style="width:100%;margin-top:6px;min-height:38px">'+EQ_TYPES.map(function(t){return '<option value="'+t[0]+'"'+((S.mEqT||'lv')===t[0]?' selected':'')+'>'+t[1]+' '+t[2]+'×'+t[3]+(t[5]?' · 앞 '+t[5]+'/뒤 '+t[6]+'/옆 '+(t[7]||t[8]):'')+'</option>'}).join('')+'</select>';
-  if(tool==='lum')h+='<label class="mini">등기구 광속(lm) <input id="mLm" inputmode="numeric" value="'+(S.mLm||4000)+'" style="width:90px"></label> <label class="btn mini" style="cursor:pointer;min-height:32px">배광 IES 불러오기<input type="file" id="mIes" accept=".ies,.IES" hidden></label>'+(S.mIes?'<div class="mini">적용 중: '+esc(S.mIes.nm||'IES')+' · '+S.mIes.lm+' lm (새로 놓는 등기구에 실제 배광 적용) <button type="button" id="mIesOff">해제</button></div>':'');
+  if(tool==='lum')h+='<label class="mini">등기구 광속(lm) <input id="mLm" inputmode="numeric" value="'+(S.mLm||4000)+'" style="width:90px"></label> <label class="mini">배광 <select id="mIes">'+lxOpts(S.mIes)+'</select></label>';
   if(tool==='room'||tool==='tray'||S.mPend.length)h+='<div class="g3" style="margin-top:6px"><button type="button" id="mDone" class="primary">완료</button><button type="button" id="mUndo">점 하나 지우기</button><button type="button" id="mCancel">취소</button></div>';
   /* 선택한 것의 속성 */
   var o=S.mSel&&mdlItem(S.mSel);
@@ -247,8 +249,7 @@ function renderMdlPanel(){
   box.querySelectorAll('[data-mt]').forEach(function(b){b.addEventListener('click',function(){S.mTool=b.dataset.mt;S.mPend=[];renderMdlPanel();draw()})});
   var et=$('mEqT');if(et)et.addEventListener('change',function(){S.mEqT=et.value});
   var lm=$('mLm');if(lm)lm.addEventListener('change',function(){S.mLm=+lm.value||4000});
-  var mi=$('mIes');if(mi)mi.addEventListener('change',function(){var f=mi.files[0];if(!f)return;f.text().then(function(t){try{var I=parseIES(t);I.nm=f.name;S.mIes=I;toast('배광을 읽었어요: '+I.lm+' lm');renderMdlPanel()}catch(e){toast(e.message,5000)}})});
-  var mo=$('mIesOff');if(mo)mo.addEventListener('click',function(){S.mIes=null;renderMdlPanel()});
+  var mi=$('mIes');if(mi)mi.addEventListener('change',function(){if(mi.value!=='+'){S.mIes=mi.value;renderMdlPanel();return}pickFile(innerWidth<900?'':'.ies,.ldt,.zip,.gldf',async function(F){var r=await lxTake(F);if(r.L.length)S.mIes=r.L[0];else toast(r.e||'배광 파일을 읽지 못했어요.',5000);renderMdlPanel()},{many:1})});
   if($('mDone')){$('mDone').addEventListener('click',mdlFinish);$('mUndo').addEventListener('click',function(){S.mPend.pop();renderMdlPanel();draw()});$('mCancel').addEventListener('click',function(){S.mPend=[];renderMdlPanel();draw()})}
   $('mDrw').addEventListener('change',function(){M.useDrw=$('mDrw').checked;mdlSave();renderMdlPanel();draw()});
   $('mLux').addEventListener('change',function(){M.showLux=$('mLux').checked;mdlSave();draw()});
@@ -261,7 +262,7 @@ function renderMdlPanel(){
     it[f]=v;mdlSave();renderMdlPanel();draw()})});
   box.querySelectorAll('[data-ma]').forEach(function(b){b.addEventListener('click',function(){var it=mdlItem(S.mSel);if(!it)return;var a=b.dataset.ma;
     if(a==='rot'){it.r=((it.r||0)+90)%360}else if(a==='flip'){it.s=-it.s}else if(a==='del'){S.mdl.items=S.mdl.items.filter(function(x){return x!==it});S.mSel=null}
-    else if(a==='imp'){mdlImportFix(it)}else if(a==='ies'){if(!S.mIes){toast('등기구 도구에서 IES 파일을 먼저 불러오세요.');return}roomFix(it).forEach(function(f){f.ies=S.mIes;f.lm=S.mIes.lm})}else if(a==='lmall'){var v=parseFloat(prompt('이 실 등기구의 광속(lm)을 모두 같은 값으로',''));if(v>0)roomFix(it).forEach(function(f){f.lm=v})}
+    else if(a==='imp'){mdlImportFix(it)}else if(a==='ies'){if(!S.mIes||!lxLib()[S.mIes]){toast('등기구 도구에서 배광 파일을 먼저 골라 주세요.');return}roomFix(it).forEach(function(f){f.ies=S.mIes;f.lm=lxLib()[S.mIes].lm})}else if(a==='lmall'){var v=parseFloat(prompt('이 실 등기구의 광속(lm)을 모두 같은 값으로',''));if(v>0)roomFix(it).forEach(function(f){f.lm=v})}
     mdlSave();renderMdlPanel();draw()})});
 }
 function numIn(f,v,lab,w){return '<label class="mini mp">'+lab+' <input data-mp="'+f+'" inputmode="decimal" value="'+(v==null?'':v)+'" style="width:'+(w||70)+'px"></label>'}

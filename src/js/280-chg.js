@@ -237,7 +237,6 @@ function bizBase(n){var b=String(n||'').replace(/\s*[·\-]\s*(정보통신|전�
 function tradeTag(t){var c=(TRADES.filter(function(x){return x[0]===t})[0]||TRADES[0])[1];return '<i class="trd" style="--c:'+c+'">'+esc(t||'전기')+'</i>'}
 function tradeName(bn,t){return bn+' · '+t}
 function bizSibs(p){var o=TRADES.map(function(x){return x[0]});return (S.projs||[]).filter(function(x){return x.biz===p.biz}).sort(function(a,b){return o.indexOf(a.trade)-o.indexOf(b.trade)})}
-function projPath(p){return p?[p.bizName||p.name,(p.trade||'전기')+'공사']:['미분류']}
 /* 지금 이 공종에서 할 일 하나 — 사업 화면 맨 위·홈 카드에 */
 function nextStep(p){var pl=p.plan||{},sp=p.sup||{},sd=sp.stepDone||{},st=stageOf(p);
   if(st==='done'||st==='om'){var g3=conG('cdone'),s3=g3.steps.filter(function(s){return !sd[s.id]})[0];if(s3)return {t:g3.t+' · '+s3.t,d:trStep(p,s3).d,go:'step:'+g3.id+':'+s3.id};return {t:'유지관리',d:'하자보수 기간·점검 기록을 남겨요.',go:'step:cdone:d_hand'}}

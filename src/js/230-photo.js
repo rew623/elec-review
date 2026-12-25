@@ -174,20 +174,26 @@ function gcid(){try{return localStorage.getItem('ed-gcid')||''}catch(e){return '
 function syncOn(){return !!(S.gtok&&S.gtok.exp>Date.now())}
 function loadGis(){return window.google&&google.accounts?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=GIS_URL;s.onload=ok;s.onerror=function(){no(new Error('구글 로그인 모듈을 불러오지 못했어요.'))};document.head.appendChild(s)})}
 async function gConnect(){return gLink()}
-async function gApi(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+S.gtok.t},opt.headers||{});var r=await fetch(url,opt);if(!r.ok)throw new Error('드라이브 '+r.status+' '+(await r.text().catch(function(){return ''})).replace(/\s+/g,' ').slice(0,140));return r.json()}
+/* 구글이 잠깐 쉬라고 하면(너무 빠름·서버 바쁨) 조금 기다렸다 다시 — 새로 만드는 요청(POST)은 두 개가 생길 수 있어 서버 오류 때는 다시 하지 않는다 */
+async function gApi(url,opt,n){opt=opt||{};n=n||0;opt.headers=Object.assign({},opt.headers||{},{Authorization:'Bearer '+S.gtok.t});var r=await fetch(url,opt);if(r.ok)return r.json();var t=(await r.text().catch(function(){return ''})).replace(/\s+/g,' ');
+  if(n<4&&(r.status===429||r.status===403&&/rate ?limit/i.test(t))||n<2&&r.status>=500&&opt.method!=='POST'){await new Promise(function(k){setTimeout(k,600*Math.pow(2,n)+Math.random()*300)});return gApi(url,opt,n+1)}
+  throw new Error('드라이브 '+r.status+' '+t.slice(0,140))}
 var GFOLD={};
-var GFP={};
+var GFP={},GDUP={},GDE={};/* 만드는 중 · 겹친 폴더 · 비었을지 모를 폴더 */
 async function gFolder(name,parent){var k=(parent||'root')+'/'+name;if(GFOLD[k])return GFOLD[k];if(GFP[k])return GFP[k];return GFP[k]=(async function(){try{var q="mimeType='application/vnd.google-apps.folder' and trashed=false and name='"+name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"' and '"+(parent||'root')+"' in parents";
-  var L=await gApi('https://www.googleapis.com/drive/v3/files?orderBy=createdTime&fields=files(id,createdTime)&q='+encodeURIComponent(q));if(L.files&&L.files[0])return GFOLD[k]=L.files[0].id;
-  var c=await gApi('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder',parents:[parent||'root']})});return GFOLD[k]=c.id}finally{delete GFP[k]}})()}
-async function gUpload(m){var root=await gRoot(),PP=(S.projs||[]).filter(function(x){return x.id===m.pid})[0],f0=root;for(var nm0 of (PP?projPath(PP):[m.pname||'미분류']))f0=await gFolder(pcName(nm0),f0);var fS=await gFolder('공사감독',f0),f1=await gFolder('현장사진',fS),f2=await gFolder(m.date,f1),blob=await PHDB.blob(m.id);if(!blob)return;
-  var nm=m.date.replace(/-/g,'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc.replace(/[\\\/:*?"<>|]/g,''):'')+(m.tags&&m.tags.length?'_'+m.tags.join('-'):'')+(m.video?(/mp4/.test(m.mime||'')?'.mp4':'.webm'):'.jpg');
-  var r=await gUp({name:nm,parents:[f2],description:[m.pname,m.loc,m.work,m.vendor].filter(Boolean).join(' / ')},blob);
-  if(m.orig){var ob=await PHDB.blob(m.id+'_o');if(ob){var fo=await gFolder('원본(보드판 없음)',f2),r2=await gUp({name:nm.replace(/\.jpg$/,'_원본.jpg'),parents:[fo]},ob);m.gido=r2.id}}
-  m.synced=true;m.gid=r.id;await PHDB.meta(m)}
+  var L=await gApi('https://www.googleapis.com/drive/v3/files?orderBy=createdTime&fields=files(id,createdTime)&q='+encodeURIComponent(q));if(L.files&&L.files[0]){L.files.slice(1).forEach(function(x){GDUP[x.id]=L.files[0].id});return GFOLD[k]=L.files[0].id}
+  var c=await gApi('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder',parents:[parent||'root']})});
+  /* 그 사이 다른 기기가 먼저 만들었으면 그쪽을 쓰고 방금 만든 빈 것은 치운다 */
+  try{L=await gApi('https://www.googleapis.com/drive/v3/files?orderBy=createdTime&fields=files(id,createdTime)&q='+encodeURIComponent(q));if(L.files&&L.files[0]&&L.files[0].id!==c.id&&L.files.some(function(x){return x.id===c.id})){trG(c.id,true).catch(function(){});c=L.files[0]}}catch(e){}
+  return GFOLD[k]=c.id}finally{delete GFP[k]}})()}
+async function gUpload(m){var f=await gDir(phPath(m)),nm=gPhName(m),raw=nm.replace(/\.jpg$/,'_원본.jpg');
+  if(m.gid){try{await gMove(m.gid,nm,f);if(m.gido)await gMove(m.gido,raw,await gFolder(FP_RAW,f));m.synced=true;m.gp=fpKey(phPath(m));await PHDB.meta(m);return}catch(e){if(!/404/.test(e.message))throw e;m.gid=null}}
+  var blob=await PHDB.blob(m.id);if(!blob)return;var r=await gUp({name:nm,parents:[f],description:[m.pname,m.loc,m.work,m.vendor].filter(Boolean).join(' / ')},blob);
+  if(m.orig){var ob=await PHDB.blob(m.id+'_o');if(ob){var r2=await gUp({name:raw,parents:[await gFolder(FP_RAW,f)]},ob);m.gido=r2.id}}
+  m.synced=true;m.gid=r.id;m.gp=fpKey(phPath(m));await PHDB.meta(m)}
 var syncing=false;
-async function syncKick(){if(syncing||!syncOn()||!navigator.onLine)return;syncing=true;try{var L=(S.photos||[]).filter(function(m){return !m.synced}).sort(function(a,b){return a.ts-b.ts});for(var i=0;i<L.length&&syncOn();i++){try{await gUpload(L[i])}catch(e){if(e.skip)continue;if(SY.upE!==e.message||Date.now()-SY.upT>6e5){SY.upE=e.message;SY.upT=Date.now();toast('사진 올리기 실패: '+e.message+' (다음에 다시 해요)',4000)}if(/404/.test(e.message))GFOLD={};break}}
-    for(var P of (S.projs||[])){var DD=(P.sup&&P.sup.docs)||[],ch=false;for(var d of DD){if(d.synced||!syncOn())continue;try{await gUploadDoc(P,d);ch=true}catch(e){if(e.skip)continue;break}}if(ch)await PDB.save(S.projs)}}finally{syncing=false}if(S.tab==='photo')renderPhoto()}
+async function syncKick(){if(syncing||!syncOn()||!navigator.onLine)return;syncing=true;try{var L=(S.photos||[]).filter(function(m){return !m.synced||m.gid&&m.gp!==fpKey(phPath(m))}).sort(function(a,b){return a.ts-b.ts});for(var i=0;i<L.length&&syncOn();i++){try{await gUpload(L[i])}catch(e){if(e.skip)continue;if(SY.upE!==e.message||Date.now()-SY.upT>6e5){SY.upE=e.message;SY.upT=Date.now();toast('사진 올리기 실패: '+e.message+' (다음에 다시 해요)',4000)}if(/404/.test(e.message))GFOLD={};break}}
+    for(var P of (S.projs||[])){var DD=(P.sup&&P.sup.docs)||[],ch=false;for(var d of DD){if(d.synced&&(!d.gid||d.gp===fpKey(docPath(P,d)))||!syncOn())continue;try{await gUploadDoc(P,d);ch=true}catch(e){if(e.skip)continue;break}}if(ch)await PDB.save(S.projs)}}finally{syncing=false}if(S.tab==='photo')renderPhoto()}
 window.addEventListener('online',syncKick);
 /* ---------- 사진첩 화면 ---------- */
 async function phView(id){var m=(S.photos||[]).filter(function(x){return x.id===id})[0];if(!m)return;var bl=await PHDB.blob(id),u=bl?URL.createObjectURL(bl):m.th;closeSheet();

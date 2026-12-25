@@ -63,7 +63,7 @@ async function phShareSet(A,text){A=A.filter(function(m){return !m.video});if(!A
 async function phDayLink(A){if(!syncOn()){toast('드라이브가 연결돼 있어야 링크를 만들 수 있어요(사진 › 설정·연결).',4500);return}
   var un=A.filter(function(m){return !m.synced});if(un.length){toast('안 올라간 사진 '+un.length+'장을 먼저 올리는 중…',6000);await syncKick()}
   var by={};A.forEach(function(m){var k=m.pid+'|'+m.date;(by[k]=by[k]||[]).push(m)});var lines=[];
-  for(var k in by){var m0=by[k][0],PP=projById(m0.pid),f=await gRoot();for(var nm of (PP?projPath(PP):[m0.pname||'미분류']))f=await gFolder(pcName(nm),f);f=await gFolder('공사감독',f);f=await gFolder('현장사진',f);f=await gFolder(m0.date,f);
+  for(var k in by){var m0=by[k][0],PP=projById(m0.pid),f=await gDir(phPath(m0));
     try{await gApi('https://www.googleapis.com/drive/v3/files/'+f+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})})}catch(e){toast('링크 공개를 못 했어요: '+e.message,5000);return}
     lines.push('['+((PP&&(PP.bizName||PP.name))||m0.pname)+(PP&&PP.trade?' · '+PP.trade:'')+'] '+m0.date+' 현장사진 '+by[k].length+'장\nhttps://drive.google.com/drive/folders/'+f)}
   var t=lines.join('\n\n');await clipCopy(t);if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({text:t});return}catch(e){}}toast('링크를 복사했어요 — 링크가 있는 사람은 로그인 없이 볼 수 있어요.',4500)}

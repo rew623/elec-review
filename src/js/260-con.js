@@ -47,7 +47,17 @@ function trChk(p,k,t){var x=TRP[p&&p.trade];return x&&x.chk&&x.chk[k]||t}
 function conG(id){return CON.filter(function(g){return g.id===id})[0]}
 function conStep(id){for(var g of CON)for(var i=0;i<g.steps.length;i++)if(g.steps[i].id===id)return {g:g,s:g.steps[i],i:i};return null}
 function stepOfDoc(d){if(d.step&&conStep(d.step))return d.step;for(var g of CON)for(var s of g.steps)if(s.cats.indexOf(d.cat)>=0)return s.id;return ''}
-function docPath(p,d){var c=conStep(stepOfDoc(d));return projPath(p).concat(c?[c.g.t,(c.i+1)+'. '+c.s.t]:['기타'])}
+/* 폴더 자리 — 드라이브와 PC 폴더가 같은 모양이고, 여기 한 곳에서만 정한다:
+   사업(학교) › 파트 › (같은 이름 사업에 공종이 둘 이상이면 공종) › 절차·차수·날짜. 계약서는 어느 절차에 넣었든 '4. 계약서'로. 옛 모양에서 옮기는 것은 fpNew(595) */
+var FP={dsg:'1. 설계',rev:'2. 도면검토',cord:'3. 발주',ct:'4. 계약서',site:'5. 공사',ph:'6. 현장사진',cdone:'7. 준공',def:'8. 하자',etc:'9. 기타'},FP_RAW='원본(보드판 없음)';
+function fpBiz(p){return p.bizName||p.name}
+function fpTr(p){var b=fpBiz(p),t=p.trade||'전기';return (S.projs||[]).some(function(x){return x!==p&&fpBiz(x)===b&&(x.trade||'전기')!==t})?[t]:[]}
+function fpath(p,k,sub){return [fpBiz(p),FP[k]].concat(k==='dsg'?[]:fpTr(p),sub?[sub]:[])}
+function fpStep(p,id,nm){var c=conStep(id);if(id==='g_ct')return [fpBiz(p),FP.ct];if(id==='o_ct'||/계약서/.test(nm||'')&&!/근로|하도급|의뢰/.test(nm))return fpath(p,'ct');if(id==='d_hand')return fpath(p,'def');return c?fpath(p,c.g.id,c.g.id==='dsg'?'':c.s.t):fpath(p,'etc')}
+function docPath(p,d){return fpStep(p,stepOfDoc(d),d.name)}
+function revPath(p,r){return fpath(p,'rev',r.label+(r.date?' ('+r.date+')':''))}
+function phPath(m){var p=projById(m.pid);return (p?fpath(p,'ph'):[m.pname||'미분류',FP.ph]).concat([m.date||'날짜없음'])}
+function fpKey(P){return P.map(pcName).join('/')}
 function stepOpts(sel){return CON.map(function(g){return '<optgroup label="'+esc(g.t)+'">'+g.steps.map(function(s){return '<option value="'+s.id+'"'+(s.id===sel?' selected':'')+'>'+esc(s.t)+'</option>'}).join('')+'</optgroup>'}).join('')+'<option value=""'+(sel?'':' selected')+'>기타</option>'}
 async function docOpenFile(d){var bl=await PDB.get(d.fid);if(!bl){toast('파일을 찾지 못했어요.');return}var u=URL.createObjectURL(new File([bl],d.name,{type:d.type||bl.type}));var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';if(!/pdf|image/.test(d.type||''))a.download=d.name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 function docBind(box,p,rr){var D=docsOf(p);

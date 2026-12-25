@@ -11,7 +11,7 @@
   2. `data/news.json` 맨 앞에 이번 버전에서 사용자가 알아야 할 것을 짧게 적는다(앱의 '새로워진 점').
   3. `node tools/build.js --bump x.y.z` (버전은 `src/VERSION` 한 곳). 확인만은 `--check`.
   4. `node tools/lint.js`(선언 안 된 이름·겹친 이름), `node tools/dead.js`(안 쓰는 코드 — 0이어야 함).
-  5. 화면·기능을 바꿨으면 `tools/smoke.js`·`tools/clickall.js`·`tools/backall.js`, 서비스워커를 바꿨으면 `tools/update-test.js`, 사업 과정·금액을 바꿨으면 `tools/flow-test.js`(계약→기성→설계변경→준공→정산을 16초에).
+  5. 화면·기능을 바꿨으면 `tools/smoke.js`·`tools/clickall.js`·`tools/backall.js`, 서비스워커를 바꿨으면 `tools/update-test.js`, 사업 과정·금액을 바꿨으면 `tools/flow-test.js`(계약→기성→설계변경→준공→정산을 16초에), 조도 계산(542)을 바꿨으면 `tools/lux-test.js`.
 - 모든 조각이 한 스코프(`'use strict'` 함수 하나)다. 같은 이름을 두 번 선언하면 뒤의 것이 이긴다 → 새 이름은 먼저 검색. 뒤 조각에서 앞 함수를 감쌀 때는 `var _x=x;x=function(){…_x…}`. **통째로 바꿀 때는 감싸지 말고 앞의 것을 지운다**(찌꺼기가 쌓이지 않게).
 - 맨 바깥에서 화면을 그리지 않는다. 켤 때 할 일은 `src/js/980-start.js`에.
 - 더하는 자리: 화면 → `305-tabs.js`(VIEW·TAB_G)와 `src/index.html`의 `<section>`, 도구 → `690-more-set.js`의 MORE, 도면 종류 → SHEETS(통신·소방은 `235-tf.js`), 심벌 종류·갈래 → `490-cadx.js`의 CX_K·CX_CL, 설정 → 같은 파일 SET_G, 도면마다 생기는 결과 → `100-core.js`의 docNew(다른 도면을 열 때 비움), 단계를 끝내지 않는 곁들이 서류 → `300-stage.js`의 DOC_AUX, 테마 색 → `130-theme.css`(색은 변수로 — 글자·바탕 색을 바로 적지 않는다), 기기에 둘 파일 → `tools/build.js`의 SHELL.

@@ -43,7 +43,7 @@ async function backupRestore(file,head,mode){
 async function backupSheet(){closeSheet();var est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate().catch(function(){return {}}):{},ph=(await PHDB.all()).length,ov=document.createElement('div');ov.className='esheet';
   ov.innerHTML='<div class="es-box"><div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>백업 파일 만들기</b><div class="mini">사업 '+(S.projs||[]).length+'개 · 사진 '+ph+'장'+(est.usage?' · 이 기기에 저장된 양 약 '+fmtMB(est.usage):'')+'</div></div><button type="button" id="esX">✕</button></div>'+
     '<div class="es-sec"><div class="mini">사업·도면검토 차수·서류·검토 표시·설정을 파일 하나(.volt)로 만들어요. 새 폰이나 PC에서 ‘백업에서 되살리기’로 그대로 살릴 수 있어요. API 키 같은 비밀값은 넣지 않아요.</div></div>'+
-    '<label class="exp"><input type="checkbox" id="bkPh" checked> 현장 사진도 넣기 (파일이 커져요)</label>'+(PC.h&&PC.ok?'<label class="exp"><input type="checkbox" id="bkPc" checked> 내 컴퓨터 폴더(‘'+esc(PC.h.name)+'/VOLT 백업’)에도 저장</label>':'')+(syncOn()?'<label class="exp"><input type="checkbox" id="bkG"> 구글 드라이브(‘전기검토/VOLT 백업’)에도 올리기</label>':'')+
+    '<label class="exp"><input type="checkbox" id="bkPh" checked> 현장 사진도 넣기 (파일이 커져요)</label>'+(PC.h&&PC.ok?'<label class="exp"><input type="checkbox" id="bkPc" checked> 내 컴퓨터 폴더(‘'+esc(PC.h.name)+'/VOLT 백업’)에도 저장</label>':'')+(syncOn()?'<label class="exp"><input type="checkbox" id="bkG"> 구글 드라이브(앱 폴더의 ‘VOLT 백업’)에도 올리기</label>':'')+
     '<div class="g3 mk-act"><button type="button" class="primary" id="bkGo">백업 파일 만들기</button></div></div>';
   document.body.appendChild(ov);S.m3dClose=closeSheet;$('esX').addEventListener('click',closeSheet);
   $('bkGo').addEventListener('click',function(){busyBtn($('bkGo'),(async function(){var R=await backupMake($('bkPh').checked),nm='공감-백업-'+ymd()+'.volt',msg=[];dlBlob(R.blob,nm);msg.push('내려받기');
@@ -94,7 +94,7 @@ function devName(){return /Mobi|Android/i.test(navigator.userAgent)?'폰':'PC'}
    같은 기기의 다른 창은 BroadcastChannel 'gk-data'로 바로 맞추고, 드라이브에는 한 창만(navigator.locks) 올린다.
    드라이브 연결은 1시간짜리라 SYA가 아래 메뉴를 누를 때 저절로 다시 잇는다. 날마다 한 번 이 기기 모습을 'sybak:날짜'로 5개까지 남긴다(되돌리기 — sySheet). */
 var CLOUD={id:null,busy:false,t:0,at:0,err:'',step:''};
-var SY_LS=/^ed-(mk-|dr-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|pxed-|lned-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$)/;
+var SY_LS=/^ed-(mk-|dr-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|pxed-|lned-|pvl-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$|lxl$)/;
 var SY_PHX={th:1,synced:1,synced0:1,lb:1};   /* 사진에서 기기마다 다른 것 */
 var SY={act:Date.now(),q:false,last:0,wait:0,ch:null,wid:Math.random().toString(36).slice(2),n:null};
 function syDev(){var d=ls('ed-sync-dev');if(!d){d=Math.random().toString(36).slice(2,10);ls('ed-sync-dev',d)}return d}
@@ -163,8 +163,8 @@ async function cloudSync(o){o=o||{};if(!syncOn()||!navigator.onLine){if(o.loud)t
   CLOUD.p=navigator.locks&&navigator.locks.request?navigator.locks.request('gk-sync',{ifAvailable:!o.loud},function(k){return k?run():null}):run();return CLOUD.p}
 async function cloudSync0(o){if(CLOUD.busy)return;CLOUD.busy=true;CLOUD.again=false;clearTimeout(CLOUD.t);syDot();var R={add:0,upd:0,del:0,ph:0,pd:0,ls:0,dev:''},ok=false;
   try{await syCore(o,R);ok=true;
-    if(!R.held){CLOUD.step='사진·서류 올리기';await syncKick();await syRevFiles();if(ls('ed-sync-dirty')==='1')await syCore(o,R)}
-    CLOUD.at=Date.now();SY.last=CLOUD.at;if(!R.held)ls('ed-sync-at',CLOUD.at);CLOUD.err='';setTimeout(gdCheck,5000);
+    if(!R.held){CLOUD.step='사진·서류 올리기';await syncKick();await syRevFiles();await gdEmpty().catch(function(){});if(ls('ed-sync-dirty')==='1')await syCore(o,R)}
+    CLOUD.at=Date.now();SY.last=CLOUD.at;if(!R.held)ls('ed-sync-at',CLOUD.at);CLOUD.err='';
   }catch(e){CLOUD.err=(CLOUD.step||'')+' — '+(e.message||e);if(/드라이브 401/.test(e.message)){S.gtok=null;gtokSave();SYA.need()}else if(/404/.test(e.message)){CLOUD.id=null;ls('ed-sync-id',null)}}
   finally{CLOUD.busy=false;CLOUD.step=''}
   SY.wait=R.held?1:0;var n=R.add+R.upd+R.del+R.ph+R.pd+R.ls;
@@ -195,7 +195,7 @@ async function syCore(o,R){for(var t=0;t<5;t++){
 function cloudPull(loud){return cloudSync({loud:!!loud})}
 /* 도면검토 차수 파일(도면 PDF·내역 엑셀) 올리기 */
 async function syRevFiles(){var ch=false,fail=[];CLOUD.step='도면검토 파일 올리기';for(var p of (S.projs||[]).slice())for(var r of p.revs||[])for(var f of revFiles(r)){if(f.gid||!syncOn())continue;
-      try{var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gRoot();for(var nm of projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]))fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}catch(e){if(!e.skip)fail.push(f.name+': '+e.message)}}
+      try{var b=await PDB.get0(f.fid);if(!b)continue;var P=revPath(p,r),res=await gUp({name:f.name,parents:[await gDir(P)]},b);f.gid=res.id;f.gp=fpKey(P);ch=true}catch(e){if(!e.skip)fail.push(f.name+': '+e.message)}}
   if(ch)await PDB.save(S.projs);CLOUD.warn=fail.length?'도면 파일 '+fail.length+'개는 다음에 다시 올려요 ('+fail[0]+')':SYNCW.n?syncWaitTxt():''}
 
 /* ---- 합치기 ---- */
@@ -235,7 +235,7 @@ function syLs(k,bv,lv,rv,since){var l,r,b=null;if(bv!==null&&bv===lv)return rv;i
   if(/^ed-mk-/.test(k)&&l.list&&r.list){var ln=jMap(l.list,'id'),m0=b?jm3(b,l,r,nw):jm2(l,r,nw,0),nmax=0,used={};m0=jClone(m0);(r.list||[]).forEach(function(x){used[x.n]=x.id;nmax=Math.max(nmax,+x.n||0)});m0.list.forEach(function(x){nmax=Math.max(nmax,+x.n||0)});m0.list.forEach(function(x){if(x.n!=null&&used[x.n]&&used[x.n]!==x.id)x.n=++nmax;used[x.n]=x.id});m0.n=Math.max(nmax,+l.n||0,+r.n||0);m0.list.sort(function(a,b){return (+a.n||0)-(+b.n||0)});return JSON.stringify(m0)}
   var m=b?jm3(b,l,r,nw):jm2(l,r,nw,0);return jEq(m,l)?lv:jEq(m,r)?rv:JSON.stringify(m)}
 /* 메모리에 들고 있는 설정은 다시 읽게 */
-function syLsCh(k){try{if(/^ed-mk-/.test(k)){S.mkFor=null;S.mk=null}else if(k==='ed-cxmap'){S.cxM=null;S.cxCt=null}else if(k==='ed-udb')S.udb=null;else if(k==='ed-set-v1'&&typeof loadSet==='function')loadSet();else if(/^ed-cxer-/.test(k)&&S.cad)S.cad._er=null;else if(/^ed-lned-/.test(k)){LN.E=null;LN.dirty=1}else if(/^ed-cxadd-/.test(k)&&S.cad){S.cad._ad=null;S.cad._adx=null;S.cad._hr=null;S.cxCt=null}}catch(e){}}
+function syLsCh(k){try{if(/^ed-mk-/.test(k)){S.mkFor=null;S.mk=null}else if(k==='ed-cxmap'){S.cxM=null;S.cxCt=null}else if(k==='ed-udb')S.udb=null;else if(k==='ed-set-v1'&&typeof loadSet==='function')loadSet();else if(/^ed-cxer-/.test(k)&&S.cad)S.cad._er=null;else if(k==='ed-lxl'){LXL=null;LXT={};LXA=null}else if(/^ed-lned-/.test(k)){LN.E=null;LN.dirty=1}else if(/^ed-cxadd-/.test(k)&&S.cad){S.cad._ad=null;S.cad._adx=null;S.cad._hr=null;S.cxCt=null}}catch(e){}}
 async function syPhReload(){var old=S.photos||[],L;try{L=await PHDB.all()}catch(e){return}if(!S.photos){S.photos=L;return}var m=jMap(old,'id');S.photos.length=0;L.forEach(function(x){var o=m[x.id];S.photos.push(o?jInto(o,x):x)})}
 /* 받은 뒤 지금 화면만 다시 그리기(보던 자리 그대로) */
 function syRefresh(force){if(syHold()&&!force){SY.paint=1;return}SY.paint=0;try{var y=window.scrollY,H=document.querySelector('.esheet');if(S.tab==='map'){if(typeof wjRefresh==='function')wjRefresh()}else if(S.tab!=='qty'){renderTabs();if(typeof smDraw==='function')smDraw();window.scrollTo(0,y)}else if(typeof renderMarkPanel==='function'){renderMarkPanel();draw()}if(H&&!H.isConnected)document.body.appendChild(H)}catch(e){console.warn(e)}}

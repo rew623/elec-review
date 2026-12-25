@@ -51,7 +51,7 @@ function ctForm(p,d,c,txt){
       var msg=await cl.messages.create({model:clModel(),max_tokens:2000,messages:[{role:'user',content:content}]}),tx=msg.content.filter(function(x){return x.type==='text'}).map(function(x){return x.text}).join(''),m=tx.match(/\{[\s\S]*\}/);if(!m){toast('읽지 못했어요.');return}var j=JSON.parse(m[0]);Object.keys(j).forEach(function(k){if(j[k]!==''&&j[k]!=null)c[k]=j[k]});ctForm(p,d,c,txt)}catch(e){toast('Claude 읽기 실패: '+(e&&e.message||e),5000)}})())});
 }
 
-/* ---------- 내 컴퓨터 폴더 정리 (PC 크롬·엣지 File System Access) — 고른 폴더 아래 docPath(사업명/단계/번호. 절차), 사업명/도면검토/차수, 사업명/공사감독/현장사진/날짜 ---------- */
+/* ---------- 내 컴퓨터 폴더 정리 (PC 크롬·엣지 File System Access) — 고른 폴더 아래에 드라이브와 같은 모양(FP — 260)으로 ---------- */
 var PC={h:null,ok:false,busy:false};
 function pcCan(){return typeof window.showDirectoryPicker==='function'}
 function pcName(s){return String(s||'이름없음').replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+$/,'').slice(0,120)||'이름없음'}
@@ -61,11 +61,12 @@ async function pcAllow(){await pcLoad();if(!PC.h)return pcConnect();try{PC.ok=(a
 async function pcDirOf(parts){var d=PC.h;for(var x of parts)d=await d.getDirectoryHandle(pcName(x),{create:true});return d}
 async function pcPut(parts,name,blob){var d=await pcDirOf(parts),nm=pcName(name);try{var ex=await d.getFileHandle(nm);var f=await ex.getFile();if(f.size===blob.size)return false}catch(e){}var fh=await d.getFileHandle(nm,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();return true}
 function pcKick(){if(!pcCan())return;pcLoad().then(function(){if(PC.h&&PC.ok)pcSync(false)})}
-async function pcSync(loud){if(!PC.h||!PC.ok||PC.busy)return;PC.busy=true;var n=0,err=0;try{
-  for(var P of (S.projs||[])){var pn=P.name;
-    for(var d of ((P.sup&&P.sup.docs)||[])){try{var b=await PDB.get(d.fid);if(b&&await pcPut(docPath(P,d),d.name,b))n++}catch(e){err++}}
-    for(var r of (P.revs||[])){for(var f of revFiles(r)){try{var b2=await PDB.get(f.fid);if(b2&&await pcPut(projPath(P).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]),f.name,b2))n++}catch(e){err++}}}}
-  var PH=S.photos||await phLoad();for(var m of PH){try{var nm=(m.date||'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc:'')+'.jpg',sn=m.pname||'미분류',PP=(S.projs||[]).filter(function(x){return x.id===m.pid})[0],pp=PP?projPath(PP):[sn];var pb=await PHDB.blob(m.id);if(pb&&await pcPut(pp.concat(['공사감독','현장사진',m.date||'날짜없음']),nm,pb))n++;if(m.orig){var ob=await PHDB.blob(m.id+'_o');if(ob&&await pcPut(pp.concat(['공사감독','현장사진',m.date||'날짜없음','원본(보드판 없음)']),nm,ob))n++}}catch(e){err++}}
+/* PC 폴더에 둘 것 전부: P 자리 · n 이름(같은 자리에 같은 이름이면 (2)) · o 옛 자리(12.8까지) · get 내용 */
+function pcRows(){var R=[],U={},add=function(P,n0,o,get){var n=n0,i=2,k;while(U[k=fpKey(P.concat([n]))]){n=n0.replace(/(\.[^.]*)?$/,function(x){return ' ('+i+')'+x});i++}U[k]=1;R.push({P:P,n:n,n0:n0,o:o,get:get})};
+  (S.projs||[]).forEach(function(p){docsOf(p).forEach(function(d){add(docPath(p,d),d.name,fpOldDoc(p,d),function(){return PDB.get(d.fid)})});(p.revs||[]).forEach(function(r){var P=revPath(p,r);revFiles(r).forEach(function(f){add(P,f.name,fpOld(p).concat(['도면검토',P[P.length-1]]),function(){return PDB.get(f.fid)})})})});
+  (S.photos||[]).forEach(function(m){var p=projById(m.pid),P=phPath(m),o=(p?fpOld(p):[m.pname||'미분류']).concat(['공사감독','현장사진',P[P.length-1]]),n=(m.date||'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc:'')+'.jpg';
+    add(P,n,o,function(){return PHDB.blob(m.id)});if(m.orig)add(P.concat([FP_RAW]),n,o.concat([FP_RAW]),function(){return PHDB.blob(m.id+'_o')})});return R}
+async function pcSync(loud){if(!PC.h||!PC.ok||PC.busy)return;PC.busy=true;var n=0,err=0;try{if(!S.photos)await phLoad();for(var r of pcRows()){try{var b=await r.get();if(b&&await pcPut(r.P,r.n,b))n++}catch(e){err++}}
 }finally{PC.busy=false}if(loud||n)toast(n?'PC 폴더에 '+n+'개를 정리해 넣었어요.'+(err?' ('+err+'개 실패)':''):'PC 폴더가 이미 최신이에요.');if(S.tab==='docs')renderDocs()}
 function pcBox(){if(!pcCan())return '<div class="mini" style="margin-top:8px">PC(크롬·엣지)에서 열면 내 컴퓨터 폴더에 사업별로 자동 정리할 수 있어요.</div>';
   return '<div class="pc-box">'+ico('folder')+(PC.h?'<span>내 컴퓨터 <b>'+esc(PC.h.name)+'</b> 폴더'+(PC.ok?'에 사업별로 정리 중':' — 다시 허용이 필요해요')+'</span>'+(PC.ok?'<button type="button" class="linkbtn" id="pcNow">지금 정리</button>':'<button type="button" class="linkbtn" id="pcOk">허용</button>')+'<button type="button" class="linkbtn" id="pcPick">폴더 바꾸기</button>':'<span>내 컴퓨터 폴더에 <b>사업명/공종/단계/절차</b>로 자동 정리</span><button type="button" class="linkbtn" id="pcPick">폴더 고르기</button>')+'</div>'}
