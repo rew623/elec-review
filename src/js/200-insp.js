@@ -210,7 +210,7 @@ function mkSnap(m){var v0=S.view,vs0=S.vs,rv0=S.rv;try{var r0=stage.getBoundingC
   var tools=document.querySelector('#v-qty .bar .tools');if(tools){tools.classList.add('ftools');stage.appendChild(tools)}
   var sd=document.querySelector('#v-qty .side');
   if(sd){var tb=document.createElement('nav');tb.className='insp';tb.id='inspTabs';sd.insertBefore(tb,sd.firstChild);
-    var G={markPanel:'mark',ovPanel:'ov',pagePanel:'guide',guidePanel:'guide',cadPanel:'qty',mdlPanel:'mdl',autoPanel:'qty',lnPanel:'qty',studyPanel:'note',manualPanels:'qty'};
+    var G={markPanel:'mark',ovPanel:'ov',pagePanel:'guide',guidePanel:'guide',cadPanel:'qty',mdlPanel:'mdl',autoPanel:'qty',lnPanel:'qty',mfPanel:'qty',studyPanel:'note',manualPanels:'qty'};
     var gp=document.createElement('div');gp.className='panel autop';gp.id='guidePanel';gp.hidden=true;$('pagePanel').after(gp);
     Object.keys(G).forEach(function(id){var e=$(id);if(e)e.dataset.g=G[id]});
     S.insp='guide';sd.dataset.insp='guide';}
