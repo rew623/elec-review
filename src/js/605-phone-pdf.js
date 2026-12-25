@@ -18,7 +18,7 @@ async function vwMake(p,r,say){var f=await _fileOf124(r.pdf);if(!f)throw new Err
   var C=S.cad&&S.file&&S.file.name===r.pdf.name&&S.file.size===r.pdf.size?S.cad:null,own=!!C;
   if(!C){PR.now=function(t){say(String(t).replace(/…$/,''))};try{C=await cadRead(f)}finally{PR.now=null}}
   var s=prCad(C,f,C.fp||S.cadFp||'');if(own)s.hid=Object.assign({},S.cadHid);await oiAll(C);
-  var bl=await plPdf(s.pg.map(function(_,i){return {s:s,p:i+1}}),{view:1,paper:'A3',col:'color',ad:45,mg:0,w:{e:.22,s:.3,a:.12},aci:{},lay:{},by:'grp',sc:0},function(i,n){say((i+1)+' / '+n+'장')});
+  var bl=await plPdf(s.pg.map(function(_,i){return {s:s,p:i+1}}),{view:1,dr:false,paper:'A3',col:'color',ad:45,mg:0,w:{e:.22,s:.3,a:.12},aci:{},lay:{},by:'grp',sc:0},function(i,n){say((i+1)+' / '+n+'장')});
   if(!bl)throw new Error('멈췄어요');var id=pid();await PDB.put(id,bl);var old=r.vw,v={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+'_폰용.pdf',size:bl.size,type:'application/pdf',mod:Date.now(),of:r.pdf.fid,mk:vwKey(r.pdf),tt:C.fr.map(function(f){return [f.num||0,f.t||'']}),ps:(C.frPs||[]).slice(),w:vwW(C.fr)};
   await edDo('폰용 PDF '+s.pg.length+'장을 만들었어요 ('+(bl.size/1048576).toFixed(1)+'MB). 폰에서는 이걸로 열려요',[p],function(){r.vw=v});if(old&&old.fid!==id&&!old.gid)PDB.del(old.fid).catch(function(){});return v}
 function vwBtn(b,p,r,then){var t=b.innerHTML;if(b._bz)return;b._bz=1;b.disabled=true;vwMake(p,r,function(s){b.textContent=s}).then(function(){if(then)then()}).catch(function(e){toast(e.message||'만들지 못했어요.',4500)}).finally(function(){b._bz=0;b.disabled=false;b.innerHTML=t})}

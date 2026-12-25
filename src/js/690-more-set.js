@@ -8,7 +8,7 @@ var MORE=[
  ['업무',[['하자 관리','담보기간 · 연 2회 검사 · 만료 검사','flag','#db2777',function(){dfSheet()}],['업무 정리','주간·월간 한 일과 할 일을 보고 글로','list','#0891b2',function(){wkSheet()}],['사업대장','계약·업체·금액·기간 한 표, 엑셀','reg','#3182f6',function(){setTab('reg')}],
   ['나라장터','공고·개찰을 찾아 사업에 연결','gavel','#0369a1',function(){GB.v='bid';GB.for=null;setTab('bid')}],['업체 명부','원주 전기·통신·소방 업체와 낙찰 공사','corp','#0f766e',function(){GB.v='crp';GB.for=null;setTab('bid')}],['업체 메일','착공·기성·준공 서류 안내','mail','#0ea5e9',function(){mrPj('어느 공사 업체에 보낼까요?',function(p){mailForm(p,'start')})}],
   ['사업 목록 넣기','엑셀 사업 목록으로 한꺼번에 만들기','biz','#7c3aed',function(){biPick()}],['지운 것 되살리기','30일 안에 지운 사진·서류·기록·사업','trash','#64748b',function(){trSheet()}]]],
- ['도면 · 서식',[['한 번에 인쇄','DWG·DXF·PDF 여러 개를 미리 보고 인쇄·PDF','pdf','#e11d48',function(){plSheet([])}],['도면만 열기','사업에 넣지 않고 PDF·DWG 보기','open','#0d9488',function(){var f=$('pdfFile');if(f)f.click()}],['서식함','기성·준공검사 조서, 준공계, 감독일지…','form','#8b5cf6',function(){mrPj('어느 공사의 서식인가요?',mrForms)}],['문장 틀','출장복명서 초안에 쓰는 말투','pen','#f59e0b',function(){phrEdit()}]]],
+ ['도면 · 서식',[['한 번에 인쇄','DWG·DXF·PDF 여러 개를 미리 보고 인쇄·PDF','pdf','#e11d48',function(){plSheet([])}],['용량 줄이기','사진·PDF를 작게 — 선·글자는 그대로','shrink','#2563eb',function(){szSheet()}],['도면만 열기','사업에 넣지 않고 PDF·DWG 보기','open','#0d9488',function(){var f=$('pdfFile');if(f)f.click()}],['서식함','기성·준공검사 조서, 준공계, 감독일지…','form','#8b5cf6',function(){mrPj('어느 공사의 서식인가요?',mrForms)}],['문장 틀','출장복명서 초안에 쓰는 말투','pen','#f59e0b',function(){phrEdit()}]]],
  ['자료',[['단가 찾기','자재 단가·노임 — 교육청 일위대가 엑셀을 넣어 두고 찾기','reg','#0d9488',function(){udSheet()}],['소방시설 대상','건물 규모로 있어야 할 소방시설','fire','#e03131',function(){fsSheet()}],['그림 카드','접지·차단기·감지기… 그림 한 장으로','cards','#f97316',function(){setTab('card')}],['시공요소','기구·배관·케이블별 내역·품셈·감독 포인트','bolt','#ea580c',function(){setTab('elem')}],['법규','KEC · 통신·소방 기준 · 공사업법 원문','law','#475569',function(){S.kSel=null;setTab('kec')}],['검토 노트','도면 종류별로 볼 것과 근거','book','#14b8a6',function(){setTab('gd')}],['업무 흐름','설계 → 공사 → 준공 절차와 근거','flow','#6366f1',function(){setTab('flow')}]]]];
 /* 사업이 있어야 하는 도구: 지금 사업이 있으면 그것, 없으면 고르기 */
 function mrPj(t,f){var p=curProj();if(p&&(S.projs||[]).indexOf(p)>=0&&S.tab!=='more'){f(p);return}if(!(S.projs||[]).length){toast('먼저 사업을 하나 만들어 주세요.');return}pjPick({t:t,cur:p&&p.id},f)}
@@ -85,6 +85,7 @@ var SET_G=[
   {t:'지난 교정',d:'‘틀림’으로 표시한 것 — 다음 검토 때 Claude에게 같이 알려요',v:(rvNote().t||'').trim()?(rvNote().t.trim().split('\n').length+'줄'):'없음',go:function(){setRvn()}}]}},
  {k:'ph',t:'사진 · 서식',ic:'cam',c:'#f59e0b',sum:function(){var c=camCfg();return '위치 '+(c.geo?'켬':'끔')+' · 날짜 '+(c.stamp?'찍음':'안 찍음')},rows:function(){var cs=function(k,v){var c=camCfg();c[k]=v;camSave(c)};return [
   {t:'사진에 위치 남기기',d:'지도에 뜨고, 학교를 저절로 골라요',q:'gps',sw:function(){return !!camCfg().geo},set:function(v){cs('geo',v)}},
+  {t:'보낼 때 사진 크기',d:'카톡·메일로 보낼 때. 앱에는 원본이 남아요',q:'용량 압축 화질 공유',op:[['','줄여서'],['org','원본']],get:function(){return uiCfg().phsz||''},set:function(v){uiSet('phsz',v)}},
   {t:'사진에 날짜 찍기',q:'타임스탬프',sw:function(){return !!camCfg().stamp},set:function(v){cs('stamp',v)}},
   {t:'셔터 소리',sw:function(){return camCfg().sound!==false},set:function(v){cs('sound',v)}},
   {t:'서식함',d:'기성·준공검사 조서 등의 틀과 결재란',v:'열기',go:function(){mrPj('어느 공사의 서식인가요?',mrForms)}},

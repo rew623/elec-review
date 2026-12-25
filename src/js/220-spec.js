@@ -195,7 +195,7 @@ async function clSend(client,model,content){
 var PDFLIB_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
 function loadPdfLib(){return window.PDFLib?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=PDFLIB_URL;s.onload=ok;s.onerror=function(){no(new Error('PDF 편집 라이브러리를 불러오지 못했어요(인터넷 연결 필요).'))};document.head.appendChild(s)})}
 async function exportMarkedPdf(ret){
-  var M=mkLoad();if(!M.list.length){toast('검토 표시가 아직 없어요.');return}if(!S.file||!S.pdf){toast('도면 PDF를 먼저 여세요.');return}
+  var M=mkLoad();var DL=drAll(mkId()).filter(function(o){return o.k!=='mk'});if(!M.list.length&&!DL.length){toast('검토 표시나 덧그림이 아직 없어요.');return}if(!S.file||!S.pdf){toast('도면 PDF를 먼저 여세요.');return}
   try{await loadPdfLib()}catch(e){toast(e.message,5000);return}
   if(!ret)toast('표시 넣은 PDF를 만드는 중…');
   var P=window.PDFLib,doc=await P.PDFDocument.load(await S.file.arrayBuffer(),{ignoreEncryption:true}),font=await doc.embedFont(P.StandardFonts.HelveticaBold),pages=doc.getPages();
@@ -208,6 +208,7 @@ async function exportMarkedPdf(ret){
       var a=ctx.obj({Type:'Annot',Subtype:'Text',Rect:[q[0]+r,q[1]-r,q[0]+r+18,q[1]+r],Contents:P.PDFHexString.fromText(body),T:P.PDFHexString.fromText('발주처 검토 '+(d.no?shNo(d.no):'')),Name:'Comment',C:c,F:4,Open:false});
       annots.push(ctx.register(a))});
     page.node.set(P.PDFName.of('Annots'),annots)}
+  /* 덧그린 선·구름·글자 */var dg={};DL.forEach(function(o){(dg[o.g]||(dg[o.g]=[])).push(o)});for(var pd in dg){if(!pages[+pd-1])continue;var v2=(await S.pdf.getPage(+pd)).getViewport({scale:1});await drLib(P,doc,pages[+pd-1],dg[pd],function(x,y){return v2.convertToPdfPoint(x,y)})}
   var bytes=await doc.save(),r0=curRev(),nm=(S.file.name||'도면').replace(/\.pdf$/i,'')+'_검토표시'+(r0?'_'+r0.label:'')+'.pdf';if(ret)return {bytes:bytes,name:nm};
   var a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a2.download=nm;document.body.appendChild(a2);a2.click();setTimeout(function(){URL.revokeObjectURL(a2.href);a2.remove()},800);
   toast('“'+nm+'”을 저장했어요. 번호 동그라미 옆 메모 아이콘을 누르면 의견이 보여요.',6000);

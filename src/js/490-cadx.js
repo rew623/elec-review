@@ -434,7 +434,7 @@ function cxBoqSheet(){closeSheet();var ov=document.createElement('div');ov.class
 /* CAD에서는 안 되는 PDF 전용 기능 안내 */
 var _liteSheet111=liteSheet;liteSheet=function(){if(S.cad){toast('DWG는 도면마다 이미 나뉘어 있어요. 가벼운 사본은 PDF에서만 만들어요.');return}return _liteSheet111.apply(this,arguments)};
 var _winSheet111=winSheet;winSheet=function(){if(S.cad){toast('새 창 비교는 PDF 도면에서 돼요.');return}return _winSheet111.apply(this,arguments)};
-var _exMk111=exportMarkedPdf;exportMarkedPdf=async function(){if(S.cad){toast('DWG에는 표시를 넣은 PDF를 만들 수 없어요. 위치 사진이 들어가는 검토의견서를 쓰세요.',5000);return}return _exMk111.apply(this,arguments)};
+var _exMk111=exportMarkedPdf;exportMarkedPdf=async function(ret){if(!S.cad)return _exMk111.apply(this,arguments);/* DWG: 표시·덧그림이 있는 도면만 벡터 PDF로 */var G={};drAll(mkId()).forEach(function(o){if(o.g>0)G[o.g]=1});var N=Object.keys(G).map(Number).sort(function(a,b){return a-b});if(!N.length){toast('검토 표시나 덧그림이 아직 없어요.');return}if(!ret)toast('표시 넣은 PDF를 만드는 중…');await oiAll(S.cad);var s=prCad(S.cad,S.file,S.cadFp),b;s.hid=S.cadHid;b=await plPdf(N.map(function(n){return {s:s,p:n}}),Object.assign({},plCfg(),{col:'color',dr:true}));var nm=S.file.name.replace(/\.[^.]+$/,'')+'_검토표시_'+N.length+'장.pdf';if(ret)return {bytes:new Uint8Array(await b.arrayBuffer()),name:nm};dlBlob(b,nm);toast('“'+nm+'”을 저장했어요.',4000)};
 /* PDF든 DWG든 '쪽이 있는 문서'로 연다 — 차수 비교·지적 위치·겹쳐보기가 같이 씀 */
 async function docOf(f){if(/\.(dwg|dxf)$/i.test(f.name)){var C=await cadRead(f);if(!C.fr)C.fr=cxFrames(C);if(!C.fr.length)C.fr=[cxWhole(C)];if(!C.segs)C.segs=new SegL(C);return cxPdf(C)}return lib().getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}
 function cxWhole(C){return {x0:0,y0:0,x1:C.pw,y1:C.ph,t:'',no:'',fl:'',num:null,w:2,pre:'',tx:C.texts.map(function(_,i){return i})}}
