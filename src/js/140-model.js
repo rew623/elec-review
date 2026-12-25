@@ -18,7 +18,7 @@ function mdlLoad(){
   var M=null;try{M=JSON.parse(localStorage.getItem(mdlKey())||'null')}catch(e){}
   if(!M)M={k:0,ks:'',items:[]};
   if(!M.k&&S.cad){M.k=1/(S.cadS||S.cad).f;M.ks='CAD 원본 치수(mm)'}
-  if(!M.k){var sc=mdlScaleText();if(sc){M.k=0.3528*sc;M.ks='도면 축척 1/'+sc+'(자동)'}}
+  if(!M.k){var dk=drDimK(),sc=mdlScaleText();if(dk){M.k=dk.k;M.ks='도면 치수 '+dk.n+'곳에서 자동'}else if(sc){M.k=0.3528*sc;M.ks='도면 축척 1/'+sc+'(자동)'}}
   S.mdl=M;S.mSel=null;S.mPend=[];
 }
 function mdlSave(){try{localStorage.setItem(mdlKey(),JSON.stringify(S.mdl))}catch(e){toast('이 브라우저에서는 모델을 저장할 수 없어요.')}}

@@ -143,7 +143,7 @@ function paint(){
   paintMdl(k);
   paintCad(k);
   /* 표시 */
-  S.groups.forEach(function(g){
+  if(!PV.on)S.groups.forEach(function(g){
     if(!g.show)return;
     var R=Math.max(g.tw,g.th)*0.5+1.4,act=g.id===S.active;
     g.hits.forEach(function(h){
@@ -167,9 +167,9 @@ function paint(){
   }
 }
 /* 넓은 화면은 위쪽 단추 자리를 비우고 맞춤 */
-function fitTop(){var b=document.getElementById('tb2');return innerWidth>=980&&b&&b.offsetHeight?b.offsetHeight+18:0}
+function fitTop(){if(PV.on)return 0;var b=document.getElementById('tb2');return innerWidth>=980&&b&&b.offsetHeight?b.offsetHeight+18:0}
 /* 폰(세로)은 아래쪽 단추 줄 자리를 비움. 폰을 가로로 보면 단추가 옆이라 비울 것 없음 */
-function fitBot(){var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight&&b.offsetWidth>b.offsetHeight?b.offsetHeight+14:0}
+function fitBot(){var p=document.getElementById('pvBar');if(p)return p.offsetHeight+20;var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight&&b.offsetWidth>b.offsetHeight?b.offsetHeight+14:0}
 function fitZof(){var r=stage.getBoundingClientRect();return Math.min(r.width/S.pw,(r.height-fitTop()-fitBot())/S.ph)}
 function fitView(){
   var r=stage.getBoundingClientRect(),tp=fitTop(),h=r.height-tp-fitBot(),z=fitZof();S.fitZ=z;

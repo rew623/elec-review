@@ -29,7 +29,7 @@ cv.addEventListener('pointerdown',function(e){
     var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:S.view.z,p:toPage({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};drag=null;S.sel=null;
   }else{
     var p=pos(e);drag={sx:p.x,sy:p.y,vx:S.view.x,vy:S.view.y,moved:false,start:toPage(p)};
-    if(S.mode==='mdl'&&S.mdl&&mdlDragStart(drag.start))drag.m=1;else if(S.mode==='dr'&&drDragStart(drag.start,e.pointerType))drag.m=2;
+    if(S.mode==='mdl'&&S.mdl&&mdlDragStart(drag.start))drag.m=1;else if(S.mode==='dr'&&drDragStart(drag.start,e.pointerType))drag.m=2;else if(S.mode==='pv'&&pvDragStart(drag.start,e.pointerType))drag.m=3;
     if((S.mode==='sel'||S.mode==='er'||S.mode==='fix'&&(ED.box||e.shiftKey))&&S.segs.length){S.sel={x0:drag.start.x,y0:drag.start.y,x1:drag.start.x,y1:drag.start.y}}
   }
 });
@@ -44,7 +44,7 @@ cv.addEventListener('pointermove',function(e){
   if(!drag)return;var p=pos(e);
   if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>4)drag.moved=true;
   if(!drag.mid&&(S.mode==='sel'||S.mode==='er'||S.mode==='fix')&&S.sel){var q=toPage(p);S.sel.x1=q.x;S.sel.y1=q.y;draw()}
-  else if(drag.m){if(drag.moved)(drag.m===2?drDragMove:mdlDragMove)(toPage(p))}
+  else if(drag.m){if(drag.moved)(drag.m===3?pvDragMove:drag.m===2?drDragMove:mdlDragMove)(toPage(p))}
   else if(drag.moved){S.view.x=drag.vx-(p.x-drag.sx)/S.view.z;S.view.y=drag.vy-(p.y-drag.sy)/S.view.z;draw()}
 });
 function endPtr(e){
@@ -54,7 +54,8 @@ function endPtr(e){
   if(!had||!drag)return;
   var d=drag;drag=null;if(d.moved)viewClamp();
   if(d.mid){if(!d.moved&&S.midT&&Date.now()-S.midT<400){fitView();draw()}S.midT=Date.now();return}/* 휠 두 번 누르기 = 전체 맞춤 */
-  if(d.m&&(d.m===1||d.moved)){(d.m===2?drDragEnd:mdlDragEnd)();return}DR.dg=null;
+  if(d.m&&(d.m===1||d.moved)){(d.m===3?pvDragEnd:d.m===2?drDragEnd:mdlDragEnd)();return}DR.dg=null;
+  if(S.mode==='pv'){if(!d.moved)pvTap(d.start);return}
   if(S.mode==='dr'&&!d.moved&&S.segs.length){drTap(d.start,e.pointerType!=='mouse');return}
   if(S.mode==='mdl'&&!d.moved&&S.segs.length){if(!S.mdl)mdlLoad();mdlTap(d.start);return}
   if(NM.pin&&!d.moved&&S.segs.length&&nmPinTap(d.start))return;
