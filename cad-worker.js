@@ -41,9 +41,9 @@ function fixStr(s){
 }
 function pct(s){return s.replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').replace(/%%%/g,'%').replace(/%%[uUoOkK]/g,'').replace(/%%(\d{3})/g,(_,n)=>String.fromCharCode(+n))}
 /* MTEXT 꾸밈 코드 풀기 → 줄마다 {s 글자, h 글자 높이}. \P 줄바꿈 · \H 높이 · \S 분수 · {} 묶음 · 나머지 꾸밈은 버림 */
-function mtLines(raw,H){
-  const t=fixStr(String(raw||'')),out=[],st=[];let s='',h=H,mh=0,i=0;const n=t.length,
-    put=c=>{s+=c;if(c.trim()&&h>mh)mh=h},end=()=>{out.push({s:pct(s),h:mh||h});s='';mh=0},arg=()=>{const e=t.indexOf(';',i);if(e<0||e-i>120)return '';const a=t.slice(i,e);i=e+1;return a};
+function mtLines(raw,H,F0){
+  const t=fixStr(String(raw||'')),out=[],st=[];let s='',h=H,mh=0,i=0,fn=F0,lf=null;const n=t.length,
+    put=c=>{s+=c;if(c.trim()){if(h>mh)mh=h;if(!lf)lf=fn}},end=()=>{out.push({s:pct(s),h:mh||h,F:lf||fn});s='';mh=0;lf=null},arg=()=>{const e=t.indexOf(';',i);if(e<0||e-i>120)return '';const a=t.slice(i,e);i=e+1;return a};
   while(i<n){const c=t[i++];
     if(c==='\\'){const k=t[i++];if(k===undefined)break;
       if(k==='P'||k==='N'||k==='X')end();
@@ -54,20 +54,25 @@ function mtLines(raw,H){
       else if(k==='H'){const a=arg(),v=parseFloat(a);if(v>0)h=/x$/i.test(a)?h*v:v}
       else if(k==='U'&&t[i]==='+'){put(String.fromCharCode(parseInt(t.substr(i+1,4),16)||32));i+=5}
       else if(k==='M'&&t[i]==='+'){const b=parseInt(t.substr(i+2,4),16)||0;let d='?';try{d=(t[i+1]==='3'&&_tdK?_tdK:new TextDecoder({1:'shift_jis',2:'big5',5:'gbk'}[t[i+1]]||'euc-kr')).decode(new Uint8Array([b>>8,b&255]))}catch(x){}put(d);i+=6}
+      else if(k==='f'||k==='F'){const a=arg().split('|')[0],b=a.split(',');if(a)fn=k==='f'?fontOf('','',a):fontOf(b[0]||'txt',b[1]||'','')}
       else if(/[A-Za-z]/.test(k))arg();
       else put(k)}
-    else if(c==='{')st.push(h);
-    else if(c==='}'){if(st.length)h=st.pop()}
+    else if(c==='{')st.push([h,fn]);
+    else if(c==='}'){if(st.length)[h,fn]=st.pop()}
     else if(c==='^'&&/[IJM ]/.test(t[i]||'')){const k=t[i++];if(k==='J')end();else if(k==='I')put(' ');else if(k===' ')put('^')}
     else if(c==='\n')end();
     else if(c!=='\r')put(c)}
   end();return out}
 /* 한 바이트 글자가 두 바이트씩 묶여 한자처럼 보이는 것('硸停…' → 'xx\\P…') 되살리기 */
 function wfix(s){if(!/[\u2e80-\u9fff]/.test(s)||/[가-힣\x20-\x7e]{2}/.test(s))return s;const b=[];for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);b.push(c&255);if(c>>8)b.push(c>>8)}const u=new Uint8Array(b);if(b.every(c=>c>=9&&c<127))return String.fromCharCode.apply(null,b);try{const t=_tdK.decode(u);return /[가-힣]/.test(t)&&!/[\u0000-\u0008]/.test(t)?t:s}catch(e){return s}}
-function twid(s){let w=0;for(let i=0;i<s.length;i++)w+=s.charCodeAt(i)>0x2e7f?1:.62;return w}
+/* 글꼴마다 [글꼴 크기 ÷ 글자 높이, 한글 폭 ÷ 글자 높이, 그 밖 글자 폭 ÷ 글자 높이]. 캐드의 '글자 높이'는 대문자 높이라 실제 글꼴은 1.36배쯤 크다 */
+const FT={che:[1.36,1.36,.68],gul:[1.37,1.36,.8],mal:[1.39,1.37,.74],ari:[1.4,1.36,.78],head:[1.25,1.2,.62],shx:[1.34,1.2,.9],etc:[1.36,1.32,.72]},FC=new Map();
+function fontOf(ff,bf,nm){const k=(ff||'')+'|'+(bf||'')+'|'+(nm||'');let o=FC.get(k);if(o)return o;const f=String(ff||'').toLowerCase().replace(/^.*[\\\/]/,''),n=String(nm||'').toLowerCase(),q=f||n;let c='etc';if(bf&&!/\.(tt[fc]|otf)$/.test(f)||/\.shx$/.test(f)||f&&!/\.(tt[fc]|otf)$/.test(f))c='shx';else if(/(dotum|gulim|batang|gungsuh)che|(굴림|돋움|바탕|궁서)체/.test(q))c='che';else if(/gulim|dotum|batang|굴림|돋움|바탕/.test(q))c='gul';else if(/malgun|맑은/.test(q))c='mal';else if(/arial|helvet|isocp|tahoma|verdana/.test(q))c='ari';else if(/^(h2|hy|hm|ngulim|yet)|헤드|견고딕/.test(q))c='head';const t=FT[c];o={k:k,c:c,m:t[0],h:t[1],l:t[2],r:[]};FC.set(k,o);return o}
+/* 글자 폭 ÷ 글자 높이 */
+function twid(s,F){const a=F?F.h:1.27,b=F?F.l:.72;let w=0;for(let i=0;i<s.length;i++)w+=s.charCodeAt(i)>0x2e7f?a:b;return w}
 /* 폭에 맞춰 줄 나누기(AutoCAD가 상자 폭에서 접은 줄) */
-function wrapTo(L,lim){const out=[];L.forEach(l=>{if(twid(l.s)*l.h<=lim){out.push(l);return}let cur='';l.s.split(/(\s+)/).forEach(w=>{if(cur&&twid(cur+w)*l.h>lim&&w.trim()){out.push({s:cur.trimEnd(),h:l.h});cur=''}
-    if(!cur&&!w.trim())return;cur+=w;while(twid(cur)*l.h>lim*1.02&&/[가-힣]/.test(cur)&&cur.length>2){let k=cur.length-1;while(k>1&&twid(cur.slice(0,k))*l.h>lim)k--;out.push({s:cur.slice(0,k),h:l.h});cur=cur.slice(k)}});if(cur.trim())out.push({s:cur,h:l.h})});return out}
+function wrapTo(L,lim){const out=[];L.forEach(l=>{if(twid(l.s,l.F)*l.h<=lim){out.push(l);return}let cur='';l.s.split(/(\s+)/).forEach(w=>{if(cur&&twid(cur+w,l.F)*l.h>lim&&w.trim()){out.push({s:cur.trimEnd(),h:l.h,F:l.F});cur=''}
+    if(!cur&&!w.trim())return;cur+=w;while(twid(cur,l.F)*l.h>lim*1.02&&/[가-힣]/.test(cur)&&cur.length>2){let k=cur.length-1;while(k>1&&twid(cur.slice(0,k),l.F)*l.h>lim)k--;out.push({s:cur.slice(0,k),h:l.h,F:l.F});cur=cur.slice(k)}});if(cur.trim())out.push({s:cur,h:l.h,F:l.F})});return out}
 
 /* ===================== 2D 아핀 변환 [a,b,c,d,e,f]: x'=a x + c y + e, y'=b x + d y + f ===================== */
 function amul(m,n){return [m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]]}
@@ -108,10 +113,10 @@ function dwgSrc(dwg){
     const c=w.dwg_dynapi_common_value(tio(o),'layer');if(c&&c.success&&Number(c.data)!==u(e+164))throw new Error('LAYOUT')}
   function lwOf2(v){return v>=0&&v<32?lwOf(v):v}
   /* 레이어·선 종류·블록 머리 */
-  const LTD=[{n:'Continuous',p:null}],ltAt=new Map(),lays=[],BH=[],SF=[],SO=[],LO=[];
+  const LTD=[{n:'Continuous',p:null}],ltAt=new Map(),lays=[],BH=[],SF=[],SO=[],LO=[],styAt=new Map();
   for(let i=0;i<N;i++){const o=O0+i*SZ,t=typ(o);
     if(t===T.DWG_TYPE_LTYPE){const p=w.dwg_object_to_object_tio(o),nm=fixStr(g(p,'name')||''),nd=g(p,'numdashes')||0;let L=null;if(nd>0){try{L=LIB.dwg_ptr_to_ltype_dash_array(g(p,'dashes'),nd).map(d=>d.length||0)}catch(e){}}if(L&&!ltOk(L)||/^(by(layer|block)|continuous)$/i.test(nm))L=null;ltAt.set(o,L?LTD.push({n:nm,p:L})-1:0)}
-    else if(t===T.DWG_TYPE_LAYER)lays.push(o);else if(t===T.DWG_TYPE_BLOCK_HEADER)BH.push(o);
+    else if(t===T.DWG_TYPE_LAYER)lays.push(o);else if(t===T.DWG_TYPE_STYLE){const p=w.dwg_object_to_object_tio(o);try{styAt.set(o,fontOf(fixStr(String(g(p,'font_file')||'')),fixStr(String(g(p,'bigfont_file')||'')),fixStr(String(g(p,'name')||''))))}catch(e){}}else if(t===T.DWG_TYPE_BLOCK_HEADER)BH.push(o);
     else if(t===T.DWG_TYPE_SPATIAL_FILTER)SF.push(o);else if(t===T.DWG_TYPE_SORTENTSTABLE)SO.push(o);else if(t===T.DWG_TYPE_LAYOUT)LO.push(o)}
   const pfOk=(()=>{try{return LIB.dwg_get_version_type(dwg).version>=22}catch(e){return false}})();
   const L=[],LN={},layAt=new Map(),lix=n=>{let i=LN[n];if(i==null){i=LN[n]=L.length;L.push({n:fixStr(n),c:7,hid:false,lt:0,lw:-3})}return i};
@@ -147,7 +152,7 @@ function dwgSrc(dwg){
   function com(e,en){const c=s16(en+48),k=U8[en+96],lo=ref(en+164);e.ci=c;e.rgb=U16[(en+50)>>>1]&0x80?rgbOf(en):-1;e.vis=!(U16[(en+104)>>>1]&1);e.lw=lwOf(U8[en+106]);e.lt=k===0?-2:k===1?-1:k===2?0:(ltAt.get(ref(en+168))||0);e.ls=f(en+88)||1;const i=layAt.get(lo);e.li=i===undefined?L0:i;return e}
   function rgbOf(en){try{const c=w.dwg_object_entity_get_color_object(en);if(c.method===194||((c.rgb>>>24)&255)===194)return c.rgb&0xffffff}catch(e){}return -1}
   const str=(p,n)=>{const v=g(p,n);mem();return v==null?'':String(v)};
-  const tx=(e,p,q)=>{xy(e.sp,p+q[0]);xy(e.ap,p+q[1]);e.rot=f(p+q[2]);e.h=f(p+q[3]);e.xs=f(p+q[4]);e.ha=U16[(p+q[5])>>>1];e.va=U16[(p+q[6])>>>1];e.ez=f(p+q[7]+16);e.gf=U16[(p+q[8])>>>1];return e},TF=['ins_pt','alignment_pt','rotation','height','width_factor','horiz_alignment','vert_alignment','extrusion','generation'];
+  const tx=(e,p,q)=>{xy(e.sp,p+q[0]);xy(e.ap,p+q[1]);e.rot=f(p+q[2]);e.h=f(p+q[3]);e.xs=f(p+q[4]);e.ha=U16[(p+q[5])>>>1];e.va=U16[(p+q[6])>>>1];e.ez=f(p+q[7]+16);e.gf=U16[(p+q[8])>>>1];e.sf=styAt.get(ref(p+q[9]));return e},TF=['ins_pt','alignment_pt','rotation','height','width_factor','horiz_alignment','vert_alignment','extrusion','generation','style'];
   const pts=(ptr,n,sz)=>{const o=new Array(n);for(let i=0;i<n;i++)o[i]={x:f(ptr+i*sz),y:f(ptr+i*sz+8)};return o},dbl=(ptr,n)=>{const o=new Array(n);for(let i=0;i<n;i++)o[i]=f(ptr+i*8);return o};
   const fLine={type:'LINE',a:P2(),b:P2()},fArc={type:'ARC',c:P2(),r:0,a0:0,a1:0,ez:1},fCir={type:'CIRCLE',c:P2(),r:0,ez:1},fEl={type:'ELLIPSE',c:P2(),mx:P2(),k:1,a0:0,a1:0,ez:1},fPl={type:'LWPOLYLINE',v:[],closed:false,cw:0,ez:1},fTx={type:'TEXT',s:'',sp:P2(),ap:P2(),rot:0,h:1,xs:1,ha:0,va:0,ez:1},fSo={type:'SOLID',v:[],ez:1},fSp={type:'SPLINE'},fPt={type:'POINT'};
   let CS=null;const R={};const on=(k,fn)=>{if(T['DWG_TYPE_'+k]!=null)R[T['DWG_TYPE_'+k]]=fn};
@@ -160,18 +165,18 @@ function dwgSrc(dwg){
   on('SPLINE',p=>{const q=off('SPLINE',p,['degree','num_knots','knots','num_ctrl_pts','ctrl_pts','num_fit_pts','fit_pts','weighted','beg_tan_vec','end_tan_vec']);const nc=u(p+q[3]),cp=u(p+q[4]),nf=U16[(p+q[5])>>>1],e=fSp;e.d=u(p+q[0]);e.u=dbl(u(p+q[2]),nc?u(p+q[1]):0);if(nc&&!CS)CS=[[40,8],[32,0],[36,4],[48,8]].filter(c=>LIB.dwg_ptr_to_point4d_array(cp,Math.min(nc,4)).every((a,i)=>{mem();return f(cp+i*c[0]+c[1])===a.x&&f(cp+i*c[0]+c[1]+8)===a.y}))[0]||[0,0];/* 조절점 하나의 크기·시작(판독기 답과 맞는 것) */
     if(nc&&!CS[0]){const A=LIB.dwg_ptr_to_point4d_array(cp,nc);mem();e.cp=A.map(a=>({x:a.x,y:a.y}));e.w=U8[p+q[7]]?A.map(a=>a.w):null}else{e.cp=nc?pts(cp+CS[1],nc,CS[0]):[];e.w=nc&&U8[p+q[7]]?e.cp.map((_,i)=>f(cp+CS[1]+i*CS[0]+24)):null}e.fp=nf?pts(u(p+q[6]),nf,24):[];e.t0=nf?xy(P2(),p+q[8]):null;e.t1=nf?xy(P2(),p+q[9]):null;return e});
   on('TEXT',p=>{const q=off('TEXT',p,TF);tx(fTx,p,q);fTx.type='TEXT';fTx.s=str(p,'text_value');return fTx});
-  on('ATTDEF',p=>{const q=off('ATTDEF',p,TF.concat('flags'));tx(fTx,p,q);fTx.type='ATTDEF';fTx.fl=U8[p+q[9]];fTx.s=str(p,'tag');return fTx});
+  on('ATTDEF',p=>{const q=off('ATTDEF',p,TF.concat('flags'));tx(fTx,p,q);fTx.type='ATTDEF';fTx.fl=U8[p+q[10]];fTx.s=str(p,'tag');return fTx});
   on('SOLID',p=>{const q=off('SOLID',p,['corner1','corner2','corner3','corner4','extrusion']);fSo.type='SOLID';fSo.v=[0,1,3,2].map(i=>[f(p+q[i]),f(p+q[i]+8)]);fSo.ez=f(p+q[4]+16);return fSo});R[T.DWG_TYPE_TRACE]=R[T.DWG_TYPE_SOLID];
   on('3DFACE',p=>{const q=off('F3',p,['corner1','corner2','corner3','corner4']);fSo.type='3DFACE';fSo.v=[0,1,2,3].map(i=>[f(p+q[i]),f(p+q[i]+8)]);fSo.ez=1;return fSo});
   on('POINT',p=>{const q=off('POINT',p,['x','y']);fPt.x=f(p+q[0]);fPt.y=f(p+q[1]);return fPt});
   ['XLINE','RAY'].forEach(k=>on(k,p=>{const q=off(k,p,['point','vector']);return {type:'XLINE',ray:k==='RAY',x:f(p+q[0]),y:f(p+q[0]+8),dx:f(p+q[1]),dy:f(p+q[1]+8)}}));
-  const attr=p=>{const A=[];try{(LIB.dwg_entity_insert_get_attribs(p)||[]).forEach(a=>{const r=tio(a);if(!r||typ(a)!==T.DWG_TYPE_ATTRIB)return;const q=off('ATTRIB',r,TF.concat('flags')),e={sp:P2(),ap:P2()};tx(e,r,q);com(e,ent(a));e.fl=U8[r+q[9]];e.s=str(r,'text_value');e.tag=str(r,'tag');A.push(e)})}catch(e){}mem();return A};
+  const attr=p=>{const A=[];try{(LIB.dwg_entity_insert_get_attribs(p)||[]).forEach(a=>{const r=tio(a);if(!r||typ(a)!==T.DWG_TYPE_ATTRIB)return;const q=off('ATTRIB',r,TF.concat('flags')),e={sp:P2(),ap:P2()};tx(e,r,q);com(e,ent(a));e.fl=U8[r+q[10]];e.s=str(r,'text_value');e.tag=str(r,'tag');A.push(e)})}catch(e){}mem();return A};
   const inst=(k,extra)=>(p,o)=>{const q=off(k,p,['ins_pt','scale','rotation','extrusion','block_header','has_attribs']),b=blk.get(ref(p+q[4])),e={type:'INSERT',o:o,x:f(p+q[0]),y:f(p+q[0]+8),sx:f(p+q[1])||1,sy:f(p+q[1]+8)||1,rot:f(p+q[2]),ez:f(p+q[3]+16),b:b||null,nc:1,nr:1,ds:0,dr:0};if(extra){e.nc=g(p,'num_cols')||1;e.nr=g(p,'num_rows')||1;e.ds=g(p,'col_spacing')||0;e.dr=g(p,'row_spacing')||0;mem()}if(U8[p+q[5]])e.at=attr(p);const c=clip.get(o);if(c)e.clip=c;return e};
   on('INSERT',inst('INSERT'));on('MINSERT',inst('MINSERT',true));
   on('TABLE',(p,o)=>{const i=g(p,'ins_pt')||{x:0,y:0},h=g(p,'horiz_direction')||{x:1,y:0},bh=g(p,'block_header'),b=bh?blk.get(w.dwg_ref_get_object(bh)):null;mem();return {type:'TABLE',o:o,x:i.x,y:i.y,sx:1,sy:1,rot:h.x||h.y?Math.atan2(h.y,h.x):0,ez:1,b:b||null,nc:1,nr:1,ds:0,dr:0}});
   const dim=p=>{const r=g(p,'block');mem();return {type:'DIMENSION',b:r?blk.get(w.dwg_ref_get_object(r))||null:null}};
   ['ALIGNED','LINEAR','ANG3PT','ANG2LN','DIAMETER','ORDINATE','RADIUS'].forEach(k=>on('DIMENSION_'+k,dim));
-  on('MTEXT',p=>{const i=g(p,'ins_pt'),x=g(p,'x_axis_dir'),z=g(p,'extrusion'),e={type:'MTEXT',x:i.x,y:i.y,h:g(p,'text_height')||1,rw:g(p,'rect_width')||0,eh:g(p,'extents_height')||0,at:g(p,'attachment')||1,rot:x&&(x.x||x.y)?Math.atan2(x.y,x.x):0,ls:g(p,'linespace_factor')||1,s:g(p,'text')||'',ez:z?z.z:1};mem();return e});
+  on('MTEXT',p=>{const i=g(p,'ins_pt'),x=g(p,'x_axis_dir'),z=g(p,'extrusion'),e={type:'MTEXT',x:i.x,y:i.y,h:g(p,'text_height')||1,rw:g(p,'rect_width')||0,eh:g(p,'extents_height')||0,ew:g(p,'extents_width')||0,sf:(r=>r?styAt.get(w.dwg_ref_get_object(r)):null)(g(p,'style')),at:g(p,'attachment')||1,rot:x&&(x.x||x.y)?Math.atan2(x.y,x.x):0,ls:g(p,'linespace_factor')||1,s:g(p,'text')||'',ez:z?z.z:1};mem();return e});
   const poly=(p,o,k)=>{const fl=g(p,'flag')||0,V=[],W0=k===2?g(p,'start_width')||0:0,W1=k===2?g(p,'end_width')||0:0,z=g(p,'extrusion');(k===2?LIB.dwg_entity_polyline_2d_get_vertices(o):LIB.dwg_entity_polyline_3d_get_vertices(o)||[]).forEach(v=>{if((v.flag||0)&16)return;/* 곡선 맞춤의 조절점(보이지 않음) */V.push({x:v.point.x,y:v.point.y,b:v.bulge||0,w0:v.start_width||W0,w1:v.end_width||W1})});mem();return {type:'POLYLINE2D',v:V,closed:!!(fl&1),cw:0,ez:k===2&&z?z.z:1}};
   on('POLYLINE_2D',(p,o)=>poly(p,o,2));on('POLYLINE_3D',(p,o)=>poly(p,o,3));
   on('HATCH',p=>{const z=g(p,'extrusion'),n=g(p,'num_paths')||0,e={type:'HATCH',ez:z?z.z:1,solid:!!g(p,'is_solid_fill')||!!g(p,'is_gradient_fill'),loops:[],def:[]};
@@ -296,15 +301,21 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
   function ocs(m,e){return e.ez<0?amul(m,[-1,0,0,1,0,0]):m}
   /* 글자 한 줄. hx: 0 왼쪽 .5 가운데 1 오른쪽, vy: 글자 높이의 몇 배를 내릴지, gf: 글자 자체의 뒤집힘(2 좌우 4 위아래).
      그래도 거울에 비친 꼴이면 같은 자리에 바로 읽히게 세운다(왼쪽으로 가는 글이면 좌우를, 아니면 위아래를 되돌림) */
-  function txt(m,s,x,y,h,rot,hx2,vy,xs,gf){if(!s.trim())return;const sc=Math.hypot(m[0],m[1]),H1=h*sc,cr=Math.cos(rot),sr=Math.sin(rot);let dx=m[0]*cr+m[2]*sr,dy=m[1]*cr+m[3]*sr,ux=-m[0]*sr+m[2]*cr,uy=-m[1]*sr+m[3]*cr;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;if(gf&2){dx=-dx;dy=-dy}if(gf&4){ux=-ux;uy=-uy}
+  function txt(m,s,x,y,h,rot,hx2,vy,xs,gf,F,tw){F=F||F0;if(!s.trim())return;const sc=Math.hypot(m[0],m[1]),H1=h*sc,cr=Math.cos(rot),sr=Math.sin(rot);let dx=m[0]*cr+m[2]*sr,dy=m[1]*cr+m[3]*sr,ux=-m[0]*sr+m[2]*cr,uy=-m[1]*sr+m[3]*cr;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;if(gf&2){dx=-dx;dy=-dy}if(gf&4){ux=-ux;uy=-uy}
     let hh=hx2||0,vv=vy||0;const p=ap(m,x,y);if(dx*uy-dy*ux<0){if(dx<-1e-6||Math.abs(dx)<=1e-6&&dy<0){dx=-dx;dy=-dy;hh=1-hh}else vv=1-vv}xs=xs&&xs>.2&&xs<4?xs:1;
-    const w=twid(s)*H1*xs,ox=-hh*w,oy=-vv*H1;texts.push({s:s,X:p[0]+dx*ox-dy*oy,Y:p[1]+dy*ox+dx*oy,h:H1,a:Math.atan2(dy,dx),W:w,l:cl,c:cc,xs:xs})}
-  function text(m,e){const M2=ocs(m,e),al=(e.ha||e.va)&&e.ha!==3&&e.ha!==5&&(e.ap.x||e.ap.y)?1:0,q=al?e.ap:e.sp,s=pct(fixStr(e.s));txt(M2,s,q.x,q.y,e.h||1,e.rot||0,al?(e.ha===1||e.ha===4?.5:e.ha===2?1:0):0,al?(e.va===3?1:e.va===2||e.ha===4?.5:0):0,e.xs,e.gf)}
-  function mtext(m,e){let L=mtLines(e.s,e.h);const ls=5/3*(e.ls||1);
+    const w0=twid(s,F)*H1*xs,w=tw>0?tw*l:w0,ox=-hh*w,oy=-vv*H1;if(tw>0&&F.r.length<400)F.r.push(w/w0);texts.push({s:s,X:p[0]+dx*ox-dy*oy,Y:p[1]+dy*ox+dx*oy,h:H1,a:Math.atan2(dy,dx),W:w,l:cl,c:cc,xs:xs,F:F,tw:tw>0||hh>0?1:0})}
+  const F0=fontOf('','','');
+  /* 맞춤이 있는 글자는 캐드가 계산해 둔 '왼쪽 아래 시작점'(sp)을 그대로 쓴다 — 맞춤점(ap)까지의 거리가 곧 진짜 글자 폭이다 */
+  function text(m,e){const M2=ocs(m,e),s=pct(fixStr(e.s)),F=e.sf||F0,h=e.h||1,rot=e.rot||0,just=(e.ha||e.va)&&(e.ap.x||e.ap.y);if(!just){txt(M2,s,e.sp.x,e.sp.y,h,rot,0,0,e.xs,e.gf,F,0);return}
+    const c=Math.cos(rot),n=Math.sin(rot),dx=e.ap.x-e.sp.x,dy=e.ap.y-e.sp.y,u=dx*c+dy*n,v=dy*c-dx*n,est=twid(s,F)*h*(e.xs>.2&&e.xs<4?e.xs:1),fit=e.ha===3||e.ha===5,k=e.ha===1||e.ha===4?2:1,tw=e.ha?u*k:0,ok=(e.sp.x||e.sp.y)&&Math.abs(v)<h*2.2&&(e.ha?tw>est*.45&&tw<est*2.2:Math.abs(u)<h*.3);
+    if(ok&&!(e.gf&6)){txt(M2,s,e.sp.x,e.sp.y,h,rot,0,0,e.xs,e.gf,F,tw);return}
+    if(fit){txt(M2,s,e.sp.x,e.sp.y,h,rot,0,0,e.xs,e.gf,F,Math.hypot(dx,dy));return}
+    txt(M2,s,e.ap.x,e.ap.y,h,rot,e.ha===1||e.ha===4?.5:e.ha===2?1:0,e.va===3?1:e.va===2||e.ha===4?.5:0,e.xs,e.gf,F,0)}
+  function mtext(m,e){const F=e.sf||F0;let L=mtLines(e.s,e.h,F);const ls=5/3*(e.ls||1);
     /* 접힌 줄: 저장된 글 상자 높이로 진짜 줄 수를 알아내고, 그 줄 수가 되게 나눈다 */
-    if(e.rw>0){const nl=e.eh>0?Math.max(1,Math.round((e.eh-e.h)/(e.h*ls))+1):0,mx=Math.max(...L.map(l=>twid(l.s)*l.h));if(nl>L.length&&mx>e.rw*.75||!nl&&mx>e.rw*1.3){let best=null;for(const q of nl?[1,1.1,.92,1.22,.84,1.36,.76]:[1.15]){const W=wrapTo(L,e.rw*q);if(!best||Math.abs(W.length-nl)<Math.abs(best.length-nl))best=W;if(!nl||W.length===nl)break}if(best)L=best}}
-    const at=e.at>=1&&e.at<=9?e.at:1,cx=(at-1)%3,rw=at<=3?0:at<=6?1:2,H0=e.h,tot=L.slice(1).reduce((s,l)=>s+l.h/H0*ls,0);let y=rw===0?L[0].h/H0:rw===1?1-(tot+1)/2:-tot;const M2=ocs(m,e);
-    L.forEach((l,i)=>{if(i)y+=l.h/H0*ls;/* 줄마다 글 높이가 다를 수 있어 아래로 내릴 거리를 그 줄 높이로 나눠 준다 */if(l.s.trim())txt(M2,l.s,e.x,e.y,l.h,e.rot||0,cx/2,y*H0/l.h,1)});return L}
+    if(e.rw>0){const nl=e.eh>0?Math.max(1,Math.round((e.eh-e.h)/(e.h*ls))+1):0,mx=Math.max(...L.map(l=>twid(l.s,l.F)*l.h));if(nl>L.length&&mx>e.rw*.75||!nl&&mx>e.rw*1.3){let best=null;for(const q of nl?[1,1.1,.92,1.22,.84,1.36,.76]:[1.15]){const W=wrapTo(L,e.rw*q);if(!best||Math.abs(W.length-nl)<Math.abs(best.length-nl))best=W;if(!nl||W.length===nl)break}if(best)L=best}}
+    const at=e.at>=1&&e.at<=9?e.at:1,cx=(at-1)%3,rw=at<=3?0:at<=6?1:2,H0=e.h,tot=L.slice(1).reduce((s,l)=>s+l.h/H0*ls,0);let y=rw===0?L[0].h/H0:rw===1?1-(tot+1)/2:-tot;const M2=ocs(m,e),mx=Math.max(...L.map(l=>twid(l.s,l.F)*l.h)),fw=e.ew>0&&mx>0&&e.ew>mx*.55&&e.ew<mx*1.7?e.ew/mx:0;/* 저장된 글 상자 폭 = 가장 긴 줄의 진짜 폭 */
+    L.forEach((l,i)=>{if(i)y+=l.h/H0*ls;/* 줄마다 글 높이가 다를 수 있어 아래로 내릴 거리를 그 줄 높이로 나눠 준다 */if(l.s.trim())txt(M2,l.s,e.x,e.y,l.h,e.rot||0,cx/2,y*H0/l.h,1,0,l.F,fw?twid(l.s,l.F)*l.h*fw:0)});return L}
   /* 화살표: 이름 없으면 채운 세모 */
   function arrow(m,p,q,sz,nm){const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);if(!(sz>0)||L<sz*1.05)return;const c=dx/L,s=dy/L,at=(u,v)=>[p.x+c*u-s*v,p.y+s*u+c*v],b=String(nm||'').toUpperCase().replace(/^_/,'');
     if(b==='NONE')return;const cir=(x,r,f)=>{const o=at(x,0);if(f){const g=[];for(let i=0;i<14;i++)g.push([o[0]+r*Math.cos(i*TAU/14),o[1]+r*Math.sin(i*TAU/14)]);for(let i=1;i<13;i++)tri(m,g[0],g[i],g[i+1])}else arc(m,o[0],o[1],r,0,TAU)},ln=(a,d)=>{const x=at(a[0],a[1]),y=at(d[0],d[1]);seg(m,x[0],x[1],y[0],y[1])};
@@ -358,7 +369,7 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
         case 'SOLID':case 'TRACE':case '3DFACE':{const M2=ocs(m,e);let v=e.v;if(Math.abs(v[2][0]-v[3][0])+Math.abs(v[2][1]-v[3][1])<1e-9||Math.abs(v[3][0]-v[0][0])+Math.abs(v[3][1]-v[0][1])<1e-9)v=v.slice(0,3);if(t!=='3DFACE')fillL(M2,[v]);for(let j=0;j<v.length;j++){const a=v[j],b=v[(j+1)%v.length];seg(M2,a[0],a[1],b[0],b[1])}break}
         case 'HATCH':hatch(ocs(m,e),e);break;
         case 'LEADER':lead(ocs(m,e),e.v,e.sp,e.ar,e.as,e.an);break;
-        case 'MULTILEADER':{if(e.kind!==0)e.L.forEach(V=>lead(m,V,e.kind===2,true,e.as,e.an));if(e.t){e.t.ez=1;const L=mtext(m,e.t);if(e.fr&&L.length){const h=e.t.h,W=Math.max(...L.map(l=>twid(l.s)*l.h))+h*.8,Y=h*(1+(L.length-1)*5/3*(e.t.ls||1))+h*.8,x=e.t.x-(e.t.at===2?W/2:e.t.at===3?W-h*.4:h*.4),y=e.t.y+h*.4;[[x,y,x+W,y],[x+W,y,x+W,y-Y],[x+W,y-Y,x,y-Y],[x,y-Y,x,y]].forEach(q=>seg(m,q[0],q[1],q[2],q[3]))}}
+        case 'MULTILEADER':{if(e.kind!==0)e.L.forEach(V=>lead(m,V,e.kind===2,true,e.as,e.an));if(e.t){e.t.ez=1;const L=mtext(m,e.t);if(e.fr&&L.length){const h=e.t.h,W=Math.max(...L.map(l=>twid(l.s,l.F)*l.h))+h*.8,Y=h*(1+(L.length-1)*5/3*(e.t.ls||1))+h*.8,x=e.t.x-(e.t.at===2?W/2:e.t.at===3?W-h*.4:h*.4),y=e.t.y+h*.4;[[x,y,x+W,y],[x+W,y,x+W,y-Y],[x+W,y-Y,x,y-Y],[x,y-Y,x,y]].forEach(q=>seg(m,q[0],q[1],q[2],q[3]))}}
           if(e.i)insert(Object.assign({ez:1,nc:1,nr:1,ds:0,dr:0},e.i,{at:null}),m,depth,li,ci,lt,lw,!depth);if(e.i&&e.i.lab)e.i.lab.forEach((s,j)=>{if(s.trim())txt(m,fixStr(s),e.i.x,e.i.y-j*(e.as||1)*1.7,(e.as||1),0,.5,.5,1)});break}
         case 'MLINE':{const M2=ocs(m,e),v=e.v,nv=v.length,nl=nv?v[0].o.length:0;for(let q=0;q<nl;q++)for(let j=1;j<(e.closed?nv+1:nv);j++){const a=v[j-1],b=v[j%nv];seg(M2,a.x+a.mx*(a.o[q]||0),a.y+a.my*(a.o[q]||0),b.x+b.mx*(b.o[q]||0),b.y+b.my*(b.o[q]||0))}break}
         case 'WIPEOUT':if(OX!==null&&WO.length<30000)WO.push({q:e.v.map(p=>{const z=ap(m,p[0],p[1]);return [z[0]-OX,z[1]-OY]}),n:n,t:T.length,x:texts.length,h:hn,l:li});break;
@@ -446,7 +457,8 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
   x0-=pad;y1+=pad;W+=2*pad;Hh+=2*pad;const f=2400/Math.max(W,Hh),tx=x=>(x-x0)*f,ty=y=>(y1-y)*f,dx0=OX-x0,dy0=y1-OY;
   for(let i=0;i<k;i+=2){P[i]=(P[i]+dx0)*f;P[i+1]=(dy0-P[i+1])*f}const pts=P.slice(0,k);P=null;
   const tp=new Float32Array(T.length);for(let i=0;i<T.length;i+=2){tp[i]=(T[i]-x0)*f;tp[i+1]=(y1-T[i+1])*f}
-  const T2=texts.map(t=>({s:t.s,x:tx(t.X),y:ty(t.Y),r:-t.a,z:t.h*f,w:t.W*f,l:t.l,c:t.c,xs:t.xs}));
+  FC.forEach(F=>{const r=F.r.sort((a,b)=>a-b);F.q=r.length>4?Math.max(.6,Math.min(1.6,r[r.length>>1])):1});
+  const T2=texts.map(t=>{const o={s:t.s,x:tx(t.X),y:ty(t.Y),r:-t.a,z:t.h*f,w:t.W*(t.tw?1:t.F.q)*f,l:t.l,c:t.c,xs:t.xs,m:t.F.m};if(self.DBG)o.fn=t.F.c+'|'+t.F.k;return o});
   const I2=ins.map(o=>{const r={n:o.n,l:LY[o.l].n,li:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at||{},r:-o.r,h:o.h,p:o.p};if(o.bb){r.bb=[tx(o.bb[0]),ty(o.bb[3]),tx(o.bb[2]),ty(o.bb[1])];r.sn=o.sn;r.s0=o.s0}return r});
   LT.forEach(t=>{if(t.p)t.p=t.p.map(v=>v*f)});
   const C={v:2,cap:CAP,name:name,nseg:nr,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:Hh*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[S.iu]||'mm(가정)',L:LY,layers:LY.map(l=>l.n)};
@@ -466,12 +478,12 @@ function dxfSrc(u8){
   function rec(){const r={t:v.trim(),g:[]};while(nx()&&c!==0)r.g.push(c,v);if(c!==0)c=-1;return r}
   function one(r){const o={};for(let j=0;j<r.g.length;j+=2)if(o[r.g[j]]===undefined)o[r.g[j]]=r.g[j+1];return o}
   const pt=(o,a)=>({x:+o[a]||0,y:+o[a+10]||0});
-  const L=[],LN={},lix=n=>{n=String(n==null?'0':n);let i=LN[n];if(i==null){i=LN[n]=L.length;L.push({n:fixStr(n),c:7,hid:false,lt:0,lw:-3})}return i},LTD=[{n:'Continuous',p:null}],LTN={},BN={},BL=[],DS={},HB={},top=[],pap={},lnm={},LY=[],late=[],XD={},DO={},SF=[];let iu=0,lts=1,pd=0,ps=0;
+  const L=[],LN={},lix=n=>{n=String(n==null?'0':n);let i=LN[n];if(i==null){i=LN[n]=L.length;L.push({n:fixStr(n),c:7,hid:false,lt:0,lw:-3})}return i},LTD=[{n:'Continuous',p:null}],LTN={},BN={},BL=[],DS={},HB={},top=[],pap={},lnm={},LY=[],late=[],XD={},DO={},SF=[],STY={};let iu=0,lts=1,pd=0,ps=0;
   const lid=n=>{n=String(n||'').trim().toUpperCase();return !n||n==='BYLAYER'?-2:n==='BYBLOCK'?-1:LTN[n]||0},bk=n=>{let b=BN[n.toUpperCase()];if(!b){b=BN[n.toUpperCase()]={id:BL.length,n:n,base:{x:0,y:0},ents:[],xr:false,path:''};BL.push(b)}return b};
   /* 되풀이되는 점 목록 */
   function vtx(g,a,b){const V=[];let q=null;for(let j=0;j<g.length;j+=2){const k=g[j],n=+g[j+1];if(k===a){q={x:n,y:0};V.push(q)}else if(!q)continue;else if(k===a+10)q.y=n;else if(b&&k===40)q.w0=n;else if(b&&k===41)q.w1=n;else if(b&&k===42)q.b=n}return V}
   const all=(g,a)=>{const o=[];for(let j=0;j<g.length;j+=2)if(g[j]===a)o.push(+g[j+1]);return o};
-  const txf=(e,o)=>{e.sp=pt(o,10);e.ap=o[11]!=null?pt(o,11):{x:0,y:0};e.h=+o[40]||1;e.rot=(+o[50]||0)*DEG;e.xs=+o[41]||1;e.ha=+o[72]||0;e.gf=+o[71]||0;return e};
+  const txf=(e,o)=>{e.sp=pt(o,10);e.ap=o[11]!=null?pt(o,11):{x:0,y:0};e.h=+o[40]||1;e.rot=(+o[50]||0)*DEG;e.xs=+o[41]||1;e.ha=+o[72]||0;e.gf=+o[71]||0;e.sf=STY[U(o[7]||'STANDARD').trim().toUpperCase()];return e};
   function hatchG(g){const e={loops:[],def:[]};let j=0,ps=0;const K=()=>g[j],N=()=>+g[j+1],nxt=()=>{j+=2};while(j<g.length&&K()!==91){if(K()===70)e.solid=!!N();nxt()}ps=N();nxt();
     const rd=(code)=>{while(j<g.length&&K()!==code)nxt();const r=N();nxt();return r};
     for(let i=0;i<ps&&j<g.length;i++){const fl=rd(92);if(fl&2){const hb=rd(72);rd(73);const n=rd(93),V=[];for(let q=0;q<n;q++){const x=rd(10),y=rd(20);let b=0;if(hb&&K()===42){b=N();nxt()}V.push({x:x,y:y,b:b})}e.loops.push(plPts(V,true))}
@@ -499,7 +511,7 @@ function dxfSrc(u8){
     else if(t==='SOLID'||t==='3DFACE'||t==='TRACE'){const q=[10,11,12,13].map(k=>o[k]!=null?[+o[k]||0,+o[k+10]||0]:null);if(!q[3])q[3]=q[2];if(!q[2])q[2]=q[3]=q[1]||[0,0];e.v=t==='3DFACE'?q:[q[0],q[1],q[3],q[2]]}
     else if(t==='HATCH'){try{Object.assign(e,hatchG(r.g))}catch(x){e.loops=[];e.def=[]}}
     else if(t==='TEXT'||t==='ATTDEF'){txf(e,o);e.va=+(t==='TEXT'?o[73]:o[74])||0;e.s=U((t==='TEXT'?o[1]:o[2])||'');e.fl=+o[70]||0}
-    else if(t==='MTEXT'){let x='';for(let j=0;j<r.g.length;j+=2)if(r.g[j]===3||r.g[j]===1)x+=r.g[j+1];const q=pt(o,10);e.x=q.x;e.y=q.y;e.s=U(x);e.h=+o[40]||1;e.at=+o[71]||1;e.rw=+o[41]||0;e.eh=+o[43]||0;e.ls=+o[44]||1;const d=o[11]!=null?pt(o,11):null;e.rot=d&&(d.x||d.y)?Math.atan2(d.y,d.x):(+o[50]||0)*DEG}
+    else if(t==='MTEXT'){let x='';for(let j=0;j<r.g.length;j+=2)if(r.g[j]===3||r.g[j]===1)x+=r.g[j+1];const q=pt(o,10);e.x=q.x;e.y=q.y;e.s=U(x);e.h=+o[40]||1;e.at=+o[71]||1;e.rw=+o[41]||0;e.eh=+o[43]||0;e.ew=+o[42]||0;e.sf=STY[U(o[7]||'STANDARD').trim().toUpperCase()];e.ls=+o[44]||1;const d=o[11]!=null?pt(o,11):null;e.rot=d&&(d.x||d.y)?Math.atan2(d.y,d.x):(+o[50]||0)*DEG}
     else if(t==='INSERT'||t==='ACAD_TABLE'){const q=pt(o,10),h=t!=='INSERT'&&o[11]!=null?pt(o,11):null;if(t!=='INSERT')e.type='TABLE';e.bn=U(o[2]||'').trim();e.x=q.x;e.y=q.y;e.sx=t==='INSERT'?+o[41]||1:1;e.sy=t==='INSERT'?+o[42]||1:1;e.rot=t==='INSERT'?(+o[50]||0)*DEG:h&&(h.x||h.y)?Math.atan2(h.y,h.x):0;e.nc=t==='INSERT'?+o[70]||1:1;e.nr=t==='INSERT'?+o[71]||1:1;e.ds=+o[44]||0;e.dr=+o[45]||0;if(t!=='INSERT')e.ds=e.dr=0;if(o[360]!=null)XD[String(o[360]).trim()]=e;
       if(+o[66]===1&&t==='INSERT'){e.at=[];while(c===0&&v.trim()==='ATTRIB'){const a=one(rec()),z=txf({li:lix(U(a[8]||'0').trim()),ci:a[62]!=null?+a[62]:256,rgb:-1,ez:a[230]!=null?+a[230]:1},a);z.va=+a[74]||0;z.tag=U(a[2]||'');z.fl=+a[70]||0;z.s=U(a[1]||'');e.at.push(z)}if(c===0&&v.trim()==='SEQEND')rec()}late.push(e)}
     else if(t==='DIMENSION'){e.bn=U(o[2]||'').trim();late.push(e)}
@@ -523,6 +535,7 @@ function dxfSrc(u8){
     else if(t==='ENDSEC')sec='';
     else if(sec==='TABLES'&&t==='LTYPE'){const o=one(r),n=U(o[2]||'').trim(),d=all(r.g,49);if(ltOk(d)&&!/^(by(layer|block)|continuous)$/i.test(n))LTN[n.toUpperCase()]=LTD.push({n:n,p:d})-1}
     else if(sec==='TABLES'&&t==='LAYER'){const o=one(r),x=L[lix(U(o[2]||'0').trim())],k=+o[62]||7;x.c=o[420]!=null?aciOf(+o[420]):Math.abs(k)>255?7:Math.abs(k);x.frz=!!((+o[70]||0)&1);x.hid=x.frz||k<0;x.np=o[290]!=null&&+o[290]===0;x.ln=o[6];x.lw=o[370]!=null?+o[370]:-3;if(o[5])LH[String(o[5]).trim()]=LN[U(o[2]||'0').trim()]}
+    else if(sec==='TABLES'&&t==='STYLE'){const o=one(r),n=U(o[2]||'').trim();STY[n.toUpperCase()]=fontOf(U(o[3]||'').trim(),U(o[4]||'').trim(),n)}
     else if(sec==='TABLES'&&t==='DIMSTYLE'){const o=one(r);DS[U(o[2]||'').trim().toUpperCase()]={a:o[41]!=null?+o[41]:2.5,s:+o[40]||1,b:String(o[341]||'').trim()}}
     else if(sec==='TABLES'&&t==='BLOCK_RECORD'){const o=one(r);HB[String(o[5]||'').trim()]=U(o[2]||'').trim()}
     else if(sec==='BLOCKS'&&t==='BLOCK'){const o=one(r),fl=+o[70]||0;B=bk(U(o[2]||'').trim());B.base=pt(o,10);B.xr=!!(fl&4);B.path=U(o[1]||'')}
@@ -542,16 +555,16 @@ function dxfSrc(u8){
 
 /* ===================== 느린 길: 메모리에서 바로 못 읽을 때(판독기 구조가 달라졌을 때) 판독기가 바꿔 준 객체로 ===================== */
 function objSrc(db){
-  const L=[],LN={},lix=n=>{n=String(n==null?'0':n);let i=LN[n];if(i==null){i=LN[n]=L.length;L.push({n:fixStr(n),c:7,hid:false,lt:0,lw:-3})}return i},LTD=[{n:'Continuous',p:null}],LTN={},BN={},BL=[];
+  const L=[],LN={},lix=n=>{n=String(n==null?'0':n);let i=LN[n];if(i==null){i=LN[n]=L.length;L.push({n:fixStr(n),c:7,hid:false,lt:0,lw:-3})}return i},LTD=[{n:'Continuous',p:null}],LTN={},BN={},BL=[],STY={};(db.tables.STYLE&&db.tables.STYLE.entries||[]).forEach(t=>{STY[t.name]=fontOf(t.font||'',t.bigFont||'',t.name)});
   (db.tables.LTYPE&&db.tables.LTYPE.entries||[]).forEach(t=>{const d=(t.pattern||[]).map(x=>x.elementLength||0);if(ltOk(d))LTN[t.name]=LTD.push({n:t.name,p:d})-1});
   (db.tables.LAYER&&db.tables.LAYER.entries||[]).forEach(l=>{const o=L[lix(l.name)];o.c=Math.abs(l.colorIndex)||7;if(o.c>255)o.c=7;o.hid=!!(l.off||l.frozen||l.colorIndex<0);o.frz=!!l.frozen;o.np=l.plotFlag===0;o.lt=LTN[l.lineType]||0});const L0=lix('0');
   (db.tables.BLOCK_RECORD&&db.tables.BLOCK_RECORD.entries||[]).forEach(b=>{BN[b.name]={id:BL.length,n:b.name,base:b.basePoint||{x:0,y:0},ents:b.entities||[],xr:false,path:''};BL.push(BN[b.name])});
-  const vt=e=>(e.vertices||[]).filter(v=>!((v.flag||0)&16)).map(v=>({x:v.x,y:v.y,b:v.bulge||0,w0:v.startWidth||0,w1:v.endWidth||0})),tx=(e,o)=>Object.assign(e,{s:o.text||'',sp:o.startPoint||{x:0,y:0},ap:o.endPoint||{x:0,y:0},h:o.textHeight||1,rot:o.rotation||0,xs:o.xScale||1,ha:o.halign||0,va:o.valign||0,gf:o.generationFlag||0});
+  const vt=e=>(e.vertices||[]).filter(v=>!((v.flag||0)&16)).map(v=>({x:v.x,y:v.y,b:v.bulge||0,w0:v.startWidth||0,w1:v.endWidth||0})),tx=(e,o)=>Object.assign(e,{s:o.text||'',sp:o.startPoint||{x:0,y:0},ap:o.endPoint||{x:0,y:0},h:o.textHeight||1,rot:o.rotation||0,xs:o.xScale||1,ha:o.halign||0,va:o.valign||0,gf:o.generationFlag||0,sf:STY[o.styleName]});
   const cv=o=>{const t=o.type,e={type:t,h:o.handle,li:lix(o.layer),ci:o.colorIndex==null?256:o.colorIndex,rgb:-1,vis:o.isVisible!==false,lt:o.lineType?LTN[o.lineType]||0:-2,ls:o.lineTypeScale||1,lw:-1,ez:o.extrusionDirection?o.extrusionDirection.z:1};
     if(t==='LINE'){e.a=o.startPoint;e.b=o.endPoint}else if(t==='LWPOLYLINE'){e.closed=!!(o.flag&512);e.cw=o.constantWidth||0;e.v=vt(o)}else if(t==='POLYLINE2D'||t==='POLYLINE3D'){e.type='POLYLINE2D';e.closed=!!(o.flag&1);e.cw=0;e.v=vt(o)}
     else if(t==='CIRCLE'||t==='ARC'){e.c=o.center;e.r=o.radius;e.a0=o.startAngle;e.a1=o.endAngle}else if(t==='ELLIPSE'){e.c=o.center;e.mx=o.majorAxisEndPoint;e.k=o.axisRatio;e.a0=o.startAngle;e.a1=o.endAngle}
     else if(t==='SPLINE'){e.d=o.degree||3;e.u=o.knots||[];e.cp=o.controlPoints||[];e.w=o.weights||null;e.fp=o.fitPoints||[]}else if(t==='SOLID'||t==='TRACE'||t==='3DFACE'){const q=[o.corner1,o.corner2,o.corner3,o.corner4||o.corner3].map(p=>[p.x,p.y]);e.v=t==='3DFACE'?q:[q[0],q[1],q[3],q[2]]}
-    else if(t==='TEXT')tx(e,o);else if(t==='MTEXT'){e.x=o.insertionPoint.x;e.y=o.insertionPoint.y;e.s=o.text||'';e.h=o.textHeight||1;e.at=o.attachmentPoint||1;e.rw=o.rectWidth||0;e.eh=o.extentsHeight||0;e.ls=o.lineSpacing||1;e.rot=o.direction?Math.atan2(o.direction.y,o.direction.x):0}
+    else if(t==='TEXT')tx(e,o);else if(t==='MTEXT'){e.x=o.insertionPoint.x;e.y=o.insertionPoint.y;e.s=o.text||'';e.h=o.textHeight||1;e.at=o.attachmentPoint||1;e.rw=o.rectWidth||0;e.eh=o.extentsHeight||0;e.ew=o.extentsWidth||0;e.sf=STY[o.styleName];e.ls=o.lineSpacing||1;e.rot=o.direction?Math.atan2(o.direction.y,o.direction.x):0}
     else if(t==='HATCH'){e.solid=!!o.solidFill;e.loops=(o.boundaryPaths||[]).filter(b=>b.vertices).map(b=>plPts(b.vertices.map(v=>({x:v.x,y:v.y,b:v.bulge||0})),true));e.def=(o.definitionLines||[]).map(d=>({a:d.angle,x:d.base.x,y:d.base.y,ox:d.offset.x,oy:d.offset.y,d:d.dashLengths||[]}))}
     else if(t==='INSERT'){e.b=BN[o.name]||null;e.x=o.insertionPoint.x;e.y=o.insertionPoint.y;e.sx=o.xScale||1;e.sy=o.yScale||1;e.rot=o.rotation||0;e.nc=o.columnCount||1;e.nr=o.rowCount||1;e.ds=o.columnSpacing||0;e.dr=o.rowSpacing||0;if(o.attribs&&o.attribs.length)e.at=o.attribs.map(a=>Object.assign(tx({li:lix(a.layer),ci:a.colorIndex==null?256:a.colorIndex,rgb:-1,ez:1},a.text||{}),{tag:a.tag||'',fl:a.flags||0}))}
     else if(t==='DIMENSION')e.b=BN[o.name]||null;return e};

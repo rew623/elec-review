@@ -46,9 +46,6 @@ function inboxBind(box){var i=box.querySelector('#inbIn');if(i)i.addEventListene
 var _pcKick73=pcKick;pcKick=function(){_pcKick73.apply(this,arguments);if(pcCan())pcLoad().then(function(){if(PC.h&&PC.ok)inboxScan(false)})};
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&PC.h&&PC.ok)setTimeout(function(){inboxScan(false)},800)});
 setTimeout(function(){if(pcCan())pcLoad().then(function(){if(PC.h&&PC.ok)inboxScan(false)})},2500);
-/* hwpx(한글 새 형식)도 글자 읽기 — zip 안 Contents/section*.xml */
-var _docPeek73=docPeek;docPeek=async function(f){if(/\.hwpx$/i.test(f.name)){try{var z=await unzipEntries(await f.arrayBuffer()),t='';for(var nm of z.names.filter(function(n){return /^Contents\/section\d+\.xml$/i.test(n)}).slice(0,3)){var x=await z.get(nm);t+=xmlUnesc(x.replace(/<[^>]+>/g,' '))+' '}return t.replace(/\s+/g,' ').slice(0,4000)}catch(e){return ''}}return _docPeek73.apply(this,arguments)};
-
 /* ===================== v7.4 업체 안내 메일(업무메일 반자동) — 앱이 받는 사람·제목·본문·제출 서류 목록·기한·첨부 서식(zip)을 만들어 주고,
    본문 복사 → 서식 묶음 내려받기 → 업무메일(또는 메일 프로그램 mailto) 쓰기 화면 열기. 업무메일은 외부에서 대신 보낼 길(API)이 없어 '보내기'는 사람이.
    '보냈어요'를 누르면 사업에 보낸 기록(p.sup.mails)·제출 기한이 남고, 기한은 달력에 뜨며 그 서류가 들어오면(서류 받는 곳) 끝난 것으로 봄.

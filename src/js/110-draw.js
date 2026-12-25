@@ -89,6 +89,8 @@ var GLX={cv:null,gl:null,off:false,D:null,
 /* PDF를 색 그대로 볼지: 색 선이 있는 쪽이면 켜짐(도구에서 끌 수 있음) */
 function pdfColOn(G){return (G.nc||0)>30&&ls('ed-pdfcol')!=='0'}
 /* CAD 선 목록: 객체 수십만 개를 만들지 않고 필요할 때 하나씩 꺼내 준다(S.segs 자리에 그대로 쓰임) */
+/* 글자 배율 [가로, 세로] (글꼴이 20px일 때). CAD 글자는 글꼴 크기 = 글자 높이 × m, 폭은 캐드에서 잰 폭(w)에 맞춘다 */
+function txK(g,t){if(!t.m)return [t.z/20*(t.xs||1),t.z/20];if(t._n===undefined)t._n=g.measureText(t.s).width;var y=t.z*t.m/20,x=t._n>0&&t.w>0?t.w/t._n:y*(t.xs||1);return [Math.max(y*.35,Math.min(y*3,x)),y]}
 function SegL(C){this.C=C;this.length=C.nseg}/* 진짜 선만(뒤에 붙은 해치 무늬는 빼고) */
 SegL.prototype.forEach=function(fn){var C=this.C,P=C.pts,k=0;for(var i=0;i<this.length;i++){var n=C.lens[i],p=new Array(n);for(var j=0;j<n;j++)p[j]=P[k++];fn({p:p,lw:1,dk:true,l:C.lay[i],i:i},i)}};
 SegL.prototype.at=function(i){if(!this.off){var o=this.off=new Uint32Array(this.length+1),k=0;for(var z=0;z<this.length;z++){o[z]=k;k+=this.C.lens[z]}o[this.length]=k}var a=this.off[i],n=this.C.lens[i];return {p:Array.prototype.slice.call(this.C.pts,a,a+n),lw:1,dk:true,l:this.C.lay[i],i:i}};
@@ -135,7 +137,7 @@ function paint(){
       if(cC&&T.l!=null){var la=LA[T.l*4+3];if(!la)continue;var nc=la===128?-2:la===150?-4:colr?T.c:-3;if(nc!==lc){lc=nc;ctx.fillStyle=nc===-4||nc===-2?'rgb('+LA[T.l*4]+','+LA[T.l*4+1]+','+LA[T.l*4+2]+')':nc===-3?RC.seg:'rgb('+PA[nc*4]+','+PA[nc*4+1]+','+PA[nc*4+2]+')'}}
       var co=T.r?Math.cos(T.r):1,si=T.r?Math.sin(T.r):0;
       if(T.z*vk<2.5){ctx.setTransform(k*co,k*si,-k*si,k*co,T.x*k+tx0,T.y*k+ty0);ctx.globalAlpha=.4;ctx.fillRect(0,-T.z*.72,T.w&&cC?T.w:T.s.length*T.z*.8,T.z*.6);ctx.globalAlpha=1;continue}
-      var q=k*T.z/20,qx=q*(T.xs||1);ctx.setTransform(qx*co,qx*si,-q*si,q*co,T.x*k+tx0,T.y*k+ty0);ctx.fillText(T.s,0,0);
+      var tk=txK(ctx,T),q=k*tk[1],qx=k*tk[0];ctx.setTransform(qx*co,qx*si,-q*si,q*co,T.x*k+tx0,T.y*k+ty0);ctx.fillText(T.s,0,0);
     }
     ctx.setTransform(k,0,0,k,tx0,ty0);
   }

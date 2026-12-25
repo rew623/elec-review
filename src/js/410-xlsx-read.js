@@ -4,10 +4,10 @@ async function unzipEntries(buf){
   var dv=new DataView(buf),u8=new Uint8Array(buf),e=-1;
   for(var i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
   if(e<0)throw new Error('zip 아님');
-  var n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true),out={},td=new TextDecoder();
+  var n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true),out={},td=new TextDecoder(),tf=new TextDecoder('utf-8',{fatal:true}),te=new TextDecoder('euc-kr');
   for(var k=0;k<n;k++){
     var meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
-    var name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    var nb=u8.subarray(p+46,p+46+nl),name;/* 알집·윈도우가 만든 압축은 이름이 cp949 */if(dv.getUint16(p+8,true)&0x800)name=td.decode(nb);else try{name=tf.decode(nb)}catch(er){name=te.decode(nb)}p+=46+nl+xl+cl;
     out[name]={meth:meth,csz:csz,off:off};
   }
   return {get:async function(name){var f=out[name];if(!f)return null;

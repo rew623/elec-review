@@ -8,7 +8,7 @@ function cadProgEnd(){var o=$('cadProg');if(o)o.remove()}
 var CADIDLE=null;
 function cadTake(){if(CADIDLE){var w=CADIDLE;CADIDLE=null;return w}return new Worker('cad-worker.js',{type:'module'})}
 function cadWarm(){if(CADIDLE||CADW)return;try{var w=new Worker('cad-worker.js',{type:'module'});w.onerror=function(){if(CADIDLE===w)CADIDLE=null;w.terminate()};w.postMessage({warm:true});CADIDLE=w}catch(e){}}
-var CADVER=2,CADPV=4;/* CADPV: 판독 방식이 바뀌면 올림 → 기억해 둔 것을 다시 읽음. 4 = v12.4 닫힌 선의 마지막 변·해치·지시선·점선까지 */
+var CADVER=2,CADPV=5;/* CADPV: 판독 방식이 바뀌면 올림 → 기억해 둔 것을 다시 읽음. 5 = v12.6 글자 크기·폭(글꼴마다), 4 = v12.4 닫힌 선의 마지막 변·해치·지시선·점선까지 */
 function cadCap(mobile){var g=navigator.deviceMemory||8;return mobile?3e6:g>=8?14e6:6e6}
 /* DWG·DXF 읽기: 전에 읽은 파일이면 기억해 둔 결과를, 아니면 작업자(cad-worker)로 판독. 돌려주는 값 = 도면 자료 C(C.fp = 파일 지문) */
 async function cadRead(file){
