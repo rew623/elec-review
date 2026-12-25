@@ -188,6 +188,8 @@ function scanKey(){return S.file?S.file.name+'|'+S.file.size+'|'+(S.file.lastMod
 var SCANSAVE={
   tx:function(mode,fn){return PDFSAVE.db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('f',mode),o=t.objectStore('f'),r=fn(o);t.oncomplete=function(){res(r&&r.result)};t.onerror=rej})})},
   put:function(v){return SCANSAVE.tx('readwrite',function(o){o.put(v,'scan:'+v.key);var q=o.get('scanidx');q.onsuccess=function(){var ix=q.result||{};ix[v.key]=Date.now();var ks=Object.keys(ix).sort(function(a,b){return ix[b]-ix[a]});ks.slice(40).forEach(function(k){delete ix[k];o.delete('scan:'+k)});o.put(ix,'scanidx')}})},
+  /* 도면 전체 글자도 최근 8개까지 — 다시 열었을 때 검토가 바로 돌아가게 */putTx:function(k,P){var J=P.map(function(x){return {w:x.w,i:x.items.map(function(t){return t.r?[t.s,t.x,t.y,t.z,t.w,1]:[t.s,t.x,t.y,t.z,t.w]})}});return SCANSAVE.tx('readwrite',function(o){o.put(J,'tx:'+k);var q=o.get('txidx');q.onsuccess=function(){var ix=q.result||{};ix[k]=Date.now();Object.keys(ix).sort(function(a,b){return ix[b]-ix[a]}).slice(8).forEach(function(z){delete ix[z];o.delete('tx:'+z)});o.put(ix,'txidx')}})},
+  getTx:function(k){return SCANSAVE.tx('readonly',function(o){return o.get('tx:'+k)}).then(function(J){return J&&J[0]&&J[0].i?J.map(function(o,i){return {page:i+1,w:o.w,items:o.i.map(function(t){var q={s:t[0],x:t[1],y:t[2],z:t[3],w:t[4]};if(t[5])q.r=1;return q})}}):null}).catch(function(){return null})},
   get:function(k){return SCANSAVE.tx('readonly',function(o){return o.get('scan:'+k)}).then(function(v){return v||SCANSAVE.tx('readonly',function(o){return o.get('scan')}).then(function(o2){return o2&&o2.key===scanKey()?o2:null})})}
 };
 async function fileFp(f){try{var n=262144,a=await f.slice(0,n).arrayBuffer(),b=await f.slice(Math.max(0,f.size-n)).arrayBuffer(),u=new Uint8Array(a.byteLength+b.byteLength+8);u.set(new Uint8Array(a),0);u.set(new Uint8Array(b),a.byteLength);new DataView(u.buffer).setFloat64(a.byteLength+b.byteLength,f.size);var h=new Uint8Array(await crypto.subtle.digest('SHA-256',u));return Array.prototype.map.call(h.slice(0,12),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}catch(e){return ''}}
@@ -209,11 +211,12 @@ async function scanAll(){
   var pdf=S.pdf,n=pdf.numPages,rows=[],LT={},panels=[],scheds=[],trays={},supply={kv:0,kva:0,kvs:{},tr:[]},textPages=0,lst=[];
   S.noW=0;S.noP='';S.noPs=null;S.idx=null;S.rev=null;S.autoOpened=false;S.userPicked=false;S.an={sched:[],schedPage:0,panels:[],supply:null,textPages:0,pages:n};
   renderAll();
+  var TP=txPool(pdf,S.file),TX=[];try{
   for(var p=1;p<=n;p++){
     if(pdf!==S.pdf)return;
     setProg(p/n);setStatus('도면을 읽는 중… '+p+'/'+n+'쪽');
-    var waited=0;while((S.pageLoading||(S.auto&&S.auto.busy))&&waited<600){await new Promise(function(r){setTimeout(r,100)});waited++}
-    var pg=await pdf.getPage(p),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1}),it=normItems(tc.items,vp);
+    var waited=0;while(!TP.many&&(S.pageLoading||(S.auto&&S.auto.busy))&&waited<600){await new Promise(function(r){setTimeout(r,100)});waited++}
+    var tc=await TP.get(p),pg=tc.pg,vp=tc.vp,it=normItems(tc.items,vp);if(pdf!==S.pdf)return;TX.push({page:p,w:vp.width,items:txPos(tc.items,vp)});
     if(it.length>30)textPages++;
     var no=findSheetNo(it,vp.width,vp.height),no2=no?0:findSheetNo2(it,vp.width,vp.height);if(!no&&no2){no=no2;S.noW=2}
     var ttl=no?blockTitle(it,vp.width,vp.height):'';if(no2){ttl=cleanTitle(ttl);if(ttl.replace(/[^가-힣]/g,'').length<3){ttl=cleanTitle(blockTitle2(it,vp.width,vp.height));var fb=1}}
@@ -239,7 +242,8 @@ async function scanAll(){
     }catch(e){}
     try{pg.cleanup()}catch(e){}
     if(p%8===0){if(!S.rev){S.idx=rows.slice();fillPageSelect()}await new Promise(function(r){setTimeout(r,0)})}
-  }
+  }}finally{TP.end()}
+  S._at={k:scanKey(),p:TX};
   /* E-000 모양이 아닌 도면번호(T-·F-·통신-…)와 도면명 */
   var hf=hdFix(rows);if(hf){if(hf.pres.length>1||hf.pres[0]!=='E-'){S.noP=hf.pres[0];S.noPs=hf.pres;if(hf.w)S.noW=hf.w}if(!Object.keys(LT).length||hf.pres[0]!=='E-')lst.forEach(function(a){if(!/도면목록|목록표/.test(a[0].map(function(x){return x.str}).join('').replace(/\s+/g,'')))return;var L=hdList(a[0],a[1],a[2],hf.pres);for(var k in L)if(!LT[k])LT[k]=L[k]})}
   rows.forEach(function(r){
@@ -257,7 +261,7 @@ async function scanAll(){
   if(supply.kv&&!S.set.recvManual)S.set.recv=supply.kv>=1?'high':'low';
   loadIn();
   setProg(1);setStatus('분석 완료 · '+S.file.name+' · '+n+'쪽');
-  try{S.an.noW=S.noW||0;S.an.noP=S.noP;S.an.noPs=S.noPs;SCANSAVE.put({ver:5,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).catch(function(){})}catch(e){}
+  try{S.an.noW=S.noW||0;S.an.noP=S.noP;S.an.noPs=S.noPs;SCANSAVE.put({ver:5,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).then(function(){return SCANSAVE.putTx(scanCacheKey(),TX)}).catch(function(){})}catch(e){}
   runReview();
   fillPageSelect();
   var first=rows.filter(function(r){return cellKey(r.no,r.page,r.title)==='5'&&/평면도/.test(r.title||'')&&!/확대|PIT/.test(r.title||'')})[0]||rows.filter(function(r){return r.no})[0];
@@ -550,6 +554,8 @@ var KEC=null,KEC_LOADING=null;
 var KEC_QTF={T:[['L:gt:제28조','배관 32 %·예비관·굽힘'],['L:gt:제5조','통신 접지저항'],['L:gt:제23조','전선과의 거리'],['L:gt:제29조','국선단자함'],['L:gt:제30조','중간단자함'],['L:gt:제32조','케이블 등급'],['L:gt:제33조','구내배선(성형)'],['L:f202:2.1','비상방송 스피커'],['L:twd:제8조','감리 대상'],['L:twd:제34조','기술자 배치'],['L:twd:제35조','사용전검사 대상'],['L:twd:제37조','하자담보 기간'],['L:twd:제25조','분리도급 예외'],['L:twd:별표 1','공사의 종류']],
   F:[['L:fad:별표 4(2)','경보설비 설치 대상'],['L:fad:별표 4(1)','소화설비 설치 대상'],['L:fad:별표 4(3)','유도등·비상조명 대상'],['L:fad:별표 5','설치 면제'],['L:f203:2.4','감지기'],['L:f203:2.1','경계구역·수신기'],['L:f203:2.5','발신기·시각경보·배선'],['L:f303:2.2','피난구유도등'],['L:f303:2.3','통로유도등'],['L:f202:2.1','비상방송'],['L:f101:2.1','소화기'],['L:p102:제7조','옥내소화전'],['L:p102:제10조','내화·내열배선'],['L:fwd:제4조','착공신고 대상'],['L:fwd:별표 2','기술자 배치'],['L:fwd:제6조','하자보수 기간'],['L:fwd:제10조','감리 대상']]};
 var KEC_QUICK=[['L:pv:제20조','피뢰설비'],['L:sch:별표 2','교실 조도'],['L:en:제10조','에너지 전기부문'],['L:f303:2.2','유도등'],['L:f304:2.1','비상조명등'],['L:f504:2.1','비상콘센트'],['232.3.9','전압강하'],['142.3.2','보호도체'],['212.4.1','과부하 보호 협조'],['232.5','허용전류'],['232.41','케이블트레이공사'],['211.2.4','누전차단기'],['234.5','콘센트'],['142','접지시스템'],['151','피뢰시스템'],['522','태양광설비']];
+/* base64로 담은 gzip JSON 풀기 */
+async function gunz(b64){b64=b64.replace(/\s+/g,'');var st;try{st=(await fetch('data:application/octet-stream;base64,'+b64)).body}catch(e){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);st=new Blob([u]).stream()}return JSON.parse(await new Response(st.pipeThrough(new DecompressionStream('gzip'))).text())}
 function loadKEC(){
   if(KEC)return Promise.resolve(KEC);
   if(KEC_LOADING)return KEC_LOADING;
@@ -557,22 +563,16 @@ function loadKEC(){
     if(!window.DecompressionStream)throw new Error('이 브라우저는 내장 원문 압축 해제를 지원하지 않습니다. 크롬·엣지·삼성인터넷 최신 버전으로 열어 주세요.');
     var src=$('kecData')?$('kecData').textContent:window.KEC_B64;
     if(!src){await new Promise(function(ok,no){var s=document.createElement('script');s.src='kec-data.js';s.onload=ok;s.onerror=function(){no(new Error('KEC 원문 파일(kec-data.js)을 불러오지 못했습니다.'))};document.head.appendChild(s)});src=window.KEC_B64}
-    var b64=src.replace(/\s+/g,''),bin=atob(b64),u=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    var st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));
-    var d=JSON.parse(await new Response(st).text());
+    /* 나머지 자료 파일은 한꺼번에 받기 시작 */
+    var DF=[['LAW_B64','law-data.js'],['KDS_B64','kds-data.js'],['PUM_B64','pum-data.js'],['EDU_B64','edu-data.js'],['PUM2_B64','pum2-data.js'],['PUM3_B64','pum3-data.js']].map(function(f){return (window[f[0]]?Promise.resolve():new Promise(function(ok){var s=document.createElement('script');s.src=f[1];s.onload=ok;s.onerror=ok;document.head.appendChild(s)})).then(function(){var b=window[f[0]];if(!b)return null;window[f[0]]='';return gunz(b).catch(function(){return null})})});
+    var d=await gunz(src);
     d.idx={};d.c.forEach(function(c,i){d.idx[c.n]=i;c.T=c.t.toLowerCase().replace(/\s+/g,'');c.L=c.b.toLowerCase().replace(/\s+/g,'')});
     /* 법령·기준(law-data.js): 못 불러와도 KEC 검색은 그대로 쓴다 */
     d.laws={d:[],got:''};
-    for(var si=0;si<5;si++){try{
-      var gv=['LAW_B64','KDS_B64','PUM_B64','EDU_B64','PUM2_B64'][si],fn=['law-data.js','kds-data.js','pum-data.js','edu-data.js','pum2-data.js'][si];
-      if(!window[gv])await new Promise(function(ok){var s=document.createElement('script');s.src=fn;s.onload=ok;s.onerror=ok;document.head.appendChild(s)});
-      if(!window[gv])continue;
-      var lb=atob(window[gv].replace(/\s+/g,'')),lu=new Uint8Array(lb.length);for(var j=0;j<lb.length;j++)lu[j]=lb.charCodeAt(j);
-      var LD=JSON.parse(await new Response(new Blob([lu]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    for(var si=0;si<DF.length;si++){try{var LD=await DF[si];if(!LD)continue;
       if(si===0)d.laws.got=LD.got;
       LD.d.forEach(function(doc){d.laws.d.push(doc);var kds=/^k[dc]s/.test(doc.k),pum=/^pum/.test(doc.k),edu=/^(man|rel|bid)$/.test(doc.k);doc.c.forEach(function(c){
-        var e={n:'L:'+doc.k+':'+c.n,t:c.t,b:c.b,img:c.img,pg:c.pg,edu:edu,law:doc.name,num:c.n,ef:doc.meta&&doc.meta.ef,kds:kds,pum:pum,adm:/고시|공고|훈령|예규/.test(doc.meta&&doc.meta.type||'')};
+        if(c.s)c.b=c.n+' '+c.t+'\n'+segText(c.s);var e={n:'L:'+doc.k+':'+c.n,t:c.t,b:c.b,s:c.s,img:c.img,pg:c.pg,edu:edu,law:doc.name,num:c.n,ef:doc.meta&&doc.meta.ef,kds:kds,pum:pum,adm:/고시|공고|훈령|예규/.test(doc.meta&&doc.meta.type||'')};
         e.T=(e.t+' '+e.law).toLowerCase().replace(/\s+/g,'');e.L=e.b.toLowerCase().replace(/\s+/g,'');
         d.idx[e.n]=d.c.length;d.c.push(e);
       })});
@@ -587,7 +587,7 @@ function openKEC(n,go){if(!go&&document.querySelector('.esheet'))return lawPeek(
 async function lawPeek(n){var o=$('lawPk');if(o)o.remove();o=document.createElement('div');o.id='lawPk';o.className='lawpk';o.innerHTML='<div class="es-box" role="dialog" aria-label="근거 조문"><div class="es-head"><div><b id="lpT">조문을 여는 중…</b><div class="mini" id="lpS"></div></div><button type="button" id="lpX" aria-label="닫기">✕</button></div><div class="kecb" id="lpB"></div><div class="g3 mk-act"><button type="button" id="lpC">복사</button><button type="button" id="lpG">법규에서 보기</button></div></div>';document.body.appendChild(o);
   var cl=function(){o.remove()};$('lpX').addEventListener('click',cl);o.addEventListener('click',function(e){if(e.target===o)cl()});$('lpG').addEventListener('click',function(){cl();document.querySelectorAll('.esheet').forEach(function(x){x.remove()});S.m3dClose=null;openKEC(n,1)});
   var K=null;try{K=await loadKEC()}catch(e){}if(!o.isConnected)return;var i=K?K.idx[n]:null;if(K&&i==null){var a=K.c.filter(function(c){return c.n.indexOf(n+'.')===0})[0];if(a)i=K.idx[a.n]}if(i==null){$('lpT').textContent='조항을 찾지 못했어요';return}
-  var c=K.c[i];$('lpT').textContent=(c.law?c.num:'KEC '+c.n)+' '+c.t;$('lpS').textContent=c.law?c.law+(c.ef?' · 시행 '+kdate(c.ef):''):'한국전기설비규정';$('lpB').textContent=c.b||'이 조항은 제목만 있어요. ‘법규에서 보기’에서 세부 조항을 보세요.';$('lpC').addEventListener('click',function(){navigator.clipboard.writeText(kname(c)+' '+c.t+'\n'+c.b).then(function(){toast('조항을 복사했어요.')},function(){toast('복사하지 못했어요.')})})}
+  var c=K.c[i];$('lpT').textContent=(c.law?c.num:'KEC '+c.n)+' '+c.t;$('lpS').textContent=c.law?c.law+(c.ef?' · 시행 '+kdate(c.ef):''):'한국전기설비규정';if(c.s&&c.s.length){$('lpB').className='kecb ptx';$('lpB').innerHTML=segHtml(c.s)}else $('lpB').textContent=c.b||'이 조항은 제목만 있어요. ‘법규에서 보기’에서 세부 조항을 보세요.';$('lpC').addEventListener('click',function(){navigator.clipboard.writeText(kname(c)+' '+c.t+'\n'+c.b).then(function(){toast('조항을 복사했어요.')},function(){toast('복사하지 못했어요.')})})}
 function hl(text,terms){
   var h=esc(text);
   terms.forEach(function(t){if(!t)return;var re=new RegExp(t.split('').map(function(ch){return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('\\s*'),'gi');h=h.replace(re,function(m){return '<mark>'+m+'</mark>'})});
@@ -597,8 +597,8 @@ function renderKEC(){
   var box=$('v-kec');
   if(!$('kecQ')){
     box.innerHTML='<div class="card"><h2>전기·통신·소방 법규 검색</h2><div class="mini" id="kecVer">원문을 여는 중…</div>'+
-      '<div class="cls-top" style="margin-top:10px"><input id="kecQ" type="text" placeholder="조항번호(232.3.9)나 낱말(전압강하, 감지기, 통신 접지)" aria-label="KEC 검색"></div>'+
-      '<div class="chips" id="kecSrc" style="margin-top:8px"><button type="button" class="chip" data-src="all">전체</button><button type="button" class="chip" data-src="kec">KEC만</button><button type="button" class="chip" data-src="law">법령·기준만</button></div>'+
+      '<div class="cls-top" style="margin-top:10px"><input id="kecQ" type="text" placeholder="조항번호(232.3.9)·품셈 절(4-3-1)·낱말(전압강하, 감지기)" aria-label="KEC 검색"></div>'+
+      '<div class="chips" id="kecSrc" style="margin-top:8px"><button type="button" class="chip" data-src="all">전체</button><button type="button" class="chip" data-src="kec">KEC만</button><button type="button" class="chip" data-src="law">법령·기준만</button><button type="button" class="chip" data-src="pum">품셈만</button></div>'+
       '<div class="cx-seg" id="kecQt" role="group" aria-label="자주 보는 조항" style="margin-top:10px"><button type="button" data-qt="E">전기</button><button type="button" data-qt="T">통신</button><button type="button" data-qt="F">소방</button></div><div class="chips" id="kecQuick" style="margin-top:8px"></div></div><div id="kecOut"></div>';
     S.kSrc=S.kSrc||'all';
     $('kecSrc').querySelectorAll('[data-src]').forEach(function(b){b.addEventListener('click',function(){S.kSrc=b.dataset.src;markSrc();S.kSel=null;kecResults()})});
@@ -623,10 +623,13 @@ function kecResults(){
   var res=[];
   if(/^\d{3}(\.\d+)*$/.test(q)){
     KEC.c.forEach(function(c){if(c.n===q||c.n.indexOf(q+'.')===0)res.push({c:c,s:c.n===q?1e6:1})});
+  }else if(/^\d{1,2}(-\d{1,3}){1,4}$/.test(q)){
+    var pb={T:'pumt',F:'pumf'}[S.kQk||docTr()]||'pum';/* 지금 공종의 품셈 먼저 */
+    KEC.c.forEach(function(c){if(c.pum&&(c.num===q||c.num.indexOf(q+'-')===0))res.push({c:c,s:(c.num===q?1e6:1)+(c.n.indexOf('L:'+pb+':')===0?1e5:0)})});res.sort(function(a,b){return b.s-a.s});
   }else{
     var terms=kecTerms(q).map(function(t){return t.replace(/\s+/g,'')});
     KEC.c.forEach(function(c){
-      if(S.kSrc==='kec'&&c.law||S.kSrc==='law'&&!c.law)return;
+      if(S.kSrc==='kec'&&c.law||S.kSrc==='law'&&(!c.law||c.pum)||S.kSrc==='pum'&&!c.pum)return;
       var ok=true,s=0;
       terms.forEach(function(t){var inT=c.T.indexOf(t)>=0,cnt=c.L.split(t).length-1;if(!inT&&!cnt)ok=false;s+=(inT?50:0)+Math.min(cnt,20)});
       if(ok)res.push({c:c,s:s});
@@ -651,16 +654,17 @@ function kecDetail(n){
   if(i==null){out.innerHTML='<div class="card empty2">'+esc(n)+' 조항을 찾지 못했습니다.</div>';return}
   var c=KEC.c[i],terms=kecTerms(($('kecQ').value||'').trim()).filter(function(t){return !/^\d/.test(t)});
   var parent=c.n.indexOf('.')>0?c.n.replace(/\.\d+$/,''):null,kids=KEC.c.filter(function(x){return x.n.indexOf(c.n+'.')===0&&x.n.split('.').length===c.n.split('.').length+1});
+  if(c.pum&&/-/.test(c.num)){parent=/-\d+-/.test(c.num)?c.n.replace(/-\d+$/,''):null;kids=KEC.c.filter(function(x){return x.pum&&x.n.indexOf(c.n+'-')===0&&x.num.split('-').length===c.num.split('-').length+1})}
   var src=c.edu?'교육부·한국교육시설안전원 자료(제공받은 PDF·hwp에서 추출'+(c.pg?', 원문 '+c.pg+'쪽':'')+') — 표·그림은 원문 확인':c.img?'서울특별시 발간 — 작업 사진 '+c.img.length+'쪽(아래)':c.pum?'제공받은 PDF에서 추출(표·그림은 원문 확인)':c.kds?'국가건설기준 '+esc(c.ef||'')+' · <a href="https://www.kcsc.re.kr" target="_blank" rel="noopener">국가건설기준센터</a>':c.law?'시행 '+kdate(c.ef)+' · <a href="https://www.law.go.kr/'+(c.adm?'행정규칙':'법령')+'/'+encodeURIComponent(c.law)+'" target="_blank" rel="noopener">국가법령정보센터에서 보기</a>':'원문 '+(c.p||'-')+'쪽 (PDF '+c.q+'쪽)';
   var h='<div class="card"><div class="ch"><span class="no">'+esc(c.law?c.num:'KEC '+c.n)+'</span><b style="font-size:17px">'+esc(c.t)+'</b><span class="mini">'+(c.law?esc(c.law)+' · ':'')+src+'</span></div>'+
     '<div class="chips" style="margin:10px 0">'+(($('kecQ').value||'').trim()?'<button type="button" class="chip" id="kBack">← 검색 결과</button>':'')+
     (i>0?'<button type="button" class="chip" data-k2="'+esc(KEC.c[i-1].n)+'">◀ '+esc(kno(KEC.c[i-1]))+'</button>':'')+
-    (parent&&KEC.idx[parent]!=null?'<button type="button" class="chip" data-k2="'+parent+'">↑ '+parent+'</button>':'')+
+    (parent&&KEC.idx[parent]!=null?'<button type="button" class="chip" data-k2="'+parent+'">↑ '+parent.replace(/^L:\w+:/,'')+'</button>':'')+
     (i<KEC.c.length-1?'<button type="button" class="chip" data-k2="'+esc(KEC.c[i+1].n)+'">'+esc(kno(KEC.c[i+1]))+' ▶</button>':'')+
     '<button type="button" class="chip" id="kCopy">복사</button></div>'+
     (c.img?'<div class="procimgs">'+c.img.map(function(u){return '<a href="'+u+'" target="_blank" rel="noopener"><img loading="lazy" src="'+u+'" alt="공사 절차서 '+esc(c.num)+' 쪽"></a>'}).join('')+'</div><details style="margin-top:8px"><summary class="mini">글자로 보기</summary>':'')+
-    '<div class="kecb">'+(c.b?hl(c.b,terms):'<span class="mini">(이 조항은 제목만 있고 내용은 아래 세부 조항에 있습니다)</span>')+'</div>'+(c.img?'</details>':'');
-  if(kids.length)h+='<div class="mini" style="margin-top:12px">세부 조항</div><div class="chips" style="margin-top:6px">'+kids.map(function(k){return '<button type="button" class="chip" data-k2="'+k.n+'">'+k.n+' '+esc(k.t)+'</button>'}).join('')+'</div>';
+    (c.s&&c.s.length?'<div class="kecb ptx">'+segHtml(c.s,terms)+'</div>':'<div class="kecb">'+(c.b&&!c.s?hl(c.b,terms):'<span class="mini">(이 조항은 제목만 있고 내용은 아래 세부 조항에 있습니다)</span>')+'</div>')+(c.img?'</details>':'');
+  if(kids.length)h+='<div class="mini" style="margin-top:12px">세부 조항</div><div class="chips" style="margin-top:6px">'+kids.map(function(k){return '<button type="button" class="chip" data-k2="'+k.n+'">'+esc((k.law?k.num:k.n)+' '+k.t)+'</button>'}).join('')+'</div>';
   h+='</div>';
   out.innerHTML=h;
   out.querySelectorAll('[data-k2]').forEach(function(b){b.addEventListener('click',function(){navPush();S.kSel=b.dataset.k2;kecDetail(b.dataset.k2)})});

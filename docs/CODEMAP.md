@@ -7,6 +7,7 @@
 | 파일 | 하는 일 |
 |---|---|
 | `js/100-core.js` | 뼈대: $·S·toast, PDF 열기, 쪽 선·글자 추출, 심벌 찾기, 직접 지정 |
+| `js/105-txpool.js` | PDF 읽는 일꾼 여럿(txDocs·txPool)·쪽 글자 모양 txPos |
 | `js/110-draw.js` | 도면 그리기: GLX(WebGL2)·옛 캔버스 |
 | `js/120-qa.js` | 내역 검토 엔진 1: 산출서·집계표·내역서 읽기·맞추기 |
 | `js/130-cad-ies.js` | CAD 열기 1·등기구 배광(IES) |
@@ -28,6 +29,7 @@
 | `js/260-con.js` | 공사 절차(CON)·품의서(openEdu) |
 | `js/270-sync.js` | 데이터 버전·백업·드라이브·동기화(cloudSync)·가벼운 사본 |
 | `js/280-chg.js` | 설계변경·일위대가·사업↔공종·새 창 비교 |
+| `js/285-ilwi-auto.js` | 일위대가 자동(ilAuto)·단가 자료(ed-udb: udFind·udLook·udCheck·udSheet) |
 | `js/290-xlsx.js` | xlsx 만들기·변경내역서·출장복명서 1·서식함·문장 틀 |
 | `js/300-stage.js` | 단계 구조(v5~v7): 사업 화면·홈·더보기 뼈대·관급자재 1 |
 | `js/305-tabs.js` | **메뉴·화면 등록 한 곳**(TAB_G·TAB_SUB·VIEW·renderTabs) |
@@ -50,7 +52,9 @@
 | `js/460-range-claude.js` | 도면 범위·Claude 주고받기·PC Claude Code·Duet |
 | `js/470-card-gov.js` | 업체 명함·관급자재·공사대장·예산 보강 |
 | `js/480-qx.js` | 내역 자동 검산(QX) |
+| `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
 | `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 |
+| `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진 |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |

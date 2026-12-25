@@ -25,8 +25,9 @@ function qaClassify(sheets,fname){
   return out;
 }
 var QA_DISC=function(f){return /소방/.test(f)?'소방':/통신/.test(f)?'통신':/전기/.test(f)?'전기':'기타'};
-/* 품셈 1-6 전기재료 할증률(옥내 기준, 옥외면 낮은 값) */
-function qaStdRate(nm,sp){var s=String(nm)+' '+String(sp),out=/옥외|지중|가공/.test(s);
+/* 재료 할증률: 전기 1-6·소방 1-1-9(같음), 통신 1-1-6(케이블 옥내 7.5%·옥외 3%). 옥내 기준, 이름에 옥외·지중·가공이 있으면 낮은 값 */
+function qaStdRate(nm,sp,tr){var s=String(nm)+' '+String(sp),out=/옥외|지중|가공/.test(s);
+  if(tr==='통신'){if(/파상형|파형|ELP|폴리에틸렌\s*전선관|주름관/i.test(s))return 3;if(/트레이|TRAY|케이블랙|덕트|레이스웨이/i.test(s))return 5;if(/전선관/.test(s))return out?3:10;if(/조가선|지지선/.test(s))return 4;if(/점퍼/.test(s))return 5;if(/케이블|CABLE|전선|F-?CV|CVV|UTP|STP|FR-?[38]|HFIX|HFBT|동축|광섬유|GV/i.test(s))return out?3:7.5;return null}
   if(/파상형|ELP/.test(s))return 3;
   if(/트레이|랙|덕트|레이스웨이/.test(s))return 5;
   if(/CN\/?CV|22\.9|지중/.test(s))return 3;
@@ -42,7 +43,7 @@ function qaRun(files){
   var c4=chk('gov','설치 수량 ↔ 관급자재 수량','같은 품목을 설치하는 수량과 관급자재로 받는 수량이 다른 것',[],'warn');
   var c5=chk('amt','금액 산술','단가×수량 ≠ 금액, 재료비+노무비+경비 ≠ 합계인 줄',[],'bad');
   var c6=chk('rate','할증률','적용한 할증률이 표준품셈 1-6 기준과 다른 것(옥내·옥외 구분은 품명으로 추정 — 확인 필요)',['L:pum:1-6'],'warn');
-  var c6b=chk('rate2','할증률(정보통신 품셈 항목)','정보통신 표준품셈을 쓰는 항목의 할증률을 품셈 절·비율별로 묶은 목록 — 정보통신 표준품셈 할증 기준과 맞춰 보세요',[],'info');c6b.seen={};
+  var c6b=chk('rate2','할증률(정보통신)','정보통신 표준품셈 1-1-6(옥내 통신선·케이블 7.5%, 전선관 10%, 트레이·덕트 5%, 옥외 3%)과 다른 것을 절·비율별로 묶은 것',['L:pumt:1-1-6'],'warn');c6b.seen={};
   var c7=chk('pair','부속 짝 맞춤','아웃렛박스와 커버처럼 같은 수여야 할 부속이 다른 구역',[],'warn');
   var c8=chk('price','단가 선택','단가대비표에서 적용단가가 조사된 가격 중 최저가보다 높은 자재(조달청 우선 등 이유가 있으면 정상)',[],'info');
   var D={};/* 분야별로 모은다 */
@@ -96,7 +97,7 @@ function qaRun(files){
     d.ilwi.forEach(function(o){var R=o.p.rows,hd=null;for(var i=0;i<R.length;i++){var r=R[i]||[],a=qS(r,0);
       if(/호표\s*\d+|일위\s*\d+호/.test(a)){hd={t:a,i:i,m:{}};continue}
       if(!hd||!a)continue;var q=qNum(r[3]);if(q==null)continue;var k=qK(a,r[1]);
-      if(hd.m[k]==null){hd.m[k]=q}else if(hd.m[k]===1&&q>0&&q<1){var used=Math.round(q*1000)/10,tel=/통신\s*\d+-\d+/.test(hd.t),sr=tel?null:qaStdRate(hd.t+' '+a,r[1]);if(tel){var ref=(hd.t.match(/통신\s*(\d+-\d+(?:-\d+)?)/)||['',''])[1],gk=ref+'|'+used;if(!c6b.seen[gk]){c6b.seen[gk]={w:where('정보통신 표준품셈 '+ref),m:'',a:'적용 '+used+'%',b:'',n:0,ex:[]};c6b.items.push(c6b.seen[gk])}var G2=c6b.seen[gk];G2.n++;if(G2.ex.length<3)G2.ex.push(a+' '+qS(r,1));G2.m=G2.ex.join(', ')+(G2.n>3?' 외 '+(G2.n-3):'');G2.b=G2.n+'개 항목'}if(sr!=null&&Math.abs(used-sr)>0.5)c6.items.push({w:where(o.f+' 일위대가 '+(hd.i+1)+'행'),m:hd.t.replace(/\s+/g,' ').slice(0,60),a:'적용 '+used+'%',b:'품셈 '+sr+'%'})}}});
+      if(hd.m[k]==null){hd.m[k]=q}else if(hd.m[k]===1&&q>0&&q<1){var used=Math.round(q*1000)/10,tel=/통신\s*\d+-\d+/.test(hd.t),sr=tel?null:qaStdRate(hd.t+' '+a,r[1]),st2=tel?qaStdRate(a,r[1]+(/옥외|지중|가공/.test(hd.t)?' 옥외':''),'통신'):null;if(tel&&st2!=null&&Math.abs(used-st2)>.05){var ref=(hd.t.match(/통신\s*(\d+-\d+(?:-\d+)?)/)||['',''])[1],gk=ref+'|'+used;if(!c6b.seen[gk]){c6b.seen[gk]={w:where('정보통신 표준품셈 '+ref),m:'',a:'적용 '+used+'%',b:'',n:0,ex:[]};c6b.items.push(c6b.seen[gk])}var G2=c6b.seen[gk];G2.n++;if(G2.ex.length<3)G2.ex.push(a+' '+qS(r,1));G2.m=G2.ex.join(', ')+(G2.n>3?' 외 '+(G2.n-3):'');G2.b='품셈 '+st2+'% · '+G2.n+'개 항목'}if(sr!=null&&Math.abs(used-sr)>0.5)c6.items.push({w:where(o.f+' 일위대가 '+(hd.i+1)+'행'),m:hd.t.replace(/\s+/g,' ').slice(0,60),a:'적용 '+used+'%',b:'품셈 '+sr+'%'})}}});
     /* --- 단가대비표: 적용단가 vs 최저가 --- */
     d.dan.forEach(function(o){var R=o.p.rows,hi=-1,sc=[],ac=-1,ni=1;for(var i=0;i<Math.min(8,R.length);i++){var r0=R[i]||[];for(var j=0;j<r0.length;j++){var t=qT(r0,j);if(t==='적용단가'&&ac<0){ac=j;hi=i}}if(hi>=0)break}
       if(ac<0)return;for(var j2=0;j2<ac;j2++){if(/조달|물가|유통|거래|조사|견적|가격정보|시중/.test(qT(R[hi],j2)))sc.push(j2)}if(sc.length<2)return;

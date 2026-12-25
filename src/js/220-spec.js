@@ -2,10 +2,9 @@
 /* ---------- 도면 전체 글자(쪽마다 위치 포함) ---------- */
 async function allText(){
   if(S._at&&S._at.k===scanKey())return S._at.p;var P=[];if(!S.pdf)return P;
-  for(var i=1;i<=S.pdf.numPages;i++){var pg=await S.pdf.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
-    P.push({page:i,items:tc.items.map(function(t){var q=vp.convertToViewportPoint(t.transform[4],t.transform[5]);return {s:String(t.str),x:q[0],y:q[1]}}).filter(function(t){return t.s.trim()})});
-    var e=$('specProg');if(e)e.textContent=i+' / '+S.pdf.numPages}
-  S._at={k:scanKey(),p:P};return P;
+  var k=scanKey(),pdf=S.pdf,sv=S.cad?null:await SCANSAVE.getTx(scanCacheKey());if(S.pdf!==pdf)return P;if(sv&&sv.length===pdf.numPages){S._at={k:k,p:sv};return sv}
+  var TP=txPool(pdf,S.cad?null:S.file);try{for(var i=1;i<=pdf.numPages;i++){var tc=await TP.get(i);P.push({page:i,w:tc.vp.width,items:txPos(tc.items,tc.vp)});var e=$('specProg');if(e)e.textContent=i+' / '+pdf.numPages}}finally{TP.end()}
+  if(S.pdf===pdf){S._at={k:k,p:P};if(!S.cad)SCANSAVE.putTx(scanCacheKey(),P).catch(function(){})}return P;
 }
 /* 한 쪽 글자를 줄로 묶기(가까운 y끼리) */
 function lines(items){var L=[];items.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}).forEach(function(t){var l=L[L.length-1];if(l&&Math.abs(l.y-t.y)<2.5&&t.x-l.x1<40){l.s+=(t.x-l.x1>3?' ':'')+t.s;l.x1=t.x+t.s.length*3}else L.push({s:t.s,x:t.x,y:t.y,x1:t.x+t.s.length*3})});return L}

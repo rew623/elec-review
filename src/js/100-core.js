@@ -21,11 +21,7 @@ async function openPdf(file){
   var L=lib();
   try{if(L.GlobalWorkerOptions&&!L.GlobalWorkerOptions.workerSrc)L.GlobalWorkerOptions.workerSrc=(window.__pdfWorker||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')}catch(e){}
   try{
-    var len=file.size;
-    var first=new Uint8Array(await file.slice(0,Math.min(len,65536)).arrayBuffer());
-    var tr=new L.PDFDataRangeTransport(len,first);
-    tr.requestDataRange=function(b,e){file.slice(b,e).arrayBuffer().then(function(buf){tr.onDataRange(b,new Uint8Array(buf))})};
-    S.pdf=await L.getDocument({range:tr,disableAutoFetch:true,disableStream:true,rangeChunkSize:1<<20}).promise;
+    S.pdf=await L.getDocument(pdfRange(file,new Uint8Array(await file.slice(0,Math.min(file.size,65536)).arrayBuffer()))).promise;
   }catch(e1){
     try{
       $('hint').textContent='PDF 전체를 읽는 중…';
