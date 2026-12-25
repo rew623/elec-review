@@ -5,8 +5,8 @@
 const VERSION = '12.4.0';
 const FILES = {
  "index.html": "9a0f313e2a0372a2",
- "app.css": "d464166a4a4513f3",
- "app.js": "e920068105597bb4",
+ "app.css": "2ae017a582f491ba",
+ "app.js": "31c8559f33d36162",
  "kec-data.js": "5285a81d0d4807c3",
  "law-data.js": "8944204fe7a232eb",
  "kds-data.js": "827357371b1d2d63",
@@ -20,7 +20,7 @@ const FILES = {
  "pdf.worker.min.js": "feabdf309770ed24",
  "manifest.json": "6538e9d0a89d57f0",
  "docs/review-std.md": "f69d318ccf0737a4",
- "data/news.json": "e90f0532a06cfbdb",
+ "data/news.json": "cd6534046c4935c8",
  "data/wonju-schools.json": "4e3ccb3143064f93",
  "data/wonju-bld.json": "2e05437a92c0efc6",
  "icons/icon.svg": "c93b0d6d101be692",

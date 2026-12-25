@@ -2,6 +2,7 @@
 // 화면으로 돌리면서 단계와 금액이 맞는지 본다. 서류·내역서는 모두 지어낸 것을 그 자리에서 만든다(저장소에 파일을 두지 않음).
 //   LANG=C.UTF-8 NODE_PATH=$(npm root -g) node tools/flow-test.js [폭 390]     약 40초. 틀리면 ✗와 함께 끝난다(코드 1)
 // 과정·금액을 건드렸으면 꼭 돌린다. 새 과정을 만들면 여기에 한 단계 더한다.
+if (!process.env.LANG) process.env.LANG = process.env.LC_ALL = 'C.UTF-8'; /* 한글 이름 파일을 넣을 때 필요 */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.join(__dirname, '..'), B = require('./build.js'), W = +(process.argv[2] || 390), TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-'));
 const TR = [['전기', '전기공사', '가상전기(주)'], ['통신', '정보통신공사', '누리통신(주)'], ['소방', '소방시설공사', '다온소방(주)']];

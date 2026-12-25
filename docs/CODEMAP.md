@@ -56,6 +56,7 @@
 | `js/480-qx.js` | 내역 자동 검산(QX) |
 | `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
 | `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 |
+| `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진 |
@@ -63,13 +64,17 @@
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
 | `js/535-tf-chk.js` | 통신·소방 점검: 계통도↔평면도 `tfSys`, 배관 충전율·수신기 회로·감지기 종류 `tfChk` |
 | `js/537-edit-qty.js` | 수량 고치기(모든 도면 같은 막대 `eqBar`): 빼기·더하기 `eqTap`·네모 `eqBox`·처음으로 `eqReset`, PDF 고친 것 `pxEd`(ed-pxed-지문) |
+| `js/538-draft.js` | 재기·덧그리기·글자 찾기(DR): 명령표 `DR_A`, 모양 `drGeo`, 붙기 `drSnap`, 막대 `drBar`, 인쇄에 섞기 `plSub`(DWG)·`drLib`(PDF), 저장 ed-dr- |
 | `js/540-back-simple.js` | 뒤로 버튼·사진 크게·폰 간단 모드·출장 끝·학교 연결 |
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
 | `js/560-cards-nav.js` | 그림 카드·화면 전환 |
 | `js/570-map-app.js` | 현장 지도(지금 화면) |
 | `js/580-photo-find.js` | 사진 찾기 |
 | `js/590-edit-trash.js` | 고치기·지우기·휴지통·자료 정리 |
+| `js/595-drive.js` | 드라이브 큰 폴더 `gRoot`(표 gg=root), 이름 바꾸기·나뉜 폴더 합치기 `gdSheet`·`gdJoin` |
 | `js/600-print.js` | 한 번에 인쇄 |
+| `js/605-phone-pdf.js` | 폰용 PDF(차수 r.vw): 만들기 `vwMake`, 폰에서 열기, DWG와 같은 저장 이름 `vwTag` |
+| `js/606-shrink.js` | 사진·PDF 용량 줄이기 `szFile`·`szPdf`·`szSheet`, 문서에 넣을 사진 `photoUrls` |
 | `js/610-flow-pj.js` | 서류 읽기·사업 흐름(ST)·사업 화면(PJ2) |
 | `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
 | `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |

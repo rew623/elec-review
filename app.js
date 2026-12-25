@@ -3244,7 +3244,7 @@ var GFP={};
 async function gFolder(name,parent){var k=(parent||'root')+'/'+name;if(GFOLD[k])return GFOLD[k];if(GFP[k])return GFP[k];return GFP[k]=(async function(){try{var q="mimeType='application/vnd.google-apps.folder' and trashed=false and name='"+name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"' and '"+(parent||'root')+"' in parents";
   var L=await gApi('https://www.googleapis.com/drive/v3/files?orderBy=createdTime&fields=files(id,createdTime)&q='+encodeURIComponent(q));if(L.files&&L.files[0])return GFOLD[k]=L.files[0].id;
   var c=await gApi('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder',parents:[parent||'root']})});return GFOLD[k]=c.id}finally{delete GFP[k]}})()}
-async function gUpload(m){var root=await gFolder('전기검토'),PP=(S.projs||[]).filter(function(x){return x.id===m.pid})[0],f0=root;for(var nm0 of (PP?projPath(PP):[m.pname||'미분류']))f0=await gFolder(pcName(nm0),f0);var fS=await gFolder('공사감독',f0),f1=await gFolder('현장사진',fS),f2=await gFolder(m.date,f1),blob=await PHDB.blob(m.id);if(!blob)return;
+async function gUpload(m){var root=await gRoot(),PP=(S.projs||[]).filter(function(x){return x.id===m.pid})[0],f0=root;for(var nm0 of (PP?projPath(PP):[m.pname||'미분류']))f0=await gFolder(pcName(nm0),f0);var fS=await gFolder('공사감독',f0),f1=await gFolder('현장사진',fS),f2=await gFolder(m.date,f1),blob=await PHDB.blob(m.id);if(!blob)return;
   var nm=m.date.replace(/-/g,'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc.replace(/[\\\/:*?"<>|]/g,''):'')+(m.tags&&m.tags.length?'_'+m.tags.join('-'):'')+(m.video?(/mp4/.test(m.mime||'')?'.mp4':'.webm'):'.jpg');
   var r=await gUp({name:nm,parents:[f2],description:[m.pname,m.loc,m.work,m.vendor].filter(Boolean).join(' / ')},blob);
   if(m.orig){var ob=await PHDB.blob(m.id+'_o');if(ob){var fo=await gFolder('원본(보드판 없음)',f2),r2=await gUp({name:nm.replace(/\.jpg$/,'_원본.jpg'),parents:[fo]},ob);m.gido=r2.id}}
@@ -3742,7 +3742,7 @@ async function backupSheet(){closeSheet();var est=navigator.storage&&navigator.s
   document.body.appendChild(ov);S.m3dClose=closeSheet;$('esX').addEventListener('click',closeSheet);
   $('bkGo').addEventListener('click',function(){busyBtn($('bkGo'),(async function(){var R=await backupMake($('bkPh').checked),nm='공감-백업-'+ymd()+'.volt',msg=[];dlBlob(R.blob,nm);msg.push('내려받기');
     var pc=$('bkPc');if(pc&&pc.checked){try{await pcPut(['VOLT 백업'],nm,R.blob);msg.push('PC 폴더')}catch(e){toast('PC 폴더 저장 실패: '+e.message)}}
-    var g=$('bkG');if(g&&g.checked){try{var f=await gFolder('VOLT 백업',await gFolder('전기검토'));await gUp({name:nm,parents:[f]},R.blob);msg.push('드라이브')}catch(e){toast('드라이브 올리기 실패: '+e.message)}}
+    var g=$('bkG');if(g&&g.checked){try{var f=await gFolder('VOLT 백업',await gRoot());await gUp({name:nm,parents:[f]},R.blob);msg.push('드라이브')}catch(e){toast('드라이브 올리기 실패: '+e.message)}}
     ls('ed-bk-at',Date.now());closeSheet();toast('백업을 만들었어요('+fmtMB(R.blob.size)+') — '+msg.join('·'),4500);if(S.tab==='home')renderHome()})())});
 }
 async function restoreSheet(file){var head;try{head=await backupRead(file)}catch(e){toast(e.message,4000);return}closeSheet();var ov=document.createElement('div'),d=new Date(head.ts);ov.className='esheet';
@@ -3779,7 +3779,7 @@ function gtokSave(){ls('ed-gtok',S.gtok?JSON.stringify(S.gtok):null)}
 try{var _gt=JSON.parse(ls('ed-gtok')||'null');if(_gt&&_gt.exp>Date.now())S.gtok=_gt}catch(e){}
 function devName(){return /Mobi|Android/i.test(navigator.userAgent)?'폰':'PC'}
 
-/* ---------- v11.8 폰↔PC 동기화(새로) — 드라이브 '전기검토/VOLT 동기화/volt-sync.json' 한 파일(gzip) ----------
+/* ---------- v11.8 폰↔PC 동기화(새로) — 드라이브 '큰 폴더(gRoot)/VOLT 동기화/volt-sync.json' 한 파일(gzip) ----------
    한 번 맞추기(cloudSync) = ① 파일이 바뀌었나 보고(modifiedTime) 바뀌었으면 받아 합치기(cloudMerge) ② 이 기기에만 있는 것이 있으면 올리기 ③ 사진·서류·도면 파일 올리기 ④ 그 사이 바뀐 것 한 번 더.
    ★ 올리기 전에 늘 먼저 받는다(전에는 받지 않고 올려 다른 기기 것을 덮었음).
    합치기는 세 갈래(jm3): 지난번 맞춘 모습(base, IndexedDB 'sybase'·'sybase0') ↔ 이 기기 ↔ 드라이브 — 한쪽만 고친 칸은 그쪽 것, 목록(지적·서류·기록…)은 id마다, 둘 다 고친 칸만 늦은 쪽.
@@ -3833,7 +3833,7 @@ function jInto(d,s){if(d===s)return d;if(jObj(d)&&jObj(s)){Object.keys(d).forEac
 function jIn2(a,b){return (jObj(a)&&jObj(b))||(Array.isArray(a)&&Array.isArray(b))?jInto(a,b):b}
 
 /* ---- 드라이브 파일 ---- */
-async function cloudFolder(){return gFolder('VOLT 동기화',await gFolder('전기검토'))}
+async function cloudFolder(){return gFolder('VOLT 동기화',await gRoot())}
 var SY_MF='id,modifiedTime,headRevisionId,trashed';
 function syRev(m){return (m.modifiedTime||'')+'|'+(m.headRevisionId||'')}
 /* 어느 폴더에 있든 이름으로 찾아 가장 먼저 만든 것 하나로(두 기기가 동시에 처음 연결하면 두 개가 생길 수 있음 → 나머지는 합치고 휴지통) */
@@ -3858,7 +3858,7 @@ async function cloudSync(o){o=o||{};if(!syncOn()||!navigator.onLine){if(o.loud)t
 async function cloudSync0(o){if(CLOUD.busy)return;CLOUD.busy=true;CLOUD.again=false;clearTimeout(CLOUD.t);syDot();var R={add:0,upd:0,del:0,ph:0,pd:0,ls:0,dev:''},ok=false;
   try{await syCore(o,R);ok=true;
     if(!R.held){CLOUD.step='사진·서류 올리기';await syncKick();await syRevFiles();if(ls('ed-sync-dirty')==='1')await syCore(o,R)}
-    CLOUD.at=Date.now();SY.last=CLOUD.at;if(!R.held)ls('ed-sync-at',CLOUD.at);CLOUD.err='';
+    CLOUD.at=Date.now();SY.last=CLOUD.at;if(!R.held)ls('ed-sync-at',CLOUD.at);CLOUD.err='';setTimeout(gdCheck,5000);
   }catch(e){CLOUD.err=(CLOUD.step||'')+' — '+(e.message||e);if(/드라이브 401/.test(e.message)){S.gtok=null;gtokSave();SYA.need()}else if(/404/.test(e.message)){CLOUD.id=null;ls('ed-sync-id',null)}}
   finally{CLOUD.busy=false;CLOUD.step=''}
   SY.wait=R.held?1:0;var n=R.add+R.upd+R.del+R.ph+R.pd+R.ls;
@@ -3889,7 +3889,7 @@ async function syCore(o,R){for(var t=0;t<5;t++){
 function cloudPull(loud){return cloudSync({loud:!!loud})}
 /* 도면검토 차수 파일(도면 PDF·내역 엑셀) 올리기 */
 async function syRevFiles(){var ch=false,fail=[];CLOUD.step='도면검토 파일 올리기';for(var p of (S.projs||[]).slice())for(var r of p.revs||[])for(var f of revFiles(r)){if(f.gid||!syncOn())continue;
-      try{var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gFolder('전기검토');for(var nm of projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]))fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}catch(e){if(!e.skip)fail.push(f.name+': '+e.message)}}
+      try{var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gRoot();for(var nm of projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]))fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}catch(e){if(!e.skip)fail.push(f.name+': '+e.message)}}
   if(ch)await PDB.save(S.projs);CLOUD.warn=fail.length?'도면 파일 '+fail.length+'개는 다음에 다시 올려요 ('+fail[0]+')':SYNCW.n?syncWaitTxt():''}
 
 /* ---- 합치기 ---- */
@@ -5268,7 +5268,7 @@ async function phShareSet(A,text){A=A.filter(function(m){return !m.video});if(!A
 async function phDayLink(A){if(!syncOn()){toast('드라이브가 연결돼 있어야 링크를 만들 수 있어요(사진 › 설정·연결).',4500);return}
   var un=A.filter(function(m){return !m.synced});if(un.length){toast('안 올라간 사진 '+un.length+'장을 먼저 올리는 중…',6000);await syncKick()}
   var by={};A.forEach(function(m){var k=m.pid+'|'+m.date;(by[k]=by[k]||[]).push(m)});var lines=[];
-  for(var k in by){var m0=by[k][0],PP=projById(m0.pid),f=await gFolder('전기검토');for(var nm of (PP?projPath(PP):[m0.pname||'미분류']))f=await gFolder(pcName(nm),f);f=await gFolder('공사감독',f);f=await gFolder('현장사진',f);f=await gFolder(m0.date,f);
+  for(var k in by){var m0=by[k][0],PP=projById(m0.pid),f=await gRoot();for(var nm of (PP?projPath(PP):[m0.pname||'미분류']))f=await gFolder(pcName(nm),f);f=await gFolder('공사감독',f);f=await gFolder('현장사진',f);f=await gFolder(m0.date,f);
     try{await gApi('https://www.googleapis.com/drive/v3/files/'+f+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})})}catch(e){toast('링크 공개를 못 했어요: '+e.message,5000);return}
     lines.push('['+((PP&&(PP.bizName||PP.name))||m0.pname)+(PP&&PP.trade?' · '+PP.trade:'')+'] '+m0.date+' 현장사진 '+by[k].length+'장\nhttps://drive.google.com/drive/folders/'+f)}
   var t=lines.join('\n\n');await clipCopy(t);if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({text:t});return}catch(e){}}toast('링크를 복사했어요 — 링크가 있는 사람은 로그인 없이 볼 수 있어요.',4500)}
@@ -10290,7 +10290,7 @@ function cxBoqSheet(){closeSheet();var ov=document.createElement('div');ov.class
     if(!has)h+='<label class="btn primary cx-in">내역서 넣기(엑셀·PDF)<input type="file" id="cbIn" accept=".xlsx,.pdf" multiple hidden></label>';
     else{var M=cxMatch(),ok=0,df=0,nn=0,ns=0;M.R.forEach(function(x){if(!x.b){if(x.set)ns++;else nn++}else if(!x.d)ok++;else df++});var ord=function(x){return x.b?(x.d?0:1):x.set?3:2};M.R.sort(function(a,b){return ord(a)-ord(b)||b.r.sum-a.r.sum});
       h+='<div class="cx-sum"><span class="bad">다름 <b>'+df+'</b></span><span class="ok">같음 <b>'+ok+'</b></span><span>짝 못 찾음 <b>'+nn+'</b></span>'+(ns?'<span>주자재 1식에 포함 <b>'+ns+'</b></span>':'')+'</div><div class="mini cx-tip">짝이 틀렸으면 내역 품목을 바꿔 주세요. 고른 짝은 기억해요.'+(docTr()==='E'?' 등기구 표가 있는 도면은 표의 타입별 합계로, 스위치·콘센트는 구수별로 맞춰요.':' 규격이 여러 줄이면 같은 종류끼리 더해서 맞춰요.')+'</div><div class="cx-m">'+
-      M.R.map(function(x,i){var q=x.q,d=x.d;if(!x.b&&x.r.k==='분전반')return '';return '<div class="cx-mr '+(d==null?'no':Math.abs(d)<.01?'ok':'df')+'"><div class="cx-ma"><b>'+esc(x.r.name)+'</b><small>'+esc([x.r.tp?x.r.tp+' 타입':'',x.r.sp,x.r.tb?'등기구 표 합계':x.r.ty?cxTn(x.r.ty)+' 도면':''].filter(Boolean).join(' · '))+'</small></div><div class="cx-mq"><span>도면<b>'+x.r.sum.toLocaleString()+'</b>'+(x.tot!==x.r.sum?'<small>합 '+x.tot.toLocaleString()+'</small>':'')+'</span><span>내역<b>'+(q==null?'–':q.toLocaleString())+'</b></span><em>'+(d==null?'':Math.abs(d)<.01?'같음':(d>0?'+':'')+(+d.toFixed(2)).toLocaleString())+'</em></div>'+'<select data-cb="'+i+'"><option value="-">내역에 짝 없음</option>'+x.c.concat(x.b&&!x.c.some(function(c){return c.b===x.b})?[{b:x.b}]:[]).map(function(c){return '<option value="'+esc(c.b.k)+'"'+(x.b===c.b?' selected':'')+'>'+esc(c.b.n+' '+(c.b.s||'')+' — '+(c.b.q||c.b.g)+(c.b.q?'':' (관급)'))+'</option>'}).join('')+'</select>'+cxMn(x)+'</div>'}).join('')+'</div>'+cxPipeHtml();
+      M.R.map(function(x,i){var q=x.q,d=x.d;if(!x.b&&x.r.k==='분전반')return '';return '<div class="cx-mr '+(d==null?'no':Math.abs(d)<.01?'ok':'df')+'"><div class="cx-ma"><b>'+esc(x.r.name)+'</b><small>'+esc([x.r.tp?x.r.tp+' 타입':'',x.r.sp,x.r.tb?'등기구 표 합계':x.r.ty?cxTn(x.r.ty)+' 도면':''].filter(Boolean).join(' · '))+'</small></div><div class="cx-mq"><span>도면<b>'+x.r.sum.toLocaleString()+'</b>'+(x.tot!==x.r.sum?'<small>합 '+x.tot.toLocaleString()+'</small>':'')+'</span><span>내역<b>'+(q==null?'–':q.toLocaleString())+'</b></span><em>'+(d==null?'':Math.abs(d)<.01?'같음':(d>0?'+':'')+(+d.toFixed(2)).toLocaleString())+'</em></div>'+'<select data-cb="'+i+'"><option value="-">내역에 짝 없음</option>'+x.c.concat(x.b&&!x.c.some(function(c){return c.b===x.b})?[{b:x.b}]:[]).map(function(c){return '<option value="'+esc(c.b.k)+'"'+(x.b===c.b?' selected':'')+'>'+esc(c.b.n+' '+(c.b.s||'')+' — '+(c.b.q||c.b.g)+(c.b.q?'':' (관급)'))+'</option>'}).join('')+'</select>'+cxMn(x)+eqWhere(x)+'</div>'}).join('')+'</div>'+cxPipeHtml();
       /* 내역에는 있는데 도면에서 못 찾은 것 */var used=M.U;var rest=M.B.filter(function(b){return !used[b.k]&&!b.dm&&CX_CNT.test(b.kd)});
       var pn=M.R.filter(function(x){return !x.b&&x.r.k==='분전반'});if(pn.length)h+='<details class="cx-d"><summary>분전반 '+pn.length+'면 — 내역에 같은 이름이 없어요</summary><div class="mini">'+pn.map(function(x){return esc(x.r.name.replace(/^분전반\s*/,''))}).join(', ')+'</div></details>';
       if(M.demo.length)h+='<details class="cx-d"><summary>철거 도면에만 있는 것 '+M.demo.length+'종</summary><div class="cx-rest">'+M.demo.map(function(r){return '<div><span>'+esc(r.name)+'</span><b>'+r.demo.toLocaleString()+'</b></div>'}).join('')+'</div></details>';
@@ -11225,8 +11225,10 @@ function pxPut(X,x,L){var E=X.pg[x.page]={no:x.no,t:x.t,k:x.k,it:[]};L.forEach(f
     if(c<0){c=X.C.length;X.C.push({ty:o.ty||'',nm:o.nm||'',sp:o.sp||'',tag:o.tag||'',kd:ki,tm:o.tm||null})}else{var q=X.C[c];if((o.nm||'').length>q.nm.length)q.nm=o.nm;if(!q.ty)q.ty=o.ty||'';if(!q.kd)q.kd=ki}
     E.it.push({c:c,q:o.q==null?null:o.q,xq:o.xq||0,xw:o.xw||'',qv:o.qv||[],n:o.n,ex:o.ex||0,zoom:o.zoom?1:0,old:o.old?1:0,n2:o.n2==null?null:o.n2,rm:(o.rm||[]).slice(0,40),nt:o.nt?1:0,sc:o.sc?1:0,ek:o.ek||pxEk(o)})});
   /* 갯수표가 방우형에 '화장실 n EA'를 더해 둔 도면: 주기사항 범례의 비데용·온수기용(A·B·C)은 그 화장실분이라 또 더하지 않는다 */var xs=E.it.reduce(function(a,e){return a+(e.xq||0)},0),N=E.it.filter(function(e){return e.nt&&X.C[e.c].kd==='콘센트'}),ns=N.reduce(function(a,e){return a+e.n},0);if(xs&&ns&&ns<=xs*1.25)N.forEach(function(e){e.sb=1})}
+/* 사람이 눌러서 이름 붙인 심벌도 모든 도면에서 같이 센다(내역 비교에 들어가게). 이미 범례로 센 것과 절반 넘게 겹치면 건너뜀 */
+function pxUser(P,R){var U=S.groups.filter(function(g){return !g.auto&&g.px&&g.name&&!/^심벌 \d+$/.test(g.name)});if(!U.length)return;var H=pxFind(P,R.TB,U.map(function(g){return g.px}));U.forEach(function(g,i){var L=H[i]||[],t=Math.max(1,.5*(g.tw||6)),n;if(!L.length)return;n=L.filter(function(h){return R.it.some(function(o){return o.L.some(function(q){return Math.hypot(q.x-h.x,q.y-h.y)<t})})}).length;if(n>L.length*.5)return;R.it.push({ty:'',nm:g.name,sp:'',tag:'',k:0,q:null,xq:0,xw:'',qv:[],L:L,ex:0,zoom:0,nt:'',rm:[],tm:g.px,us:1})})}
 async function pxAll(){if(S.pxBusy||!S.pdf||S.cad)return;var pdf=S.pdf,L=pxPages(),cur=S.pageNum,X={v:1,k:scanKey(),C:[],pg:{},at:Date.now()},old=[],BZ,ZM=[];if(!L.length){toast('심벌을 셀 평면도가 보이지 않아요.');return}S.pxBusy=BZ={i:0,n:L.length};pxProg();
-  var PP=pxPre(pdf,L);try{for(var i=0;i<L.length;i++){var x=L[i];if(S.pdf!==pdf||BZ.stop)break;BZ.i=i+1;BZ.t=x.t;pxProg();await sleep0();if(pdf.scan&&!pdf.scan.vec){var dq=dsQty(pdf,x.page);if(dq.length)pxPut(X,x,dq);continue}try{var P=await PP.get(x.page);if(!P)continue;var R=pxRunP(P,x.page);if(!R.own){var lb=await pxLib(x.k,x.t);if(lb.length)R=pxRunP(P,x.page,lb)}if(pxOld(R,P.T)){x.R=R.it.map(function(o){return {ty:o.ty,n:o.L.length}});old.push(x);continue}
+  var PP=pxPre(pdf,L);try{for(var i=0;i<L.length;i++){var x=L[i];if(S.pdf!==pdf||BZ.stop)break;BZ.i=i+1;BZ.t=x.t;pxProg();await sleep0();if(pdf.scan&&!pdf.scan.vec){var dq=dsQty(pdf,x.page);if(dq.length)pxPut(X,x,dq);continue}try{var P=await PP.get(x.page);if(!P)continue;var R=pxRunP(P,x.page);if(!R.own){var lb=await pxLib(x.k,x.t);if(lb.length)R=pxRunP(P,x.page,lb)}pxUser(P,R);if(pxOld(R,P.T)){x.R=R.it.map(function(o){return {ty:o.ty,n:o.L.length}});old.push(x);continue}
       pxPut(X,x,R.it.map(function(o){return {ty:o.ty,nm:o.nm,sp:o.sp,tag:o.tag,k:o.k,q:o.q,xq:o.xq,xw:o.xw,qv:o.qv,n:o.L.length,ex:o.ex,zoom:o.zoom,nt:o.nt,rm:o.rm,tm:pxSlim(o.tm)}}));X.pg[x.page].lib=R.own?0:1;if(R.it.some(function(o){return o.zoom}))ZM.push({p:x.page,k:x.k,L:R.it.reduce(function(a,o){return a.concat(o.L.map(function(h){return [pxEk(o),h.x,h.y]}))},[]),hz:P.hz,vt:P.vt,tx:P.T.filter(function(t){var s=t.s.replace(/\s/g,'');return Math.abs(t.r)<.05&&s.length<13&&/[가-힣]{2}/.test(s)&&/실|방|교실|창고|센터|관$|스튜디오/.test(s)&&!/[:：]|^(복도|전실|계단실|화장실)$/.test(s)}).map(function(t){return [t.s.replace(/\s/g,''),t.x,t.y]})});var tt=R.TB.filter(function(b){return b.tot!=null}).map(function(b){return [b.tot,b.it.reduce(function(a,o){return a+(o.q||0)},0)]}).filter(function(v){return v[0]!==v[1]});if(tt.length)X.pg[x.page].tt=tt;if(R.TB.some(function(b){return b.xt}))X.pg[x.page].xt=1;var nq=pxNq(P);if(nq)X.pg[x.page].nq=nq}catch(e){}}PP.end();
     /* 타입 표 도면은 한 장씩 열어서 */
     for(i=0;i<old.length&&S.pdf===pdf&&!BZ.stop;i++){x=old[i];BZ.t=x.t;pxProg();if(S.pageNum!==x.page)await loadPage(x.page);var t0=Date.now();while(Date.now()-t0<60000){await new Promise(function(r){setTimeout(r,200)});var A=S.auto;if(S.pageNum===x.page&&!S.pageLoading&&A&&A.mode&&!A.busy)break}if(A&&A.items)pxPut(X,x,A.items.filter(function(g){return !g.bare&&g.qty}).map(function(g){var z=(x.R||[]).filter(function(o){return String(g.type).split('·').every(function(t){return o.ty.split('·').indexOf(t)>=0})})[0];return {ty:g.type,nm:g.desc,q:g.qty,qv:[['수량',g.qty]],n:count(g),old:1,n2:z?z.n:null}}));if(X.pg[x.page])X.pg[x.page].old=1}
@@ -11425,6 +11427,10 @@ function eqBar(){var o=$('edBar'),on=S.mode==='fix'&&S.tab==='qty';if(!on){if(o)
   o.innerHTML='<div class="ed-1">'+(it?'<i style="background:'+it.col+'"></i><b>'+esc(it.nm)+'</b><strong>'+it.n.toLocaleString()+'개</strong>':'<b>고칠 기구를 목록이나 도면에서 골라 주세요</b>')+B('end','끝내기','primary')+'</div>'+(it?'<div class="ed-2"><span>'+(it.qo!=null?'직접 쓴 수 '+it.qo:it.g&&it.g.pxo&&it.g.pxo.sc?(it.add?'직접 찍은 '+it.add:'그림 도면이라 표 수량을 써요'):'찾은 '+it.base+(it.rm?' − 뺀 '+it.rm:'')+(it.add?' + 더한 '+it.add:''))+(it.q!=null?' · 도면 표 '+it.q:'')+'</span><span id="edQ"></span></div>':'')+'<div class="ed-3"><small>'+(ED.box?'네모로 감싸면 안에 있는 것을 한꺼번에 빼거나 되살려요':'센 것을 누르면 빼기, 빈 곳을 누르면 더하기')+'</small></div><div class="ed-4">'+B('box','네모로<span> 여러 개</span>','',ED.box?'true':'false')+B('undo','되돌리기')+(S.cad?'':B('num','수량 쓰기'))+B('rs','처음으로')+B('cmp','내역<span>과 다시</span> 비교')+'</div>';
   o.querySelectorAll('[data-ed]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var d=b.dataset.ed;if(d==='end'){ED.box=0;setMode('pan')}else if(d==='box'){ED.box=ED.box?0:1;eqBar()}else if(d==='undo')eqUndo();else if(d==='num')eqNum();else if(d==='rs')eqResetAsk();else eqCmp()})});
   clearTimeout(ED_T);if(it&&S.qx&&Object.keys(S.qx.D||{}).length)ED_T=setTimeout(function(){var x=eqBoq(),q=$('edQ');if(!q)return;q.innerHTML=!x?'':!x.b?'<em>내역에서 짝을 못 찾음</em>':'<em class="'+(x.d?'bad':'ok')+'">내역 '+x.q.toLocaleString()+' · 도면 합계 '+x.tot.toLocaleString()+(x.d?' → '+(x.d>0?'+':'')+x.d:' 맞음')+'</em>'},S.cad?350:120)}
+/* 비교 창의 한 줄마다: 어느 도면에 몇 개 — 누르면 그 도면을 열어 바로 고친다 */
+function eqWhere(x){var L=[],R=x.r.pt||[x.r];if(S.cad){var F=S.cad.fr||[];R.forEach(function(r){Object.keys(r.by||{}).forEach(function(s){if(F[s]&&r.by[s])L.push([+s+1,String(r.n).split('#')[0],r.by[s],F[s].no,F[s].t])})})}else{var X=pxAGet(),T=X&&(X._t&&X._te===pxEd().mt?X._t:pxTot(X));if(X){Object.defineProperty(X,'_t',{value:T,configurable:true,writable:true});Object.defineProperty(X,'_te',{value:pxEd().mt,configurable:true,writable:true})}R.forEach(function(r){var t=T&&T.filter(function(q){return q.i===r.px})[0];if(t)t.pg.forEach(function(q){var g=X.pg[q.p],v=q.e.ed||q.e.q==null?q.e.n:q.e.q;if(v)L.push([q.p,r.px,v,g.no,g.t])})})}
+  if(!L.length)return '';L.sort(function(a,b){return a[0]-b[0]});return '<details class="eq-w"'+(x.d&&L.length<5?' open':'')+'><summary>도면별 '+L.length+'장 · 눌러서 고치기</summary><div>'+L.map(function(q){return '<button type="button" data-ew="'+q[0]+'" data-ek="'+esc(q[1])+'"><span>'+esc([typeof q[3]==='number'&&q[3]?shNo(q[3]):q[3]||'',q[4]||q[0]+'쪽'].filter(Boolean).join(' '))+'</span><b>'+q[2].toLocaleString()+'</b></button>'}).join('')+'</div></details>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ew]');if(!b)return;var p=+b.dataset.ew,k=b.dataset.ek;closeSheet();if(S.tab!=='qty')setTab('qty');busyBtn(null,(async function(){if(S.cad){if(S.pageNum!==p)await loadPage(p);cxPick(k)}else{var X=pxAGet();if(X)await pxGo(p,X.C[+k])}setMode('fix')})())});
 /* 고친 수량으로 내역과 다시 맞춰 보기 */
 function eqCmp(){ED.box=0;cxBoqSheet()}
 /* 기존 '빠진 곳 찍기' 안내 막대 대신 */
@@ -12063,10 +12069,10 @@ async function syBack(k){var v=await syBase(k);if(!v)return;var d=k.slice(6);if(
 /* ---- 서류·사진 올리기: 자리만 바뀐 것은 옮기고(다시 올리지 않음), 다시 만든 서류는 드라이브의 같은 파일을 새 내용으로 ---- */
 async function gMove(id,name,parent){var m=await gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,parents,trashed');if(m.trashed)throw new Error('드라이브 404');var old=(m.parents||[]).filter(function(x){return x!==parent});
   return gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id'+((m.parents||[]).indexOf(parent)<0?'&addParents='+parent:'')+(old.length?'&removeParents='+old.join(','):''),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name})})}
-var gUploadDoc=async function(p,d){var f2=await gFolder('전기검토');for(var nm of docPath(p,d))f2=await gFolder(pcName(nm),f2);
+var gUploadDoc=async function(p,d){var f2=await gRoot();for(var nm of docPath(p,d))f2=await gFolder(pcName(nm),f2);
   if(d.gid){try{var same=d.gf?d.gf===d.fid:!(await PDB.get0(d.fid));if(!same){var nb=await PDB.get0(d.fid);if(!nb)return;await gUp({},nb,d.gid)}await gMove(d.gid,d.name,f2);d.synced=true;d.gf=d.fid;return}catch(e){if(!/404/.test(e.message))throw e;d.gid=null}}
   var bl=await PDB.get(d.fid);if(!bl)return;var r=await gUp({name:d.name,parents:[f2]},bl);d.synced=true;d.gid=r.id;d.gf=d.fid};
-var _gUpload118=gUpload;gUpload=async function(m){if(m.gid){try{var root=await gFolder('전기검토'),PP=projById(m.pid),f=root;for(var n of (PP?projPath(PP):[m.pname||'미분류']))f=await gFolder(pcName(n),f);f=await gFolder(m.date,await gFolder('현장사진',await gFolder('공사감독',f)));await gMove(m.gid,gPhName(m),f);if(m.gido)await gMove(m.gido,gPhName(m).replace(/\.jpg$/,'_원본.jpg'),await gFolder('원본(보드판 없음)',f));m.synced=true;await PHDB.meta(m);return}catch(e){if(!/404/.test(e.message))throw e;m.gid=null}}
+var _gUpload118=gUpload;gUpload=async function(m){if(m.gid){try{var root=await gRoot(),PP=projById(m.pid),f=root;for(var n of (PP?projPath(PP):[m.pname||'미분류']))f=await gFolder(pcName(n),f);f=await gFolder(m.date,await gFolder('현장사진',await gFolder('공사감독',f)));await gMove(m.gid,gPhName(m),f);if(m.gido)await gMove(m.gido,gPhName(m).replace(/\.jpg$/,'_원본.jpg'),await gFolder('원본(보드판 없음)',f));m.synced=true;await PHDB.meta(m);return}catch(e){if(!/404/.test(e.message))throw e;m.gid=null}}
   return _gUpload118(m)};
 function gPhName(m){return m.date.replace(/-/g,'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc.replace(/[\\\/:*?"<>|]/g,''):'')+(m.tags&&m.tags.length?'_'+m.tags.join('-'):'')+(m.video?(/mp4/.test(m.mime||'')?'.mp4':'.webm'):'.jpg')}
 /* ===================== v11.8 화면 이동·전환 =====================
@@ -12621,12 +12627,12 @@ var PNM=null;function pnmSet(){PNM={};(S.projs||[]).forEach(function(p){PNM[p.id
 var _pdbSave119=PDB.save;PDB.save=async function(L){var r=await _pdbSave119.apply(PDB,arguments),Q=null;if(!PNM){pnmSet();return r}(S.projs||[]).forEach(function(p){var a=PNM[p.id],b=projPath(p);if(a&&a.join('/')!==b.join('/')){Q=Q||JSON.parse(ls('ed-gren')||'[]');Q.push([a,b,p.id])}});pnmSet();if(Q){ls('ed-gren',JSON.stringify(Q.slice(-40)));setTimeout(phNames,50)}return r};
 function phNames(){(S.photos||[]).forEach(function(m){var p=projById(m.pid);if(p&&m.pname!==p.name){m.pname=p.name;PHDB.meta0(m)}})}
 async function gFind(name,parent){var r=await gApi('https://www.googleapis.com/drive/v3/files?fields=files(id)&q='+encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false and name='"+pcName(name).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"' and '"+parent+"' in parents"));return ((r.files||[])[0]||{}).id||null}
-async function gRen(){var Q=JSON.parse(ls('ed-gren')||'[]');if(!Q.length)return;var root=await gFolder('전기검토'),nm=function(id,n){return gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:pcName(n)})})};
+async function gRen(){var Q=JSON.parse(ls('ed-gren')||'[]');if(!Q.length)return;var root=await gRoot(),nm=function(id,n){return gApi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:pcName(n)})})};
   for(var q of Q){var a=q[0],b=q[1],f=null;if(a[0]!==b[0]){if((S.projs||[]).some(function(p){return projPath(p)[0]===a[0]}))continue;f=await gFind(a[0],root);if(f&&!(await gFind(b[0],root)))await nm(f,b[0])}if(a[1]&&b[1]&&a[1]!==b[1]){f=await gFind(b[0],root);var s=f&&await gFind(a[1],f);if(s&&!(await gFind(b[1],f)))await nm(s,b[1])}}
   ls('ed-gren',null);Object.keys(GFOLD).forEach(function(k){delete GFOLD[k]})}
 var _syncKick119=syncKick;syncKick=async function(){if(syncOn()&&navigator.onLine){if(ls('ed-gren'))try{await gRen()}catch(e){}trDrive();phRb()}return _syncKick119.apply(this,arguments)};
 /* 차수 이름·현장이 바뀐 도면 파일은 드라이브에서도 그 폴더로 */
-var _syRevFiles119=syRevFiles;syRevFiles=async function(){var ch=false;for(var p of (S.projs||[]).slice())for(var r of p.revs||[]){var P=projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]),w=P.join('/');for(var f of revFiles(r))if(f.gid&&f.gp&&f.gp!==w&&syncOn())try{var fo=await gFolder('전기검토');for(var n of P)fo=await gFolder(pcName(n),fo);await gMove(f.gid,f.name,fo);f.gp=w;ch=true}catch(e){if(/404/.test(e.message)){f.gid=null;delete f.gp;ch=true}}}if(ch)await PDB.save(S.projs);return _syRevFiles119.apply(this,arguments)};
+var _syRevFiles119=syRevFiles;syRevFiles=async function(){var ch=false;for(var p of (S.projs||[]).slice())for(var r of p.revs||[]){var P=projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]),w=P.join('/');for(var f of revFiles(r))if(f.gid&&f.gp&&f.gp!==w&&syncOn())try{var fo=await gRoot();for(var n of P)fo=await gFolder(pcName(n),fo);await gMove(f.gid,f.name,fo);f.gp=w;ch=true}catch(e){if(/404/.test(e.message)){f.gid=null;delete f.gp;ch=true}}}if(ch)await PDB.save(S.projs);return _syRevFiles119.apply(this,arguments)};
 /* 보드판을 다시 그린 사진: 드라이브 파일 내용도 바꾸고(gv), 다른 기기는 새 그림으로 다시 받음(lb = 이 기기가 가진 그림). 원본이 없는 기기에서 고친 것(rb)은 원본이 있는 기기가 그림 */
 var _phBlob119=PHDB.blob;PHDB.blob=async function(id){var m=/_o$/.test(id)?null:(S.photos||[]).filter(function(x){return x.id===id})[0];if(m&&m.bv&&m.gid&&m.gv===m.bv&&m.lb!==m.bv&&syncOn())try{var b=await gDown(m.gid);await PHDB.tx(['blob'],'readwrite',function(t){t.objectStore('blob').put(b,id)});m.lb=m.bv;await PHDB.meta0(m);return b}catch(e){}return _phBlob119.apply(PHDB,arguments)};
 var RBQ=false;async function phRb(){if(RBQ)return;RBQ=true;try{for(var m of (S.photos||[]).filter(function(x){return x.rb}))if(await PHDB.blob0(m.id+'_o'))await phReboard(m)}catch(e){}finally{RBQ=false}}
@@ -12648,6 +12654,36 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(d.dmo){var x=docOwn(d.dmo);if(x)docSheet(x.p,x.d);return}var a=(d.lge||d.ise||d.rse).split('|'),p=projById(a[0]);if(!p)return;if(d.lge){var l=((p.sup||{}).logs||[]).filter(function(q){return q.id===a[1]})[0];if(l)logForm(l,false,p)}else if(d.ise){var i=issuesOf(p).filter(function(q){return q.id===a[1]})[0];if(i)issueForm(p,i)}else{var r=(p.revs||[]).filter(function(q){return q.id===a[1]})[0];if(r)revSheet(p,r)}});
 
 trLoad();
+/* ▶ src/js/595-drive.js */
+/* ===== v12.4 드라이브 큰 폴더: 이름 바꾸기 · 나뉜 폴더 합치기 =====
+   큰 폴더는 이름이 아니라 표(appProperties gg=root)로 찾는다 → 앱에서든 드라이브에서 직접이든 이름을 바꿔도 다른 기기가 그대로 찾는다.
+   옛 이름은 '전기검토', 새로 만들 때는 '공감'. 안쪽 'VOLT 동기화'·'VOLT 백업'은 옛 자료와 이어지게 그대로 둔다 */
+var GD_U='https://www.googleapis.com/drive/v3/files',GD_T='application/vnd.google-apps.folder',GD_OLD='전기검토',GD_NEW='공감';
+function gdPatch(id,b,q){return gApi(GD_U+'/'+id+'?fields=id,name,parents'+(q||''),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})})}
+async function gdList(q){var L=[],t='';do{var r=await gApi(GD_U+'?orderBy=createdTime&pageSize=1000&fields=nextPageToken,files(id,name,mimeType,createdTime)&q='+encodeURIComponent('trashed=false and '+q)+(t?'&pageToken='+encodeURIComponent(t):''));L=L.concat(r.files||[]);t=r.nextPageToken}while(t);return L}
+function gdTag(){return gdList("mimeType='"+GD_T+"' and appProperties has { key='gg' and value='root' }")}
+function gdOld(){return gdList("mimeType='"+GD_T+"' and name='"+GD_OLD+"' and 'root' in parents")}
+async function gRoot(){var k='gg:root';if(GFOLD[k])return GFOLD[k];if(GFP[k])return GFP[k];return GFP[k]=(async function(){try{var m=(await gdTag())[0];
+  if(!m){m=(await gdOld())[0];if(m)await gdPatch(m.id,{appProperties:{gg:'root'}})}
+  if(!m)m=await gApi(GD_U+'?fields=id,name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GD_NEW,mimeType:GD_T,parents:['root'],appProperties:{gg:'root'}})});
+  return GFOLD[k]=m.id}finally{delete GFP[k]}})()}
+/* 큰 폴더와 같은 일을 하던 다른 폴더들 */
+async function gdDup(id){var s={};s[id]=1;return (await gdTag()).concat(await gdOld()).filter(function(f){if(s[f.id])return false;return s[f.id]=1})}
+/* from 안의 것을 to로 옮긴다: 같은 이름 폴더끼리는 속을 합치고, 파일은 그대로 옮긴다(지우지 않음). 다 비면 빈 폴더만 휴지통으로 */
+async function gdMerge(from,to,P){var A=await gdList("'"+from+"' in parents"),B=await gdList("'"+to+"' in parents and mimeType='"+GD_T+"'"),go='&addParents='+to+'&removeParents='+from;
+  for(var a of A){if(!syncOn())throw new Error('구글 연결이 끊겼어요. 다시 누르면 이어서 해요.');var b=a.mimeType===GD_T?B.filter(function(x){return x.name===a.name})[0]:null;
+    if(b&&a.name==='VOLT 동기화')await gdPatch(a.id,{name:'VOLT 동기화 (옛것)'},go);/* 동기화 파일은 섞지 않는다 */else if(b){await gdMerge(a.id,b.id,P);continue}else{await gdPatch(a.id,{},go);if(a.mimeType===GD_T)B.push(a)}P.mv++;P.say()}
+  if(!(await gdList("'"+from+"' in parents")).length){await gdPatch(from,{trashed:true});P.rm++}}
+/* 한 폴더 안에 같은 이름 폴더가 여럿이면 가장 먼저 만든 것으로 */
+async function gdTidy(id,d,P){var L=await gdList("'"+id+"' in parents and mimeType='"+GD_T+"'"),by={};for(var f of L){if(by[f.name]&&!/^VOLT /.test(f.name))await gdMerge(f.id,by[f.name],P);else if(!by[f.name])by[f.name]=f.id}if(d>0)for(var n in by)if(!/^VOLT /.test(n)){P.at=n;P.say();await gdTidy(by[n],d-1,P)}}
+async function gdJoin(say){var P={mv:0,rm:0,at:'',say:function(){if(say)say(P)}},id=await gRoot();for(var i=0;i<60&&(CLOUD.busy||syncing);i++)await new Promise(function(r){setTimeout(r,500)});for(var f of await gdDup(id))await gdMerge(f.id,id,P);await gdTidy(id,6,P);GFOLD={};return P}
+function gdSheet(){if(!syncOn()){toast('구글 드라이브를 먼저 연결해 주세요.');stSheet('gd');return}var ov=budSheet('<div class="es-head"><div><b>드라이브 폴더</b><div class="mini">사진·서류·도면이 이 폴더 안에 사업별로 들어가요</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div id="gdB"><div class="mini"><i class="spin"></i> 보는 중…</div></div>');
+  (async function(){var id=await gRoot(),m=await gApi(GD_U+'/'+id+'?fields=id,name'),D=await gdDup(id),b=ov.querySelector('#gdB');if(!b)return;
+    b.innerHTML=(D.length?'<div class="v7-note bw-n"><b>앱 폴더가 '+(D.length+1)+'개로 나뉘어 있어요</b><br>하나로 옮겨 모으고, 다 빈 폴더만 드라이브 휴지통에 넣어요(30일 안에 되살릴 수 있어요).</div>':'')+'<div class="g3 mk-act"><button type="button" class="'+(D.length?'primary':'')+'" id="gdJ">'+(D.length?'하나로 합치기':'겹친 폴더 정리')+'</button><a class="btn" href="https://drive.google.com/drive/folders/'+esc(id)+'" target="_blank" rel="noopener">드라이브에서 보기</a></div><div class="mini" id="gdS"></div><div class="es-sec"><h4>폴더 이름</h4><div class="gd-n"><input type="text" id="gdN" value="'+esc(m.name)+'" maxlength="60"><button type="button" class="v7-btn" id="gdR">바꾸기</button></div>'+(m.name!==GD_NEW?'<button type="button" class="chip" id="gdC">'+GD_NEW+'</button>':'')+'<p class="mini">이름을 바꿔도 폰·PC가 그대로 이어져요. 안에 있는 ‘VOLT 동기화’는 기기끼리 맞추는 폴더라 그대로 두세요.</p></div>';
+    var s=ov.querySelector('#gdS'),j=ov.querySelector('#gdJ');j.addEventListener('click',function(){busyBtn(j,gdJoin(function(P){s.textContent='옮기는 중… '+P.mv+'개'+(P.at?' · '+P.at:'')}).then(function(P){toast(P.mv||P.rm?'정리했어요 — '+P.mv+'개를 옮기고 빈 폴더 '+P.rm+'개를 치웠어요.':'겹친 폴더가 없어요.',4500);ls('ed-gdck',Date.now());if(ov.isConnected)gdSheet()}).catch(function(e){s.textContent='멈췄어요: '+e.message+' 다시 누르면 이어서 해요.'}))});
+    var rn=function(v){v=v.trim().replace(/[\\\/]/g,' ');if(!v||v===m.name)return;busyBtn(ov.querySelector('#gdR'),gdPatch(id,{name:v}).then(function(){toast('폴더 이름을 ‘'+v+'’'+edJ(v,'으로','로')+' 바꿨어요.');if(ov.isConnected)gdSheet()}).catch(function(e){toast('이름을 바꾸지 못했어요: '+e.message,5000)}))};ov.querySelector('#gdR').addEventListener('click',function(){rn(ov.querySelector('#gdN').value)});var c=ov.querySelector('#gdC');if(c)c.addEventListener('click',function(){rn(GD_NEW)})})().catch(function(e){var b=ov.querySelector('#gdB');if(b)b.innerHTML='<div class="mini">드라이브를 읽지 못했어요: '+esc(e.message)+'</div>'})}
+/* 나뉜 폴더가 있으면 한 주에 한 번만 알려 준다 */
+async function gdCheck(){if(!syncOn()||Date.now()-(+ls('ed-gdck')||0)<6048e5)return;ls('ed-gdck',Date.now());try{if((await gdDup(await gRoot())).length)snack('드라이브에 앱 폴더가 나뉘어 있어요','합치기',gdSheet)}catch(e){}}
 /* ▶ src/js/600-print.js */
 /* ===== v11.8 한 번에 인쇄·PDF(pr*): DWG·DXF·PDF 여러 파일을 섞어 고르고 → 미리보기(실제 종이 모습) → 인쇄 한 번 / PDF 하나로 / 파일마다 PDF ===== */
 ICON.alert='<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.4"/>';ICON.check='<path d="m5 12.5 4.5 4.5L19 7.5"/>';
@@ -14015,6 +14051,7 @@ var SET_G=[
   {t:'Claude Duet',d:'아침마다 할 일을 먼저 알려 줘요. Duet에 구글 캘린더를 연결하고 이 글을 붙여 넣으세요',q:'듀엣 알림',v:'글 복사',go:function(){clipCopy(duetText()).then(function(){toast('복사했어요 — Duet에 붙여 넣으세요.')})}}]}},
  {k:'bk',t:'동기화 · 백업',ic:'shield',c:'#16a34a',sum:function(){return (syncOn()?'마지막 맞춤 '+agoStr(+ls('ed-sync-at')||0):'이 기기에만 있어요')+' · 백업 '+agoStr(+ls('ed-bk-at')||0)},rows:function(){return [
   {t:'동기화 상태',d:'기기마다 마지막으로 맞춘 때 · 날마다 남긴 모습으로 되돌리기',v:CLOUD.err?'오류':syncOn()?'보기':'연결 안 됨',go:function(){sySheet()}},
+  {t:'드라이브 폴더',d:'폴더 이름 바꾸기 · 나뉜 폴더 하나로 합치기',q:'구글 전기검토 이름 정리 합치기 중복',v:'열기',go:function(){gdSheet()}},
   {t:'올릴 것 고르기',d:'큰 파일·원본 사진·와이파이',q:'용량 데이터 와이파이 아끼기',v:'고르기',go:function(){syncPolSheet()}},
   {t:'백업 파일 만들기',d:'사업·서류·사진을 파일 하나로',v:agoStr(+ls('ed-bk-at')||0),go:function(){backupSheet()}},
   {t:'백업에서 되살리기',v:'파일 고르기',go:function(){pickFile('.volt,application/octet-stream',function(f){restoreSheet(f[0])})}},

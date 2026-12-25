@@ -70,6 +70,7 @@ var SET_G=[
   {t:'Claude Duet',d:'아침마다 할 일을 먼저 알려 줘요. Duet에 구글 캘린더를 연결하고 이 글을 붙여 넣으세요',q:'듀엣 알림',v:'글 복사',go:function(){clipCopy(duetText()).then(function(){toast('복사했어요 — Duet에 붙여 넣으세요.')})}}]}},
  {k:'bk',t:'동기화 · 백업',ic:'shield',c:'#16a34a',sum:function(){return (syncOn()?'마지막 맞춤 '+agoStr(+ls('ed-sync-at')||0):'이 기기에만 있어요')+' · 백업 '+agoStr(+ls('ed-bk-at')||0)},rows:function(){return [
   {t:'동기화 상태',d:'기기마다 마지막으로 맞춘 때 · 날마다 남긴 모습으로 되돌리기',v:CLOUD.err?'오류':syncOn()?'보기':'연결 안 됨',go:function(){sySheet()}},
+  {t:'드라이브 폴더',d:'폴더 이름 바꾸기 · 나뉜 폴더 하나로 합치기',q:'구글 전기검토 이름 정리 합치기 중복',v:'열기',go:function(){gdSheet()}},
   {t:'올릴 것 고르기',d:'큰 파일·원본 사진·와이파이',q:'용량 데이터 와이파이 아끼기',v:'고르기',go:function(){syncPolSheet()}},
   {t:'백업 파일 만들기',d:'사업·서류·사진을 파일 하나로',v:agoStr(+ls('ed-bk-at')||0),go:function(){backupSheet()}},
   {t:'백업에서 되살리기',v:'파일 고르기',go:function(){pickFile('.volt,application/octet-stream',function(f){restoreSheet(f[0])})}},

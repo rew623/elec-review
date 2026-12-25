@@ -48,7 +48,7 @@ async function backupSheet(){closeSheet();var est=navigator.storage&&navigator.s
   document.body.appendChild(ov);S.m3dClose=closeSheet;$('esX').addEventListener('click',closeSheet);
   $('bkGo').addEventListener('click',function(){busyBtn($('bkGo'),(async function(){var R=await backupMake($('bkPh').checked),nm='공감-백업-'+ymd()+'.volt',msg=[];dlBlob(R.blob,nm);msg.push('내려받기');
     var pc=$('bkPc');if(pc&&pc.checked){try{await pcPut(['VOLT 백업'],nm,R.blob);msg.push('PC 폴더')}catch(e){toast('PC 폴더 저장 실패: '+e.message)}}
-    var g=$('bkG');if(g&&g.checked){try{var f=await gFolder('VOLT 백업',await gFolder('전기검토'));await gUp({name:nm,parents:[f]},R.blob);msg.push('드라이브')}catch(e){toast('드라이브 올리기 실패: '+e.message)}}
+    var g=$('bkG');if(g&&g.checked){try{var f=await gFolder('VOLT 백업',await gRoot());await gUp({name:nm,parents:[f]},R.blob);msg.push('드라이브')}catch(e){toast('드라이브 올리기 실패: '+e.message)}}
     ls('ed-bk-at',Date.now());closeSheet();toast('백업을 만들었어요('+fmtMB(R.blob.size)+') — '+msg.join('·'),4500);if(S.tab==='home')renderHome()})())});
 }
 async function restoreSheet(file){var head;try{head=await backupRead(file)}catch(e){toast(e.message,4000);return}closeSheet();var ov=document.createElement('div'),d=new Date(head.ts);ov.className='esheet';
@@ -85,7 +85,7 @@ function gtokSave(){ls('ed-gtok',S.gtok?JSON.stringify(S.gtok):null)}
 try{var _gt=JSON.parse(ls('ed-gtok')||'null');if(_gt&&_gt.exp>Date.now())S.gtok=_gt}catch(e){}
 function devName(){return /Mobi|Android/i.test(navigator.userAgent)?'폰':'PC'}
 
-/* ---------- v11.8 폰↔PC 동기화(새로) — 드라이브 '전기검토/VOLT 동기화/volt-sync.json' 한 파일(gzip) ----------
+/* ---------- v11.8 폰↔PC 동기화(새로) — 드라이브 '큰 폴더(gRoot)/VOLT 동기화/volt-sync.json' 한 파일(gzip) ----------
    한 번 맞추기(cloudSync) = ① 파일이 바뀌었나 보고(modifiedTime) 바뀌었으면 받아 합치기(cloudMerge) ② 이 기기에만 있는 것이 있으면 올리기 ③ 사진·서류·도면 파일 올리기 ④ 그 사이 바뀐 것 한 번 더.
    ★ 올리기 전에 늘 먼저 받는다(전에는 받지 않고 올려 다른 기기 것을 덮었음).
    합치기는 세 갈래(jm3): 지난번 맞춘 모습(base, IndexedDB 'sybase'·'sybase0') ↔ 이 기기 ↔ 드라이브 — 한쪽만 고친 칸은 그쪽 것, 목록(지적·서류·기록…)은 id마다, 둘 다 고친 칸만 늦은 쪽.
@@ -139,7 +139,7 @@ function jInto(d,s){if(d===s)return d;if(jObj(d)&&jObj(s)){Object.keys(d).forEac
 function jIn2(a,b){return (jObj(a)&&jObj(b))||(Array.isArray(a)&&Array.isArray(b))?jInto(a,b):b}
 
 /* ---- 드라이브 파일 ---- */
-async function cloudFolder(){return gFolder('VOLT 동기화',await gFolder('전기검토'))}
+async function cloudFolder(){return gFolder('VOLT 동기화',await gRoot())}
 var SY_MF='id,modifiedTime,headRevisionId,trashed';
 function syRev(m){return (m.modifiedTime||'')+'|'+(m.headRevisionId||'')}
 /* 어느 폴더에 있든 이름으로 찾아 가장 먼저 만든 것 하나로(두 기기가 동시에 처음 연결하면 두 개가 생길 수 있음 → 나머지는 합치고 휴지통) */
@@ -164,7 +164,7 @@ async function cloudSync(o){o=o||{};if(!syncOn()||!navigator.onLine){if(o.loud)t
 async function cloudSync0(o){if(CLOUD.busy)return;CLOUD.busy=true;CLOUD.again=false;clearTimeout(CLOUD.t);syDot();var R={add:0,upd:0,del:0,ph:0,pd:0,ls:0,dev:''},ok=false;
   try{await syCore(o,R);ok=true;
     if(!R.held){CLOUD.step='사진·서류 올리기';await syncKick();await syRevFiles();if(ls('ed-sync-dirty')==='1')await syCore(o,R)}
-    CLOUD.at=Date.now();SY.last=CLOUD.at;if(!R.held)ls('ed-sync-at',CLOUD.at);CLOUD.err='';
+    CLOUD.at=Date.now();SY.last=CLOUD.at;if(!R.held)ls('ed-sync-at',CLOUD.at);CLOUD.err='';setTimeout(gdCheck,5000);
   }catch(e){CLOUD.err=(CLOUD.step||'')+' — '+(e.message||e);if(/드라이브 401/.test(e.message)){S.gtok=null;gtokSave();SYA.need()}else if(/404/.test(e.message)){CLOUD.id=null;ls('ed-sync-id',null)}}
   finally{CLOUD.busy=false;CLOUD.step=''}
   SY.wait=R.held?1:0;var n=R.add+R.upd+R.del+R.ph+R.pd+R.ls;
@@ -195,7 +195,7 @@ async function syCore(o,R){for(var t=0;t<5;t++){
 function cloudPull(loud){return cloudSync({loud:!!loud})}
 /* 도면검토 차수 파일(도면 PDF·내역 엑셀) 올리기 */
 async function syRevFiles(){var ch=false,fail=[];CLOUD.step='도면검토 파일 올리기';for(var p of (S.projs||[]).slice())for(var r of p.revs||[])for(var f of revFiles(r)){if(f.gid||!syncOn())continue;
-      try{var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gFolder('전기검토');for(var nm of projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]))fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}catch(e){if(!e.skip)fail.push(f.name+': '+e.message)}}
+      try{var b=await PDB.get0(f.fid);if(!b)continue;var fo=await gRoot();for(var nm of projPath(p).concat(['도면검토',r.label+(r.date?' ('+r.date+')':'')]))fo=await gFolder(pcName(nm),fo);var res=await gUp({name:f.name,parents:[fo]},b);f.gid=res.id;ch=true}catch(e){if(!e.skip)fail.push(f.name+': '+e.message)}}
   if(ch)await PDB.save(S.projs);CLOUD.warn=fail.length?'도면 파일 '+fail.length+'개는 다음에 다시 올려요 ('+fail[0]+')':SYNCW.n?syncWaitTxt():''}
 
 /* ---- 합치기 ---- */

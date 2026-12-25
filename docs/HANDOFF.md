@@ -37,12 +37,12 @@
 | IndexedDB `elec-review-proj` | `meta.list` = 사업 목록(아래 모델), `blob` = 도면 PDF·내역 xlsx·문서함 파일(키 = fid), `meta.pcdir` = 내 컴퓨터 폴더 핸들 |
 | IndexedDB `elec-review-photo` | 현장 사진 메타(`meta`, keyPath id)·사진(`blob`, 원본은 `id+'_o'`) |
 | IndexedDB `elec-review-pdf` | 마지막으로 연 도면 PDF |
-| localStorage `ed-*` | 설정·작은 상태. 주요 키: `ed-pxed-지문`(PDF에서 고친 수량 — {mt,p:{쪽:{심벌:{a:더한 자리,x:뺀 자리,q:직접 쓴 수}}}}, 동기화), `ed-udb`(단가 자료 — {L:[{id,name,t,m:[[품명,규격,단위,단가,출처]],w:{직종:노임},wd,il}]}, 4개까지, 동기화), `ed-cur`(지금 사업), `ed-mk-*`(검토 표시), `ed-grp-*`(심벌 지정), `ed-cam`(카메라), `ed-board2`·`ed-myboards`(보드판), `ed-gcid`(구글 OAuth ID), `ed-ak`·`ed-am`·`ed-amcp`·`ed-aoc`(Claude 키·모델·법령 MCP), `ed-g2b-*`(나라장터 기관·키), `ed-boq`, `ed-cadmap`, `ed-vs`, `ed-rv`, `ed-fl-*`, `ed-in-*`, `dm-groups-v1`(옛 심벌 그룹) |
+| localStorage `ed-*` | 설정·작은 상태. 주요 키: `ed-pxed-지문`(PDF에서 고친 수량 — {mt,p:{쪽:{심벌:{a:더한 자리,x:뺀 자리,q:직접 쓴 수}}}}, 동기화), `ed-dr-도면`(덧그린 것 — {v,list:[{id,g:쪽,k:l|r|c|cl|t|e|d|a,p:[쪽 좌표],s:글,c:색}]}, 동기화), `ed-pgm-지문`(쪽 옮기기를 마쳤다는 표시, 이 기기만), `ed-udb`(단가 자료 — {L:[{id,name,t,m:[[품명,규격,단위,단가,출처]],w:{직종:노임},wd,il}]}, 4개까지, 동기화), `ed-cur`(지금 사업), `ed-mk-*`(검토 표시), `ed-grp-*`(심벌 지정), `ed-cam`(카메라), `ed-board2`·`ed-myboards`(보드판), `ed-gcid`(구글 OAuth ID), `ed-ak`·`ed-am`·`ed-amcp`·`ed-aoc`(Claude 키·모델·법령 MCP), `ed-g2b-*`(나라장터 기관·키), `ed-boq`, `ed-cadmap`, `ed-vs`, `ed-rv`, `ed-fl-*`, `ed-in-*`, `dm-groups-v1`(옛 심벌 그룹) |
 
 사업(프로젝트) 모델:
 ```
 { id, name, ts, biz, bizName, trade('전기'|'통신'|'소방'), mt, v,   // 사업 묶음 아래 공종 하나 = 프로젝트 하나(v4.9)
-  revs: [{ id, label, date, memo, pdf:{fid,name,size,type}, xlsx:[{fid,…}], steps }],   // 도면검토 차수
+  revs: [{ id, label, date, memo, pdf:{fid,name,size,type}, vw:{폰용 PDF — fid,…,of:원본 fid,mk:도면 저장 이름,tt:[[번호,이름]]}, xlsx:[{fid,…}], steps }],   // 도면검토 차수
   plan: { school, year, cat, budget, fee, designStart, designEnd, buildStart, buildEnd, stage('auto'|LIFE id),
           orderDate, designer, builder, contracts:[{kind,name,contractor,amount,start,end,date}], g2b:[], g2bNo:[], g2bSnap:{} },
   sup:  { info:{title,vendor,start,end}, chk:{'SUP단계:번호':ts}, logs:[{id,stage,kind,date,no,title,memo,st,ts}],
@@ -57,7 +57,7 @@
 
 ## 6. 밖과 연결되는 것
 - Claude 2차 검토: 사용자 API 키로 api.anthropic.com 직접(공식 SDK `@anthropic-ai/sdk@1.8.0`). 기본은 글만 보내고, 도면 그림은 사용자가 고를 때만.
-- 구글 드라이브: Google Identity Services 토큰(drive.file). 폴더 = `전기검토/사업명/단계/번호. 절차`, 사진 = `…/공사감독/현장사진/날짜`.
+- 구글 드라이브: Google Identity Services 토큰(drive.file). 폴더 = `큰 폴더(gRoot — 옛 이름 '전기검토', 새 이름은 설정에서)/사업명/단계/번호. 절차`, 사진 = `…/공사감독/현장사진/날짜`.
 - 내 컴퓨터 폴더: File System Access(PC 크롬·엣지). 드라이브와 같은 폴더 구조(`docPath`).
 - 나라장터: 브라우저는 조달청 API를 CORS로 못 부른다 → GitHub Actions(`.github/workflows/g2b.yml`) + `tools/g2b-fetch.mjs` → `data/g2b.json`. **지금은 매일 수집을 꺼 둠**(발령지가 정해지면 `g2b.yml`의 schedule 주석을 풀고 `data/g2b-watch.json`을 그 지역으로 좁힌다). 조달청은 조회 기간을 하루치씩만 받고, 개발 키는 하루 호출 수가 정해져 있다(수집기는 900회에서 멈추고 다음 날 이어 받는다).
 - 백업·동기화(v4.6): 백업 파일 `.volt` = `VOLTBK1\n` + 머리 길이 12자리\n + 머리 JSON(사업·사진 메타·설정·파일 목록{k:'p:fid'|'h:사진id',n,t,o}) + 파일 본문. 비밀키·토큰(`BK_SECRET`)은 넣지 않는다. 폰↔PC 동기화는 드라이브 `전기검토/VOLT 동기화/volt-sync.json` 한 파일(사업·`ed-tomb`·사진 메타·검토 표시) — 같은 사업은 `mt`가 최신인 쪽이 이긴다. 도면·서류·사진 본문은 각자 드라이브에 올라간 파일을 열 때 gid로 받아온다. 시험은 가짜 드라이브(Playwright route)로 했고, 실제 구글 계정으로는 사용자가 OAuth 클라이언트 ID를 넣은 뒤 확인 필요.

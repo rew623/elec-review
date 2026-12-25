@@ -15,7 +15,7 @@
 - 모든 조각이 한 스코프(`'use strict'` 함수 하나)다. 같은 이름을 두 번 선언하면 뒤의 것이 이긴다 → 새 이름은 먼저 검색. 뒤 조각에서 앞 함수를 감쌀 때는 `var _x=x;x=function(){…_x…}`. **통째로 바꿀 때는 감싸지 말고 앞의 것을 지운다**(찌꺼기가 쌓이지 않게).
 - 맨 바깥에서 화면을 그리지 않는다. 켤 때 할 일은 `src/js/980-start.js`에.
 - 더하는 자리: 화면 → `305-tabs.js`(VIEW·TAB_G)와 `src/index.html`의 `<section>`, 도구 → `690-more-set.js`의 MORE, 도면 종류 → SHEETS(통신·소방은 `235-tf.js`), 심벌 종류·갈래 → `490-cadx.js`의 CX_K·CX_CL, 설정 → 같은 파일 SET_G, 도면마다 생기는 결과 → `100-core.js`의 docNew(다른 도면을 열 때 비움), 단계를 끝내지 않는 곁들이 서류 → `300-stage.js`의 DOC_AUX, 테마 색 → `130-theme.css`(색은 변수로 — 글자·바탕 색을 바로 적지 않는다), 기기에 둘 파일 → `tools/build.js`의 SHELL.
-- 새 창은 `.esheet`, 닫기 단추 id는 `esX`(다르면 `540`의 BK_OV·BK_X에 더함). 고치기는 `edDo`, 지우기는 `edRm`/`trAdd`(되돌리기·휴지통). 파일 고르기는 `pickFile`(내역서는 `boqFiles`를 거치면 PDF도 됨), 지금 계약금액은 `stCtAmt`만 쓴다. 도면 수량을 고치는 화면은 새로 만들지 말고 `537`의 고치기 막대에 잇는다. 새 자료 종류는 `mgRows`에 한 줄, 새 동기화 키는 `SY_LS`, 기기에만 둘 키는 `BK_SECRET`. 사업 데이터 모양을 바꾸면 `DATA_VER`+`migrate`.
+- 새 창은 `.esheet`, 닫기 단추 id는 `esX`(다르면 `540`의 BK_OV·BK_X에 더함). 고치기는 `edDo`, 지우기는 `edRm`/`trAdd`(되돌리기·휴지통). 파일 고르기는 `pickFile`(내역서는 `boqFiles`를 거치면 PDF도 됨), 지금 계약금액은 `stCtAmt`만 쓴다. 도면 수량을 고치는 화면은 새로 만들지 말고 `537`의 고치기 막대에 잇는다. 도면 위에 그리는 것은 `538`의 `drGeo`에 모양을 더한다(화면·인쇄가 같이 됨). 드라이브 큰 폴더는 `gRoot()`로만 찾는다. 새 자료 종류는 `mgRows`에 한 줄, 새 동기화 키는 `SY_LS`, 기기에만 둘 키는 `BK_SECRET`. 사업 데이터 모양을 바꾸면 `DATA_VER`+`migrate`.
 - `CADPV`(CAD 판독 기억 버전)는 되도록 올리지 않는다(올리면 큰 DWG를 모두 다시 읽음).
 - `extension/`을 고치면 `volt-helper.zip`도 다시 만든다. pdf.js 두 파일은 고치지 않는다.
 - main에 바로 올린다. 커밋 메시지는 한국어로 무엇을 바꿨는지.
