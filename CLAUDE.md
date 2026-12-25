@@ -11,7 +11,7 @@
   2. `data/news.json` 맨 앞에 이번 버전에서 사용자가 알아야 할 것을 짧게 적는다(앱의 '새로워진 점').
   3. `node tools/build.js --bump x.y.z` (버전은 `src/VERSION` 한 곳). 확인만은 `--check`.
   4. `node tools/lint.js`(선언 안 된 이름·겹친 이름), `node tools/dead.js`(안 쓰는 코드 — 0이어야 함).
-  5. 화면·기능을 바꿨으면 `tools/smoke.js`·`tools/clickall.js`·`tools/backall.js`, 서비스워커를 바꿨으면 `tools/update-test.js`, 사업 과정·금액을 바꿨으면 `tools/flow-test.js`(계약→기성→설계변경→준공→정산을 16초에), 조도 계산(542)을 바꿨으면 `tools/lux-test.js`, 배선·간선 길이(505·506·507)를 바꿨으면 `tools/wire-test.js`, 내역서 읽기(411·412·280의 boqItems)를 바꿨으면 `tools/boq-test.js`, DWG 읽기(`cad-dwg.js`·`cad-worker.js` — 손으로 고치는 파일)를 바꿨으면 `tools/dwg-cmp.mjs`.
+  5. 화면·기능을 바꿨으면 `tools/smoke.js`·`tools/clickall.js`·`tools/backall.js`, 서비스워커를 바꿨으면 `tools/update-test.js`, 사업 과정·금액을 바꿨으면 `tools/flow-test.js`(계약→기성→설계변경→준공→정산을 16초에), 조도 계산(542)을 바꿨으면 `tools/lux-test.js`, 배선·간선 길이(505·506·507)를 바꿨으면 `tools/wire-test.js`, 트레이·전선관 판정이나 바깥지름 표(547·549·160의 OD_DEF)를 바꿨으면 `tools/tray-test.js`, 내역서 읽기(411·412·280의 boqItems)를 바꿨으면 `tools/boq-test.js`, DWG 읽기(`cad-dwg.js`·`cad-worker.js` — 손으로 고치는 파일)를 바꿨으면 `tools/dwg-cmp.mjs`.
 - 모든 조각이 한 스코프(`'use strict'` 함수 하나)다. 같은 이름을 두 번 선언하면 뒤의 것이 이긴다 → 새 이름은 먼저 검색. 뒤 조각에서 앞 함수를 감쌀 때는 `var _x=x;x=function(){…_x…}`. **통째로 바꿀 때는 감싸지 말고 앞의 것을 지운다**(찌꺼기가 쌓이지 않게).
 - 맨 바깥에서 화면을 그리지 않는다. 켤 때 할 일은 `src/js/980-start.js`에.
 - 더하는 자리: 화면 → `305-tabs.js`(VIEW·TAB_G)와 `src/index.html`의 `<section>`, 도구 → `690-more-set.js`의 MORE, 도면 종류 → SHEETS(통신·소방은 `235-tf.js`), 심벌 종류·갈래 → `490-cadx.js`의 CX_K·CX_CL, 설정 → 같은 파일 SET_G, 도면마다 생기는 결과 → `100-core.js`의 docNew(다른 도면을 열 때 비움), 단계를 끝내지 않는 곁들이 서류 → `300-stage.js`의 DOC_AUX, 테마 색 → `130-theme.css`(색은 변수로 — 글자·바탕 색을 바로 적지 않는다), 기기에 둘 파일 → `tools/build.js`의 SHELL.
@@ -46,6 +46,7 @@
 - 벽부등·간접등(거울 옆)은 천장 마감과 상관없고, 원형·계단 직부등·펜던트는 천장 마감이 있어도 된다.
 - 물량은 그 도면의 케이블 스케줄·범례·주기를 먼저 읽고 그 약속대로 낸다(그리는 사람마다 표현이 다르다). 빗금 n개 = 전선 n가닥 + 접지 1가닥, 배관 1줄. '1C x 4'는 4가닥.
 - 간선은 번호표의 FROM·TO까지 트레이를 타고 잇는다(트레이 구간은 배관 생략). 회로를 켜면 번호 동그라미와 표 줄도 같이 켠다.
+- 트레이·전선관 3D는 검토와 따로 쓰는 도구다(더보기, 도면 없이도). 검토 쪽은 앱이 먼저 깔아 보고 문제만 목록에 올린다. 전력 전선관 충전율은 KEC에 숫자가 없으니 '안 맞음'이 아니라 '확인'으로.
 - 도면에 안 그려진 물량(오르내림·귀로·가요관·여유)은 계산에 넣되 어디에 몇 m를 넣었는지 따로 보여 준다. 설계자가 더 잡은 몫은 '틀림'이 아니라 '산출근거를 물어볼 것'으로.
 
 ## 들어 있는 자료

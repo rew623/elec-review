@@ -3,16 +3,19 @@ var STD_AT=[10,15,16,20,25,30,32,40,50,60,63,75,80,100,125,150,160,175,200,225,2
 /* 구리 도체 가교폴리에틸렌(XLPE) 절연, 3부하도체, 30℃ 기준 허용전류(A) — IEC 60364-5-52 계열 값. 기본값이며 설정에서 고칠 수 있다. */
 var AMP_E={1.5:26,2.5:36,4:49,6:63,10:86,16:115,25:149,35:185,50:225,70:289,95:352,120:410,150:473,185:542,240:641,300:741};
 var AMP_F={25:161,35:200,50:242,70:310,95:377,120:437,150:504,185:575,240:679,300:783};
-/* 완성품 바깥지름(mm) 근사값 — 0.6/1kV CV·F-CV, GV(F-GV), HFIX. 제조사 카탈로그로 확인 후 설정에서 고친다. */
+/* 완성품 바깥지름(mm) — 0.6/1kV CV·F-CV, GV(F-GV), HFIX. 제조사 카탈로그 값(547 자재 치수와 같게). 설정에서 고친다. */
 var OD_DEF={
- CV1:{2.5:7,4:7.5,6:8,10:9,16:10.5,25:12.5,35:13.5,50:15.5,70:17.5,95:20,120:21.5,150:24,185:26.5,240:30,300:33},
- CV2:{2.5:11,4:12,6:13,10:15,16:17,25:20,35:22},
- CV3:{2.5:11.5,4:12.5,6:14,10:16,16:18.5,25:22,35:25,50:28,70:32,95:36},
- CV4:{2.5:12.5,4:14,6:15,10:17.5,16:20,25:24,35:26.5,50:31,70:35,95:40,120:44,150:49},
+ CV1:{2.5:7,4:7.5,6:8,10:9,16:10,25:12,35:13,50:14.5,70:16,95:18,120:20,150:22,185:24,240:27,300:30},
+ CV2:{2.5:11,4:12,6:13,10:15,16:17,25:20,35:22,50:25.5,70:29},
+ CV3:{2.5:11.5,4:12.5,6:14,10:16,16:18.5,25:22,35:25,50:28,70:32,95:36,120:40},
+ CV4:{2.5:12.5,4:14.5,6:15.5,10:17.5,16:20,25:24.5,35:27,50:31,70:35.5,95:40,120:45,150:49.5},
  GV:{2.5:4,4:4.6,6:5.2,10:6.7,16:7.8,25:9.7,35:11,50:13,70:15,95:17,120:19,150:21,185:23.5,240:26.5},
  HFIX:{1.5:3.3,2.5:3.9,4:4.5,6:5.1,10:6.5,16:7.6,25:9.5,35:10.9}
 };
 function odDefault(){return JSON.parse(JSON.stringify(OD_DEF))}
+/* v12.13 전의 기본값이 저장돼 있으면 새 값으로(고친 칸은 그대로) */
+var OD_OLD={CV1:{16:10.5,25:12.5,35:13.5,50:15.5,70:17.5,95:20,120:21.5,150:24,185:26.5,240:30,300:33},CV4:{4:14,6:15,25:24,35:26.5,70:35,120:44,150:49}};
+function odNew(o){Object.keys(OD_DEF).forEach(function(k){var t=o[k]||(o[k]={});Object.keys(OD_DEF[k]).forEach(function(z){if(t[z]==null||OD_OLD[k]&&+t[z]===OD_OLD[k][z])t[z]=OD_DEF[k][z]})});return o}
 /* 한 줄(배관 1개)에 들어가는 전선 목록: [{kind,size,n}] */
 function cableSet(c){
   if(!c||!c.size)return [];
@@ -228,7 +231,7 @@ function conduitCheck(c,routeTxt,S){
   var cd=parseConduit(routeTxt);if(!cd||!c||!c.size)return null;
   var set=cableSet(c),area=0,miss=[],maxd=0;
   set.forEach(function(x){var d=odOf(S.od,x.kind,x.size);if(d==null){miss.push(x.kind+' '+x.size+'㎟');return}area+=x.n*Math.PI*d*d/4;if(d>maxd)maxd=d});
-  var D=cd.size,inner=Math.PI*D*D/4,o={type:cd.type,size:D,raw:cd.raw,count:set.reduce(function(a,x){return a+x.n},0),miss:miss,maxd:maxd};
+  var D=mtPi(cd.type,cd.size),inner=Math.PI*D*D/4,o={type:cd.type,size:cd.size,di:D,raw:cd.raw,count:set.reduce(function(a,x){return a+x.n},0),miss:miss,maxd:maxd};
   if(!miss.length){o.fill=area/inner*100}
   var sizes={};set.forEach(function(x){sizes[x.kind+x.size]=1});
   o.lim=o.count<=1?S.condFill1:(Object.keys(sizes).length===1?S.condFillSame:S.condFill);
@@ -238,9 +241,9 @@ function conduitFindings(cd,S){
   var f=[];if(!cd)return f;
   var nm=(cd.type?cd.type+' ':'')+cd.size+(cd.tray?'':'')+'호';
   if(cd.miss.length)f.push({sev:'info',t:'배관 '+nm+' 충전율: 바깥지름 표에 없는 규격('+cd.miss.join(', ')+')이 있어 계산하지 못했습니다(설정에서 입력).'});
-  else if(cd.maxd>cd.size*0.9)f.push({sev:'bad',t:'배관 '+nm+'에 바깥지름 '+cd.maxd+'mm 전선이 들어가 내경 대비 너무 굵습니다.'});
+  else if(cd.maxd>(cd.di||cd.size)*0.9)f.push({sev:'bad',t:'배관 '+nm+'(안지름 '+(cd.di||cd.size)+'mm)에 바깥지름 '+cd.maxd+'mm 전선이 들어가 안지름 대비 너무 굵습니다.'});
   else if(cd.fill>cd.lim*1.5)f.push({sev:'bad',t:'배관 '+nm+' 충전율 '+fmt(cd.fill,1)+'% — 기준 '+cd.lim+'%를 크게 넘습니다.'});
-  else if(cd.fill>cd.lim)f.push({sev:'warn',t:'배관 '+nm+' 충전율 '+fmt(cd.fill,1)+'% > 기준 '+cd.lim+'% (직접 정한 기준 · KEC에는 수치 기준 없음)'});
+  else if(cd.fill>cd.lim+1)f.push({sev:'warn',t:'배관 '+nm+' 충전율 '+fmt(cd.fill,1)+'% > 기준 '+cd.lim+'% (직접 정한 기준 · KEC에는 수치 기준 없음)'});
   return f;
 }
 function buildReview(ctx){

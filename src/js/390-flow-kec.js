@@ -168,7 +168,7 @@ var LS_SET='ed-set-v1';
 S.set=defaultSettings();S.an={sched:[],schedPage:0,panels:[],supply:null,textPages:0,pages:0};S.rev=null;S.tab='home';S.filter='all';S.find='';
 function loadSet(){
   try{var r=JSON.parse(localStorage.getItem(LS_SET)||'null');
-    if(r){['recv','kind','distAllow','loadRate','tempF','groupF','recvManual','condFill','condFill1','condFillSame'].forEach(function(k){if(r[k]!=null)S.set[k]=r[k]});if(r.od&&r.od.CV1)S.set.od=r.od;
+    if(r){['recv','kind','distAllow','loadRate','tempF','groupF','recvManual','condFill','condFill1','condFillSame'].forEach(function(k){if(r[k]!=null)S.set[k]=r[k]});if(r.od&&r.od.CV1)S.set.od=odNew(r.od);
       if(r.limits)S.set.limits=r.limits;if(r.amp&&r.amp.E)S.set.amp=r.amp}}catch(e){}
 }
 function saveSet(){
