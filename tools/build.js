@@ -8,7 +8,7 @@
    · src/js/*.js 는 파일 이름 차례로 이어 붙여 하나의 (function(){'use strict'; … })() 로 — 모두 한 스코프라 이름이 겹치면 뒤의 것이 이긴다(tools/lint.js로 확인)
    · sw.js의 FILES = 파일마다 내용 지문. 업데이트 때 지문이 같은 파일(법령·품셈 등)은 다시 받지 않는다. 새 파일을 기기에 두려면 SHELL에 더한다 */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),R=path.join(__dirname,'..');
-const SHELL=['index.html','app.css','app.js','kec-data.js','law-data.js','kds-data.js','pum-data.js','pum2-data.js','pum3-data.js','edu-data.js','cards-data.js','cad-worker.js','pdf.min.js','pdf.worker.min.js','manifest.json','docs/review-std.md','data/news.json','data/wonju-schools.json','data/wonju-bld.json','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-192.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+const SHELL=['index.html','app.css','app.js','kec-data.js','law-data.js','kds-data.js','pum-data.js','pum2-data.js','pum3-data.js','edu-data.js','cards-data.js','cad-worker.js','cad-dwg.js','pdf.min.js','pdf.worker.min.js','manifest.json','docs/review-std.md','data/news.json','data/wonju-schools.json','data/wonju-bld.json','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-192.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 const rd=(root,f)=>fs.readFileSync(path.join(root,f),'utf8'),ls=(root,d,e)=>fs.readdirSync(path.join(root,'src',d)).filter(f=>f.endsWith(e)).sort((a,b)=>parseInt(a)-parseInt(b)||(a<b?-1:1));
 function parts(root){root=root||R;const v=rd(root,'src/VERSION').trim();
   const css=ls(root,'css','.css').map(f=>rd(root,'src/css/'+f)).join(''),js="(function(){\n'use strict';\n"+ls(root,'js','.js').map(f=>'/* ▶ src/js/'+f+' */\n'+rd(root,'src/js/'+f)).join('')+'})();\n';

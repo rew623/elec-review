@@ -17,7 +17,7 @@ function cxFrames(C){
   var U=[];F.forEach(function(f){var t=(f.x1-f.x0)*.01;for(var i=0;i<U.length;i++){var u=U[i];if(inn(f,u,t)&&A(f)>A(u)*.72)return}U.push(f)});
   /* 글자 수(칸에 넣어 빨리) */
   var T=C.texts,gs=Math.max(W,H)/200,G={};T.forEach(function(t,i){var q=Math.floor(t.x/gs)+','+Math.floor(t.y/gs);(G[q]||(G[q]=[])).push(i)});
-  var inT=function(r){var o=[];for(var x=Math.floor(r.x0/gs);x<=Math.floor(r.x1/gs);x++)for(var y=Math.floor(r.y0/gs);y<=Math.floor(r.y1/gs);y++){var c=G[x+','+y];if(c)c.forEach(function(i){if(cxIn(T[i],r))o.push(i)})}return o};
+  var inT=function(r){var o=[],x0=Math.floor(r.x0/gs),x1=Math.floor(r.x1/gs),y0=Math.floor(r.y0/gs),y1=Math.floor(r.y1/gs);if(!((x1-x0+1)*(y1-y0+1)<=T.length+400)){/* 도면 밖으로 아주 멀리 뻗은 네모: 칸보다 글자를 직접 보는 것이 빠르다 */T.forEach(function(t,i){if(cxIn(t,r))o.push(i)});return o}for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){var c=G[x+','+y];if(c)c.forEach(function(i){if(cxIn(T[i],r))o.push(i)})}return o};
   U.forEach(function(u){u.tx=inT(u);u.tn=u.tx.length});U=U.filter(function(u){return u.tn>=4});
   /* 안에 다른 틀이 2개 이상(작은 것 제외) → 싸는 틀. 안에 든 작은 틀(상세 칸·표)은 도면 틀이 아님: 제목 글자가 있고 넓이가 부모의 45% 넘거나 부모가 싸는 틀일 때만 */
   U.forEach(function(u){u.kids=U.filter(function(v){return v!==u&&inn(v,u,0)})});
@@ -166,7 +166,7 @@ function cxClus(C,n,si){var K=n+'|'+si,M=C._cl||(C._cl={});if(M[K])return M[K];v
 var CXW=1190.55;
 /* 선마다 어느 도면에 드는지 한 번만 나눠 둠(도면 넘기기·전체 배치 확대가 빨라짐) */
 function cxBk(C){if(C._bk)return C._bk;var F=C.fr,P=C.pts,LE=C.lens,N=LE.length/* 해치 무늬까지 */,nf=F.length,gs=Math.max(C.pw,C.ph)/160,G={},i,o=0,wh=new Int16Array(N).fill(-1),st=new Uint32Array(nf+1),of=new Uint32Array(N+1);if(!C.segs||!C.segs.at)C.segs=new SegL(C);
-  F.forEach(function(f,j){var e=(f.x1-f.x0)*.0006;for(var x=Math.floor((f.x0-e)/gs);x<=Math.floor((f.x1+e)/gs);x++)for(var y=Math.floor((f.y0-e)/gs);y<=Math.floor((f.y1+e)/gs);y++){var q=x*100003+y;(G[q]||(G[q]=[])).push(j)}});
+  F.forEach(function(f,j){var e=(f.x1-f.x0)*.0006,lo=function(v){return Math.max(-400,Math.floor((v-e)/gs))},hi=function(v){return Math.min(560,Math.floor((v+e)/gs))};/* 도면 밖으로 멀리 뻗은 틀은 둘레까지만 */for(var x=lo(f.x0);x<=hi(f.x1);x++)for(var y=lo(f.y0);y<=hi(f.y1);y++){var q=x*100003+y;(G[q]||(G[q]=[])).push(j)}});
   var at=function(x,y){var c=G[Math.floor(x/gs)*100003+Math.floor(y/gs)];if(c)for(var z=0;z<c.length;z++){var f=F[c[z]],e=(f.x1-f.x0)*.0006;if(x>=f.x0-e&&x<=f.x1+e&&y>=f.y0-e&&y<=f.y1+e)return c[z]}return -1};
   /* 도곽끼리 붙어 있으면 겹치는 변이, 여러 도면에 걸친 긴 선은 그 도면마다 있어야 한다 → 선이 시작한 도면 말고도 지나가는 도면에 잘라서 더 넣는다(ex) */
   var ex=[],mw=nf?Math.min.apply(null,F.map(function(f){return Math.min(f.x1-f.x0,f.y1-f.y0)}))*.3:0,more=function(i,j,X0,Y0,X1,Y1){for(var z=0;z<nf;z++){if(z===j)continue;var f=F[z],e=(f.x1-f.x0)*.0012;if(Math.max(X0,X1)<f.x0-e||Math.min(X0,X1)>f.x1+e||Math.max(Y0,Y1)<f.y0-e||Math.min(Y0,Y1)>f.y1+e)continue;var dx=X1-X0,dy=Y1-Y0,t0=0,t1=1,ok=true;[[-dx,X0-f.x0+e],[dx,f.x1+e-X0],[-dy,Y0-f.y0+e],[dy,f.y1+e-Y0]].forEach(function(q){if(q[0]===0){if(q[1]<0)ok=false;return}var r=q[1]/q[0];if(q[0]<0){if(r>t0)t0=r}else if(r<t1)t1=r});if(!ok||(t1-t0)*Math.hypot(dx,dy)<e*4)continue;(ex[z]||(ex[z]=[])).push({s:i,p:[X0+dx*t0,Y0+dy*t0,X0+dx*t1,Y0+dy*t1]})}};

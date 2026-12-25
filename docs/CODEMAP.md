@@ -125,7 +125,7 @@ VOLT 코드 지도 — 이 파일 하나에 앱 전체가 들어 있다. 찾을 
    [도면 엔진]   PDF 열기·쪽 추출(loadPage) → 심벌 찾기(findHits) → 그리기(paint) → 도면 분석기(글자) → 검토 판정
                  → 범례 자동 인식(runLegend)·원형 심벌·도면 중심 자동 분석(autoPage)·배선·간선 길이(505~507)·산출서 비교
    [내역]        내역 검토 엔진(readXlsx·parseBoq) · 도면·내역 대조(v2.3·v2.5·v2.6)
-   [CAD·3D]      DWG·DXF(cad-worker.js) · 배광(IES·LDT) · 검토 모델링 · 3D 보기 · 3D 조감도(openBird)
+   [CAD·3D]      DWG·DXF(cad-worker.js — 펼치기 cadParse·DXF 읽기 / cad-dwg.js — DWG 직접 읽기 dwgOpen, 확인은 tools/dwg-cmp.mjs) · 배광(IES·LDT) · 검토 모델링 · 3D 보기 · 3D 조감도(openBird)
    [검토 작업대] v2.1 검토 표시(mk*)·겹쳐보기(ov*) · v2.2 검사창·보기 방식 · 검토의견서 · v2.7~2.9 Claude 2차 검토·표시 PDF
    [사업]        v2.4 프로젝트·차수(PDB)·차수 비교 · v4.0 대시보드(renderDash)·사업 허브(hubHead)·사업 목록 엑셀
                  · v4.1 나라장터(g2b*)·계약서(ct*) · v4.4 에듀파인 품의서(openEdu)

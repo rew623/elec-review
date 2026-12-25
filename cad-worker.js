@@ -1,5 +1,6 @@
 /* CAD 판독 작업자(Web Worker): 큰 DWG·DXF를 화면이 멈추지 않게 따로 읽는다. src/js/130-cad-ies.js의 cadRead가 부른다.
-   판독기: @mlightcad/libredwg-web 0.9.4 (WebAssembly, GPL-3.0). 못 읽으면 0.10.0으로 한 번 더.
+   DWG는 cad-dwg.js(dwgOpen)로 바로 읽는다 — 내려받을 것이 없고, 메모리를 파일 크기만큼만 쓴다(v12.10).
+   그 길로 못 읽는 것(R14보다 옛 형식, 깨진 파일)만 판독기로: @mlightcad/libredwg-web 0.9.4 (WebAssembly, GPL-3.0), 그래도 안 되면 0.10.0.
 
    차례  1. 판독기 준비   2. DWG — 판독기가 풀어 둔 메모리에서 필요한 값만 바로(dwgSrc)   3. DXF — 글자를 직접(dxfSrc)
          4. 펼치기(cadParse): 블록·글자·해치·지시선·배치를 선 숫자 배열로   5. 앱과 주고받기
@@ -12,6 +13,7 @@
          lt·LT(선 종류 번호·무늬, 0=실선) · lw(선 굵기 1/100mm, 0=정하지 않음) · tri·triL·triC(칠) · texts · ins(블록) · L(레이어) · lo(배치) ·
          im·oi(그림 자리·붙여 넣은 그림 바이트) · miss(못 그린 것) */
 'use strict';
+import {dwgOpen} from './cad-dwg.js';
 const BASES=['https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.9.4','https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.10.0'];
 const DEG=Math.PI/180;
 
@@ -232,8 +234,10 @@ function oleImg(D){if(!D)return null;try{let a=-1;for(let i=0;i<Math.min(D.lengt
   }catch(e){}return null}
 
 /* ===================== 곡선 → 점 (칠·무늬의 테두리에 쓴다) ===================== */
-function arcPts(cx,cy,r,ax,ay,a0,a1,ccw){while(a1<=a0+1e-12)a1+=2*Math.PI;const n=Math.max(2,Math.min(48,Math.ceil((a1-a0)/(Math.PI/12)))),o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+r*Math.cos(a),cy+(ccw?1:-1)*r*Math.sin(a)])}return o}
-function elPts(c,m,k,a0,a1,ccw){while(a1<=a0+1e-12)a1+=2*Math.PI;const n=Math.max(4,Math.min(48,Math.ceil((a1-a0)/(Math.PI/12)))),o=[];for(let i=0;i<=n;i++){const a=(ccw?1:-1)*(a0+(a1-a0)*i/n),x=Math.cos(a),y=Math.sin(a)*k;o.push([c.x+m.x*x-m.y*y,c.y+m.y*x+m.x*y])}return o}
+/* 깨진 파일의 엄청난 각도(1e300 …)는 2π를 더해도 그대로라 끝나지 않는다 → 먼저 줄인다 */
+function ang(a){return Math.abs(a)<1e4?a:isFinite(a)?a%(2*Math.PI):0}
+function arcPts(cx,cy,r,ax,ay,a0,a1,ccw){a0=ang(a0);a1=ang(a1);while(a1<=a0+1e-12)a1+=2*Math.PI;const n=Math.max(2,Math.min(48,Math.ceil((a1-a0)/(Math.PI/12)))),o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+r*Math.cos(a),cy+(ccw?1:-1)*r*Math.sin(a)])}return o}
+function elPts(c,m,k,a0,a1,ccw){a0=ang(a0);a1=ang(a1);while(a1<=a0+1e-12)a1+=2*Math.PI;const n=Math.max(4,Math.min(48,Math.ceil((a1-a0)/(Math.PI/12)))),o=[];for(let i=0;i<=n;i++){const a=(ccw?1:-1)*(a0+(a1-a0)*i/n),x=Math.cos(a),y=Math.sin(a)*k;o.push([c.x+m.x*x-m.y*y,c.y+m.y*x+m.x*y])}return o}
 function plPts(V,closed){const o=[],n=V.length;for(let i=0;i<n;i++){const p=V[i],q=V[(i+1)%n];o.push([p.x,p.y]);if(p.b&&(closed||i<n-1)&&Math.abs(p.b)>1e-9){const c=bulgeC(p,q);if(c){const m=Math.max(1,Math.min(32,Math.ceil(Math.abs(c.a1-c.a0)/(Math.PI/12))));for(let j=1;j<m;j++){const a=c.a0+(c.a1-c.a0)*j/m;o.push([c.x+c.r*Math.cos(a),c.y+c.r*Math.sin(a)])}}}}return o}
 /* 볼록값(bulge) → 가운데·반지름·시작각·끝각(볼록이 음수면 시계 방향) */
 function bulgeC(p,q){const b=p.b,th=4*Math.atan(b),dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);if(L<1e-12)return null;const r=L/(2*Math.sin(Math.abs(th)/2)),h=Math.sqrt(Math.max(0,r*r-L*L/4))*(Math.abs(th)>Math.PI?-1:1),s=b>0?1:-1,x=(p.x+q.x)/2-s*h*dy/L,y=(p.y+q.y)/2+s*h*dx/L,a0=Math.atan2(p.y-y,p.x-x);return {x:x,y:y,r:r,a0:a0,a1:a0+th}}
@@ -287,11 +291,11 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
       for(let q=0;q+1<X.length;q+=2){const a=X[q][1],b=X[q+1][1],ax0=a[2]+(y0-a[0])*a[3],ax1=a[2]+(y1-a[0])*a[3],bx0=b[2]+(y0-b[0])*b[3],bx1=b[2]+(y1-b[0])*b[3];if(bx0-ax0>1e-12)tri(m,[ax0,y0],[bx0,y0],[bx1,y1]);if(bx1-ax1>1e-12)tri(m,[ax0,y0],[bx1,y1],[ax1,y1])}}}
   /* 무늬 해치: 무늬 줄을 테두리로 잘라 그린다. 너무 촘촘하면 걸러서 */
   function hatch(m,e){const Ls=e.loops.filter(l=>l.length>2);if(!Ls.length)return;if(e.solid){fillL(m,Ls);return}let x0=1e300,y0=1e300,x1=-1e300,y1=-1e300;const E=[];Ls.forEach(L=>{for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];if(a[0]<x0)x0=a[0];if(a[0]>x1)x1=a[0];if(a[1]<y0)y0=a[1];if(a[1]>y1)y1=a[1];E.push([a[0],a[1],b[0],b[1]])}});if(!isFinite(x0+x1+y0+y1)||E.length>4000)return;
-    e.def.forEach(d=>{const c=Math.cos(d.a),s=Math.sin(d.a),sp=-d.ox*s+d.oy*c;if(!(Math.abs(sp)>1e-9))return;/* 줄과 수직으로 잰 거리 = -x·s + y·c */const N=(x,y)=>(-(x-d.x)*s+(y-d.y)*c)/sp,q=[N(x0,y0),N(x1,y0),N(x0,y1),N(x1,y1)];let a=Math.ceil(Math.min(...q)-1e-9),b=Math.floor(Math.max(...q)+1e-9),st=1;if(!(b>=a))return;while((b-a)/st>700)st*=2;a=Math.ceil(a/st)*st;const D=(d.d||[]).filter(v=>isFinite(v)),tot=D.reduce((z,v)=>z+Math.abs(v),0);
+    e.def.forEach(d=>{const c=Math.cos(d.a),s=Math.sin(d.a),sp=-d.ox*s+d.oy*c;if(!(Math.abs(sp)>1e-9))return;/* 줄과 수직으로 잰 거리 = -x·s + y·c */const N=(x,y)=>(-(x-d.x)*s+(y-d.y)*c)/sp,q=[N(x0,y0),N(x1,y0),N(x0,y1),N(x1,y1)];let a=Math.ceil(Math.min(...q)-1e-9),b=Math.floor(Math.max(...q)+1e-9),st=1;if(!(b>=a)||!(Math.abs(a)<1e12&&Math.abs(b)<1e12))return;while((b-a)/st>700)st*=2;a=Math.ceil(a/st)*st;const D=(d.d||[]).filter(v=>isFinite(v)),tot=D.reduce((z,v)=>z+Math.abs(v),0);
       for(let i=a;i<=b;i+=st){if(hn>=HCAP)return;const px=d.x+d.ox*i,py=d.y+d.oy*i,X=[];for(let z=0;z<E.length;z++){const g=E[z],u0=-(g[0]-px)*s+(g[1]-py)*c,u1=-(g[2]-px)*s+(g[3]-py)*c;if((u0>0)===(u1>0))continue;const r=u0/(u0-u1),x=g[0]+(g[2]-g[0])*r,y=g[1]+(g[3]-g[1])*r;X.push((x-px)*c+(y-py)*s)}X.sort((u,v)=>u-v);
         for(let z=0;z+1<X.length;z+=2){const t0=X[z],t1=X[z+1];if(!(t1-t0>1e-9))continue;if(!(tot>0)||(t1-t0)/tot>400){hx(m,px+c*t0,py+s*t0,px+c*t1,py+s*t1);continue}
           let t=Math.floor(t0/tot)*tot;for(let g=0;t<t1&&g<4000;g++){const v=D[g%D.length],l=Math.abs(v),f0=Math.max(t0,t),f1=Math.min(t1,t+l);if(v>0&&f1>f0)hx(m,px+c*f0,py+s*f0,px+c*f1,py+s*f1);else if(v===0&&t>=t0&&t<=t1)hx(m,px+c*t,py+s*t,px+c*(t+tot*.01),py+s*(t+tot*.01));t+=l}}}})}
-  function arc(m,cx,cy,r,a0,a1){/* 반시계 a0→a1, 90°마다 베지어 */if(!isFinite(a0+a1))return;while(a1<=a0+1e-9)a1+=TAU;while(a1-a0>TAU+1e-9)a1-=TAU;const q=Math.max(1,Math.ceil((a1-a0)/(Math.PI/2)-1e-9)),da=(a1-a0)/q,kk=4/3*Math.tan(da/4);
+  function arc(m,cx,cy,r,a0,a1){/* 반시계 a0→a1, 90°마다 베지어 */if(!isFinite(a0+a1))return;a0=ang(a0);a1=ang(a1);while(a1<=a0+1e-9)a1+=TAU;while(a1-a0>TAU+1e-9)a1-=TAU;const q=Math.max(1,Math.ceil((a1-a0)/(Math.PI/2)-1e-9)),da=(a1-a0)/q,kk=4/3*Math.tan(da/4);
     for(let i=0;i<q;i++){const s=a0+i*da,e=s+da,c0=Math.cos(s),s0=Math.sin(s),c1=Math.cos(e),s1=Math.sin(e);bez(m,[cx+r*c0,cy+r*s0,cx+r*(c0-kk*s0),cy+r*(s0+kk*c0),cx+r*(c1+kk*s1),cy+r*(s1-kk*c1),cx+r*c1,cy+r*s1])}}
   function wide(m,p,q,w0,w1){const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);if(L<1e-9)return;const nx=-dy/L/2,ny=dx/L/2,a=[p.x+nx*w0,p.y+ny*w0],b=[p.x-nx*w0,p.y-ny*w0],c=[q.x-nx*w1,q.y-ny*w1],d=[q.x+nx*w1,q.y+ny*w1];if(w0>0)tri(m,a,b,c);if(w1>0||w0<=0)tri(m,a,c,d)}
   /* 폴리선: 닫힌 것은 마지막 변까지, 볼록(호)·굵기 */
@@ -352,7 +356,7 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
   function colOf(e,li,bc){const c=e.ci;return e.rgb>=0?aciOf(e.rgb):c===0?bc:(c==null||c>=256||c<0)?LY[li].c:c}
   let FZ=-1;/* 얼린 레이어에 놓인 블록 안: 속까지 그 레이어로 친다(CAD에서는 통째로 안 보임) */
   function walk(E,m,depth,bl,bc,bt,bw){
-    for(let i=0,ne=E.length;i<ne;i++){let e;try{e=S.at(E,i)}catch(x){continue}if(!e||e.vis===false)continue;const t=e.type;let li=e.li;if(depth&&li===L0)li=bl;const ly=LY[li],ci=colOf(e,li,bc);let lt=e.lt===-2?ltx(ly.lt,e.ls):e.lt===-1?bt:ltx(e.lt,e.ls),lw=e.lw===-1?ly.lw:e.lw===-2?bw:e.lw;if(FZ>=0)li=FZ;
+    for(let i=0,ne=E.length;i<ne;i++){if(!depth&&(i&65535)===65535)say('선·블록 펼치는 중…',45+Math.round(50*i/ne));let e;try{e=S.at(E,i)}catch(x){continue}if(!e||e.vis===false)continue;const t=e.type;let li=e.li;if(depth&&li===L0)li=bl;const ly=LY[li],ci=colOf(e,li,bc);let lt=e.lt===-2?ltx(ly.lt,e.ls):e.lt===-1?bt:ltx(e.lt,e.ls),lw=e.lw===-1?ly.lw:e.lw===-2?bw:e.lw;if(FZ>=0)li=FZ;
       cl=li;cc=ci;ct=lt;cw=lw>0?lw:0;if(ct)anyT=true;if(cw)anyW=true;
       try{switch(t){
         case 'LINE':seg(m,e.a.x,e.a.y,e.b.x,e.b.y);break;
@@ -572,12 +576,16 @@ function objSrc(db){
 
 /* ===================== 5. 앱과 주고받기 ===================== */
 function bufs(C){return ['pts','lens','lay','col','lt','lw','tri','triL','triC'].map(k=>C[k]&&C[k].buffer).concat((C.oi||[]).map(o=>o.b.buffer)).filter(Boolean)}
+const KIT={fixStr,fontOf,ltOk,lwOf,aciOf,arcPts,elPts,plPts,spPts,joinE,imgE,oleImg,wfix,sigOf};
+const noDraw=(C,S)=>{if(!C.nseg&&!C.texts.length&&!C.triL.length&&!C.im)throw new Error(S.blocks.some(b=>b.xr)?'XREF':'EMPTY')};
+/* DWG 바로 읽기. 못 읽는 물체가 많으면(형식을 잘못 안 것) 판독기로 넘긴다 */
+function rawDwg(d){say('파일 읽는 중…',10);const S=dwgOpen(d.buf,Object.assign({say:p=>say('파일 읽는 중…',p)},KIT));say('선·블록 펼치는 중…',45);const C=cadParse(S,d.name,d.cap);if(S.st.e>20&&S.st.e>S.st.n*.003)throw new Error('RAWREAD '+S.st.e+'/'+S.st.n);noDraw(C,S);if(S.so)C.so=1;return C}
 self.onmessage=async function(e){
   const d=e.data;
-  /* 미리 띄우기: 파일 고르는 동안 판독기(8MB WebAssembly)를 먼저 준비해 둔다 */
-  if(d&&d.warm){try{await ready(0);postMessage({type:'warm'})}catch(x){}return}
+  if(d&&d.warm){postMessage({type:'warm'});return}/* 미리 띄우기: 파일 고르는 동안 이 작업자만 준비 */
   try{
-    if(d.isDxf){say('DXF 읽는 중…',20);let dx=null;try{dx=dxfSrc(new Uint8Array(d.buf))}catch(x){}if(dx){say('선·블록 펼치는 중…',70);const C=cadParse(dx,d.name,d.cap);if(!C.nseg&&!C.texts.length&&!C.triL.length&&!C.im)throw new Error(dx.blocks.some(b=>b.xr)?'XREF':'EMPTY');dx=null;postMessage({type:'done',C:C},bufs(C));return}}
+    if(d.isDxf){say('DXF 읽는 중…',20);let dx=null;try{dx=dxfSrc(new Uint8Array(d.buf))}catch(x){}if(dx){say('선·블록 펼치는 중…',70);const C=cadParse(dx,d.name,d.cap);noDraw(C,dx);dx=null;postMessage({type:'done',C:C},bufs(C));return}}
+    else{let C=null;try{C=rawDwg(d)}catch(x){const m=String(x&&x.message||x);if(/^(EMPTY|XREF)$/.test(m))throw x;if(self.DBG)self.RAWERR=x}if(C){postMessage({type:'done',C:C},bufs(C));return}}
     let C=null,last=null;
     for(let i=0;i<BASES.length&&!C;i++){let dwg=0;
       try{
@@ -587,7 +595,7 @@ self.onmessage=async function(e){
         if(!dwg)throw new Error('READ');
         say('선·블록 펼치는 중…',65);
         let S;try{S=dwgSrc(dwg)}catch(x){if(!/MEMVIEW|LAYOUT/.test(x&&x.message))throw x;S=objSrc(LIB.convert(dwg))}
-        C=cadParse(S,d.name,d.cap);if(!C.nseg&&!C.texts.length&&!C.triL.length&&!C.im)throw new Error(S.blocks.some(b=>b.xr)?'XREF':'EMPTY')}
+        C=cadParse(S,d.name,d.cap);noDraw(C,S)}
       catch(x){last=x;C=null;if(/memory|Memory|allocation|OOM|Aborted|^EMPTY$|^XREF$/i.test(String(x&&x.message||x)))break}
       /* 결과를 먼저 보내고 정리는 나중에 */
       if(C)postMessage({type:'done',C:C},bufs(C));

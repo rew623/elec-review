@@ -476,11 +476,11 @@ function earTri(v){var out=[],i,A=0,n=v.length;if(n<3||n>240)return out;for(i=0;
   while(ix.length>2&&g++<900){var ok=false;for(i=0;i<ix.length;i++){var a=v[ix[(i+ix.length-1)%ix.length]],b=v[ix[i]],c=v[ix[(i+1)%ix.length]],cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(cr<0)continue;var inn=false;if(cr>0)for(var j=0;j<ix.length&&!inn;j++){var p=v[ix[j]];if(p===a||p===b||p===c)continue;if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0&&(c[0]-b[0])*(p[1]-b[1])-(c[1]-b[1])*(p[0]-b[0])>0&&(a[0]-c[0])*(p[1]-c[1])-(a[1]-c[1])*(p[0]-c[0])>0)inn=true}if(inn)continue;if(cr>0)out.push(a[0],a[1],b[0],b[1],c[0],c[1]);ix.splice(i,1);ok=true;break}if(!ok)break}return out}
 function fillPolyOf(cur){/* 이어진 선 묶음 → 세모들 */var out=[],P=[],lx=null,ly=null,done=function(){if(P.length>2){var t=earTri(P);for(var i=0;i<t.length;i++)out.push(t[i])}P=[]};
   for(var i=0;i<cur.length;i++){var q=cur[i],n=q.length;if(lx==null||Math.abs(q[0]-lx)+Math.abs(q[1]-ly)>.01){done();P=[[q[0],q[1]]]}if(n===8)for(var z=1;z<4;z++){var u=z/4,w=1-u;P.push([w*w*w*q[0]+3*w*w*u*q[2]+3*w*u*u*q[4]+u*u*u*q[6],w*w*w*q[1]+3*w*w*u*q[3]+3*w*u*u*q[5]+u*u*u*q[7]])}lx=q[n-2];ly=q[n-1];if(Math.abs(lx-P[0][0])+Math.abs(ly-P[0][1])>.005)P.push([lx,ly])}done();return out}
-/* 한 번 읽은 CAD는 이 기기에 기억(파일 내용 지문) → 다시 열 때 판독 없이 바로. 최근 것부터 PC 1GB·폰 120MB까지 */
-var CADSAVE={lim:/Android|iPhone|iPad/i.test(navigator.userAgent)?120:1000,
+/* 한 번 읽은 CAD는 이 기기에 기억(파일 내용 지문) → 다시 열 때 판독 없이 바로. 최근 것부터 PC 1GB·폰 500MB까지(남은 저장 공간의 1/4을 넘지 않게) */
+var CADSAVE={lim:/Android|iPhone|iPad/i.test(navigator.userAgent)?500:1000,
   tx:function(m,f){return new Promise(function(ok,no){var q=indexedDB.open('elec-review-cad',1);q.onupgradeneeded=function(){q.result.createObjectStore('c')};q.onerror=function(){no(q.error)};q.onsuccess=function(){var d=q.result,t=d.transaction('c',m),r=f(t.objectStore('c'));t.oncomplete=function(){d.close();ok(r&&r.result)};t.onerror=t.onabort=function(){d.close();no(t.error)}}})},
   size:function(C){return (C.pts.byteLength+C.lens.byteLength*(4+(C.lt?1:0)+(C.lw?1:0))+C.tri.byteLength+C.texts.length*160+C.ins.length*300+(C.oi||[]).reduce(function(a,o){return a+o.b.byteLength},0))/1048576},
-  put:async function(fp,C,meta){var mb=CADSAVE.size(C);if(mb>CADSAVE.lim*.7)throw new Error('SIZE');var ix=await CADSAVE.tx('readonly',function(o){return o.get('ix')})||{};ix[fp]={t:Date.now(),mb:mb,name:meta.name,size:meta.size,mod:meta.lastModified||0};var ks=Object.keys(ix).sort(function(a,b){return ix[b].t-ix[a].t}),sum=0,del=[];ks.forEach(function(k){sum+=ix[k].mb;if(sum>CADSAVE.lim&&k!==fp){del.push(k);delete ix[k]}});var K={};Object.keys(C).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='segs'&&k!=='fr')K[k]=C[k]});await CADSAVE.tx('readwrite',function(o){del.forEach(function(k){o.delete('d:'+k)});o.put(K,'d:'+fp);return o.put(ix,'ix')})},
+  put:async function(fp,C,meta){var mb=CADSAVE.size(C),q=null;try{q=await navigator.storage.estimate()}catch(e){}if(mb>CADSAVE.lim*.7||q&&q.quota&&mb>(q.quota-q.usage)/4194304)throw new Error('SIZE');var ix=await CADSAVE.tx('readonly',function(o){return o.get('ix')})||{};ix[fp]={t:Date.now(),mb:mb,name:meta.name,size:meta.size,mod:meta.lastModified||0};var ks=Object.keys(ix).sort(function(a,b){return ix[b].t-ix[a].t}),sum=0,del=[];ks.forEach(function(k){sum+=ix[k].mb;if(sum>CADSAVE.lim&&k!==fp){del.push(k);delete ix[k]}});var K={};Object.keys(C).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='segs'&&k!=='fr')K[k]=C[k]});await CADSAVE.tx('readwrite',function(o){del.forEach(function(k){o.delete('d:'+k)});o.put(K,'d:'+fp);return o.put(ix,'ix')})},
   get:function(fp){return CADSAVE.tx('readonly',function(o){return o.get('d:'+fp)})},
   clear:function(){return CADSAVE.tx('readwrite',function(o){return o.clear()})},
   ix:function(){return CADSAVE.tx('readonly',function(o){return o.get('ix')})}};
@@ -712,23 +712,25 @@ function renderQA(){
 }
 
 /* ▶ src/js/130-cad-ies.js */
-/* ===================== CAD 원본(DWG·DXF) 열기: libredwg-web(WebAssembly, GPL-3.0)으로 기기 안에서 읽는다 ===================== */
+/* ===================== CAD 원본(DWG·DXF) 열기 — 기기 안에서 작업자(cad-worker.js → cad-dwg.js)가 읽는다 ===================== */
 /* 블록(등기구·콘센트 심벌)은 '세는' 게 아니라 '읽는다' — 블록 이름별 삽입 개수가 정확한 수량 */
 var CADW=null;
 function cadProg(step,pct){var o=$('cadProg');if(!o){o=document.createElement('div');o.id='cadProg';o.className='cadprog';o.innerHTML='<div class="cadprog-box"><b>CAD 파일 여는 중</b><div class="mini" id="cadProgT"></div><div class="fl-pbar"><span id="cadProgB"></span></div><div class="mini">처음 한 번만 읽고, 다음부터는 이 기기에 기억한 것으로 바로 열려요.</div><button type="button" id="cadProgX">취소</button></div>';document.body.appendChild(o);$('cadProgX').addEventListener('click',function(){if(CADW){CADW.terminate();CADW=null}cadProgEnd();setStatus('CAD 열기를 취소했어요.')})}
   $('cadProgT').textContent=step;$('cadProgB').style.width=(pct||0)+'%'}
 function cadProgEnd(){var o=$('cadProg');if(o)o.remove()}
-/* CAD 판독기 다시 쓰기: 한 번 띄운 작업자를 남겨 두면 다음 파일부터 판독기 준비(약 2초)를 건너뛴다. 큰 파일(40MB↑) 뒤에는 메모리를 돌려주려고 끈다 */
+/* 한 번 띄운 작업자를 남겨 두고 다음 파일에 다시 쓴다. 큰 파일(40MB↑) 뒤에는 메모리를 돌려주려고 끈다 */
 var CADIDLE=null;
 function cadTake(){if(CADIDLE){var w=CADIDLE;CADIDLE=null;return w}return new Worker('cad-worker.js',{type:'module'})}
 function cadWarm(){if(CADIDLE||CADW)return;try{var w=new Worker('cad-worker.js',{type:'module'});w.onerror=function(){if(CADIDLE===w)CADIDLE=null;w.terminate()};w.postMessage({warm:true});CADIDLE=w}catch(e){}}
-var CADVER=2,CADPV=5;/* CADPV: 판독 방식이 바뀌면 올림 → 기억해 둔 것을 다시 읽음. 5 = v12.6 글자 크기·폭(글꼴마다), 4 = v12.4 닫힌 선의 마지막 변·해치·지시선·점선까지 */
-function cadCap(mobile){var g=navigator.deviceMemory||8;return mobile?3e6:g>=8?14e6:6e6}
+var CADVER=2,CADPV=5;/* CADPV: 판독 방식이 바뀌면 올림 → 기억해 둔 것을 다시 읽음. 5.5 = 5와 같지만 그리는 순서표가 아주 커서(5만 줄↑) 전에는 순서를 못 지킨 파일, 5 = v12.6 글자 크기·폭(글꼴마다), 4 = v12.4 닫힌 선의 마지막 변·해치·지시선·점선까지 */
+function cadCap(mobile){var g=navigator.deviceMemory||8;return mobile?(g>=8?9e6:g>=6?5e6:3e6):g>=8?14e6:6e6}
+/* 이 기기에서 못 열 만큼 큰가. 2000~2018 DWG는 파일 크기의 두세 배 메모리면 되고, 더 옛 형식은 판독기를 거쳐 서른 배를 쓴다 */
+async function cadTooBig(file,mb,mobile){if(mb<=(mobile?90:400))return false;var v='';if(!/\.dxf$/i.test(file.name))try{v=await file.slice(0,6).text()}catch(e){}return !/^AC10(15|18|21|24|27|32)$/.test(v)||mb>(mobile?450:1600)}
 /* DWG·DXF 읽기: 전에 읽은 파일이면 기억해 둔 결과를, 아니면 작업자(cad-worker)로 판독. 돌려주는 값 = 도면 자료 C(C.fp = 파일 지문) */
 async function cadRead(file){
   var mb=file.size/1048576,mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
-  var old=null,fp=await fileFp(file).catch(function(){return null});if(fp){var sv=await CADSAVE.get(fp).catch(function(){return null});if(sv&&sv.v===CADVER){if(sv.pv===CADPV){sv.name=file.name;sv.fp=fp;return sv}old=sv/* 전 방식으로 읽어 둔 것: 저장한 자리를 옮기는 데 쓰고 버림 */}}
-  if(mb>(mobile?90:400)&&!confirm('파일이 '+Math.round(mb)+'MB예요. '+(mobile?'폰에서는 메모리가 모자라 실패할 가능성이 커요.':'열기에 몇 분 걸리고 메모리를 많이 써요.')+'\n\nCAD에서 필요한 시트만 따로 저장(WBLOCK)해 열면 빠르고 확실해요.\n그래도 열어 볼까요?'))throw new Error('');
+  var old=null,fp=await fileFp(file).catch(function(){return null});if(fp){var sv=await CADSAVE.get(fp).catch(function(){return null});if(sv&&sv.v===CADVER){if(sv.pv>=CADPV){sv.name=file.name;sv.fp=fp;return sv}old=sv/* 전 방식으로 읽어 둔 것: 저장한 자리를 옮기는 데 쓰고 버림 */}}
+  if(await cadTooBig(file,mb,mobile)&&!confirm('파일이 '+Math.round(mb)+'MB예요. '+(mobile?'폰에서는 메모리가 모자라 실패할 가능성이 커요.':'열기에 몇 분 걸리고 메모리를 많이 써요.')+'\n\nCAD에서 필요한 시트만 따로 저장(WBLOCK)해 열면 빠르고 확실해요.\n그래도 열어 볼까요?'))throw new Error('');
   if(CADW){CADW.terminate();CADW=null}
   cadProg('파일 불러오는 중…',2);
   var buf;try{buf=await file.arrayBuffer()}catch(e){cadProgEnd();throw new Error('파일을 읽지 못했어요(메모리 부족일 수 있어요).')}
@@ -740,7 +742,7 @@ async function cadRead(file){
       if(m.type==='step'){cadProg(m.step,m.pct);return}if(m.type==='warm')return;
       CADW=null;cadProgEnd();if(m.type!=='err'&&mb<40&&!CADIDLE){w.onmessage=null;w.onerror=null;CADIDLE=w}else w.terminate();
       if(m.type==='err'){no(new Error(m.msg==='EMPTY'?'이 파일에는 그려 보여 줄 것이 없어요(빈 도면이거나 3차원 입체만 들어 있어요).':m.msg==='XREF'?'이 파일은 다른 DWG(외부참조)를 불러오는 껍데기라 보여 줄 것이 없어요. CAD에서 결합(BIND)해 저장한 파일을 열어 주세요.':m.msg==='READ'?'이 CAD 파일을 읽지 못했어요. AutoCAD에서 2018 이하 형식 DWG나 DXF로 다시 저장해 보세요.':m.msg==='MEM'?'파일이 너무 커서 메모리가 모자라요. CAD에서 필요한 시트만 따로 저장(WBLOCK)해 열어 주세요.':'CAD 파일을 여는 중 문제가 생겼어요: '+m.msg));return}
-      m.C.fp=fp;m.C.pv=CADPV;if(old){m.C.ofr=old.ofr||cxFr(old);m.C.opg=cxPgMap(old,m.C);try{cxErMig(old,m.C,fp)}catch(e){try{console.warn('cxErMig',e)}catch(x){}}old=null}ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&e.message==='SIZE'?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
+      m.C.fp=fp;m.C.pv=CADPV+(m.C.so?.5:0);if(old){m.C.ofr=old.ofr||cxFr(old);m.C.opg=cxPgMap(old,m.C);try{cxErMig(old,m.C,fp)}catch(e){try{console.warn('cxErMig',e)}catch(x){}}old=null}ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&e.message==='SIZE'?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
     w.postMessage({cap:cadCap(mobile),buf:buf,name:file.name,isDxf:/\.dxf$/i.test(file.name)},[buf])})}
 async function openCad(file){var C;try{C=await cadRead(file)}catch(e){if(e.message)toast(e.message,8000);return}cadShow(C,file,C.fp)}
 
@@ -8196,7 +8198,7 @@ function dsNm(s){return String(s).replace(/^\(?\d\)?\s+(?=\d\s*층)/,'').replace
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.9.0';
+var APP_VERSION='12.10.0';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -9827,7 +9829,7 @@ function cxFrames(C){
   var U=[];F.forEach(function(f){var t=(f.x1-f.x0)*.01;for(var i=0;i<U.length;i++){var u=U[i];if(inn(f,u,t)&&A(f)>A(u)*.72)return}U.push(f)});
   /* 글자 수(칸에 넣어 빨리) */
   var T=C.texts,gs=Math.max(W,H)/200,G={};T.forEach(function(t,i){var q=Math.floor(t.x/gs)+','+Math.floor(t.y/gs);(G[q]||(G[q]=[])).push(i)});
-  var inT=function(r){var o=[];for(var x=Math.floor(r.x0/gs);x<=Math.floor(r.x1/gs);x++)for(var y=Math.floor(r.y0/gs);y<=Math.floor(r.y1/gs);y++){var c=G[x+','+y];if(c)c.forEach(function(i){if(cxIn(T[i],r))o.push(i)})}return o};
+  var inT=function(r){var o=[],x0=Math.floor(r.x0/gs),x1=Math.floor(r.x1/gs),y0=Math.floor(r.y0/gs),y1=Math.floor(r.y1/gs);if(!((x1-x0+1)*(y1-y0+1)<=T.length+400)){/* 도면 밖으로 아주 멀리 뻗은 네모: 칸보다 글자를 직접 보는 것이 빠르다 */T.forEach(function(t,i){if(cxIn(t,r))o.push(i)});return o}for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){var c=G[x+','+y];if(c)c.forEach(function(i){if(cxIn(T[i],r))o.push(i)})}return o};
   U.forEach(function(u){u.tx=inT(u);u.tn=u.tx.length});U=U.filter(function(u){return u.tn>=4});
   /* 안에 다른 틀이 2개 이상(작은 것 제외) → 싸는 틀. 안에 든 작은 틀(상세 칸·표)은 도면 틀이 아님: 제목 글자가 있고 넓이가 부모의 45% 넘거나 부모가 싸는 틀일 때만 */
   U.forEach(function(u){u.kids=U.filter(function(v){return v!==u&&inn(v,u,0)})});
@@ -9976,7 +9978,7 @@ function cxClus(C,n,si){var K=n+'|'+si,M=C._cl||(C._cl={});if(M[K])return M[K];v
 var CXW=1190.55;
 /* 선마다 어느 도면에 드는지 한 번만 나눠 둠(도면 넘기기·전체 배치 확대가 빨라짐) */
 function cxBk(C){if(C._bk)return C._bk;var F=C.fr,P=C.pts,LE=C.lens,N=LE.length/* 해치 무늬까지 */,nf=F.length,gs=Math.max(C.pw,C.ph)/160,G={},i,o=0,wh=new Int16Array(N).fill(-1),st=new Uint32Array(nf+1),of=new Uint32Array(N+1);if(!C.segs||!C.segs.at)C.segs=new SegL(C);
-  F.forEach(function(f,j){var e=(f.x1-f.x0)*.0006;for(var x=Math.floor((f.x0-e)/gs);x<=Math.floor((f.x1+e)/gs);x++)for(var y=Math.floor((f.y0-e)/gs);y<=Math.floor((f.y1+e)/gs);y++){var q=x*100003+y;(G[q]||(G[q]=[])).push(j)}});
+  F.forEach(function(f,j){var e=(f.x1-f.x0)*.0006,lo=function(v){return Math.max(-400,Math.floor((v-e)/gs))},hi=function(v){return Math.min(560,Math.floor((v+e)/gs))};/* 도면 밖으로 멀리 뻗은 틀은 둘레까지만 */for(var x=lo(f.x0);x<=hi(f.x1);x++)for(var y=lo(f.y0);y<=hi(f.y1);y++){var q=x*100003+y;(G[q]||(G[q]=[])).push(j)}});
   var at=function(x,y){var c=G[Math.floor(x/gs)*100003+Math.floor(y/gs)];if(c)for(var z=0;z<c.length;z++){var f=F[c[z]],e=(f.x1-f.x0)*.0006;if(x>=f.x0-e&&x<=f.x1+e&&y>=f.y0-e&&y<=f.y1+e)return c[z]}return -1};
   /* 도곽끼리 붙어 있으면 겹치는 변이, 여러 도면에 걸친 긴 선은 그 도면마다 있어야 한다 → 선이 시작한 도면 말고도 지나가는 도면에 잘라서 더 넣는다(ex) */
   var ex=[],mw=nf?Math.min.apply(null,F.map(function(f){return Math.min(f.x1-f.x0,f.y1-f.y0)}))*.3:0,more=function(i,j,X0,Y0,X1,Y1){for(var z=0;z<nf;z++){if(z===j)continue;var f=F[z],e=(f.x1-f.x0)*.0012;if(Math.max(X0,X1)<f.x0-e||Math.min(X0,X1)>f.x1+e||Math.max(Y0,Y1)<f.y0-e||Math.min(Y0,Y1)>f.y1+e)continue;var dx=X1-X0,dy=Y1-Y0,t0=0,t1=1,ok=true;[[-dx,X0-f.x0+e],[dx,f.x1+e-X0],[-dy,Y0-f.y0+e],[dy,f.y1+e-Y0]].forEach(function(q){if(q[0]===0){if(q[1]<0)ok=false;return}var r=q[1]/q[0];if(q[0]<0){if(r>t0)t0=r}else if(r<t1)t1=r});if(!ok||(t1-t0)*Math.hypot(dx,dy)<e*4)continue;(ex[z]||(ex[z]=[])).push({s:i,p:[X0+dx*t0,Y0+dy*t0,X0+dx*t1,Y0+dy*t1]})}};
