@@ -8452,7 +8452,7 @@ function dsNm(s){return String(s).replace(/^\(?\d\)?\s+(?=\d\s*층)/,'').replace
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.24.0';
+var APP_VERSION='12.24.1';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -10277,7 +10277,14 @@ function cxTexts(C,n,all){var f=C.fr[n-1],k=CXW/(f.x1-f.x0),hid=cxHid(C);return 
 /* 기둥 중심선·천장 격자 레이어: 방을 나누지 않는다 */var CX_AXL=/(^|[-_ .])(cen|center|centre|axis|grid|중심선?|기준선|통심)([-_ .]|$)/i;
 var CX_TXL=/text|문자|글자|도면틀|도곽|office|title|^sht$|frame|form|표제/i;
 function cxBld(C){return C._bld||(C._bld=Uint8Array.from(cxAk(C),function(v,i){return v&&!(CX_TXL.test(C.L[i].n)&&!/^[as]-|arch|건축|plan/i.test(C.L[i].n))?1:0}))}
-function cxAk(C){return C._ak||(C._ak=Uint8Array.from(C.L.map(function(l){return CX_ARC.test(l.n)&&!CX_EL.test(l.n)||/^(251|252|253|8|9)$/.test(l.c)&&!CX_EL.test(l.n)?1:0})))}
+function cxAk(C){if(C._ak)return C._ak;var A=Uint8Array.from(C.L.map(function(l){return CX_ARC.test(l.n)&&!CX_EL.test(l.n)||/^(251|252|253|8|9)$/.test(l.c)&&!CX_EL.test(l.n)?1:0}));if(!C.fr||!C.ins||!C.pts)return A;C._ak=A;try{cxAkW(C,A)}catch(e){console.warn('AK',e)}return A}
+/* 건축처럼 회색으로 그린 배선 레이어: 선의 양 끝이 서로 다른 전기 심벌에 닿는 것이 많으면 이름·색과 상관없이 배선이다(벽·가구·치수 레이어는 그대로) */
+var CX_NW=/dim|치수|hatch|text|문자|글자|wall|벽|door|창호|window|furn|가구|기둥|col\b|stair|계단|frame|도곽|title|form|sht|defpoint/i;
+function cxAkW(C,A){var K=C.L.map(function(l,i){return A[i]&&!CX_NW.test(l.n)&&!CX_AXL.test(l.n)?1:0});if(!K.some(Boolean)||!C.fr.length)return;var W=C.fr.map(function(f){return f.x1-f.x0}).sort(function(a,b){return a-b})[C.fr.length>>1],tol=W*.00095,cs=W*.01,G=new Map(),B=[];
+  C.ins.forEach(function(o){var b=o.bb;if(!b||A[o.li]||/^_/.test(o.n))return;var m=Math.max(b[2]-b[0],b[3]-b[1]);if(!(m>W*.001&&m<W*.045))return;var n=B.push(b)-1;for(var x=Math.floor((b[0]-tol)/cs);x<=Math.floor((b[2]+tol)/cs);x++)for(var y=Math.floor((b[1]-tol)/cs);y<=Math.floor((b[3]+tol)/cs);y++){var k=x*4194304+y,g=G.get(k);if(g)g.push(n);else G.set(k,[n])}});if(B.length<4)return;
+  var at=function(x,y){var g=G.get(Math.floor(x/cs)*4194304+Math.floor(y/cs));if(g)for(var i=0;i<g.length;i++){var b=B[g[i]];if(x>=b[0]-tol&&x<=b[2]+tol&&y>=b[1]-tol&&y<=b[3]+tol)return g[i]}return -1},N=C.L.map(function(){return [0,0,0]}),P=C.pts,LE=C.lens,k=0;
+  for(var i=0;i<C.nseg;i++){var m=LE[i],l=C.lay[i];if(m===4&&K[l]&&Math.abs(P[k+2]-P[k])+Math.abs(P[k+3]-P[k+1])>tol*4){var q=N[l];q[0]++;var a=at(P[k],P[k+1]),b=at(P[k+2],P[k+3]);if(a>=0&&b>=0){if(a!==b)q[1]++}else if(a>=0||b>=0)q[2]++}k+=m}
+  N.forEach(function(q,l){if(q[1]>=5&&q[1]+q[2]*.5>=q[0]*.25)A[l]=0})}
 /* PDF인 척하는 껍데기: 글자 훑기·도면 범위·Claude 그림이 DWG에서도 그대로 돌아간다 */
 function cxPdf(C){return {cad:true,C:C,fr:C.fr,numPages:C.fr.length,getPage:async function(n){var f=C.fr[n-1],h=(f.y1-f.y0)*CXW/(f.x1-f.x0);return {cleanup:function(){},
   getViewport:function(o){var s=o&&o.scale||1;return {width:CXW*s,height:h*s,scale:s,ox:o&&o.offsetX||0,oy:o&&o.offsetY||0,rotation:0,transform:[s,0,0,-s,0,h*s],convertToViewportPoint:function(x,y){return [x*s,(h-y)*s]}}},
@@ -11232,7 +11239,13 @@ function wrHome(P,X,CK){var mm=P.mm,near=fdGrid(P.L,6),PN=wrPn(P),wal=null,o=[];
   A.forEach(function(a){var g=a.g,r=a.r,n=a.n,t=a.t;if(!g||g.d*mm>(a.to||a.ck?150000:60000))return;r.hm=1;/* 한 자리에서 나온 같은 회로의 화살표 둘은 하나로 */if(a.ck&&o.some(function(h){return h.c===a.ck&&h.k===g.p.k&&Math.hypot(h.x0-t.x,h.y0-t.y)<.6}))return;var bt=nr(TB,n,9);if(bt)bt.u++;o.push({r:r,b:bt,k:g.p.k,c:a.ck||'',lb:a.lb||'',to:a.to?1:0,un:g.un||null,l:Math.max(0,g.d),x0:t.x,y0:t.y,x1:g.p.x,y1:g.p.y})});
   /* 'CP1~6'처럼 여러 회로를 한 화살표로 그린 것: 빗금이 없으면 회로 수만큼 */o.forEach(function(h){var b=h.b;delete h.b;h.m=b&&!h.r.n?Math.max(1,b.n/b.u):1});return {L:o,PN:PN}}
 /* ---------- 쪽 하나 ---------- 규격까지 붙인다: 번호 > 빗금 > 선 모양 > 기본 규격 */
-async function wrPage(n,o){o=o||{};var P=await fdIn(n);if(!P||!P.mm)return P?{P:P,no:1}:null;var D=o.D||await wrDev(n);/* 한 번에 오래 붙잡지 않게 단계마다 쉰다 */await sleep0();var TK=wrTick(P.L,fdGrid(P.L,6));await sleep0();var SP=wrSpec(P,TK);await sleep0();var Q=await fdSch(P),NO=wrNos(P,Q,o.all),NB=wrNoT(P,NO);/* 간선으로 따로 재는 번호(FROM·TO가 있는 줄) → 여기서는 뺀다 */o.nx=o.all?{}:wrNos(P,Q,true);Object.keys(NO).forEach(function(k){if(NO[k].tx&&o.nx[k])delete NO[k];else delete o.nx[k]});await sleep0();o.ex=Q.ex.filter(function(b){return fdInTab(Q,b)}).concat(NB);return wrFin(n,P,D,TK,SP,NO,o)}
+async function wrPage(n,o){o=o||{};var P=await fdIn(n);if(!P||!P.mm)return P?{P:P,no:1}:null;var D=o.D||await wrDev(n);/* 한 번에 오래 붙잡지 않게 단계마다 쉰다 */await sleep0();wrGray(P,D);var TK=wrTick(P.L,fdGrid(P.L,6));await sleep0();var SP=wrSpec(P,TK);await sleep0();var Q=await fdSch(P),NO=wrNos(P,Q,o.all),NB=wrNoT(P,NO);/* 간선으로 따로 재는 번호(FROM·TO가 있는 줄) → 여기서는 뺀다 */o.nx=o.all?{}:wrNos(P,Q,true);Object.keys(NO).forEach(function(k){if(NO[k].tx&&o.nx[k])delete NO[k];else delete o.nx[k]});await sleep0();o.ex=Q.ex.filter(function(b){return fdInTab(Q,b)}).concat(NB);return wrFin(n,P,D,TK,SP,NO,o)}
+/* 벽과 같은 레이어(PDF는 같은 회색)에 섞인 배선: 등·스위치 둘을 잇는 회색 선, 그 선에 이어지거나 기구에서 나와 끝이 맞닿은 같은 종류의 선만 배선으로 돌린다 */
+function wrGray(P,D){var E=D.filter(function(d){return /등기구|비상조명|투광|스위치/.test(d.k||'')});if(E.length<4)return;var g=fdGrid(E.map(function(d){return [d.x-d.w/2,d.y,d.x+d.w/2,d.y]}),20),at=function(x,y){var b=-1;g(x,y,14).some(function(i){var d=E[i];if(Math.abs(x-d.x)<=d.w/2+1.1&&Math.abs(y-d.y)<=d.h/2+1.1){b=i;return true}});return b},big=.42*Math.max(P.w,P.h),C=[],by={},on={};/* 이미 진한 배선이 닿은 기구끼리의 회색 선은 건축 선이다 */P.L.forEach(function(s){if(s[5]===0||Math.hypot(s[2]-s[0],s[3]-s[1])<3)return;var a=at(s[0],s[1]),b=at(s[2],s[3]);if(a===b)return;if(a>=0)on[a]=1;if(b>=0)on[b]=1});
+  P.L.forEach(function(s){if(s[5]!==0)return;var l=Math.hypot(s[2]-s[0],s[3]-s[1]);if(l<3||l>big||s[7])return;var a=at(s[0],s[1]),b=at(s[2],s[3]);if(a>=0&&a===b)return;var q={s:s,a:a,b:b,k:wrCk(s),on:a>=0&&b>=0&&!(on[a]&&on[b])?1:0};if(a>=0&&b>=0&&!q.on)return;C.push(q);if(q.on)by[q.k]=(by[q.k]||0)+1});
+  var O=C.filter(function(q){return q.on&&by[q.k]>=4}),un={};O.forEach(function(q){[q.a,q.b].forEach(function(i){if(!on[i])un[i]=1})});/* 거의 다 진한 배선에 이어진 도면이면 남은 회색 선은 우연 */if(Object.keys(un).length<Math.max(4,E.length*.15))return;var F=C.filter(function(q){return !q.on&&by[q.k]>=4&&(q.a>=0||q.b>=0)}),R=C.filter(function(q){return !q.on&&by[q.k]>=4&&q.a<0&&q.b<0}),rg=fdGrid(R.map(function(q){return q.s}),8);
+  /* 기구에서 나온 선이 한 번 꺾여 다른 선 하나로만 이어지는 것(귀로) */F.forEach(function(q){var x=q.a>=0?q.s[2]:q.s[0],y=q.a>=0?q.s[3]:q.s[1],N=rg(x,y,1).filter(function(i){var s=R[i].s;return Math.min(Math.hypot(s[0]-x,s[1]-y),Math.hypot(s[2]-x,s[3]-y))<.6});if(N.length===1){O.push(q);O.push(R[N[0]])}});
+  O.forEach(function(q){q.s[5]=1})}
 /* 이 도면에 견본이 없으면 같은 갈래(전등·전열) 다른 도면이나 범례의 견본(o.SP)을 쓴다 */
 /* 번호 표시(①)가 가리키는 선의 종류 → {v:{종류:몇 번},P:[[x,y] 가리킨 자리]}. 인출선·표 테두리로 잘못 읽힌 적은 표는 버린다 */
 function wrHint(P,NO,xb){var mk={},sl=[],v={},mx=0,H=[];Object.keys(NO).forEach(function(k){mk[k]=1});P.L.forEach(function(s){var l=Math.hypot(s[2]-s[0],s[3]-s[1]);if(s[5]===0||l<3||l>.42*Math.max(P.w,P.h))return;sl.push({p:s,ty:'w',w:0,c:wrCk(s)})});fdMark(P,mk,xb,sl).forEach(function(q){if(q.s<0)return;var c=sl[q.s].c;H.push([q.x,q.y,c]);v[c]=(v[c]||0)+1;mx=Math.max(mx,v[c])});Object.keys(v).forEach(function(c){if(v[c]<mx*.6||mx>1&&v[c]===1)delete v[c]});return mx?{v:v,P:H.filter(function(h){return v[h[2]]})}:null}

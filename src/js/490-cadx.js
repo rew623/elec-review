@@ -200,7 +200,14 @@ function cxTexts(C,n,all){var f=C.fr[n-1],k=CXW/(f.x1-f.x0),hid=cxHid(C);return 
 /* 기둥 중심선·천장 격자 레이어: 방을 나누지 않는다 */var CX_AXL=/(^|[-_ .])(cen|center|centre|axis|grid|중심선?|기준선|통심)([-_ .]|$)/i;
 var CX_TXL=/text|문자|글자|도면틀|도곽|office|title|^sht$|frame|form|표제/i;
 function cxBld(C){return C._bld||(C._bld=Uint8Array.from(cxAk(C),function(v,i){return v&&!(CX_TXL.test(C.L[i].n)&&!/^[as]-|arch|건축|plan/i.test(C.L[i].n))?1:0}))}
-function cxAk(C){return C._ak||(C._ak=Uint8Array.from(C.L.map(function(l){return CX_ARC.test(l.n)&&!CX_EL.test(l.n)||/^(251|252|253|8|9)$/.test(l.c)&&!CX_EL.test(l.n)?1:0})))}
+function cxAk(C){if(C._ak)return C._ak;var A=Uint8Array.from(C.L.map(function(l){return CX_ARC.test(l.n)&&!CX_EL.test(l.n)||/^(251|252|253|8|9)$/.test(l.c)&&!CX_EL.test(l.n)?1:0}));if(!C.fr||!C.ins||!C.pts)return A;C._ak=A;try{cxAkW(C,A)}catch(e){console.warn('AK',e)}return A}
+/* 건축처럼 회색으로 그린 배선 레이어: 선의 양 끝이 서로 다른 전기 심벌에 닿는 것이 많으면 이름·색과 상관없이 배선이다(벽·가구·치수 레이어는 그대로) */
+var CX_NW=/dim|치수|hatch|text|문자|글자|wall|벽|door|창호|window|furn|가구|기둥|col\b|stair|계단|frame|도곽|title|form|sht|defpoint/i;
+function cxAkW(C,A){var K=C.L.map(function(l,i){return A[i]&&!CX_NW.test(l.n)&&!CX_AXL.test(l.n)?1:0});if(!K.some(Boolean)||!C.fr.length)return;var W=C.fr.map(function(f){return f.x1-f.x0}).sort(function(a,b){return a-b})[C.fr.length>>1],tol=W*.00095,cs=W*.01,G=new Map(),B=[];
+  C.ins.forEach(function(o){var b=o.bb;if(!b||A[o.li]||/^_/.test(o.n))return;var m=Math.max(b[2]-b[0],b[3]-b[1]);if(!(m>W*.001&&m<W*.045))return;var n=B.push(b)-1;for(var x=Math.floor((b[0]-tol)/cs);x<=Math.floor((b[2]+tol)/cs);x++)for(var y=Math.floor((b[1]-tol)/cs);y<=Math.floor((b[3]+tol)/cs);y++){var k=x*4194304+y,g=G.get(k);if(g)g.push(n);else G.set(k,[n])}});if(B.length<4)return;
+  var at=function(x,y){var g=G.get(Math.floor(x/cs)*4194304+Math.floor(y/cs));if(g)for(var i=0;i<g.length;i++){var b=B[g[i]];if(x>=b[0]-tol&&x<=b[2]+tol&&y>=b[1]-tol&&y<=b[3]+tol)return g[i]}return -1},N=C.L.map(function(){return [0,0,0]}),P=C.pts,LE=C.lens,k=0;
+  for(var i=0;i<C.nseg;i++){var m=LE[i],l=C.lay[i];if(m===4&&K[l]&&Math.abs(P[k+2]-P[k])+Math.abs(P[k+3]-P[k+1])>tol*4){var q=N[l];q[0]++;var a=at(P[k],P[k+1]),b=at(P[k+2],P[k+3]);if(a>=0&&b>=0){if(a!==b)q[1]++}else if(a>=0||b>=0)q[2]++}k+=m}
+  N.forEach(function(q,l){if(q[1]>=5&&q[1]+q[2]*.5>=q[0]*.25)A[l]=0})}
 /* PDF인 척하는 껍데기: 글자 훑기·도면 범위·Claude 그림이 DWG에서도 그대로 돌아간다 */
 function cxPdf(C){return {cad:true,C:C,fr:C.fr,numPages:C.fr.length,getPage:async function(n){var f=C.fr[n-1],h=(f.y1-f.y0)*CXW/(f.x1-f.x0);return {cleanup:function(){},
   getViewport:function(o){var s=o&&o.scale||1;return {width:CXW*s,height:h*s,scale:s,ox:o&&o.offsetX||0,oy:o&&o.offsetY||0,rotation:0,transform:[s,0,0,-s,0,h*s],convertToViewportPoint:function(x,y){return [x*s,(h-y)*s]}}},
