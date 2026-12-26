@@ -8443,7 +8443,7 @@ function dsNm(s){return String(s).replace(/^\(?\d\)?\s+(?=\d\s*층)/,'').replace
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.14.0';
+var APP_VERSION='12.14.1';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -8496,7 +8496,7 @@ function updFirst(go){var w=window.__updW;if(!w||w.state!=='installed'||updAsk()
   function showInstallHelp(sam){
     var d=document.createElement('div');d.className='ihelp';
     d.innerHTML='<div class="ibox"><h2>'+(IOS?'홈 화면에 놓기':'앱으로 설치하기')+'</h2>'+(IOS?
-      '<p>아이패드·아이폰은 <b>사파리</b>로 여세요. 카톡 안에서 열면 구글 로그인이 막혀요.</p><ol><li>사파리 주소창 옆 <b>공유</b>(네모에 위쪽 화살표) 누르기</li><li><b>홈 화면에 추가</b></li><li>‘웹 앱으로 열기’가 보이면 <b>끄고</b> 추가</li></ol><p class="mini">켜서 추가하면 저장 공간이 사파리와 따로라 구글 드라이브를 다시 연결해야 하고, 로그인 창이 안 돌아올 수 있어요. 공감 도우미(크롬 확장)와 내 컴퓨터 폴더는 PC에서만 돼요.</p>':sam?
+      '<p>아이패드·아이폰은 <b>사파리</b>로 여세요. 카톡 안에서 열면 구글 로그인이 막혀요.</p><ol><li>사파리 주소창 옆 <b>공유</b>(네모에 위쪽 화살표) 누르기</li><li><b>홈 화면에 추가</b></li><li>‘웹 앱으로 열기’를 <b>켜고</b>(초록색) 추가</li><li>새 아이콘으로 열어 <b>드라이브 연결</b></li></ol><p class="mini">켜야 주소창 없이 앱처럼 열려요. 끄면 사파리로 열려요. 앱은 사파리와 저장 공간이 따로라 드라이브를 한 번 더 연결해야 해요. 로그인 창이 멈추면 아이콘을 지우고 ‘웹 앱으로 열기’를 끈 채 다시 추가하세요. 공감 도우미(크롬 확장)와 내 컴퓨터 폴더는 PC에서만 돼요.</p>':sam?
       '<p><b>삼성 인터넷</b>에서는 아래 순서로 설치하세요.</p><ol><li>아래쪽 메뉴(≡) 누르기</li><li><b>현재 페이지 추가</b> → <b>홈 화면</b></li><li>홈 화면의 공감 아이콘으로 열기</li></ol><p class="mini">“앱을 열 수 없음”이 뜨면 <b>크롬</b>으로 이 주소를 열어 설치하는 게 가장 확실합니다.</p>':
       '<p><b>크롬</b>에서는 아래 순서로 설치하세요.</p><ol><li>오른쪽 위 메뉴(⋮) 누르기</li><li><b>앱 설치</b>(또는 홈 화면에 추가 → 설치)</li><li>홈 화면의 공감 아이콘으로 열기</li></ol><p class="mini">PC 크롬은 주소창 오른쪽의 설치 아이콘(⊕)을 눌러도 됩니다.</p>')+
       '<p class="mini">주소: '+location.href.split('#')[0]+'</p><button type="button" class="primary" id="ihClose">확인</button></div>';
