@@ -38,7 +38,7 @@ function renderFlow(){
     box.querySelectorAll('[data-elx]').forEach(function(x){x.addEventListener('click',function(){openElem(x.dataset.elx)})});
   }else{
     var nT=0,nS=0;FLOW.forEach(function(A){nT+=A.tasks.length;A.tasks.forEach(function(T){nS+=T.steps.length})});
-    h+='<div class="card fl-top"><h2 class="fl-title"><span>전기공사 업무 흐름지도</span></h2><div class="mini">학교시설사업 기획부터 설계·발주·착공·시공 감독·준공·유지관리까지, 단계별로 할 일과 근거(KEC·법령·KDS/KCS·공사 절차서 사진)를 찾아보세요. 업무 카드를 누르면 세부 흐름으로 이동합니다.</div>'+
+    h+='<div class="card flw-top"><h2 class="fl-title"><span>전기공사 업무 흐름지도</span></h2><div class="mini">학교시설사업 기획부터 설계·발주·착공·시공 감독·준공·유지관리까지, 단계별로 할 일과 근거(KEC·법령·KDS/KCS·공사 절차서 사진)를 찾아보세요. 업무 카드를 누르면 세부 흐름으로 이동합니다.</div>'+
       '<div class="fl-stats"><span>'+FLOW.length+'개 단계</span><span>'+nT+'개 업무</span><span>'+nS+'개 세부 흐름</span></div>'+
       (function(){var tn=0,tm=0;FLOW.forEach(function(A){A.tasks.forEach(function(T){var g=flowProg(A,T);tn+=g.n;tm+=g.m})});var ps=flowProjs();if(ps.indexOf(flowProj())<0)ps.unshift(flowProj());return '<div class="fl-proj"><label class="mini">현장(공사)</label><select id="flProj">'+ps.map(function(x){return '<option'+(x===flowProj()?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'<option value="__new">+ 새 현장 추가</option></select><span class="mini">체크 '+tn+' / '+tm+'</span></div><div class="fl-pbar"><span style="width:'+(tm?Math.round(100*tn/tm):0)+'%"></span></div>'})()+
       '<input type="search" id="flQ" class="fl-q" placeholder="업무·단계 검색 (예: 사용전검사, 접지, 시공계획서)" value="'+esc(q)+'"></div>';
