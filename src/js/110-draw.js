@@ -96,7 +96,6 @@ function txK(g,t){if(!t.m)return [t.z/20*(t.xs||1),t.z/20];if(t._n===undefined)t
 function SegL(C){this.C=C;this.length=C.nseg}/* 진짜 선만(뒤에 붙은 해치 무늬는 빼고) */
 SegL.prototype.forEach=function(fn){var C=this.C,P=C.pts,k=0;for(var i=0;i<this.length;i++){var n=C.lens[i],p=new Array(n);for(var j=0;j<n;j++)p[j]=P[k++];fn({p:p,lw:1,dk:true,l:C.lay[i],i:i},i)}};
 SegL.prototype.at=function(i){if(!this.off){var o=this.off=new Uint32Array(this.length+1),k=0;for(var z=0;z<this.length;z++){o[z]=k;k+=this.C.lens[z]}o[this.length]=k}var a=this.off[i],n=this.C.lens[i];return {p:Array.prototype.slice.call(this.C.pts,a,a+n),lw:1,dk:true,l:this.C.lay[i],i:i}};
-function segAt(i){return S.segs instanceof SegL?S.segs.at(i):S.segs[i]}
 /* 다각형을 세모로(귀 자르기) — PDF의 칠한 기호(점·화살표·반원)를 그리기 위해 */
 function earTri(v){var out=[],i,A=0,n=v.length;if(n<3||n>240)return out;for(i=0;i<n;i++){var q=v[(i+1)%n];A+=v[i][0]*q[1]-q[0]*v[i][1]}if(A<0)v=v.slice().reverse();var ix=v.map(function(_,j){return j}),g=0;
   while(ix.length>2&&g++<900){var ok=false;for(i=0;i<ix.length;i++){var a=v[ix[(i+ix.length-1)%ix.length]],b=v[ix[i]],c=v[ix[(i+1)%ix.length]],cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(cr<0)continue;var inn=false;if(cr>0)for(var j=0;j<ix.length&&!inn;j++){var p=v[ix[j]];if(p===a||p===b||p===c)continue;if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0&&(c[0]-b[0])*(p[1]-b[1])-(c[1]-b[1])*(p[0]-b[0])>0&&(a[0]-c[0])*(p[1]-c[1])-(a[1]-c[1])*(p[0]-c[0])>0)inn=true}if(inn)continue;if(cr>0)out.push(a[0],a[1],b[0],b[1],c[0],c[1]);ix.splice(i,1);ok=true;break}if(!ok)break}return out}
