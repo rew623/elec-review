@@ -43,6 +43,7 @@ function qaGrp(files){var G={},key=function(f){var o={};f.parts.forEach(function
 function qaRun(files){qaGrp(files);
   var C=[];function chk(id,t,d,ref,lv){var c={id:id,t:t,d:d,ref:ref||[],lv:lv||'bad',items:[]};C.push(c);return c}
   var c1=chk('calc','산식 재계산','산출서에 적힌 산식(×가닥수·개소·할증)을 다시 계산해 적힌 수량과 다른 줄','',' bad');
+  var c1p=chk('sanp','산출서 적요 ↔ 품목','한 줄 안에서 적요에 쓴 관 굵기(CD22C)와 실제로 넣은 품목(CD 16㎜)이 다른 줄 — 어느 쪽이 맞는지 도면으로 확인',[],'bad');
   var c2=chk('s2j','산출서 → 집계표','같은 품목의 산출서 합계와 집계표 수량(할증 전)이 다른 것',[],'bad');
   var c3=chk('j2n','집계표 → 내역서','집계표 최종 수량(할증 후)과 내역서 수량이 다른 것(관급자재 구역 제외)',[],'bad');
   var c4=chk('gov','설치 수량 ↔ 관급자재 수량','같은 품목을 설치하는 수량과 관급자재로 받는 수량이 다른 것',[],'warn');
@@ -59,6 +60,7 @@ function qaRun(files){qaGrp(files);
     d.san.forEach(function(o){var R=o.p.rows,sec='';for(var i=o.p.h+1;i<R.length;i++){var r=R[i]||[],s=qSec(r);if(s){sec=s;continue}
       var nm=qS(r,6);if(!nm||/품\s*명/.test(nm))continue;var g=qNum(r[9])||1,tot=qNum(r[11]),v=qEval(r[10]),ml=v!=null&&tot!=null&&qS(r,10).match(/^(.+)\*\(?(\d+(?:\.\d+)?)\)?$/);/* '3+6+(2)*(2)'처럼 끝의 배수를 앞 전체에 곱한 표기 */if(ml&&Math.abs((qEval(ml[1])||0)*ml[2]*g-tot)<.06)v=tot/g;
       if(v!=null&&tot!=null&&Math.abs(v*g-tot)>Math.max(0.051,Math.abs(tot)*1e-6))c1.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:nm+' '+qS(r,7),a:'산식 '+qS(r,10)+(g!==1?' × '+g+'가닥':'')+' = '+(+(v*g).toFixed(3)),b:'적힌 합계 '+tot});
+      var rm=/전선관/.test(nm)&&(qS(r,0)+' '+qS(r,1)).match(/(?:^|\s)(CD|HI|FL|FX|ELP|PE|ST|G)\s*-?\s*(\d{2,3})\s*C\b/i),ip=rm&&qS(r,7).match(/(\d{2,3})\s*(?:㎜|mm|C\b)/i);if(ip&&rm[2]!==ip[1])c1p.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:(qS(r,0)||qS(r,1)).trim(),a:'적요 '+rm[1].toUpperCase()+rm[2]+'C',b:'품목 '+qS(r,7)+(tot!=null?' · '+tot+' m':'')});
       var k=qK(nm,r[7]);S[k]=S[k]||{nm:nm,sp:r[7],q:0,rows:[]};S[k].q+=tot||0;if(S[k].rows.length<3)S[k].rows.push(qR(r,i))}});
     d.jip.forEach(function(o){var R=o.p.rows,sec='';for(var i=o.p.h+1;i<R.length;i++){var r=R[i]||[],s=qSec(r);if(s){sec=s;continue}if(qS(r,0)==='재료코드'||!qS(r,1))continue;
       var k=qK(r[1],r[2]),pre=qNum(r[4])||0,post=qNum(r[6])||0;J[k]=J[k]||{nm:r[1],sp:r[2],pre:0,post:0};J[k].pre+=pre;J[k].post+=post}});

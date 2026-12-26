@@ -13,7 +13,7 @@
 | `js/110-draw.js` | 도면 그리기: GLX(WebGL2)·옛 캔버스 |
 | `js/111-view.js` | 도면 보기(VW): 보는 자리만 바뀔 때 `vdraw`(cv를 옮기고 키움 → 멈추면 `vPaint`), 밑그림 `vGrab`·`vMake`·`pgPre`, 부드럽게 `vTo`·`vGlide`, 넘기기 `pgDrag`·`pgGo`·`pgTurn`, 전체↔한 장 `pgAll` |
 | `js/120-qa.js` | 내역 검토 엔진 1: 산출서·집계표·내역서 읽기·맞추기 |
-| `js/130-cad-ies.js` | CAD 열기 1 |
+| `js/130-cad-ies.js` | CAD 열기 1 · 옛 기억 파일 다시 읽기 `cxStl` |
 | `js/140-model.js` | 검토 모델링: 축척·장비 이격·조도·트레이·3D 보기 |
 | `js/150-input.js` | 도면 조작(손가락·마우스) |
 | `js/160-parse.js` | 도면 분석기(글자)·검토 판정·표제란·도면 분류 |
@@ -62,17 +62,17 @@
 | `js/470-card-gov.js` | 업체 명함·관급자재·공사대장·예산 보강 |
 | `js/480-qx.js` | 내역 자동 검산(QX) |
 | `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
-| `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 |
+| `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 · 범례 `cxLegend`(빗금 블록 `cxTkB`·입상 `cxUdN`) |
 | `js/495-cad-set.js` | 나뉜 도면 한 벌: 차수의 DWG 여러 개를 이어 하나처럼 `revDoc`·`cxsJoin`(파일마다 축척은 `fr.sf`) |
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
-| `js/505-feeder.js` | 전력간선 길이 fd*: 번호 글자 규칙 `fdNo`(한 곳), 번호표 `fdTab`·`fdSch`·표 이름 `fdTtl`·남의 몫 `fdXt`, 선 그래프 `fdNet`·`fdPath`, 트레이 `fdTray`·`fdBand` + 이름표 `fdTips`·나란한 선 `fdPair`·고르기 `fdTrk`, 번호 동그라미 `fdMark`, 방 이름 → 그 방 분전반 `fdOwn`(`fdAsg`), 분전반 쪽 내려오기 `fdEndT`, 못 믿는 까닭 `fdDt`(c.dt), 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) |
-| `js/506-wire.js` | 배선 구간 wr*: 빗금 `wrTick`, 도면의 견본에서 약속 배우기 `wrSpec`, 구간 `wrRuns`, 번호 규격 `wrNos`·`wrCm`(㎟ 없는 통신선), 표 없는 번호 `fdNoT`, 회색으로 그린 배선 `wrGray`(레이어째면 490 `cxAkW`), 번호가 가리키는 선 `wrHint`, 상세도·도면틀 빼기 `wrDet`·`wrFrm`, 귀로 화살표 `wrHome`(결선도 회로 이름·벽 수 `wrWal`), 쪽 하나 `wrPage` |
-| `js/507-len.js` | 배선·간선 길이 화면 ln*: 카드 `lnRender`(#lnPanel), 저절로 재기 `lnKick`, 도면에 표시 `lnPaint`, 고치기 `lnTap`·`lnBox`(537의 막대), 모든 도면 `lnAll`, 한 줄로 이어 반올림 `lnChn`, 결선도 회로 `lnCkt`·이름이 다른 곳 `lnCkRv`, 내역 비교 `lnCmp`·왜 다를까 `lnWhy`, 안 그린 물량 `lnUnd`·`lnUndHtml`, 등기구만 바꾸는 도면의 후렉시블 `lnRpRd`(근거 `lnRpTx`·표 `lnRpTb`)·`lnRpOn`·`lnRpRv`, 읽은 약속 `lnPm`, 단자 높이 `lnHt`·`lnOc`, 기준값 `lnOpt`(산출서에서 배우기 `lnSan`, 내역에 맞춰 `lnLrn`), 도면의 번호 눌러 켜기 `lnNoTap`, 트레이 켜기 `lnTrayAt`·있는 도면으로 `lnOnPg`, 숫자 고치기 `lnLab`·`lnUEd`, 선 긋기 `lnPen`, 엑셀 `lnXl`. 시험 `tools/wire-test.js` |
+| `js/505-feeder.js` | 전력간선 길이 fd*: 번호 글자 규칙 `fdNo`(한 곳), 번호표 `fdTab`·`fdSch`·표 이름 `fdTtl`·남의 몫 `fdXt`, 선 그래프 `fdNet`·`fdPath`, 트레이 `fdTray`·`fdBand` + 이름표 `fdTips`·나란한 선 `fdPair`·고르기 `fdTrk`, 번호 동그라미 `fdMark`, 방 이름 → 그 방 분전반 `fdOwn`(`fdAsg`), 분전반 쪽 내려오기 `fdEndT`, 못 믿는 까닭 `fdDt`(c.dt), 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) · 레이스웨이 네모 → 가운데 선 `fdRw` |
+| `js/506-wire.js` | 배선 구간 wr*: 빗금 `wrTick`, 도면의 견본에서 약속 배우기 `wrSpec`, 구간 `wrRuns`, 번호 규격 `wrNos`·`wrCm`(㎟ 없는 통신선), 표 없는 번호 `fdNoT`, 회색으로 그린 배선 `wrGray`(레이어째면 490 `cxAkW`), 번호가 가리키는 선 `wrHint`, 상세도·도면틀 빼기 `wrDet`·`wrFrm`, 귀로 화살표 `wrHome`(결선도 회로 이름·벽 수 `wrWal`), 쪽 하나 `wrPage` · 범례 소제목 갈래 `wrSec`·`wrSecF`, 지시선 줄 수 `wrAnn`, 거치는 단자 `wrChn`, 블록 이름 스위치 `wrSwB`, 상세도 상자 `wrDetB` |
+| `js/507-len.js` | 배선·간선 길이 화면 ln*: 카드 `lnRender`(#lnPanel), 저절로 재기 `lnKick`, 도면에 표시 `lnPaint`, 고치기 `lnTap`·`lnBox`(537의 막대), 모든 도면 `lnAll`, 한 줄로 이어 반올림 `lnChn`, 결선도 회로 `lnCkt`·이름이 다른 곳 `lnCkRv`, 내역 비교 `lnCmp`·왜 다를까 `lnWhy`, 안 그린 물량 `lnUnd`·`lnUndHtml`, 등기구만 바꾸는 도면의 후렉시블 `lnRpRd`(근거 `lnRpTx`·표 `lnRpTb`)·`lnRpOn`·`lnRpRv`, 읽은 약속 `lnPm`, 단자 높이 `lnHt`·`lnOc`, 기준값 `lnOpt`(산출서에서 배우기 `lnSan`, 내역에 맞춰 `lnLrn`), 도면의 번호 눌러 켜기 `lnNoTap`, 트레이 켜기 `lnTrayAt`·있는 도면으로 `lnOnPg`, 숫자 고치기 `lnLab`·`lnUEd`, 선 긋기 `lnPen`, 엑셀 `lnXl`. 시험 `tools/wire-test.js` · 레이스웨이 `lnRw`, 랙 오르내림 `pk` |
 | `js/508-circuit.js` | 번호 표시·케이블 표 줄을 누르면 그 케이블: 표·번호 읽기 `cirGet`, 누름 `cirTap`, 창 `cirPop`, 이 쪽 길 `cirRoute`·전체 `cirFull`, 표 없는 번호 `cirLone` |
 | `js/509-fdsan.js` | 간선 회로 ↔ 산출서 fdSan*: 산출서 묶음 `fdSanC`, 짝짓기 `fdSanX`, 회로 줄 글 `fdSanTx`, 카드 `fdSanHtml`, 검토 목록 `fdSanRv`·`fdSanGo`. 시험 `tools/wire-test.js` |
-| `js/511-tray-home.js` | 통신 귀로 tk*: 화살표 → 트레이(배관+전선) → 랙·층 단자함(전선만). 도착지 `tkDst`, 층마다 트레이 잇기 `tkNet`, 붙이기 `lnTrHm`(H.L에 ty 트레이 길이·tk·E 그릴 줄), 입상·입하는 층 높이만큼. 시험 `tools/tel-test.js` |
+| `js/511-tray-home.js` | 통신 귀로 tk*: 화살표 → 트레이(배관+전선) → 랙·층 단자함(전선만). 도착지 `tkDst`, 층마다 트레이 잇기 `tkNet`, 붙이기 `lnTrHm`(H.L에 ty 트레이 길이·tk·E 그릴 줄), 입상·입하는 층 높이만큼. 시험 `tools/tel-test.js` · 트레이 토막 잇기 `tkJoin` |
 | `js/512-tap-info.js` | 누르면 정보 tp*: 배선 `tpRun`·분전반 `tpPan`(이름 `tpNm` = 심벌 오른쪽 글자, 함 크기 = 결선도·내역), 창 #tpPop. 전등 도면 조명 먼저 켜기 `tpLt`(S.cxAu), 기구·배선 전부 `tpAll`·`tpWr`, 배선 표시를 선 방향 띠로 `tpBand` |
 | `js/513-equip.js` | 장비 배치도 표 eq2*: SYMBOL·SPEC·Q'TY 읽기 `eq2Tab`, 도면 기호 수·내역과 비교 `eq2Chk`, 검토 목록 `eq2Rv` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진 |
