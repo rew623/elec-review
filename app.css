@@ -1260,6 +1260,7 @@ body:has(#edBar) .toast{bottom:190px!important}body:has(#dsBar) .toast{bottom:11
 .ed-2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink2)}.ed-2 em{font-style:normal;font-weight:700}.ed-2 em.ok{color:var(--ok,#2b8a3e)}.ed-2 em.bad{color:var(--bad,#c92a2a)}
 .ed-3 small{font-size:12px;color:var(--muted)}.ed-4{display:flex;flex-wrap:wrap;gap:6px}.ed-4 button,.ed-1 button{min-height:36px;padding:0 11px;font-size:13px;white-space:nowrap}.ed-1 button.primary{font-size:14px}.ed-4 button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}.ed-4 button[data-ed=cmp]{margin-left:auto}
 .ed-rs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}.ed-rs button{display:grid;gap:3px;text-align:left;padding:12px;min-height:60px}.ed-rs b{font-size:14px}.ed-rs span{font-size:12px;color:var(--muted)}
+.ed-5{display:flex;align-items:center;gap:8px}.ed-5 span{flex:1;text-align:center;font-size:13px;color:var(--muted)}.ed-5 button{min-height:36px;padding:0 12px;white-space:nowrap}
 @media(max-width:620px){.ed-bar{left:6px;right:6px;bottom:6px;padding:8px 9px;gap:5px}.ed-3{display:none}.ed-4{flex-wrap:nowrap}.ed-4 button{flex:1 1 0;padding:0 3px;font-size:12.5px;min-width:0}.ed-4 button span{display:none}.ed-4 button[data-ed=cmp]{margin-left:0}}
 /* v12.4 이 파일에 없어 안 보이는 것 */
 .cx-ms{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:var(--warnbg);color:var(--ink);font-size:12.5px;line-height:1.5}
