@@ -5,8 +5,8 @@
 const VERSION = '12.27.0';
 const FILES = {
  "index.html": "f8880a8d54ac828e",
- "app.css": "0e87fbf38c9d86a7",
- "app.js": "5afb9e899e29d6d7",
+ "app.css": "144fa10e41a7e21d",
+ "app.js": "e40ac4096d8dd9d7",
  "kec-data.js": "5285a81d0d4807c3",
  "law-data.js": "8944204fe7a232eb",
  "kds-data.js": "827357371b1d2d63",
