@@ -264,7 +264,7 @@ function cxPc(k){var i=cxPs().indexOf(k);return CX_PAL[(i<0?0:i)%CX_PAL.length]}
 function dimOn(){return ls('ed-cxdim')!=='0'}
 function dimSet(v){ls('ed-cxdim',v?'1':'0');draw()}
 /* 고른 자리만 남기고 덮기: 화면 크기 가림막에서 네모를 도려낸다. H=[쪽 좌표 네모] */
-function dimPaint(H,k){var W=cv.width,h=cv.height,c=S._dmC||(S._dmC=document.createElement('canvas'));if(c.width!==W||c.height!==h){c.width=W;c.height=h}var g=c.getContext('2d'),v=S.view;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,h);g.fillStyle=rvColors().cv;g.globalAlpha=S.rv?.6:.66;g.fillRect(0,0,W,h);g.globalAlpha=1;g.globalCompositeOperation='destination-out';
+function dimPaint(H,k){S.vdm={pg:S.pageNum};var W=cv.width,h=cv.height,c=S._dmC||(S._dmC=document.createElement('canvas'));if(c.width!==W||c.height!==h){c.width=W;c.height=h}var g=c.getContext('2d'),v=S.view;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,h);g.fillStyle=rvColors().cv;g.globalAlpha=S.rv?.6:.66;g.fillRect(0,0,W,h);g.globalAlpha=1;g.globalCompositeOperation='destination-out';
   H.forEach(function(b){var p=Math.max((b[2]-b[0])*.1,(b[3]-b[1])*.1,2.5*dpr/k),x=(b[0]-p-v.x)*k,y=(b[1]-p-v.y)*k,w=(b[2]-b[0]+2*p)*k,z=(b[3]-b[1]+2*p)*k;if(x>W||y>h||x+w<0||y+z<0)return;g.fillRect(x,y,w,z)});ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,0,0);ctx.restore()}
 function cxPicked(){renderCadPanel();cxPop();draw();cxWm()}
 /* 배선 표시를 골랐으면 길이도 잰다 */

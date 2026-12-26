@@ -117,7 +117,7 @@ function resize(){
   cv.width=Math.max(10,Math.round(r.width*dpr));cv.height=Math.max(10,Math.round(r.height*dpr));
 }
 /* 바탕·용지·그림·선·글자만. lite: 앞뒤 도면을 미리 그려 둘 때(겹쳐보기·실 구분 빼고) */
-function paintCore(lite){
+function paintCore(lite){S.vdm=null;
   var W=cv.width,H=cv.height,RC=rvColors();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=RC.cv;ctx.fillRect(0,0,W,H);
   var v=S.view,k=v.z*dpr;
   ctx.setTransform(k,0,0,k,-v.x*k,-v.y*k);

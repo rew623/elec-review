@@ -13,7 +13,7 @@ function vPut(n,c,v){VW.P=VW.P.filter(function(e){if(e.d===S.pdf&&e.n!==n&&e.k==
 function vCan(dd){var c=document.createElement('canvas');c.width=Math.max(8,Math.round(stage.clientWidth*dd));c.height=Math.max(8,Math.round(stage.clientHeight*dd));return c}
 /* 아직 안 본 쪽을 화면 밖에서 그린다(상태를 잠깐 바꿔 끼웠다가 되돌림) */
 function vMake(n){var C=S.cad,q=null;if(!n)return false;if(C){if(n>(C.fr||[]).length)return false;var s=cxSub(C,n);q={cadS:s,segs:s.segs,fills:[],texts:s.texts,pw:s.pw,ph:s.ph}}else{var e=S.pdf&&PGC.peek(S.pdf,n);if(!e||!e.w)return false;q={cadS:null,segs:e.segs,fills:e.fills,texts:e.texts,pw:e.w,ph:e.h}}
-  VW.key=vKey();var K=['cadS','segs','fills','texts','pw','ph','bg','view','pageNum'],o={},v0=cv,x0=ctx,d0=dpr,dd=vDd(),c=vCan(dd),f=fitFor(q.pw,q.ph);K.forEach(function(k){o[k]=S[k]});
+  VW.key=vKey();var K=['cadS','segs','fills','texts','pw','ph','bg','view','pageNum','vdm'],o={},v0=cv,x0=ctx,d0=dpr,dd=vDd(),c=vCan(dd),f=fitFor(q.pw,q.ph);K.forEach(function(k){o[k]=S[k]});
   try{Object.assign(S,q,{bg:null,view:f,pageNum:n});cv=c;ctx=c.getContext('2d');dpr=dd;paintCore(true)}finally{cv=v0;ctx=x0;dpr=d0;Object.assign(S,o)}vPut(n,c,f);return true}
 /* 그림으로 된 쪽(스캔 PDF)은 pdf.js로 */
 async function vMakeImg(n){var pdf=S.pdf,k0=VW.key=vKey();try{var pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),dd=vDd(),c=vCan(dd),g=c.getContext('2d'),f=fitFor(v1.width,v1.height),k=f.z*dd,rc=rvColors();g.fillStyle='#fff';g.fillRect(-f.x*k,-f.y*k,v1.width*k,v1.height*k);await pg.render({canvasContext:g,viewport:pg.getViewport({scale:k,offsetX:-f.x*k,offsetY:-f.y*k})}).promise;if(S.pdf!==pdf||vKey()!==k0)return;var o=vCan(dd),h=o.getContext('2d');h.fillStyle=rc.cv;h.fillRect(0,0,o.width,o.height);if(S.rv)h.filter='invert(1) hue-rotate(180deg)';h.drawImage(c,0,0);c.width=0;f.bg=f.im=1;VW.key=k0;vPut(n,o,f)}catch(e){}}
@@ -41,8 +41,10 @@ function vTrans(off){var r=VW.r,v=S.view;off=off||0;if(!VW.tr)VW.key=vKey();if(!
   var d=$('drCv');if(d&&!d.hidden)d.style.transform=cv.style.transform;VW.tr=1;var o=VW.o;if(o.cur)o.cur.el.style.transform=vTf((o.cur.e.x-v.x)*v.z+off,(o.cur.e.y-v.y)*v.z,v.z/o.cur.e.z);if(off||o.off){o.off=off;vNb(off)}}
 var VGAP=14;
 /* 밑에 까는 그림들: 지금 쪽 + (밀 때) 앞뒤 쪽 */
-function vOpen(){var U=VW.U;if(!U){U=VW.U=document.createElement('div');U.id='pgU';U.hidden=true;stage.insertBefore(U,cv)}U.textContent='';U.style.background=rvColors().cv;var e=vGet(S.pageNum||0);VW.o={pg:S.pageNum,W:stage.clientWidth,H:stage.clientHeight,cur:null,nb:{}};if(e){vSize(e.c);U.appendChild(e.c);VW.o.cur={e:e,el:e.c}}U.hidden=false}
-function vSize(c){c.style.width=VW.o.W+'px';c.style.height=VW.o.H+'px';c.style.transition=''}
+function vOpen(){var U=VW.U;if(!U){U=VW.U=document.createElement('div');U.id='pgU';U.hidden=true;stage.insertBefore(U,cv)}U.textContent='';U.style.background=rvColors().cv;var e=vGet(S.pageNum||0);VW.o={pg:S.pageNum,W:stage.clientWidth,H:stage.clientHeight,cur:null,nb:{}};if(e){vSize(e.c);/* 고른 것이 있어 나머지를 흐리게 그린 중이면, 옮길 때 새로 드러나는 자리도 흐리게 */if(vDim())e.c.style.opacity='.38';U.appendChild(e.c);VW.o.cur={e:e,el:e.c}}U.hidden=false}
+/* 고른 것(심벌·회로·규격)이 있어 나머지를 흐리게 그리는 중인가 */
+function vDim(){return !!(S.vdm&&S.vdm.pg===S.pageNum)}
+function vSize(c){c.style.width=VW.o.W+'px';c.style.height=VW.o.H+'px';c.style.transition=c.style.opacity=''}
 function vNb(off){var o=VW.o,s=off<0?1:-1,n=(S.pageNum||0)+s,N=S.pdf?S.pdf.numPages:0;stage.classList.toggle('pg-mv',!!off);[1,-1].forEach(function(z){var b=o.nb[z];if(z!==s||!off){if(b)b.style.visibility='hidden';return}if(n<1||n>N)return;if(!b){var e=vGet(n);if(e)b=e.c;else{b=document.createElement('div');b.className='pg-ph';b.innerHTML='<b>'+esc(pgNm(n))+'</b><small>'+n+' / '+N+'</small>'}o.nb[z]=b;vSize(b);VW.U.appendChild(b)}b.style.visibility='';b.style.transform=vTf(off+z*(o.W+VGAP),0,1)})}
 function pgNm(n){if(S.cad){var f=(S.cad.fr||[])[n-1]||{};return (f.no?f.no+' ':'')+(f.t||n+'번 도면')}var o=[].filter.call($('pageSel').options,function(q){return +q.value===n})[0];return o?o.textContent:n+'쪽'}
 /* 부드럽게 옮겨 가기(두 번 누르기·맞춤·가장자리 되돌리기) */
@@ -53,11 +55,13 @@ function vTrack(d,p,e){var h=d.h||(d.h=[]),t=performance.now();h.push([t,p.x,p.y
 function vVel(d){var h=d.h||[],n=h.length;if(n<2||performance.now()-h[n-1][0]>60)return [0,0];var t=Math.max(8,h[n-1][0]-h[0][0]);return [(h[n-1][1]-h[0][1])/t,(h[n-1][2]-h[0][2])/t]}
 function vGlide(d,e){if(S.mode!=='pan'&&S.mode!=='mark')return false;var q=vVel(d),vx=q[0],vy=q[1];if(Math.hypot(vx,vy)<.35||S.view.z<S.fitZ*1.02)return false;var id=S.clamp=(S.clamp||0)+1,l=performance.now();(function step(){if(S.clamp!==id||pinch||drag)return;var n=performance.now(),dt=Math.min(40,n-l);l=n;var v=S.view;v.x-=vx*dt/v.z;v.y-=vy*dt/v.z;var k=Math.exp(-dt/260);vx*=k;vy*=k;vdraw();var b=vBound(v);if(Math.hypot(vx,vy)<.03||Math.abs(b.x-v.x)*v.z+Math.abs(b.y-v.y)*v.z>26){viewClamp();return}requestAnimationFrame(step)})();return true}
 /* ---------- 도면 넘기기 ---------- */
+/* 확대해서 볼 때 그쪽 끝(여백까지 다 보이는 자리)에 이미 가 있나. s 1 오른쪽 끝, -1 왼쪽 끝 */
+function pgEdge(s,x,z){var y=S.view.y,l=vBound({z:z,x:s>0?1e9:-1e9,y:y}).x;return s>0?x>l-14/z:x<l+14/z}
 /* 옆으로 밀기: 한 장이 다 보일 때, 또는 확대해서 이미 그쪽 끝까지 가 있을 때. true면 여기서 처리 */
 function pgDrag(d,p,e){if(d.sw===-1)return false;var dx=p.x-d.sx,dy=p.y-d.sy;if(VW.turn){/* 앞 장을 아직 읽는 중에 또 밀면: 세어 두었다가 이어서 넘김 */d.sw=2;d.off=Math.abs(dx)>Math.abs(dy)*1.3?dx:0;return true}if(d.sw===2){d.sw=-1;return false}
-  if(!d.sw){if(e.pointerType==='mouse'||S.mode!=='pan'||d.mid||d.m||d.pz||!S.pageNum||S.tab!=='qty'||!S.pdf||S.pdf.numPages<2||PV.on){d.sw=-1;return false}if(Math.hypot(dx,dy)<8)return true;var z=S.view.z,W=stage.clientWidth,fit=z<=S.fitZ*1.08,s=dx<0?1:-1;if(Math.abs(dx)<Math.abs(dy)*1.3||!fit&&(s>0?(S.pw-d.vx)*z>W+14:d.vx*z<-14)){d.sw=-1;return false}d.sw=1;d.dir=fit?0:s;d.x8=dx}
+  if(!d.sw){if(e.pointerType==='mouse'||S.mode!=='pan'||d.mid||d.m||d.pz||!S.pageNum||S.tab!=='qty'||!S.pdf||S.pdf.numPages<2||PV.on){d.sw=-1;return false}if(Math.hypot(dx,dy)<8)return true;var z=S.view.z,fit=z<=S.fitZ*1.08,s=dx<0?1:-1;if(Math.abs(dx)<Math.abs(dy)*1.3||!fit&&!pgEdge(s,d.vx,z)){d.sw=-1;return false}d.sw=1;d.dir=fit?0:s;d.x8=dx}
   var o=dx-d.x8,t=o<0?1:-1,n=S.pageNum+t;if(d.dir&&t!==d.dir&&o){/* 확대 중에 반대로 끌면 그냥 이동 */d.sw=-1;vTrans(0);return false}if(n<1||n>S.pdf.numPages)o*=.25;d.off=o;VW.last=performance.now();clearTimeout(VW.tm);vTrans(o);return true}
-function pgDrop(d,p,up){var o=d.off||0,W=stage.clientWidth,q=vVel(d)[0],s=o<0?1:-1,n=S.pageNum+s;if(up&&n>0&&n<=S.pdf.numPages&&(Math.abs(o)>W*.24&&q*o>-.05||Math.abs(q)>.3&&q*o>0&&Math.abs(o)>12))pgGo(s,o);else pgBack(o)}
+function pgDrop(d,p,up){var o=d.off||0,W=stage.clientWidth,q=vVel(d)[0],s=o<0?1:-1,n=S.pageNum+s;if(up&&n>0&&n<=S.pdf.numPages&&(Math.abs(o)>W*(d.dir?.36:.24)&&q*o>-.05||Math.abs(q)>(d.dir?.8:.3)&&q*o>0&&Math.abs(o)>(d.dir?60:12)))pgGo(s,o);else pgBack(o)}
 function vEase(ms){[cv].concat(VW.U?[].slice.call(VW.U.children):[]).forEach(function(c){c.style.transition='transform '+ms+'ms cubic-bezier(.22,.75,.28,1)'})}
 function pgBack(o){if(!o){vPaint();return}var t=VW.turn={n:S.pageNum,bk:1};VW.hold=1;vEase(180);vTrans(o<0?-.01:.01);t.tm=setTimeout(function(){vFin()},190)}
 /* s 방향으로 한 장. 그림이 옆으로 나가는 동안(그래픽카드가 함) 새 도면을 읽는다 */
