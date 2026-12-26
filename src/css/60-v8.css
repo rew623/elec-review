@@ -37,7 +37,6 @@ html[data-nav=auto] .tabs2{transition:transform .2s}html[data-nav=auto] body.nav
 .wj-phs{margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:3px}.wj-phs>b{font-size:13px}
 .wj-ths{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.wj-th{width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:#e2e8f0;cursor:pointer;min-height:0!important;min-width:0!important}.wj-th img{width:100%;height:100%;object-fit:cover;display:block}.wj-thm{align-self:center;font-size:12px;color:#64748b;padding:0 4px}
 .wj-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.wj-lb.wj-cl{left:0;background:#fff;color:#0f172a;border:2px solid;font-weight:700;transform:translate(-50%,-50%);white-space:nowrap}
 .wj-pd{width:34px;height:34px;padding:0;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#0ea5e9;color:#fff;box-shadow:0 2px 6px #0006;transform:translate(-50%,-50%);cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:0!important;min-width:0!important}.wj-pd img{width:100%;height:100%;object-fit:cover}.wj-pd svg{width:16px;height:16px}
 .wj-sf{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px;margin:10px 0}.wj-sfh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.wj-sfh small{color:var(--muted);font-size:12px}
 .wj-sbc{max-height:180px;overflow:auto}.wj-sbc .chip[aria-pressed="true"]{background:var(--sec,#4f46e5);color:#fff;border-color:transparent}.wj-sbc .chip small{font-size:11px;opacity:.75}
@@ -55,18 +54,6 @@ html[data-nav=auto] .tabs2{transition:transform .2s}html[data-nav=auto] body.nav
 .use-t{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}.use-t th,.use-t td{border-bottom:1px solid var(--line,#e2e8f0);padding:5px 4px;text-align:left}.use-t td:not(:first-child),.use-t th:not(:first-child){text-align:right;white-space:nowrap}
 /* v8.7 현장 지도 — 학교 배지·학교 정보 창·찾기 */
 .wj-map{border-radius:20px;height:64vh;min-height:360px;box-shadow:0 1px 2px #0f172a14,0 8px 24px -12px #0f172a40}
-.wj-mk button.wj-sbg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;border-radius:50%!important;border:2px solid #fff!important;background:var(--k)!important;color:#fff!important;padding:0!important;margin:0!important;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px #0f172a59;transition:transform .18s var(--ease,ease)}
-.wj-sbg b{font-size:11px;font-weight:800;line-height:1;letter-spacing:-.02em}
-.wj-mk button.wj-sbg.mine{width:34px!important;height:34px!important;border-width:2.5px!important;box-shadow:0 0 0 3px var(--st,#f97316),0 4px 12px #0f172a66;z-index:2}
-.wj-sbg.mine b{font-size:14px}
-.wj-sbg.mine::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--st,#f97316);opacity:0;animation:wjPulse 2.4s ease-out infinite}
-.wj-mk button.wj-sbg.sel{transform:translate(-50%,-50%) scale(1.22);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--k),0 6px 16px #0f172a73;z-index:3}
-@keyframes wjPulse{0%{opacity:.7;transform:scale(.7)}80%,100%{opacity:0;transform:scale(1.35)}}
-@media (prefers-reduced-motion:reduce){.wj-sbg.mine::after{animation:none}}
-.wj-mk .wj-lb{left:20px;background:#fff;color:#0f172a;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px #0f172a38;letter-spacing:-.01em}
-.wj-mk .wj-lb.o{left:15px;font-weight:600;font-size:11px;padding:2px 7px;background:#ffffffe6;display:none}
-.wj-map.zin .wj-mk .wj-lb.o{display:block}
-.wj-map:not(.zmid) .wj-mk .wj-lb:not(.o){font-size:11px;padding:2px 7px}
 /* 학교 정보 창 — 폰은 아래에서 올라오는 판, 넓은 화면은 오른쪽 떠 있는 판 */
 .wj-pc{position:relative;background:var(--panel);border-radius:18px;padding:14px 14px 12px;margin:0 0 10px;box-shadow:0 0 0 1px var(--line),0 6px 18px -12px #0f172a59;overflow:hidden}
 .wj-pc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--st)}
@@ -97,6 +84,5 @@ body.wj-pn-on .tabs2,body.wj-pn-on #tmBar{visibility:hidden}
 .wj-map{height:calc(100vh - 230px)}
   body.wj-pn-on .tabs2,body.wj-pn-on #tmBar{visibility:visible}
 }
-:root[data-theme="dark"] .wj-mk .wj-lb{background:#1f2937;color:#f9fafb}
 /* v12.2 창 위에 띄우는 근거 조문 */
 .lawpk{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .18s ease-out}.lawpk .es-box{max-width:680px;max-height:82vh}.lawpk .kecb{max-height:none}@media(min-width:800px){.lawpk{align-items:center}.lawpk .es-box{border-radius:16px}}

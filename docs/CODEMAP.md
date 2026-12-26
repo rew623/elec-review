@@ -92,6 +92,7 @@
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
 | `js/560-cards-nav.js` | 그림 카드·화면 전환 |
 | `js/570-map-app.js` | 현장 지도(지금 화면) |
+| `js/572-map-marks.js` | 지도 표시·이름: `wjMarks`(바뀐 것만), 겹침 정리 `mpTidy`·`mpSpread`·`mpClu`, 확대·밀기 동안 그대로 `mh*` |
 | `js/580-photo-find.js` | 사진 찾기 |
 | `js/590-edit-trash.js` | 고치기·지우기·휴지통·자료 정리 |
 | `js/595-drive.js` | 드라이브 큰 폴더 `gRoot`(표 gg=root), 자리로 폴더 찾기 `gDir`, 저절로 정리 `gdAuto`(옛 모양 나누기 `gdSplit`·겹친 폴더 `gdMerge`·자리 바뀐 것 `gpSettle`), 창 `gdSheet` |

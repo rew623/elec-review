@@ -51,7 +51,7 @@ function wjBldPop(p,b){var pts=(S.photos||[]).filter(function(m){return m.pid===
     '<div class="wj-pa"><button type="button" class="v7-btn s p" data-wjgo="'+esc(p.id)+'">사업 열기</button><button type="button" class="v7-btn s" data-wjcam="'+esc(p.id)+'">찍기</button><button type="button" class="v7-btn s" data-wjis="'+esc(p.id)+'">지적</button></div></div>'}
 function wjCons(){var A=WJ.A;(WJ.cb||[]).forEach(function(h){h.rm()});WJ.cb=[];if(!A)return;
   wjSites().sites.forEach(function(site){siteSibs(site).forEach(function(p){var s=(p.plan||{}).site;if(!s||!s.bld)return;s.bld.forEach(function(b,i){if(!b.ring||!b.c)return;var html=wjBldPop(p,b);
-    WJ.cb.push(A.poly([b.ring],{c:trC(p),w:3,f:.38},html));var n=document.createElement('div');n.className='wj-mk';n.innerHTML='<span class="wj-lb wj-cl" style="border-color:'+trC(p)+'">'+esc(b.n+' · '+(p.trade||'공사'))+'</span>';
+    WJ.cb.push(A.poly([b.ring],{c:trC(p),w:3,f:.38},html));var n=document.createElement('div');n.className='wj-mk';n.innerHTML='<span class="wj-lb wj-bl" style="border-color:'+trC(p)+'">'+esc(b.n+' · '+(p.trade||'공사'))+'</span>';
     n.addEventListener('click',function(e){e.stopPropagation();A.popup(b.c[0],b.c[1],html);setTimeout(wjThFill,30)});WJ.cb.push(A.dot(b.c[0],b.c[1],n))})})})}
 
 /* 브이월드 건물에서 '공사 동으로' */

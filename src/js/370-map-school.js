@@ -5,8 +5,7 @@ var WJ_K={'초':'#16a34a','중':'#2563eb','고':'#9333ea','기타':'#64748b'};
 function wjKindL(r){var k=wjKind(r);return k==='기타'?(/특수/.test(r.kind)?'특':'기'):k}
 var _wjMapMake87=wjMapMake;wjMapMake=async function(el){var A=await _wjMapMake87.apply(this,arguments);try{
     if(A.kind==='kakao'){A.zoom=function(){return 20-A.map.getLevel()};A.onZoom=function(cb){kakao.maps.event.addListener(A.map,'zoom_changed',cb)};A.panBy=function(x,y){try{A.map.panBy(x,y)}catch(e){}}}
-    else{A.zoom=function(){return A.map.getZoom()};A.onZoom=function(cb){A.map.on('zoomend',cb)};A.panBy=function(x,y){try{A.map.panBy([x,y])}catch(e){}}}
-    var zc=function(){var z=A.zoom();el.classList.toggle('zin',z>=15);el.classList.toggle('zmid',z>=13)};A.onZoom(zc);setTimeout(zc,50)}catch(e){}return A};
+    else{A.zoom=function(){return A.map.getZoom()};A.onZoom=function(cb){A.map.on('zoomend',cb)};A.panBy=function(x,y){try{A.map.panBy([x,y])}catch(e){}}}}catch(e){}return A};
 var wjMode=function(){return WJ.flt.mode||'all'};
 var wjOpen=function(id){wjPanel(id)};
 function wjDong(r){var m=String(r.jibun||'').match(/원주시\s+(\S+?(?:동|읍|면))/);return m?m[1]:''}

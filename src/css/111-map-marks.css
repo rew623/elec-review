@@ -1,0 +1,22 @@
+/* v12.22 지도 표시(572-map-marks.js): 배지·이름. 지도 그림은 늘 밝으므로 테마와 상관없이 같은 색 */
+.mp-ov{display:block!important}.mp-ov.off{display:none!important}.mp-gb{position:absolute;left:0;top:0;z-index:1}.mp-gb>div{position:absolute;left:0;top:0;white-space:nowrap}.mp-z .mp-ov>div,.mp-z .mp-gb>div{will-change:transform}
+.wj-mk button.wj-sbg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:25px!important;height:25px!important;min-width:0!important;min-height:0!important;border-radius:50%!important;border:2px solid #fff!important;background:var(--k)!important;color:#fff!important;padding:0!important;margin:0!important;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px #0f172a66}
+.wj-mk button.wj-sbg::before{content:"";position:absolute;inset:-9px;border-radius:50%}
+.wj-sbg b{font-size:11.5px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.wj-map:not(.zmid) .wj-mk:not(.mm):not(.ms) button.wj-sbg{width:13px!important;height:13px!important;border-width:1.5px!important;box-shadow:0 1px 3px #0f172a59}.wj-map:not(.zmid) .wj-mk:not(.mm):not(.ms) .wj-sbg b{display:none}
+.wj-mk button.wj-sbg.mine{width:34px!important;height:34px!important;border-width:2.5px!important;box-shadow:0 0 0 3px var(--st,#f97316),0 4px 12px #0f172a66;z-index:2}.wj-sbg.mine b{font-size:14px}
+.wj-sbg.mine::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--st,#f97316);opacity:0;animation:wjPulse 2.4s ease-out infinite}@keyframes wjPulse{0%{opacity:.7;transform:scale(.7)}80%,100%{opacity:0;transform:scale(1.35)}}
+.mp-z .wj-sbg.mine::after{animation:none}@media(prefers-reduced-motion:reduce){.wj-sbg.mine::after{animation:none}}
+.wj-mk button.wj-sbg.sel{width:38px!important;height:38px!important;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--k),0 6px 16px #0f172a73;z-index:3}
+.wj-sbg.fv::after{content:"★"!important;position:absolute;inset:auto -7px -5px auto!important;width:15px;height:15px;border:0!important;opacity:1!important;animation:none!important;border-radius:50%;background:#fff;color:#f59e0b;font-size:11px;line-height:15px;text-align:center;box-shadow:0 1px 3px #0005}
+.wj-mk.ms{z-index:5}.wj-di:has(.wj-mk.ph){z-index:9000!important}.wj-di:has(.wj-mk.ms){z-index:9500!important}
+/* 시트를 조금만 열었을 때 아래 메뉴 뒤로 목록이 반쯤 비치지 않게 */
+@media(max-width:700px){.wjs[data-st=peek]:not(.drag) .wjs-c{visibility:hidden}}
+/* 이름: 내 현장은 흰 알약, 나머지는 작은 글씨에 흰 테두리(지도 글씨와 같은 느낌) */
+.wj-lb{position:absolute;--o:21px;left:var(--o);top:0;transform:translateY(-50%);white-space:nowrap;cursor:pointer;background:#fff;color:#0f172a;font-weight:700;font-size:12.5px;line-height:17px;letter-spacing:-.02em;padding:2px 9px;border-radius:99px;box-shadow:0 1px 6px #0f172a40}
+.wj-lb.o{--o:13.5px;background:none;box-shadow:none;padding:0 2px;border-radius:0;font-size:11.5px;line-height:15px;color:color-mix(in srgb,var(--k,#64748b) 74%,#000);text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff,0 0 4px #fff,0 0 4px #fff}
+.wj-map.zin .wj-lb.o{--o:14.5px;background:#fffffff2;padding:1px 7px;border-radius:99px;box-shadow:0 1px 4px #0f172a40;text-shadow:none;font-size:12px}.wj-map:not(.zmid) .wj-lb.o{--o:7.5px}.wj-mk.ms .wj-lb{--o:24px}
+.wj-lb.lf{left:auto;right:var(--o)}.wj-lb.dn,.wj-lb.up{left:0;top:var(--o);transform:translateX(-50%)}.wj-lb.up{top:auto;bottom:var(--o)}.wj-lb.nl{visibility:hidden;pointer-events:none}
+.wj-lb em{font-style:normal;font-weight:600;color:#64748b;margin-left:3px}.wj-lb em.st{font-weight:700}.wj-lb em.is{color:#db2777}.wj-map:not(.znear) .wj-lb.o em{display:none}
+.wj-bl{left:0;border:2px solid;transform:translate(-50%,-50%)}.wj-map:not(.znear) .wj-bl{display:none}
+.wj-mk.gone{display:none}.wj-mk button.wj-cl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:36px!important;height:36px!important;min-width:0;min-height:0!important;border-radius:50%;padding:0;border:3px solid #fff;background:var(--st,#2563eb);color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 3px color-mix(in srgb,var(--st,#2563eb) 45%,transparent),0 3px 8px #0f172a55;display:grid;place-items:center}
