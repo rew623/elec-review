@@ -337,17 +337,18 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
   function insert(e,m,depth,li,ci,lt,lw,top){const b=e.b,bp=b?b.base:{x:0,y:0},cr=Math.cos(e.rot||0),sr=Math.sin(e.rot||0),nc=Math.min(200,e.nc||1),nr=Math.min(200,e.nr||1),nm=b?b.n:'',at={};let hasA=false;
     (e.at||[]).forEach(a=>{const v=fixStr(a.s||'');at[fixStr(a.tag||'')]=v;hasA=true;if(!(a.fl&1)&&a.vis!==false){const cl0=cl,cc0=cc;cl=a.li===L0&&depth?li:a.li;if(FZ>=0)cl=FZ;cc=colOf(a,cl,ci);text(m,a);cl=cl0;cc=cc0}});
     if(b&&b.xr&&!b.ents.length)ms('xref',(b.path||b.n).split(/[\\/]/).pop());
-    for(let ic=0;ic<nc;ic++)for(let ir=0;ir<nr;ir++){const tx=ic*e.ds,ty=ir*e.dr,L=amul(amul(amul(ocs(m,e),[1,0,0,1,e.x,e.y]),[cr,sr,-sr,cr,cr*tx-sr*ty,sr*tx+cr*ty]),amul([e.sx,0,0,e.sy,0,0],[1,0,0,1,-bp.x,-bp.y])),w=ap(L,bp.x,bp.y);let o=null;const n0=n,k0=k,t0=T.length,x0=texts.length,h0=hn;
+    for(let ic=0;ic<nc;ic++)for(let ir=0;ir<nr;ir++){const tx=ic*e.ds,ty=ir*e.dr,L=amul(amul(amul(ocs(m,e),[1,0,0,1,e.x,e.y]),[cr,sr,-sr,cr,cr*tx-sr*ty,sr*tx+cr*ty]),amul([e.sx,0,0,e.sy,0,0],[1,0,0,1,-bp.x,-bp.y])),w=ap(L,bp.x,bp.y);let o=null;const n0=n,k0=k,t0=T.length,x0=texts.length,h0=hn,i0=ins.length;
       if(nm&&(nm[0]!=='*'||/^\*U/i.test(nm))){o={n:nm[0]==='*'?sig(b):fixStr(nm),l:li,x:w[0],y:w[1],top:!!top,r:Math.atan2(L[1],L[0]),h:e.o?S.hid(e.o):e.h,p:PI};if(hasA)o.at=at;ins.push(o)}
       if(b&&b.ents.length&&depth<12){const pi=PI;if(o)PI=ins.length-1;walk(b.ents,L,depth+1,li,ci,lt,lw);PI=pi}
-      if(e.clip&&e.clip.length>2)cut(e.clip.map(q=>ap(L,q[0],q[1])),n0,k0,t0,x0,h0);
+      if(e.clip&&e.clip.length>2)cut(e.clip.map(q=>ap(L,q[0],q[1])),n0,k0,t0,x0,h0,i0+(o?1:0));
       if(o&&n>n0){let a=1e300,c=1e300,d=-1e300,f=-1e300;for(let z=k0;z<k;z+=2){const x=P[z],y=P[z+1];if(x<a)a=x;if(x>d)d=x;if(y<c)c=y;if(y>f)f=y}if(d>=a){o.bb=[a+OX,c+OY,d+OX,f+OY];o.sn=n-n0;o.s0=n0}}}}
   /* 잘라낸 블록: 틀 밖의 것을 뺀다(틀에 걸친 선은 잘라서). 이 블록이 넣은 n0부터 끝까지만 */
-  function cut(Q,n0,k0,t0,x0,h0){const q=Q.map(p=>[p[0]-OX,p[1]-OY]);let a=1e300,b=1e300,c=-1e300,d=-1e300;q.forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])});if(OX===null)return;
-    const old=P.slice(k0,k),oL=LE.slice(n0,n),oA=LA.slice(n0,n),oC=CO.slice(n0,n),oS=LS.slice(n0,n),oW=LW.slice(n0,n),N=oL.length,sv=[cl,cc,ct,cw],I=[1,0,0,1,OX,OY];n=n0;k=k0;let z=0;
-    for(let i=0;i<N;i++){const l=oL[i],o=z;z+=l;let x0s=1e300,x1s=-1e300,y0s=1e300,y1s=-1e300;for(let j=o;j<o+l;j+=2){if(old[j]<x0s)x0s=old[j];if(old[j]>x1s)x1s=old[j];if(old[j+1]<y0s)y0s=old[j+1];if(old[j+1]>y1s)y1s=old[j+1]}if(x1s<a||x0s>c||y1s<b||y0s>d)continue;cl=oA[i];cc=oC[i];ct=oS[i];cw=oW[i];
+  function cut(Q,n0,k0,t0,x0,h0,i0){const q=Q.map(p=>[p[0]-OX,p[1]-OY]);let a=1e300,b=1e300,c=-1e300,d=-1e300;q.forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])});if(OX===null)return;
+    const old=P.slice(k0,k),oL=LE.slice(n0,n),oA=LA.slice(n0,n),oC=CO.slice(n0,n),oS=LS.slice(n0,n),oW=LW.slice(n0,n),N=oL.length,sv=[cl,cc,ct,cw],I=[1,0,0,1,OX,OY],mp=new Uint32Array(N+1),kp=new Uint32Array(N+1);n=n0;k=k0;let z=0;
+    for(let i=0;i<N;i++){mp[i]=n;kp[i]=k;const l=oL[i],o=z;z+=l;let x0s=1e300,x1s=-1e300,y0s=1e300,y1s=-1e300;for(let j=o;j<o+l;j+=2){if(old[j]<x0s)x0s=old[j];if(old[j]>x1s)x1s=old[j];if(old[j+1]<y0s)y0s=old[j+1];if(old[j+1]>y1s)y1s=old[j+1]}if(x1s<a||x0s>c||y1s<b||y0s>d)continue;cl=oA[i];cc=oC[i];ct=oS[i];cw=oW[i];
       const keep=x0s>=a&&x1s<=c&&y0s>=b&&y1s<=d&&q.length===4&&boxy(q);if(l===4){if(keep){seg(I,old[o],old[o+1],old[o+2],old[o+3]);continue}clipSeg(q,old[o],old[o+1],old[o+2],old[o+3],true,(u,v,s,t)=>seg(I,u,v,s,t))}
       else{let all=true,any=false;for(let j=0;j<=4;j++){const p=bzAt(old,o,j/4),r=inPg(p[0],p[1],q);all=all&&r;any=any||r}if(keep||all)bez(I,old.slice(o,o+8));else if(any){let p0=bzAt(old,o,0);for(let j=1;j<=8;j++){const p=bzAt(old,o,j/8);clipSeg(q,p0[0],p0[1],p[0],p[1],true,(u,v,s,t)=>seg(I,u,v,s,t));p0=p}}}}
+    mp[N]=n;kp[N]=k;/* 안에 든 블록의 선 번호도 줄어든 만큼 옮긴다. 선이 하나도 안 남은(틀 밖의) 심벌은 자리를 지워 세지 않게 */for(let i=i0;i<ins.length;i++){const o=ins[i];if(o.bb===undefined||o.s0==null)continue;const s=o.s0-n0,e=s+o.sn;if(s<0||e>N)continue;const a1=mp[s],b1=mp[e];if(b1<=a1){delete o.bb;delete o.sn;delete o.s0;continue}if(b1-a1!==o.sn){let a=1e300,c=1e300,d=-1e300,f=-1e300;for(let z=kp[s];z<kp[e];z+=2){const x=P[z],y=P[z+1];if(x<a)a=x;if(x>d)d=x;if(y<c)c=y;if(y>f)f=y}o.bb=[a+OX,c+OY,d+OX,f+OY]}o.s0=a1;o.sn=b1-a1}
     [cl,cc,ct,cw]=sv;const cen=(x,y)=>inPg(x-OX,y-OY,q);let w=t0,wi=t0/6;for(let i=t0;i<T.length;i+=6){if(!cen((T[i]+T[i+2]+T[i+4])/3,(T[i+1]+T[i+3]+T[i+5])/3))continue;for(let j=0;j<6;j++)T[w+j]=T[i+j];TL[wi]=TL[i/6];TC[wi]=TC[i/6];w+=6;wi++}T.length=w;TL.length=TC.length=wi;
     let y=x0;for(let i=x0;i<texts.length;i++){const t=texts[i],m2=t.W/2;if(cen(t.X+Math.cos(t.a)*m2,t.Y+Math.sin(t.a)*m2)||cen(t.X,t.Y))texts[y++]=t}texts.length=y;
     let h=h0;for(let i=h0;i<hn;i++){const o=i*4;if(!inPg((H[o]+H[o+2])/2,(H[o+1]+H[o+3])/2,q))continue;if(h!==i){for(let j=0;j<4;j++)H[h*4+j]=H[o+j];HL[h]=HL[i];HC[h]=HC[i]}h++}hn=h;HL.length=HC.length=h}
@@ -467,7 +468,7 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
   const T2=texts.map(t=>{const o={s:t.s,x:tx(t.X),y:ty(t.Y),r:-t.a,z:t.h*f,w:t.W*(t.tw?1:t.F.q)*f,l:t.l,c:t.c,xs:t.xs,m:t.F.m};if(self.DBG)o.fn=t.F.c+'|'+t.F.k;return o});
   const I2=ins.map(o=>{const r={n:o.n,l:LY[o.l].n,li:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at||{},r:-o.r,h:o.h,p:o.p};if(o.bb){r.bb=[tx(o.bb[0]),ty(o.bb[3]),tx(o.bb[2]),ty(o.bb[1])];r.sn=o.sn;r.s0=o.s0}return r});
   LT.forEach(t=>{if(t.p)t.p=t.p.map(v=>v*f)});
-  const C={v:2,cap:CAP,name:name,nseg:nr,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:Hh*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[S.iu]||'mm(가정)',L:LY,layers:LY.map(l=>l.n)};
+  const C={v:2,cf:1,cap:CAP,name:name,nseg:nr,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:Hh*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[S.iu]||'mm(가정)',L:LY,layers:LY.map(l=>l.n)};
   if(anyT){C.lt=LS.slice(0,n);C.LT=LT}if(anyW)C.lw=LW.slice(0,n);
   if(lo.length)C.lo=lo.map(o=>({n:o.n,x0:tx(o.x0),y0:ty(o.y1),x1:tx(o.x1),y1:ty(o.y0)}));
   /* 그림: 바이트는 하나씩만(같은 그림이 여러 장에 놓임) */

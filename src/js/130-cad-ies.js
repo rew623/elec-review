@@ -8,6 +8,8 @@ function cadProgEnd(){var o=$('cadProg');if(o)o.remove()}
 var CADIDLE=null;
 function cadTake(){if(CADIDLE){var w=CADIDLE;CADIDLE=null;return w}return new Worker('cad-worker.js',{type:'module'})}
 function cadWarm(){if(CADIDLE||CADW)return;try{var w=new Worker('cad-worker.js',{type:'module'});w.onerror=function(){if(CADIDLE===w)CADIDLE=null;w.terminate()};w.postMessage({warm:true});CADIDLE=w}catch(e){}}
+/* v12.29: 잘라 넣은 외부참조(XCLIP) 안의 심벌이 자기 선 번호를 잃은 채 기억된 파일인가 → 그 파일만 한 번 다시 읽는다(선·블록 차례는 그대로라 지운 기록은 이어짐) */
+function cxStl(C){if(C.cf||!C.ins||!C.ins.length)return false;var N=0,b=0,f=0,L=C.lens,P=C.pts,M=C.ins.filter(function(o){return o.bb&&o.sn>0&&!o.top}).sort(function(p,q){return p.s0-q.s0}),i=0;if(M.length<20)return false;for(var j=0;j<L.length&&i<M.length;j++){while(i<M.length&&M[i].s0===j){var o=M[i++],q=o.bb,e=.02*Math.max(q[2]-q[0],q[3]-q[1])+.05;N++;if(P[f]<q[0]-e||P[f]>q[2]+e||P[f+1]<q[1]-e||P[f+1]>q[3]+e)b++}f+=L[j]}return b>N*.03&&b>12}
 var CADVER=2,CADPV=5;/* CADPV: 판독 방식이 바뀌면 올림 → 기억해 둔 것을 다시 읽음. 5.5 = 5와 같지만 그리는 순서표가 아주 커서(5만 줄↑) 전에는 순서를 못 지킨 파일, 5 = v12.6 글자 크기·폭(글꼴마다), 4 = v12.4 닫힌 선의 마지막 변·해치·지시선·점선까지 */
 function cadCap(mobile){var g=navigator.deviceMemory||8;return mobile?(g>=8?9e6:g>=6?5e6:3e6):g>=8?14e6:6e6}
 /* 이 기기에서 못 열 만큼 큰가. 2000~2018 DWG는 파일 크기의 두세 배 메모리면 되고, 더 옛 형식은 판독기를 거쳐 서른 배를 쓴다 */
@@ -15,7 +17,7 @@ async function cadTooBig(file,mb,mobile){if(mb<=(mobile?90:400))return false;var
 /* DWG·DXF 읽기: 전에 읽은 파일이면 기억해 둔 결과를, 아니면 작업자(cad-worker)로 판독. 돌려주는 값 = 도면 자료 C(C.fp = 파일 지문) */
 async function cadRead(file){
   var mb=file.size/1048576,mobile=MOB;
-  var old=null,fp=await fileFp(file).catch(function(){return null});if(fp){var sv=await CADSAVE.get(fp).catch(function(){return null});if(sv&&sv.v===CADVER){if(sv.pv>=CADPV){sv.name=file.name;sv.fp=fp;return sv}old=sv/* 전 방식으로 읽어 둔 것: 저장한 자리를 옮기는 데 쓰고 버림 */}}
+  var old=null,kp=null,fp=await fileFp(file).catch(function(){return null});if(fp){var sv=await CADSAVE.get(fp).catch(function(){return null});if(sv&&sv.v===CADVER){if(sv.pv>=CADPV){sv.name=file.name;sv.fp=fp;if(!cxStl(sv))return sv;kp=sv}else old=sv/* 전 방식으로 읽어 둔 것: 저장한 자리를 옮기는 데 쓰고 버림 */}}
   if(await cadTooBig(file,mb,mobile)&&!confirm('파일이 '+Math.round(mb)+'MB예요. '+(mobile?'폰에서는 메모리가 모자라 실패할 가능성이 커요.':'열기에 몇 분 걸리고 메모리를 많이 써요.')+'\n\nCAD에서 필요한 시트만 따로 저장(WBLOCK)해 열면 빠르고 확실해요.\n그래도 열어 볼까요?'))throw new Error('');
   if(CADW){CADW.terminate();CADW=null}
   cadProg('파일 불러오는 중…',2);
@@ -28,7 +30,7 @@ async function cadRead(file){
       if(m.type==='step'){cadProg(m.step,m.pct);return}if(m.type==='warm')return;
       CADW=null;cadProgEnd();if(m.type!=='err'&&mb<40&&!CADIDLE){w.onmessage=null;w.onerror=null;CADIDLE=w}else w.terminate();
       if(m.type==='err'){no(new Error(m.msg==='EMPTY'?'이 파일에는 그려 보여 줄 것이 없어요(빈 도면이거나 3차원 입체만 들어 있어요).':m.msg==='XREF'?'이 파일은 다른 DWG(외부참조)를 불러오는 껍데기라 보여 줄 것이 없어요. CAD에서 결합(BIND)해 저장한 파일을 열어 주세요.':m.msg==='READ'?'이 CAD 파일을 읽지 못했어요. AutoCAD에서 2018 이하 형식 DWG나 DXF로 다시 저장해 보세요.':m.msg==='MEM'?'파일이 너무 커서 메모리가 모자라요. CAD에서 필요한 시트만 따로 저장(WBLOCK)해 열어 주세요.':'CAD 파일을 여는 중 문제가 생겼어요: '+m.msg));return}
-      m.C.fp=fp;m.C.pv=CADPV+(m.C.so?.5:0);if(old){m.C.ofr=old.ofr||cxFr(old);m.C.opg=cxPgMap(old,m.C);try{cxErMig(old,m.C,fp)}catch(e){try{console.warn('cxErMig',e)}catch(x){}}old=null}ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&e.message==='SIZE'?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
+      m.C.fp=fp;m.C.pv=CADPV+(m.C.so?.5:0);if(kp){m.C.ofr=kp.ofr;m.C.opg=kp.opg;kp=null}if(old){m.C.ofr=old.ofr||cxFr(old);m.C.opg=cxPgMap(old,m.C);try{cxErMig(old,m.C,fp)}catch(e){try{console.warn('cxErMig',e)}catch(x){}}old=null}ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&e.message==='SIZE'?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
     w.postMessage({cap:cadCap(mobile),buf:buf,name:file.name,isDxf:/\.dxf$/i.test(file.name)},[buf])})}
 async function openCad(file){var C;try{C=await cadRead(file)}catch(e){if(e.message)toast(e.message,8000);return}cadShow(C,file,C.fp)}
 
