@@ -75,10 +75,10 @@ async function sySheet(){closeSheet();if(!S.photos)await phLoad();var ov=documen
       (ks.length===1?'<div class="mini sy-tip">다른 기기가 안 보이면 그 기기에서도 앱을 열고 <b>같은 구글 계정</b>으로 연결해 주세요.</div>':'')+(SY.old?'<div class="mini sy-tip">'+esc(SY.old)+'의 앱이 옛 버전이에요 — 업데이트하면 따로 고친 것도 합쳐져요.</div>':'')+
       '<div class="sy-l">'+row('사업',(S.projs||[]).length+'개')+row('사진',(S.photos||[]).length+'장',P.ph?P.ph+'장 올릴 차례':'')+row('서류·도면 파일',nf+'개',P.f?P.f+'개 올릴 차례':'')+row('일정',cmLoad().items.length+'건')+row('검토 표시한 도면',nm+'개')+'</div>'+
       (SYNCW.n?'<div class="mini sy-tip">'+esc(syncWaitTxt())+'</div>':'')+
-      '<div class="mini">'+(on?'구글 계정 <b>'+esc(ls('ed-gtokmail')||'확인 중')+'</b> · 저장하면 2~3초 뒤 올라가고, 다른 기기는 켜 둔 동안 저절로 받아요(만지는 중이면 15초 안).':gcid()?'구글 연결은 1시간마다 쉬어요. 아래 메뉴를 누를 때 저절로 다시 이어요.':'구글 드라이브 설정이 한 번 필요해요.')+'</div>'+
-      '<div class="g3 mk-act"><button type="button" class="primary" id="syGo">'+(on?'지금 맞추기':gcid()?'다시 연결':'드라이브 설정')+'</button><button type="button" id="syPol">동기화 설정</button></div>'+
+      '<div class="mini">'+(on?'구글 계정 <b>'+esc(ls('ed-gtokmail')||'확인 중')+'</b> · 저장하면 2~3초 뒤 올라가고, 다른 기기는 켜 둔 동안 저절로 받아요(만지는 중이면 15초 안).'+(grOn()?'':' 구글 연결은 1시간마다 쉬어요.'):gcid()?(GRK.why?esc(GRK.why):'구글 연결은 1시간마다 쉬어요.'):'구글 드라이브 설정이 한 번 필요해요.')+'</div>'+
+      '<div class="g3 mk-act"><button type="button" class="primary" id="syGo">'+(on?'지금 맞추기':gcid()?'다시 연결':'드라이브 설정')+'</button><button type="button" id="syPol">동기화 설정</button>'+(gcid()&&!grOn()?'<button type="button" id="syGr">안 끊기게 하기</button>':'')+'</div>'+
       (baks.length?'<details class="sy-bk"><summary>잘못됐을 때 되돌리기</summary><div class="mini">날마다 이 기기의 사업·일정·표시를 남겨 둬요(5일치, 사진·파일은 그대로).</div>'+baks.map(function(k){return '<button type="button" class="chip" data-sybk="'+k+'">'+k.slice(6).replace(/^\d+-0?(\d+)-0?(\d+)$/,'$1월 $2일')+' 모습으로</button>'}).join(' ')+'</details>':'')+'</div>';
-    $('esX').addEventListener('click',closeSheet);$('syPol').addEventListener('click',function(){closeSheet();syncPolSheet()});
+    $('esX').addEventListener('click',closeSheet);$('syPol').addEventListener('click',function(){closeSheet();syncPolSheet()});if($('syGr'))$('syGr').addEventListener('click',function(){grSheet(function(){if(ov.isConnected)draw()})});
     $('syGo').addEventListener('click',function(){var b=$('syGo');if(syncOn())busyBtn(b,cloudSync({loud:true}).then(async function(){B=await syBase();if(ov.isConnected)draw()}));else if(gcid())gLink({done:function(){setTimeout(function(){if(ov.isConnected)draw()},1500)}});else{closeSheet();gSettings()}});
     ov.querySelectorAll('[data-sybk]').forEach(function(b){b.addEventListener('click',function(){syBack(b.dataset.sybk)})})}
   draw();if(syncOn()&&!ls('ed-gtokmail'))syMail().then(function(){if(ov.isConnected)draw()})}

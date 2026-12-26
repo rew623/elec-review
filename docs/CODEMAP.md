@@ -29,6 +29,7 @@
 | `js/250-g2b-ct.js` | 나라장터 자료·계약서 읽기·PC 폴더(둘 것 목록 `pcRows`) |
 | `js/260-con.js` | 공사 절차(CON)·품의서(openEdu)·폴더 자리(FP·`docPath`·`revPath`·`phPath` — 드라이브와 PC 폴더가 같이 씀) |
 | `js/270-sync.js` | 데이터 버전·백업·드라이브·동기화(cloudSync)·가벼운 사본 |
+| `js/272-keep.js` | 구글 연결 끊기지 않게 gr*: 새 열쇠 `grTok`, 로그인 `grAsk`, 권한 더 받기 `grNeed`, 안내 창 `grSheet`. 시험 `tools/keep-test.js` |
 | `js/280-chg.js` | 설계변경·일위대가·사업↔공종·새 창 비교 |
 | `js/285-ilwi-auto.js` | 일위대가 자동(ilAuto)·단가 자료(ed-udb: udFind·udLook·udCheck·udSheet) |
 | `js/290-xlsx.js` | xlsx 만들기·변경내역서·출장복명서 1·서식함·문장 틀 |
@@ -83,6 +84,7 @@
 | `js/547-mat.js` | 자재 치수 mt*: 케이블 바깥지름 `MT_W`(`mtOd`), 전선관 `MT_P`(`mtPi` 안지름), 트레이 `MT_T`·재질 `MT_M`, 도면 글 → 케이블 `mtRead` |
 | `js/548-amp.js` | 허용전류표 am*: 표 `AM_T`, 보정 `AM_C`(온도)·`AM_G`(묶음), 한 칸 `amOf`, 창 `amOpen`. 검토는 `S.set.amp`(160 `iz`·`ampPh`·`amNew`). 시험 `tools/tray-test.js` |
 | `js/549-tray3d.js` | 트레이·전선관 3D t3*: 배치 `t3Tray`·`t3Pipe`·`t3Duct`, 판정 `t3Judge`, 단면 `t3Draw`, 입체 `t3Build`, 창 `t3Open`·`t3Form`, 도면에서 `t3Fd`·`t3Wr`·`t3Docs`, 검토 목록 `t3Rv`. 시험 `tools/tray-test.js` |
+| `js/551-onepage.js` | 한 장 표 o1*: 자료 `o1Data`(전선관 p·허용전류 a) 하나로 화면 `o1Html`·그림 `o1Img`·인쇄 `o1Prt` |
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
 | `js/560-cards-nav.js` | 그림 카드·화면 전환 |
 | `js/570-map-app.js` | 현장 지도(지금 화면) |

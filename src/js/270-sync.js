@@ -259,12 +259,14 @@ async function syBak(){try{var k='sybak:'+ymd();if(SY.bk===k)return;var ks=await
 var SYA={tc:null,busy:false,
   had:function(){return !!(gcid()&&syncPol().rl!==0&&(ls('ed-gtokmail')||ls('ed-sync-at')||ls('ed-gtok')))},
   low:function(){return !S.gtok||S.gtok.exp-Date.now()<240000},
-  need:function(){if(!SYA.had()||!SYA.low()||!navigator.onLine)return;loadGis().then(function(){SYA.rdy=true}).catch(function(){});syDot()},
+  need:function(){if(!SYA.low()||!navigator.onLine)return;if(grOn()){grTok();return}if(!SYA.had())return;loadGis().then(function(){SYA.rdy=true}).catch(function(){});syDot()},
   wait:function(){return Date.now()<(+ls('ed-gtokwait')||0)},
-  go:function(){if(SYA.busy||!SYA.rdy)return false;SYA.busy=true;gLink({quiet:true,done:function(ok){SYA.busy=false;if(!ok)ls('ed-gtokwait',Date.now()+72e5);syDot()}});return true}};
+  go:function(){if(grOn()){SYA.need();return true}if(SYA.busy||!SYA.rdy)return false;SYA.busy=true;gLink({quiet:true,done:function(ok){SYA.busy=false;if(!ok)ls('ed-gtokwait',Date.now()+72e5);syDot()}});return true}};
 /* 드라이브(+캘린더를 켠 적 있으면 캘린더) 권한 한 번에 */
 async function gLink(o){o=o||{};var id=gcid();if(!id){stSheet('gd');return}var cal=!!gcLS().on,hint=ls('ed-gtokmail')||'';
+  if(grOn()){GRK.no=0;if(await grTok()){if(!o.quiet)cloudSync({loud:true});if(o.done)o.done(true);return}if(grOn()){if(!o.quiet)toast('구글에 닿지 않아요. 인터넷이 되면 저절로 이어져요.',3500);if(o.done)o.done(false);return}}
   if(!(window.google&&google.accounts)){try{await loadGis()}catch(e){if(!o.quiet)toast(e.message,4000);if(o.done)o.done(false);return}}
+  if(grSec()&&!o.quiet){try{await grAsk();toast('구글 드라이브에 연결했어요. 이제 안 끊겨요.');if(!hint)syMail();cloudSync({loud:true});if(o.done)o.done(true)}catch(e){toast(e.message,6000);if(e.g==='sec')grSheet();if(o.done)o.done(e.g==='norf')}return}
   var fin=false,end=function(ok){if(fin)return;fin=true;if(o.done)o.done(ok)};
   var cfg={client_id:id,scope:'https://www.googleapis.com/auth/drive.file'+(cal?' '+GC_SCOPE:''),callback:function(r){if(r.error){if(!o.quiet)toast('구글 연결 실패: '+r.error,5000);end(false);return}
       S.gtok={t:r.access_token,exp:Date.now()+(r.expires_in-60)*1000};gtokSave();ls('ed-gtokwait',null);
