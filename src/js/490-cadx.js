@@ -54,24 +54,25 @@ function cxSyms(C){
 /* 범례 알아보기: 심벌이 세로로 나란하고 오른쪽 같은 자리에 글자가 있는 줄이 3개 이상 → 범례. 그 글자가 품목 이름.
    v11.10 갈래: 같은 블록이라도 범례에서 옆 글자(ST·A·C·E2·3 …)로 나눠 적었으면 도면에서도 그 글자를 읽어 따로 셈 → 심벌마다 o._k = 블록이름 또는 블록이름⟨ST⟩.
    한 줄에 심벌 여럿('1구, 2구, 3구 스위치')이면 차례대로 이름을 나눔. 등기구에 덧그린 사선(타입 표시)도 ⟨사선⟩으로 따로 셈. 세는 곳은 모두 o.n이 아니라 o._k를 쓴다 */
+var CX_FUR=/가구|의자|책상|사물함|옷장|기둥|캐비[닛넷]|소파|침대|싱크|변기|세면/;
 var CX_WIRE=/^\(?\s*E?\s*\)?\s*-?\s*(HFIX|HF-?IX|HIV|TFR|F-?CV|FR-?CV|HF-?CO|VCT|CVV|UTP|F-?GV|(?:IV|CV|GV)\s*\d)/i;
 function cxTagT(s){return /^[A-Z0-9][A-Z0-9.\/+]{0,3}$|^[a-z]\d?$/.test(s)}
 function cxBase(n){return String(n).replace(/⟨[^⟩]*⟩$/,'')}
 function cxVar(n){var m=String(n).match(/⟨([^⟩]*)⟩$/);return m?m[1]:''}
 function cxLegend(C){
   if(C._lg)return C._lg;var Y=cxSyms(C),SO=cxSheetOf(C),T=C.texts,F=C.fr||[],names={},boxes=[],leg=new Uint8Array(C.ins.length),rows=[];C.ins.forEach(function(o){o._k=o.n});
-  var by={};for(var i=0;i<C.ins.length;i++)if(Y.sym[i]&&SO[i]>=0)(by[SO[i]]||(by[SO[i]]=[])).push(i);
+  var by={},ak0=cxAk(C),en={};for(var i=0;i<C.ins.length;i++)if(Y.sym[i]&&SO[i]>=0&&!ak0[C.ins[i].li]&&CX_EL.test(C.ins[i].l))en[SO[i]]=(en[SO[i]]||0)+1;/* 전기 심벌 레이어가 따로 있는 장이면 건축 레이어의 가구·기둥·창호(이름으로 종류를 모르는 것)는 범례에서 뺀다. 주기 글 왼쪽에 의자·사물함이 줄지어 있으면 범례로 보였다 */for(i=0;i<C.ins.length;i++)if(Y.sym[i]&&SO[i]>=0){var o0=C.ins[i];if(en[SO[i]]>4&&ak0[o0.li]&&(!cxKind(o0.n)||CX_FUR.test(o0.n)))continue;(by[SO[i]]||(by[SO[i]]=[])).push(i)}
   Object.keys(by).forEach(function(sh){var f=F[sh],W=f.x1-f.x0,TX=f.tx.map(function(i){return T[i]}).filter(function(t){return Math.abs(Math.sin(t.r||0))<.05&&t.s.trim()}).sort(function(a,b){return a.y-b.y}),ys=TX.map(function(t){return t.y});
     var lo=function(y){var a=0,b=ys.length;while(a<b){var m=a+b>>1;if(ys[m]<y)a=m+1;else b=m}return a};
     var cand=[];by[sh].forEach(function(i){var o=C.ins[i],b=o.bb,cy=(b[1]+b[3])/2,h=b[3]-b[1],w=b[2]-b[0],best=null,bt=null,tg=[];for(var j=lo(cy-Math.max(h,.002*W)-W*.006);j<TX.length;j++){var t=TX[j],ty=t.y-t.z*.38,s=t.s.trim();if(ty>cy+Math.max(h*.9,t.z*1.6))break;var g=t.x-b[2],tag=cxTagT(s);
         if(tag&&Math.abs(ty-cy)<Math.max(h*.9,t.z*1.5)&&g>-w*1.1&&g<Math.max(w*1.2,t.z*2.6))tg.push(t);
-        if(Math.abs(ty-cy)>Math.max(h*.55,t.z*.95))continue;if(g<-W*.002||g>W*.075)continue;if(!/[가-힣A-Za-z]{2}/.test(s))continue;var q={g:g,t:t,ty:ty};if(tag){if(!bt||g<bt.g)bt=q}else if(!best||g<best.g)best=q}
+        if(Math.abs(ty-cy)>Math.max(h*.55,t.z*.95))continue;if(g<-W*.002||g>W*.075)continue;if(!/[가-힣A-Za-z]{2}/.test(s)||s.length>12&&/^\d{1,2}\s*[.)]\s*[^\d]/.test(s)||s.length>16&&/(한다|할\s*것|바랍니다|하여야|하도록)[.\s]*$/.test(s))continue;var q={g:g,t:t,ty:ty};if(tag){if(!bt||g<bt.g)bt=q}else if(!best||g<best.g)best=q}
       if(!best&&bt&&bt.g<W*.055)best=bt;if(best)cand.push({i:i,n:o.n,cx:(b[0]+b[2])/2,cy:cy,t:best.t,tx:best.t.x,tz:best.t.z,tg:tg.filter(function(t){return t!==best.t&&t.x<best.t.x}).sort(function(a,b){return Math.abs(a.y-b.y)>a.z*.5?a.y-b.y:a.x-b.x})})});
     /* 글자 왼쪽 자리가 같은 것끼리 */
     cand.sort(function(a,b){return a.tx-b.tx});var gs=[];cand.forEach(function(c){var g=gs.filter(function(g){return Math.abs(g.tx-c.tx)<W*.0022&&Math.abs(g.cx-c.cx)<W*.013})[0];if(g)g.L.push(c);else gs.push({tx:c.tx,cx:c.cx,L:[c]})});
     gs.forEach(function(g){var L=g.L.sort(function(a,b){return a.cy-b.cy}),R=[];L.forEach(function(c){var q=R[R.length-1];if(q&&Math.abs(q.cy-c.cy)<c.tz*.9)return;R.push(c)});
       /* 이어진 줄(간격이 너무 벌어지면 끊음) */var run=[],flush=function(){var un={},ub={};run.forEach(function(c){un[c.n+'|'+c.tg.map(function(t){return t.s.trim()}).join('+')]=1;ub[c.n]=1});var kr=run.filter(function(c){return /[가-힣]{2}/.test(c.t.s)||CX_WIRE.test(c.t.s)}).length,uT={};run.forEach(function(c){uT[c.t.s]=1});
-          /* 한 가지 블록뿐이면 '심벌·규격' 머리글이 있어야 범례 */var hh=run.length&&TX.some(function(t){return /심\s*[벌볼]|범\s*례|SYMBOL/i.test(t.s)&&t.s.length<12&&Math.abs(t.x-g.cx)<W*.06&&t.y<run[0].cy&&t.y>run[0].cy-Math.max(W*.06,run[0].tz*12)}),hd=run.length&&(Object.keys(ub).length>=3||hh);
+          /* 한 가지 블록뿐이면 '심벌·규격' 머리글이 있어야 범례 */var hh=run.length&&TX.some(function(t){return /심\s*[벌볼]|범\s*례|SYMBOL|^\s*기\s*호\s*$/i.test(t.s)&&t.s.length<12&&Math.abs(t.x-g.cx)<W*.06&&t.y<run[0].cy&&t.y>run[0].cy-Math.max(W*.06,run[0].tz*12)}),hd=run.length&&(Object.keys(ub).length>=3||hh);
           if(hd&&Object.keys(un).length>=(hh?1:3)&&kr>=run.length*.6&&Object.keys(uT).length>=run.length*.7){var bx=[1e9,1e9,-1e9,-1e9];run.forEach(function(c){var b=C.ins[c.i].bb;bx=[Math.min(bx[0],b[0]),Math.min(bx[1],b[1]),Math.max(bx[2],b[2],c.t.x+(c.t.w||0)),Math.max(bx[3],b[3])];
             /* 같은 줄 오른쪽 글자(규격) */var more=[];for(var j=lo(c.t.y-c.tz*.5);j<TX.length&&TX[j].y<c.t.y+c.tz*.5;j++){var t=TX[j];if(t!==c.t&&t.x>c.t.x+(c.t.w||0)*.5&&t.x<c.t.x+W*.2)more.push(t)}more.sort(function(a,b){return a.x-b.x});var sp=more.slice(0,2).map(function(t){return t.s.trim()}).join(' '),s=c.t.s.trim().replace(/\s+/g,' ');
             /* 한 줄에 심벌 여럿 */var on=by[sh].filter(function(i){var b=C.ins[i].bb,y=(b[1]+b[3])/2;return Math.abs(y-c.cy)<Math.max(c.tz*.6,(b[3]-b[1])*.35)&&b[2]<c.t.x&&b[0]>c.t.x-W*.075}).sort(function(a,b){return C.ins[a].bb[0]-C.ins[b].bb[0]});if(on.indexOf(c.i)<0)on=[c.i];
@@ -79,14 +80,25 @@ function cxLegend(C){
             on.forEach(function(i,z){var b=C.ins[i].bb;bx[0]=Math.min(bx[0],b[0]);rows.push({i:i,n:C.ins[i].n,s:pt&&pt.length===on.length?pt[z].replace(/\s/g,'')+' '+m[2]:s,sp:sp,tg:on.length>1&&i!==c.i?[]:c.tg,own:i===c.i||!!pt})})});
           var pd=(bx[3]-bx[1])/Math.max(1,run.length-1)*.6;boxes.push({s:+sh,x0:bx[0]-pd,y0:bx[1]-pd,x1:bx[2]+pd,y1:bx[3]+pd,n:run.length})}run=[]};
       R.forEach(function(c,i){if(run.length&&c.cy-run[run.length-1].cy>Math.max(c.tz*9,W*.03))flush();run.push(c)});flush()})});
-  boxes.forEach(function(b){by[b.s].forEach(function(i){if(cxIn(C.ins[i],b))leg[i]=1})});
+  boxes.forEach(function(b){(by[b.s]||[]).forEach(function(i){if(cxIn(C.ins[i],b))leg[i]=1})});
   /* 갈래: 같은 블록이 범례에서 옆 글자를 달리해 두 줄 이상이면 */
   var V={};rows.forEach(function(r){var k=r.tg.map(function(t){return t.s.trim()}).join('·'),v=V[r.n]||(V[r.n]={c:{},w:{}});v.c[k]=1;r.tg.forEach(function(t){var s=t.s.trim(),w=v.w[s]||(v.w[s]={l:{},c:{}});w.l[t.l]=1;w.c[t.c]=1})});
   Object.keys(V).forEach(function(n){var v=V[n];if(Object.keys(v.c).length<2)return;var W0=Object.keys(v.w);Object.keys(by).forEach(function(sh){var L=by[sh].filter(function(i){return C.ins[i].n===n});if(!L.length)return;var A={};F[sh].tx.forEach(function(ti){var t=T[ti],s=t.s.trim(),w=v.w[s];if(!w)return;var lo1=s.length<2&&!w.l[t.l]&&!w.c[t.c];/* 한 글자인데 범례와 레이어·색이 다르면 바로 붙은 것만 */var c=Math.cos(t.r||0),q=Math.sin(t.r||0),mx=t.x+c*(t.w||0)/2+q*t.z*.35,my=t.y+q*(t.w||0)/2-c*t.z*.35,hw=(t.w||t.z)/2,b=-1,bd=1e9;L.forEach(function(i){var o=C.ins[i].bb,z=Math.max(o[2]-o[0],o[3]-o[1]),dx=Math.max(o[0]-mx,mx-o[2],0),dy=Math.max(o[1]-my,my-o[3],0),d=Math.max(0,Math.hypot(dx,dy)-hw);if(d<(lo1?t.z*.8:Math.max(z*1.15,t.z*1.6))&&d<bd){bd=d;b=i}});if(b>=0)(A[b]||(A[b]=[])).push(s)});
       Object.keys(A).forEach(function(i){var a=W0.filter(function(s){return A[i].indexOf(s)>=0}),k=a.join('·');if(!v.c[k]){var ks=Object.keys(v.c).filter(function(q){return q&&q.split('·').every(function(s){return a.indexOf(s)>=0})}).sort(function(x,y){return y.length-x.length});k=ks[0]||''}if(k)C.ins[i]._k=n+'⟨'+k+'⟩'})})});
   rows.forEach(function(r){var k=r.tg.length&&Object.keys(V[r.n].c).length>1?r.n+'⟨'+r.tg.map(function(t){return t.s.trim()}).join('·')+'⟩':r.n;C.ins[r.i]._k=k;var nm=names[k]||(names[k]={});nm[r.s]=(nm[r.s]||0)+(r.own?1:.5);(nm._m||(nm._m={}))[r.s]=r.sp});
   var N={};Object.keys(names).forEach(function(k){var m=names[k],b=null;Object.keys(m).forEach(function(s){if(s!=='_m'&&(!b||m[s]>m[b]))b=s});N[k]={t:b,sp:m._m[b]||''}});
-  elLgt(C,N,Y,SO);C._lg={names:N,boxes:boxes,leg:leg,ex:null};C._lg.ex=cxExi(C,Y,SO,C._lg);try{cxSlash(C,Y,SO,leg)}catch(e){}return C._lg}
+  cxUdN(C,N,Y,ak0);cxQtyN(C,N,Y,SO,ak0,rows,leg);elLgt(C,N,Y,SO);C._lg={names:N,boxes:boxes,leg:leg,ex:null};C._lg.ex=cxExi(C,Y,SO,C._lg);try{cxSlash(C,Y,SO,leg)}catch(e){}return C._lg}
+/* 이름을 모르는 블록 가운데 층을 오르내리는 표시: 비스듬한 긴 선 하나(토막나 있어도 이어 봄)와 그 끝·가운데의 화살촉(속을 칠한 것 포함)·작은 동그라미뿐인 것 */
+function cxUdN(C,N,Y,ak){var D={};C.ins.forEach(function(o,i){if(!Y.sym[i]||ak[o.li]||D[o.n]||N[o.n]&&N[o.n].t||cxKind(o.n)||!(o.sn>0)||o.sn>40||!o.bb)return;D[o.n]=1;if(cxUdS(C,o))N[o.n]={t:'입상·입하 표시',sp:'',ud:1}})}
+function cxUdS(C,o){if(!C.of){var f=C.of=new Uint32Array(C.lens.length+1);for(var k=0;k<C.lens.length;k++)f[k+1]=f[k]+C.lens[k]}
+  var P=C.pts,B=o.bb,dg=Math.hypot(B[2]-B[0],B[3]-B[1]),L=[],G=[];if(!dg)return false;for(var j=o.s0;j<o.s0+o.sn;j++){var a=C.of[j],m=C.lens[j],q=[P[a],P[a+1],P[a+m-2],P[a+m-1]];q.l=Math.hypot(q[2]-q[0],q[3]-q[1]);(m===4?L:G).push(q);if(m!==4){q.c=[(q[0]+q[2])/2,(q[1]+q[3])/2]}}
+  L.sort(function(a,b){return b.l-a.l});var b=L[0];if(!b||b.l<dg*.2||Math.abs(Math.sin(2*Math.atan2(b[3]-b[1],b[2]-b[0])))<.7)return false;var ux=(b[2]-b[0])/b.l,uy=(b[3]-b[1])/b.l,t0=0,t1=b.l,off=function(x,y){return Math.abs((x-b[0])*uy-(y-b[1])*ux)},at=function(x,y){return (x-b[0])*ux+(y-b[1])*uy},R=[];
+  L.slice(1).forEach(function(q){if(q.l>dg*.03&&off(q[0],q[1])<dg*.015&&off(q[2],q[3])<dg*.015){t0=Math.min(t0,at(q[0],q[1]),at(q[2],q[3]));t1=Math.max(t1,at(q[0],q[1]),at(q[2],q[3]))}else R.push(q)});
+  var len=t1-t0,h=0;if(len<dg*.55)return false;var end=function(x,y){var t=at(x,y);if(off(x,y)>len*.24)return 0;return t<t0+len*.3?1:t>t1-len*.3?2:Math.abs(t-(t0+t1)/2)<len*.2?3:0};
+  if(!R.concat(G).every(function(q){if(q.l>len*.45)return false;var e=end((q[0]+q[2])/2,(q[1]+q[3])/2);if(e&&e<3&&q.l&&R.indexOf(q)>=0)h++;return e}))return false;if(h>1)return true;
+  /* 속을 칠한 화살촉 */var T=C.tri;for(var i=0;T&&i<T.length;i+=6){var x=(T[i]+T[i+2]+T[i+4])/3,y=(T[i+1]+T[i+3]+T[i+5])/3;if(x>B[0]-dg*.3&&x<B[2]+dg*.3&&y>B[1]-dg*.3&&y<B[3]+dg*.3){var t=at(x,y);if(off(x,y)<len*.12&&Math.abs(t-(t0+t1)/2)>len*.06&&t>t0-len*.3&&t<t1+len*.3)return true}}return false}
+/* 범례의 그림과 평면도의 그림이 다른 블록일 때: 범례에 수량(25)이 적혀 있고 그 블록은 평면도에 없는데, 이름 모르는 심벌 하나가 그 장에 꼭 그만큼 있으면 그것이 그 품목 */
+function cxQtyN(C,N,Y,SO,ak,rows,leg){var S0={};C.ins.forEach(function(o,i){if(!Y.sym[i]||Y.dup[i]||leg[i]||SO[i]<0||ak[o.li])return;var m=S0[SO[i]]||(S0[SO[i]]={});m[o.n]=(m[o.n]||0)+1});var V={};rows.forEach(function(r){var q=/^(\d{1,4})\s*(개|EA|ea)?$/.exec(String(r.sp||'').trim()),n=q?+q[1]:0,m=S0[SO[r.i]];if(n<3||!m||m[r.n]||!cxKind(r.s))return;var c=Object.keys(m).filter(function(k){return m[k]===n&&!(N[k]&&N[k].t)&&!cxKind(k)});if(c.length===1){var v=V[c[0]]||(V[c[0]]={});v[r.s]=(v[r.s]||0)+1}});Object.keys(V).forEach(function(k){var t=Object.keys(V[k]);if(t.length===1)N[k]={t:t[0],sp:'',qn:1}})}
 /* '기존 화재수신반'처럼 옆에 기존이라고 적었거나 기존 레이어에 그린 심벌: 새로 다는 것이 아니다. 적힌 물건 이름이 심벌과 맞을 때만, 글자 하나에 가장 가까운 심벌 하나 */
 function cxExi(C,Y,SO,LG){var F=C.fr||[],E=new Uint8Array(C.ins.length),by={},kn={},kd=function(o){return kn[o._k]!=null?kn[o._k]:kn[o._k]=(cxKind((LG.names[o._k]||{}).t||'')||cxKind(o.n))},bg=function(a,b){a=a.replace(/[^가-힣]/g,'');b=b.replace(/[^가-힣]/g,'');for(var i=0;i<a.length-1;i++)if(b.indexOf(a.substr(i,2))>=0)return true;return false};
   C.ins.forEach(function(o,i){if(!Y.sym[i]||Y.dup[i]||LG.leg[i]||SO[i]<0)return;if(/기존|기설|exist/i.test(C.L[o.li].n)){E[i]=1;return}(by[SO[i]]||(by[SO[i]]=[])).push(i)});
