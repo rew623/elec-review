@@ -50,6 +50,7 @@
 | `js/410-xlsx-read.js` | 엑셀 읽기·산출서/집계표 비교 |
 | `js/411-xls.js` | 옛 엑셀 `readXls`(BIFF)·웹 표·엑셀 XML·CSV를 `readXlsx`가 앞 바이트로 가려 읽음, 엑셀 이름 `isXl` |
 | `js/412-boq-form.js` | 내역서 서식 맞추기: 낱말 뜻 `bfLab`·머리줄 `bfHead`·줄 읽기 `bfRows`(당초/변경 두 줄 포함)·위에 적은 합계 `bfTop`·시트 `bfSheet`→`bfNorm`, 내역으로 읽을 때는 `boqSheets`. 당초·변경은 `sh.chg`, 기성은 `sh.gis`, 셈 확인 `bfChk`, 요약 `bfCard`, 설계변경 1회 만들기 `bfRound`. 시험 `tools/boq-test.js` |
+| `js/413-san-form.js` | 산출서 서식 sf*: 가로표 `sfWide`, 목록별산출서·산출집계 `sfList`, 단위교실 곱 `sfMul`, 회로 줄 모두 `sfAll`(관 굵기 지적 507 `lnSpRv`가 씀). 시험 `tools/boq-test.js` |
 | `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, 표 그대로 옮기기 `scRaw`(글자 PDF·표준 아닌 스캔), `boqFiles`(파일 목록에서 PDF만 xlsx로) |
 | `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 도면 목록표로 이름 채우기 `dsList`·`dsNames`, 읽은 글자를 PDF 글자처럼 `dsApply` |
 | `js/420-boot.js` | 종료·버전·서비스워커·설치 |
@@ -71,6 +72,7 @@
 | `js/507-len.js` | 배선·간선 길이 화면 ln*: 카드 `lnRender`(#lnPanel), 저절로 재기 `lnKick`, 도면에 표시 `lnPaint`, 고치기 `lnTap`·`lnBox`(537의 막대), 모든 도면 `lnAll`, 한 줄로 이어 반올림 `lnChn`, 결선도 회로 `lnCkt`·이름이 다른 곳 `lnCkRv`, 내역 비교 `lnCmp`·왜 다를까 `lnWhy`, 안 그린 물량 `lnUnd`·`lnUndHtml`, 등기구만 바꾸는 도면의 후렉시블 `lnRpRd`(근거 `lnRpTx`·표 `lnRpTb`)·`lnRpOn`·`lnRpRv`, 읽은 약속 `lnPm`, 단자 높이 `lnHt`·`lnOc`, 기준값 `lnOpt`(산출서에서 배우기 `lnSan`, 내역에 맞춰 `lnLrn`), 도면의 번호 눌러 켜기 `lnNoTap`, 트레이 켜기 `lnTrayAt`·있는 도면으로 `lnOnPg`, 숫자 고치기 `lnLab`·`lnUEd`, 선 긋기 `lnPen`, 엑셀 `lnXl`. 시험 `tools/wire-test.js` |
 | `js/508-circuit.js` | 번호 표시·케이블 표 줄을 누르면 그 케이블: 표·번호 읽기 `cirGet`, 누름 `cirTap`, 창 `cirPop`, 이 쪽 길 `cirRoute`·전체 `cirFull`, 표 없는 번호 `cirLone` |
 | `js/509-fdsan.js` | 간선 회로 ↔ 산출서 fdSan*: 산출서 묶음 `fdSanC`, 짝짓기 `fdSanX`, 회로 줄 글 `fdSanTx`, 카드 `fdSanHtml`, 검토 목록 `fdSanRv`·`fdSanGo`. 시험 `tools/wire-test.js` |
+| `js/511-tray-home.js` | 통신 귀로 tk*: 화살표 → 트레이(배관+전선) → 랙·층 단자함(전선만). 도착지 `tkDst`, 층마다 트레이 잇기 `tkNet`, 붙이기 `lnTrHm`(H.L에 ty 트레이 길이·tk·E 그릴 줄), 입상·입하는 층 높이만큼. 시험 `tools/tel-test.js` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진 |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
