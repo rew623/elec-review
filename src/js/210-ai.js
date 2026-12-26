@@ -17,7 +17,7 @@ function boqLines(max){
 }
 function aiItems(r){var its=r.items||[];return its.filter(function(it){return it.bare||!its.some(function(o){return o.bare&&o.type===it.type})})}
 function aiPack(){
-  var pg=aiLegPages(),L=[],fn=(S.file&&S.file.name)||'도면';
+  var pg=aiLegPages(),L=[];/* 파일 이름에는 학교 이름이 들어 있어 보내지 않는다 */
   L.push('너는 학교 전기공사 설계도서를 검토하는 전기 기술자야. 아래는 내 검토 앱이 기기 안에서 뽑은 숫자 자료야(도면 그림은 없음).');
   L.push('할 일:');
   L.push('1) 도면 수량(전등표 타입별 설명·수량, 앱이 도면에서 센 수)과 내역서·집계표 품목을 품명·규격·W수로 짝지어 표로 만들어 줘: 타입 | 도면 수량 | 내역 품목·규격 | 내역 수량 | 차이 | 판단.');
@@ -25,7 +25,7 @@ function aiPack(){
   L.push('   콘센트·스위치는 심벌별 합계를 내역의 콘센트·스위치 품목(그리고 스위치박스·콘센트박스 수)과 맞춰 봐.');
   L.push('3) 내역에는 있는데 도면 쪽 자료에 없는 품목, 도면에는 있는데 내역에 없는 품목을 따로 적어 줘.');
   L.push('4) 마지막에 검토의견서에 바로 넣을 문장으로 지적사항을 번호 매겨 정리해 줘. 확실하지 않은 건 "확인 필요"로 표시해.');
-  L.push('');L.push('## 도서: '+fn+(S.idx?' (총 '+S.idx.length+'장)':''));
+  L.push('');L.push('## 도서: '+(S.cad?'CAD 도면':'도면 PDF')+(S.idx?' (총 '+S.idx.length+'장)':''));
   L.push('');L.push('## 도면 수량 (쪽 | 층 | 도면명 | 타입 | 설명 | 전등표 수량 | 앱이 센 수)');
   if(!pg.length)L.push('(아직 센 도면 없음)');
   pg.forEach(function(p){var r=LEGRES[p];aiItems(r).forEach(function(it){L.push([p,r.floor||'',r.pn||'',it.type,it.desc,it.qty==null?'':it.qty,it.n+(it.bare?'(기호 없는 기구 추정)':'')].join(' | '))})});
@@ -48,8 +48,8 @@ function symStepHtml(){var G=symGroups(),R=grpLoad(),n=Object.keys(R).length,P=s
 function bindAi(){
   var sp=$('symPick');if(sp)sp.addEventListener('click',symStart);var sc=$('symCount');if(sc)sc.addEventListener('click',function(){if(!S.symBusy)countAllSym()});
   var c=$('aiCount');if(c)c.addEventListener('click',function(){if(!S.aiBusy)countAllLight()});
-  var cp=$('aiCopy');if(cp)cp.addEventListener('click',async function(){var t=await aiPackFull();S.aiCopied=true;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('대조 자료를 복사했어요('+t.length.toLocaleString()+'자). Claude 앱에 붙여 넣으세요.',5000)},function(){var p=$('aiPre');p.hidden=false;p.textContent=t;toast('자동 복사가 안 돼요. 아래 글을 길게 눌러 복사하세요.')})});
-  var v=$('aiView');if(v)v.addEventListener('click',async function(){var p=$('aiPre');p.hidden=!p.hidden;if(!p.hidden){p.textContent='만드는 중…';p.textContent=await aiPackFull()}});
+  var cp=$('aiCopy');if(cp)cp.addEventListener('click',async function(){var t=clMaskTx(await aiPackFull());S.aiCopied=true;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('대조 자료를 복사했어요('+t.length.toLocaleString()+'자). Claude 앱에 붙여 넣으세요.',5000)},function(){var p=$('aiPre');p.hidden=false;p.textContent=t;toast('자동 복사가 안 돼요. 아래 글을 길게 눌러 복사하세요.')})});
+  var v=$('aiView');if(v)v.addEventListener('click',async function(){var p=$('aiPre');p.hidden=!p.hidden;if(!p.hidden){p.textContent='만드는 중…';p.textContent=clMaskTx(await aiPackFull())}});
   var sx=$('spxGo');if(sx)sx.addEventListener('click',async function(){sx.disabled=true;sx.textContent='읽는 중…';S.spx=await specCross();renderQA()});
 }
 var _renderQA0=renderQA;renderQA=function(){_renderQA0.apply(this,arguments);var box=$('v-qa');if(!box)return;var d=document.createElement('div');d.innerHTML=aiCardHtml();var first=box.querySelector('.card');var ai=d.firstChild;if(first)first.after(ai);else box.appendChild(ai);var d2=document.createElement('div');d2.innerHTML=specCrossCard();var sc=d2.firstChild;ai.after(sc);var d3=document.createElement('div');d3.innerHTML=doubtCardHtml();sc.after(d3.firstChild);bindAi();bindDoubt()};
@@ -71,10 +71,19 @@ function curProj(){return (S.projs||[]).filter(function(p){return S.cur&&p.id===
 function curRev(){var p=curProj();return p&&p.revs.filter(function(r){return r.id===S.cur.r})[0]||null}
 async function projLoad(){try{S.projs=migrate(await PDB.list())}catch(e){S.projs=[]}projSnapInit();pjSortL(S.projs);if(syncOn())setTimeout(function(){cloudSync()},600);else setTimeout(function(){SYA.need()},900)}
 async function fileOf(f){var b=await PDB.get(f.fid);return b?new File([b],f.name,{type:f.type||'',lastModified:f.mod||0}):null}
+/* 지금 연 도면이 든 사업과 차수 {p,r} — 없으면 null. 고른 사업(S.cur)과 다를 수 있다(도면을 연 채 다른 사업을 보거나, 사업에 안 넣고 연 것).
+   도면에서 나온 것(건축 정보·의견서·가림 글자)은 고른 사업이 아니라 이것에 붙인다. 여는 중(S.opn)이면 열 도면 쪽 */
+function docRev(){var f=S.file,c=S.cur||{},q=S._dr;if(!f&&!S.opn||!S.projs)return null;if(q&&q.f===f&&q.o===S.opn&&q.p===c.p&&q.r===c.r&&q.L===S.projs&&Date.now()-q.t<2500)return q.v;
+  var hit=function(x){return !!(x&&f&&x.name===f.name&&x.size===f.size)},at=function(p){var r=p&&(p.revs||[]).filter(function(r){return revFiles(r).some(hit)})[0];return r?{p:p,r:r}:null},p0=curProj(),r0=curRev(),v=null,o=S.opn;
+  if(o){var P1=projById(o.p),R1=P1&&(P1.revs||[]).filter(function(r){return r.id===o.r})[0];if(!R1||revFiles(R1).some(hit)||Date.now()-o.t>9e4)S.opn=null;else v={p:P1,r:R1}}
+  if(!v&&r0&&revFiles(r0).some(hit))v={p:p0,r:r0};if(!v&&p0)bizSibsOf(p0).some(function(s){return v=at(s)});if(!v)S.projs.some(function(s){return v=at(s)});
+  S._dr={f:f,o:S.opn,p:c.p,r:c.r,L:S.projs,t:Date.now(),v:v};return v}
+/* 검토 화면·의견서에 적을 사업·차수. 사업에 안 넣고 연 도면이면 비운다(다른 학교 이름이 찍히지 않게). 도면 없이 내역만 든 차수는 고른 것 그대로 */
+function docPR(){var d=docRev(),r;if(d)return d;r=curRev();return S.file&&!(r&&!r.pdf)?{p:null,r:null}:{p:curProj(),r:r}}
 async function revOpen(p,r){
   S.homeView='proj';
   S.cur={p:p.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}
-  if(r.pdf){var f=await fileOf(r.pdf);if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
+  if(r.pdf){S.opn={p:p.id,r:r.id,t:Date.now()};var f=await fileOf(r.pdf);if(!f)S.opn=null;if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
   S.qaFiles=[];S.qaRes=null;S.qaRaw=[];S.qx=null;
   if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length)await qaAddFiles(fs)}
   renderHome();
@@ -157,7 +166,7 @@ async function cmpRun(p,ra,rb){
   C.busy=false;st('');renderCmp();
 }
 function renderCmp(){
-  var box=$('v-cmp');if(!box)return;var p=curProj(),C=S.cmp,h='';
+  var box=$('v-cmp');if(!box)return;var p=docPR().p||curProj(),C=S.cmp,h='';
   if(!p||p.revs.length<2){box.innerHTML='<div class="card"><h2>차수 비교</h2><div class="mini">'+(p?'지금 이 사업에는 ‘'+esc((p.revs[0]||{}).label||'차수 없음')+'’ 하나뿐이라 비교할 게 없어요. 의견서를 보내고 업체가 <b>수정본</b>을 보내오면 새 차수(1차)로 넣으세요. 그러면 여기서 도면에서 바뀐 자리, 내역 수량 변화, 지난 지적사항 반영 여부를 한 번에 비교해요.':'먼저 홈에서 사업을 만들고 도면을 차수(초안)로 넣으세요. 수정본이 오면 차수끼리 비교해요.')+'</div><button type="button" class="primary" id="cmpHome" style="margin-top:8px">'+(p?'+ 수정본(새 차수) 넣기':'홈으로')+'</button></div>';$('cmpHome').addEventListener('click',function(){if(p)revForm(p);else setTab('home')});return}
   var R=p.revs,ia=C&&C.p===p?R.indexOf(C.a):R.length-2,ib=C&&C.p===p?R.indexOf(C.b):R.length-1;
   h+='<div class="card"><div class="ph"><h2>차수 비교</h2><span class="mini">'+esc(p.name)+'</span></div><div class="cmp-sel"><select id="cmpA" class="ovsel">'+R.map(function(r,i){return '<option value="'+i+'"'+(i===ia?' selected':'')+'>'+esc(r.label)+'</option>'}).join('')+'</select><span>→</span><select id="cmpB" class="ovsel">'+R.map(function(r,i){return '<option value="'+i+'"'+(i===ib?' selected':'')+'>'+esc(r.label)+'</option>'}).join('')+'</select><button type="button" class="primary" id="cmpGo"'+(C&&C.busy?' disabled':'')+'>'+(C&&C.busy?'비교 중…':'비교')+'</button></div><div class="mini" id="cmpStep">'+(C&&C.step?esc(C.step):'')+'</div></div>';

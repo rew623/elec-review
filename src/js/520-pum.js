@@ -81,7 +81,7 @@ function chgPaste(C,ri,txt,g){var rows=chgRows(C,ri).filter(function(r){return !
     var P=N.slice(1);if(P.length>=3){o.mp=P[0];o.lp=P[1];o.ep=P[2]}else if(P.length){o.mp=P[0];o.lp=P[1]||0;o.ep=0}
     if(o.mp==null){var x=(C.lib||[]).concat(C.base.items).filter(function(y){return pmNz(y.n+y.s)===k})[0];if(x){o.mp=+x.mp||0;o.lp=+x.lp||0;o.ep=+x.ep||0;o.u=o.u||x.u;o.k='con'}else{o.k='new';o.need=1;o.mp=o.lp=o.ep=0}}else o.k='new';return o}).filter(Boolean)}
 /* 도면에서 센 수량이 내역과 다른 것 → 설계변경 변경 수량 */
-async function cxToChg(M){var p=curProj();if(!p){toast('먼저 홈에서 이 도면의 사업을 열어 주세요.');return}var C=chgOf(p);if(!C.base){toast('설계변경의 기준 내역서를 먼저 골라 주세요 — 고른 뒤 여기서 다시 눌러 주세요.',5000);openChg(p);return}
+async function cxToChg(M){var p=docPR().p||curProj();if(!p){toast('먼저 홈에서 이 도면의 사업을 열어 주세요.');return}var C=chgOf(p);if(!C.base){toast('설계변경의 기준 내역서를 먼저 골라 주세요 — 고른 뒤 여기서 다시 눌러 주세요.',5000);openChg(p);return}
   var i=C.rounds.length-1,R=C.rounds[i];if(!R||R.st==='done'){var n=C.rounds.length+1;R={id:pid(),no:n,title:n+'회 설계변경',date:ymd(),reason:'',items:{},add:[],st:'draft',rate:(C.rounds[n-2]||{}).rate||100};C.rounds.push(R);i=n-1}
   var rows=chgRows(C,i),old=JSON.stringify(R.items),ok=0,no=[],seen={};M.R.forEach(function(x){if(!x.b||!x.d||seen[x.b.k])return;seen[x.b.k]=1;var k=pmNz(x.b.n+(x.b.s||'')),H=rows.filter(function(r){return !r.isNew&&pmNz(r.it.n+r.it.s)===k});if(!H.length){no.push(x.b.n);return}
     /* 여러 공종에 나뉜 품목은 차이만큼 가장 많은 곳에서 더하거나 뺀다 */H.sort(function(a,b){return b.q1-a.q1});var v=Math.round((H[0].q1+x.d)*1000)/1000;if(v<0){no.push(x.b.n);return}R.items[H[0].id]=v;ok++});

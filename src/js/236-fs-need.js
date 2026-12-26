@@ -21,7 +21,7 @@ function fsNeed(o){var R=[],ga=+o.ga||0,up=+o.up||0,dn=+o.dn||0,da=+o.da||0,hi=u
   if(up>=11)add('비상콘센트','11층 이상','11층 이상',A5,/비상\s*콘센트/);if(da>=3000)add('무선통신보조설비','지하층','지하층 바닥 합계 3,000 ㎡ 이상',A5,/무선\s*통신\s*보조/);
   return R}
 var FSN={};
-async function fsSheet(r){var p=curProj(),o=FSN.o||(FSN.o={use:'sch'}),B=[],tx='',ov;if(!r&&p)try{r=wjMatch(p)}catch(e){}
+async function fsSheet(r){var p=(S.pdf||S.cad)&&docTr()==='F'&&docPR().p||curProj(),o=FSN.o||(FSN.o={use:'sch'}),B=[],tx='',ov;if(!r&&p)try{r=wjMatch(p)}catch(e){}
   if(r)try{B=(await wjSchool(r)).B.filter(function(b){return b.fa>=33}).slice(0,10)}catch(e){}
   if(docTr()==='F'&&(S.pdf||S.cad)&&S.idx)try{tx=S.idx.map(function(x){return x.title||''}).join('\n')+'\n'+(await allText()).map(function(x){return lines(x.items).map(function(l){return l.s}).join('\n')}).join('\n')}catch(e){}
   var F=[['ga','연면적(㎡)'],['up','지상 층수'],['dn','지하 층수'],['da','지하·무창층 바닥(㎡)'],['hi','4층 이상 층 바닥(㎡)'],['pk','지하주차장(㎡)']];

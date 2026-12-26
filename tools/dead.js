@@ -14,13 +14,15 @@ const body=iife.block.body.body,N=body.length,V=new Map(iife.variables.map(v=>[v
 const stOf=pos=>{let lo=0,hi=N-1;while(lo<=hi){const m=(lo+hi)>>1,s=body[m];if(pos<s.range[0])hi=m-1;else if(pos>=s.range[1])lo=m+1;else return m}return -1};
 const inFn=(id,st)=>{// 참조가 문장 안의 함수 몸통 속이면 true(나중에 불림)
   let n=false;(function w(x){if(!x||typeof x!=='object'||n)return;if(Array.isArray(x)){x.forEach(w);return}if(!x.type||!x.range||x.range[0]>id.range[0]||x.range[1]<id.range[1])return;if(/Function/.test(x.type)&&x.body.range[0]<=id.range[0]&&x.body.range[1]>=id.range[1]){n=true;return}for(const k in x)if(k!=='loc'&&k!=='range')w(x[k])})(st);return n};
+// 함수 값인가: function…이거나 X=감싸기(X,…)·감싸기(function…)
+const isFnX=(w,nm)=>!!w&&(/Function/.test(w.type)||w.type==='CallExpression'&&w.callee.type==='Identifier'&&!!w.arguments[0]&&(/Function/.test(w.arguments[0].type)||w.arguments[0].type==='Identifier'&&w.arguments[0].name===nm));
 // 판(정의) = [이름, 문장 번호]. 문장마다 무엇을 정의하고 무엇을 읽는지
 const defs=new Map(),reads=[];for(const [nm,v] of V){const D=[];v.defs.forEach(d=>{const s=stOf(d.name.range[0]);const nd=d.node;const isFn=d.type==='FunctionName';if(isFn)D.push({st:s,fn:1,hoist:1,node:nd});else if(nd.init)D.push({st:s,fn:/Function/.test(nd.init.type),node:nd.init})});
-  v.references.forEach(r=>{const s=stOf(r.identifier.range[0]),deep=inFn(r.identifier,body[s]);if(r.isWrite()&&!r.init){const w=r.writeExpr;D.push({st:s,deep,fn:!!(w&&/Function/.test(w.type)),node:w})}if(r.isRead())reads.push({nm,st:s,deep,pos:r.identifier.range[0]})});D.sort((a,b)=>(a.hoist?-1:a.st)-(b.hoist?-1:b.st));defs.set(nm,D)}
+  v.references.forEach(r=>{const s=stOf(r.identifier.range[0]),deep=inFn(r.identifier,body[s]);if(r.isWrite()&&!r.init){const w=r.writeExpr;D.push({st:s,deep,fn:isFnX(w,nm),node:w})}if(r.isRead())reads.push({nm,st:s,deep,pos:r.identifier.range[0]})});D.sort((a,b)=>(a.hoist?-1:a.st)-(b.hoist?-1:b.st));defs.set(nm,D)}
 const rdBy=new Map();reads.forEach(r=>{(rdBy.get(r.st)||rdBy.set(r.st,[]).get(r.st)).push(r)});
 // 문장 종류: 함수 하나만 정의하는 문장이면 '판', 아니면 뿌리
 const kind=body.map((s,i)=>{if(s.type==='FunctionDeclaration')return {t:'def',nm:s.id.name};if(s.type==='VariableDeclaration')return {t:'vars',nms:s.declarations.map(d=>d.id.name).filter(Boolean),pure:s.declarations.every(d=>!d.init||/Function|Literal|Identifier|ObjectExpression|ArrayExpression|TemplateLiteral|UnaryExpression|BinaryExpression|MemberExpression|LogicalExpression|NewExpression/.test(d.init.type))};
-  if(s.type==='ExpressionStatement'&&s.expression.type==='AssignmentExpression'&&s.expression.left.type==='Identifier')return {t:'set',nm:s.expression.left.name,fn:/Function/.test(s.expression.right.type)};return {t:'root'}});
+  if(s.type==='ExpressionStatement'&&s.expression.type==='AssignmentExpression'&&s.expression.left.type==='Identifier')return {t:'set',nm:s.expression.left.name,fn:isFnX(s.expression.right,s.expression.left.name)};return {t:'root'}});
 const live=new Set(),q=[],why=new Map();const mark=(i,w)=>{if(i<0||live.has(i))return;live.add(i);why.set(i,w);q.push(i)};
 const isTest=s=>s.type==='ExpressionStatement'&&/^window\.__app\b/.test(src.slice(s.range[0],s.range[0]+14));
 body.forEach((s,i)=>{const k=kind[i];if(isTest(s))return;if(k.t==='root'||(k.t==='vars'&&!k.pure)||(k.t==='set'&&!k.fn))mark(i,'root')});

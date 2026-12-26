@@ -62,7 +62,8 @@ var _rngChk10=rngChk;rngChk=async function(k){var out=await _rngChk10(k);if(k!==
   if(k==='light'&&/LIGHT\s*TYPE|조명\s*기구|등기구\s*타입|TYPE\s*[A-Z]\b/i.test(T)){out=out.filter(function(f){return !/전등표\(조명기구 일람\)를 찾지 못했어요/.test(f.t)});var lt=P.filter(function(x){return pg.indexOf(x.page)>=0&&/LIGHT\s*TYPE|조명\s*기구/i.test(x.items.map(function(i){return i.s}).join(''))}).map(function(x){return x.page});out.unshift({sev:'ok',t:'전등표(기구 타입별 수량 표)가 있는 쪽: '+(lt.length?rngText(lt):'범위 안')+' — 등기구 세기 결과와 맞춰 봐요'})}
   return out};
 /* ---- v10.0 분야마다 Claude와 주고받기(무료 — Claude 앱): 글이 기본, 도면 그림은 고를 때만. 공사명·학교·업체 글자는 가림 ---- */
-function rngMaskRe(){var p=curProj(),w=[];if(p){[p.bizName,p.plan&&p.plan.school,p.name].forEach(function(s){String(s||'').split(/[\s·,()]+/).forEach(function(x){if(/[가-힣]{2,}/.test(x)&&!/^(전기|통신|소방|공사|설비|개선|교체|신설|증축|개축|리모델링|기숙사|본관|체육관)$/.test(x))w.push(x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))})})}
+/* 고른 사업과 지금 연 도면의 사업이 다르면 둘 다 가린다 */
+function rngMaskRe(){var w=[],P=[curProj(),(docRev()||{}).p].filter(Boolean);if(P.length){[].concat.apply([],P.map(function(p){return [p.bizName,p.plan&&p.plan.school,p.name]})).forEach(function(s){String(s||'').split(/[\s·,()]+/).forEach(function(x){if(/[가-힣]{2,}/.test(x)&&!/^(전기|통신|소방|공사|설비|개선|교체|신설|증축|개축|리모델링|기숙사|본관|체육관)$/.test(x))w.push(x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))})})}
   return new RegExp((w.length?w.join('|')+'|':'')+'[가-힣]+(?:초등학교|중학교|고등학교|학교|교육지원청|교육청)|\\(주\\)|주식회사|이엔지|E\\.?N\\.?G\\b|엔지니어링|기술사사무소|건축사사무소|[가-힣]{2,}(?:초|중|고)\\s*(?=기숙사|본관|체육관|증|개|리모델링)','g')}
 var RNG_TB=/REVISION|DESIGN\s*&|SUPERVISION|ENGINEERS|대\s*표\s*이\s*사|기\s*술\s*사|기\s*사\s*[:(]|설\s*계\s*업|감\s*리\s*업|사\s*업\s*자|Tel\b|Fax|E-?mail|WEBHARD|PW\s*[:/]|@|\(\s*[0-9A-Z]{10,}\s*\)|DRAWN\s*BY|CHECKED|APPROVED|DESIGNED|PROJECT\s*(TITLE|NUMBER)|NAME\s*OF\s*DRAWING|DRAWING\s*NO/i;
 function rngMask(s,re){re=re||rngMaskRe();if(RNG_TB.test(s))return '';s=String(s).replace(/\(주\)\s*[가-힣A-Za-z]+|[가-힣A-Za-z]+\s*(?:이엔지|엔지니어링|E\.?\s*N\.?\s*G)/g,'○○').replace(re,'○○');return /^.{0,30}(리모델링|증개축|개축|증축|개선|교체)?\s*(전기)?공사$/.test(s.trim())&&s.trim().length<40?'(공사명 가림)':s}
@@ -118,14 +119,20 @@ async function clHand(pr,F,nm){if(!F||!F.length)return toClaude(pr);var out=null
 var CLW=null;function clWait(ta,after,pr){CLW={ta:ta,after:after,pr:String(pr||'').trim(),ts:Date.now()}}
 async function clWaitChk(){var w=CLW;if(!w||document.hidden)return;if(Date.now()-w.ts>90*60000||!document.body.contains(w.ta)){CLW=null;return}
   var t='';try{t=await navigator.clipboard.readText()}catch(e){return}t=String(t||'').trim();if(t.length<12||t===w.pr||w.pr.indexOf(t)===0||t===w.got)return;
-  var old=w.ta.value;w.got=t;w.ta.value=t;w.ta.dispatchEvent(new Event('change'));CLW=null;try{if(w.after)w.after(t)}catch(e){}
+  var old=w.ta.value;w.got=t;t=clShow(t);w.ta.value=t;w.ta.dispatchEvent(new Event('change'));CLW=null;try{if(w.after)w.after(t)}catch(e){}
   snack('Claude 답을 가져와 넣었어요','되돌리기',function(){if(document.body.contains(w.ta)){w.ta.value=old;w.ta.dispatchEvent(new Event('change'))}})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(clWaitChk,350)});window.addEventListener('focus',function(){setTimeout(clWaitChk,350)});
 function clHandToast(r){if(r==='share')toast('Claude로 보냈어요. 답이 나오면 복사해서 돌아오세요 — 앱이 알아서 넣어요.',6000);else if(r==='files')toast('글은 복사했고 PDF를 내려받았어요. Claude 새 대화에 PDF를 끌어다 놓고 글을 붙여 넣으세요. 답을 복사해서 돌아오면 앱이 알아서 넣어요.',7500);else if(r==='open')toast('복사했어요. Claude에 붙여 넣고 보내세요. 답을 복사해서 돌아오면 앱이 알아서 넣어요.',6000)}
+/* 글 다듬기(복명서·업무 보고)로 보낼 때: 공사명·학교·업체를 〔학교1〕처럼 바꿔 보내고, 돌아온 답은 원래 이름으로. 짝은 사업 목록에서 그때그때 만들어(차례가 늘 같음) 앱이 꺼졌다 켜져도 이어진다 */
+function clNames(){var O=[],has={},n={},add=function(s,k){s=String(s||'').replace(/\s+/g,' ').trim();if(s.length<2||has[s]||/^[\d\s.,-]+$/.test(s))return;has[s]=1;n[k]=(n[k]||0)+1;O.push([s,'〔'+k+n[k]+'〕'])};
+  (S.projs||[]).slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)||(a.id<b.id?-1:1)}).forEach(function(p){var l=p.plan||{},s=String(l.school||'').trim();add(s,'학교');if(/등학교$/.test(s))add(s.replace(/등학교$/,''),'학교');else if(/[가-힣]{2,}중학교$/.test(s))add(s.replace(/학교$/,''),'학교');add(p.name,'공사');add(p.bizName,'공사');['c','d'].forEach(function(k){var D={};try{D=bcOf(p,k)||{}}catch(e){}add(D.corp,'업체');add(String(D.corp||'').replace(/\(주\)|㈜|주식회사/g,''),'업체')});(l.contracts||[]).forEach(function(c){add(c.contractor,'업체')});add(l.designer,'업체')});
+  return O.sort(function(a,b){return b[0].length-a[0].length})}
+function clHide(t){t=String(t==null?'':t);clNames().forEach(function(x){t=t.split(x[0]).join(x[1])});return /〔(학교|공사|업체)\d+〕/.test(t)?t+'\n\n(〔학교1〕처럼 〔 〕로 묶은 말은 이름을 가린 것이에요. 바꾸지 말고 그대로 두세요.)':t}
+function clShow(t){t=String(t==null?'':t);if(t.indexOf('〔')>=0)clNames().forEach(function(x){t=t.split(x[1]).join(x[0])});return t}
 /* 공통 '바로 묻기/보내기' — run(btn, ta, mk, files, nm, after) */
-async function clGo(btn,ta,mk,files,nm,after){var pr=await mk(),F=files?await files():[];
+async function clGo(btn,ta,mk,files,nm,after){var pr=clHide(await mk()),F=files?await files():[];
   if(clKey()){var old=ta.value,box=document.createElement('div');box.className='cl-live mini';box.textContent='Claude가 보고 있어요…';ta.after(box);ta.classList.add('cl-wait');
-    try{var a=await clAsk(pr,F,function(x){box.textContent=x.slice(-260)});ta.value=a;ta.dispatchEvent(new Event('change'));if(after)after(a);snack('Claude 답을 넣었어요','되돌리기',function(){if(document.body.contains(ta)){ta.value=old;ta.dispatchEvent(new Event('change'))}})}
+    try{var a=await clAsk(pr,F,function(x){box.textContent=clShow(x.slice(-260))});a=clShow(a);ta.value=a;ta.dispatchEvent(new Event('change'));if(after)after(a);snack('Claude 답을 넣었어요','되돌리기',function(){if(document.body.contains(ta)){ta.value=old;ta.dispatchEvent(new Event('change'))}})}
     catch(e){toast(clErrMsg(e),6000)}finally{box.remove();ta.classList.remove('cl-wait')}return}
   var r=await clHand(pr,F,nm||'자료.pdf');if(r!=='cancel'){clWait(ta,after,pr);clHandToast(r)}}
 /* 쉬운 Claude 상자: 키가 있으면 '바로 묻기', 없으면 'Claude 앱으로' — 답은 저절로 들어감. 6번째 인수 files() → [{name,blob,cap}] */
@@ -149,7 +156,9 @@ var _renderClaude101=renderClaude;renderClaude=function(){_renderClaude101.apply
     var n=cf.cloneNode(true);cf.replaceWith(n);n.addEventListener('click',function(){busyBtn(n,(async function(){var t=await clFreePrompt(),ck=$('cfImg');S.cfNoImg=ck&&!ck.checked;var F=[];
       if(!S.cfNoImg&&S.pdf){var re=rngMaskRe(),P=doubtPages().slice(0,8);for(var i=0;i<P.length;i++){var bl=await rngPageImg(P[i],re);if(bl)F.push({name:P[i]+'쪽.png',blob:bl,max:2200})}if(F.length)t+='\n\n(같이 보낸 PDF: 도면 '+P.slice(0,F.length).join(', ')+'쪽 — PDF 1쪽부터 이 순서. 그림에서 보이는 것도 검토해.)'}
       var r=await clHand(t,F,'도면_확인쪽.pdf');if(r!=='cancel'){clWait($('cfAns'),function(){S.cfAns=$('cfAns').value;var rd=$('cfRead');if(rd)rd.click()},t);clHandToast(r)}})())})}};
-var _clFreePrompt101=clFreePrompt;clFreePrompt=async function(){var t=await _clFreePrompt101(),re=rngMaskRe();return t.split('\n').map(function(l){return l.replace(re,'○○')}).join('\n')};
+/* Claude에 보내는 글에서 공사명·학교·업체 가리기 */
+function clMaskTx(t){var re=rngMaskRe();return String(t).split('\n').map(function(l){return l.replace(re,'○○')}).join('\n')}
+var _clFreePrompt101=clFreePrompt;clFreePrompt=async function(){return clMaskTx(await _clFreePrompt101())};
 var clImages=async function(pages){var out=[],re=rngMaskRe();for(var i=0;i<pages.length&&i<5;i++){var bl=await rngPageImg(pages[i],re),j=bl&&await clJpeg(bl,1800);if(!j)continue;out.push({type:'text',text:pages[i]+'쪽 그림'});out.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await clB64(j)}})}return out};
 /* ===================== v10.2 도면 범위 ↔ PC Claude Code · 맞음/틀림 피드백
    - 'PC Claude Code로'(#rgCC): _VOLT/도면검토/<도면>/범위.json + 분야/요청.md + 분야/n쪽.png(가린 그림) → PC에서 /volt-rng

@@ -43,7 +43,7 @@ var _formMake119=formMake;formMake=async function(p,id){var r=await _formMake119
   if(m&&c){var n=function(e){return mnV(e.value)},no=g('기성회차'),pv=function(){return gisPrev(gisList(p||curProj()),no?+no.value||1:1).cum};
   m.addEventListener('change',function(){if(n(m))m.value=n(m).toLocaleString();if(q&&n(c))q.value=n(m)?((pv()+n(m))/n(c)*100).toFixed(1):''});if(q)q.addEventListener('change',function(){var v=parseFloat(q.value);if(v&&n(c)&&(!n(m)||Math.abs((pv()+n(m))/n(c)*100-v)>.06))m.value=Math.max(0,Math.floor(n(c)*v/100/1000+1e-6)*1000-pv()).toLocaleString()})}}catch(e){}return r};
 /* ---------- 사업 추가·사업 정보: 한 화면(넓으면 두 칸), 저장은 늘 아래에, 만들면 바로 그 사업으로 ---------- */
-projForm=useW(function(p){closeSheet();var isNew=!p,pl=p?planOf(p):{year:new Date().getFullYear(),stage:'auto'},sib=p?(p.biz?bizSibs(p):[p]):[],tr=p?sib.map(function(x){return x.trade||'전기'}):['전기'],cat=pl.cat||'',autoS=isNew,
+var projForm=useW(function(p){closeSheet();var isNew=!p,pl=p?planOf(p):{year:new Date().getFullYear(),stage:'auto'},sib=p?(p.biz?bizSibs(p):[p]):[],tr=p?sib.map(function(x){return x.trade||'전기'}):['전기'],cat=pl.cat||'',autoS=isNew,
     F={n:p?cnBase(p):'',s:pl.school||'',y:pl.year||'',m:pl.memo||'',f:pl.fee||'',ds:pl.designStart||'',de:pl.designEnd||'',bs:pl.buildStart||'',be:pl.buildEnd||'',st:pl.stage||'auto',b:{}};
   sib.forEach(function(x){F.b[x.trade||'전기']=planOf(x).budget||''});
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);S.m3dClose=closeSheet;ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});

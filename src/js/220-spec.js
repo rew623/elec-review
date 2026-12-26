@@ -120,7 +120,7 @@ var CL_SYS='너는 학교시설 전기설계를 발주처 입장에서 검토하
 function clUserText(){
   var M=mkLoad(),L=M.list.slice().sort(function(a,b){return a.pg-b.pg||a.id-b.id}),t=['# 내 검토 의견(검토 표시) '+L.length+'건','(번호 | 쪽 | 도면 | 분류 | 등급 | 상태 | 내용 | 근거)'];
   L.forEach(function(m){var d=mkDocNo(m.pg);t.push([m.id,m.pg,d.no?shNo(d.no):'',m.cat,mkLv(m.lv)[1],m.st==='done'?'해결':'미해결',m.txt,m.ref||''].join(' | '))});
-  var r=curRev(),p=curProj();if(p)t.unshift('# 프로젝트: '+p.name+(r?' · '+r.label+(r.memo?' ('+r.memo+')':''):''));
+  var PR=docPR(),r=PR.r,p=PR.p;if(p)t.unshift('# 프로젝트: '+p.name+(r?' · '+r.label+(r.memo?' ('+r.memo+')':''):''));
   return t.join('\n');
 }
 async function clRun(withImg,extraPages){
@@ -209,7 +209,7 @@ async function exportMarkedPdf(ret){
       annots.push(ctx.register(a))});
     page.node.set(P.PDFName.of('Annots'),annots)}
   /* 덧그린 선·구름·글자 */var dg={};DL.forEach(function(o){(dg[o.g]||(dg[o.g]=[])).push(o)});for(var pd in dg){if(!pages[+pd-1])continue;var v2=(await S.pdf.getPage(+pd)).getViewport({scale:1});await drLib(P,doc,pages[+pd-1],dg[pd],function(x,y){return v2.convertToPdfPoint(x,y)})}
-  var bytes=await doc.save(),r0=curRev(),nm=(S.file.name||'도면').replace(/\.pdf$/i,'')+'_검토표시'+(r0?'_'+r0.label:'')+'.pdf';if(ret)return {bytes:bytes,name:nm};
+  var bytes=await doc.save(),r0=(docRev()||{}).r,nm=(S.file.name||'도면').replace(/\.pdf$/i,'')+'_검토표시'+(r0?'_'+r0.label:'')+'.pdf';if(ret)return {bytes:bytes,name:nm};
   var a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a2.download=nm;document.body.appendChild(a2);a2.click();setTimeout(function(){URL.revokeObjectURL(a2.href);a2.remove()},800);
   toast('“'+nm+'”을 저장했어요. 번호 동그라미 옆 메모 아이콘을 누르면 의견이 보여요.',6000);
 }

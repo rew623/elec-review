@@ -225,7 +225,7 @@ async function clFreePrompt(){var std=await rvStd(),nt=rvNote().t.trim();return 
 function clParse(text,model){var m=String(text||'').match(/```json\s*([\s\S]*?)```/),js=null;if(!m){var a=text.lastIndexOf('{"items"');if(a>=0)m=[text.slice(a),text.slice(a)]}if(m){try{js=JSON.parse(m[1])}catch(e){}}
   return {ts:Date.now(),model:model||'Claude 앱(무료)',free:1,text:m?text.replace(m[0],'').trim():text,items:(js&&js.items)||[],need:(js&&js.need_pages)||[],imgs:[],srcs:[],ok:!!js}}
 function clSaveR(R){try{localStorage.setItem(clStoreKey(),JSON.stringify(R))}catch(e){}}
-function clCase(R){var p=curProj(),r=curRev(),M=mkLoad(),L=['# 도면검토 교정 사례 — '+(p?p.name:'')+(r?' · '+r.label:'')+' ('+ymd()+')','','## Claude 지적과 내 판정'];
+function clCase(R){var PR=docPR(),p=PR.p,r=PR.r,M=mkLoad(),L=['# 도면검토 교정 사례 — '+(p?p.name:'')+(r?' · '+r.label:'')+' ('+ymd()+')','','## Claude 지적과 내 판정'];
   (R.items||[]).forEach(function(it,i){L.push((i+1)+'. ['+(it.kind||'')+'] '+(it.sheet||'')+(it.page?' '+it.page+'쪽':'')+' '+(it.cat||'')+' — '+(it.txt||'')+(it.ref?' (근거: '+it.ref+')':''));L.push('   → 판정: '+(it.v==='ok'?'맞음':it.v==='no'?'틀림':'안 봄')+(it.vn?' — '+it.vn:''))});
   L.push('','## 내 검토 표시 '+M.list.length+'건');M.list.forEach(function(m){L.push('- '+m.id+'. '+m.pg+'쪽 '+m.cat+' · '+mkLv(m.lv)[1]+' — '+m.txt+(m.ref?' (근거: '+m.ref+')':''))});
   L.push('','## 앱이 확신 못 한 것');doubtList().slice(0,30).forEach(function(d){L.push('- '+d.t)});
@@ -246,7 +246,7 @@ var _renderClaude82=renderClaude;renderClaude=function(){_renderClaude82.apply(t
     '<details style="margin-top:6px"'+(nt.t?'':' open')+'><summary class="mini"><b>지난 교정</b> '+(nt.t?nt.t.split('\n').filter(Boolean).length+'줄':'(없음)')+'</summary><textarea id="cfNote" rows="5" style="width:100%" placeholder="- 전열 「…」 → 틀림: 이유">'+esc(nt.t)+'</textarea></details><div class="tr-q" style="margin-top:6px"><button type="button" class="primary" id="cfCase">교정 사례 복사 (대화용)</button></div>';
   var res=Array.from(box.querySelectorAll('.card')).filter(function(x){return x.querySelector('.cl-items')})[0];(res||box.lastElementChild).after(k);
   $('cfNote').addEventListener('change',function(){rvNoteSave(this.value)});
-  $('cfCase').addEventListener('click',function(){clipCopy(clCase(R)).then(function(){toast('복사했어요 — Claude Code 대화에 붙여 넣고 “이걸로 검토 규칙 고쳐 줘”라고 하세요.',5000)})})};
+  $('cfCase').addEventListener('click',function(){clipCopy(clMaskTx(clCase(R))).then(function(){toast('복사했어요 — Claude Code 대화에 붙여 넣고 “이걸로 검토 규칙 고쳐 줘”라고 하세요.',5000)})})};
 /* Claude 앱 열기: 긴 글은 주소에 넣지 않음(잘린 글이 들어가지 않게) */
 var toClaude=async function(prompt){var ok=await clipCopy(prompt);if(navigator.share&&MOB){try{await navigator.share({text:prompt});return 'share'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
   window.open(prompt.length>1800?'https://claude.ai/new':'https://claude.ai/new?q='+encodeURIComponent(prompt),'_blank','noopener');if(!ok)toast('복사가 막혔어요 — 다시 눌러 주세요.');return 'open'};

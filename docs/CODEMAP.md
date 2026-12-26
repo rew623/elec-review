@@ -21,7 +21,7 @@
 | `js/180-elem.js` | 도면 세트·시공요소 사전(ELEM)·쪽마다 이 도면 |
 | `js/190-mark.js` | 검토 표시(m.also = 관련 도면에도 같은 번호, mkOn)·검토 화면·건축 겹쳐보기 |
 | `js/200-insp.js` | 검사창·자주 나오는 지적·컬러 보기·3D 조감도·의견서 |
-| `js/210-ai.js` | 대조 자료·사업/차수 보관(PDB)·차수 비교·콘센트 세기 |
+| `js/210-ai.js` | 대조 자료·사업/차수 보관(PDB)·차수 비교·콘센트 세기 · `docRev`·`docPR`: 지금 연 도면이 든 사업·차수(고른 사업 `curProj`와 다를 수 있다 — 도면에서 나온 것은 이쪽에) |
 | `js/220-spec.js` | 시방·법규 점검·규격 대조·Claude 2차 검토·표시 PDF |
 | `js/230-photo.js` | 공사감독 절차·사진 저장소(PHDB)·카메라·보드판·드라이브 연결·사진첩 |
 | `js/235-tf.js` | **통신·소방**: 도면 종류(SHEETS)·시공요소·노트·자주 나오는 지적·시방 규칙 |
@@ -79,7 +79,7 @@
 | `js/543-lux-sheet.js` | 배광 보관함 `lxPut`·`lxTb`(ed-lxl), 넣기 `lxTake`·`lxGive`, 조도 계산표 `lxSheet`·`lxAll`, 엑셀 `lxXl`·인쇄 `lxPrt` |
 | `js/548-lux-doc.js` | 설계사 조도계산서 읽기 lxd*: Relux·DIALux PDF `lxdPages`·`lxdVal`, 광속법 표 `lxdTab`, 방 짝짓기 `lxdMatch`·점검 `lxdFlag` |
 | `js/544-gym-light.js` | 체육관 조명 점검 gl*: 바꿔 보기 `glTry`·`glGrid`, 내역의 승하강장치·보호망 `glBoq`, 창 `glSheet` |
-| `js/545-arch.js` | 건축 도면 정보 ah*: 마감표 `ahTab`·층 높이 `ahLv`·보 `ahBm`·CH `ahCH` → `ahScan`·`ahPack`(plan.arch), 방 짝짓기 `ahFind`·`ahRooms`, 점검 `ahChkPg`·`ahChk`·`ahAll`, 꼬리표 `ahMk`·`ahPaint`, 창 `ahSheet`·`ahRoom`, 저절로 읽기 `ahAuto` |
+| `js/545-arch.js` | 건축 도면 정보 ah*: 마감표 `ahTab`·층 높이 `ahLv`·보 `ahBm`·CH `ahCH` → `ahScan`·`ahPack`(plan.arch), 방 짝짓기 `ahFind`·`ahRooms`, 점검 `ahChkPg`·`ahChk`·`ahAll`, 꼬리표 `ahMk`·`ahPaint`, 창 `ahSheet`·`ahRoom`, 저절로 읽기 `ahAuto` · 사업마다(`ahWho` 고르기, `ahMove` 옮기기) |
 | `js/546-sound.js` | 방송·음향 미리 보기 sd*(PV_X.snd): 울림·소리 크기·STI `sdRun`, 스피커 갈래 `SD_T`, 흡음률 `sdAl`, 앰프·장비 점검 `sdSheet`(`SD_EQ`) |
 | `js/540-back-simple.js` | 뒤로 버튼·사진 크게·폰 간단 모드·출장 끝·학교 연결 |
 | `js/547-mat.js` | 자재 치수 mt*: 케이블 바깥지름 `MT_W`(`mtOd`), 전선관 `MT_P`(`mtPi` 안지름), 트레이 `MT_T`·재질 `MT_M`, 도면 글 → 케이블 `mtRead` |

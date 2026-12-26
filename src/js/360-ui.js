@@ -144,7 +144,6 @@ function euSheet(p){var T=euLS(),items=govOf(p).items||[],head=T&&T.cols&&T.cols
     '<div class="v7-btns"><button type="button" class="v7-btn p" id="euGo">엑셀 내려받기</button><label class="v7-btn">'+(T?'양식 바꾸기':'에듀파인 양식 넣기')+'<input type="file" id="euTpl" accept=".xlsx,.xlsm,.xls" hidden></label></div>'+(T?'':'<div class="mini">회색 열은 앱이 모르는 열이라 비워 둬요.</div>'));
   $('euGo').addEventListener('click',function(){if(!items.length){toast('관급자재 품목이 없어요 — 내역서에서 불러오거나 넣어 주세요.');return}dlBlob(euBook(p),'에듀파인_품목_'+((p.plan&&p.plan.school)||p.name).replace(/[\\\/:*?"<>|]/g,'')+'.xlsx');toast('내려받았어요 — 에듀파인 품의 › 엑셀 업로드에 올리세요.',4000)});
   $('euTpl').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;euTplRead(f).then(function(o){toast('양식 열 '+o.cols.length+'개를 기억했어요.');euSheet(p)}).catch(function(er){toast('양식을 못 읽었어요 — '+(er.message||er),4500)})})}
-var _govForm87=govForm;govForm=function(x){var r=_govForm87.apply(this,arguments);try{var g=$('gvGo');if(g&&!$('gvEu')){var b=document.createElement('button');b.type='button';b.id='gvEu';b.className=g.className.replace(/\bprimary\b/,'');b.textContent='에듀파인 품목 엑셀';g.parentNode.insertBefore(b,g.nextSibling);b.addEventListener('click',function(){euSheet(x||curProj())})}}catch(e){}return r};
 /* ---------- ④ 지적사항 도면 위치 ---------- */
 var ISS_DW={it:null,v:null};
 function dwRevs(p){return (p&&p.revs||[]).filter(function(r){return r.pdf}).slice().reverse()}
@@ -191,8 +190,8 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 setInterval(function(){var c=USE.cur;if(c&&!c.long&&Date.now()-c.t0>2500&&!document.querySelector('.esheet,.dwp'))useEnd()},1000);
 var USE_F=[['openEdu','품의서'],['openChg','설계변경'],['tripMode','출장 모드'],['issueForm','지적 등록'],['issueSend','지적 보내기'],['issueList','지적 목록'],['formMake','서식함 서식'],['mailForm','업체 안내 메일'],['govForm','관급자재'],['euSheet','에듀파인 품목 엑셀'],['inboxRun','서류 받는 곳'],['tripMulti','출장 복명서'],['tripForm','출장복명서(사업)'],['budForm','예산 고치기'],['eduImport','에듀파인 엑셀'],['wjSiteForm','공사 동·내용'],['dwPick','도면 자리 찍기'],['phImport','받은 사진 가져오기'],['cmDay','달력 일정'],['projForm','사업 정보'],['revOpen','도면 열기'],['backupMake','백업']];
 function useW(f,lab,sheet){return function(){if(sheet)useStart(lab);else useHit(lab);return f.apply(this,arguments)}}
-openEdu=useW(openEdu,'품의서',1);openChg=useW(openChg,'설계변경',1);issueForm=useW(issueForm,'지적 등록',1);issueSend=useW(issueSend,'지적 보내기',1);issueList=useW(issueList,'지적 목록',1);formMake=useW(formMake,'서식함 서식',1);mailForm=useW(mailForm,'업체 안내 메일',1);govForm=useW(govForm,'관급자재',1);euSheet=useW(euSheet,'에듀파인 품목 엑셀',1);
-tripForm=useW(tripForm,'출장복명서(사업)',1);budForm=useW(budForm,'예산 고치기',1);wjSiteForm=useW(wjSiteForm,'공사 동·내용',1);cmDay=useW(cmDay,'달력 일정',1);projForm=useW(projForm,'사업 정보',1);
+openEdu=useW(openEdu,'품의서',1);openChg=useW(openChg,'설계변경',1);issueForm=useW(issueForm,'지적 등록',1);issueSend=useW(issueSend,'지적 보내기',1);issueList=useW(issueList,'지적 목록',1);formMake=useW(formMake,'서식함 서식',1);mailForm=useW(mailForm,'업체 안내 메일',1);euSheet=useW(euSheet,'에듀파인 품목 엑셀',1);
+budForm=useW(budForm,'예산 고치기',1);wjSiteForm=useW(wjSiteForm,'공사 동·내용',1);cmDay=useW(cmDay,'달력 일정',1);
 inboxRun=useW(inboxRun,'서류 받는 곳',0);eduImport=useW(eduImport,'에듀파인 엑셀',0);dwPick=useW(dwPick,'도면 자리 찍기',0);phImport=useW(phImport,'받은 사진 가져오기',0);revOpen=useW(revOpen,'도면 열기',0);backupMake=useW(backupMake,'백업',0);
 var _tripMode87=tripMode;tripMode=function(){useHit('출장 모드');return _tripMode87.apply(this,arguments)};
 var _tripMulti87=tripMulti;tripMulti=function(){var c=USE.cur;if(c&&c.k==='출장 (시작~복명서)'){c.long=false}else useStart('출장 복명서');useHit('출장 복명서');return _tripMulti87.apply(this,arguments)};
