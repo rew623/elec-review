@@ -1,0 +1,30 @@
+/* ===================== 보기 좋게(v12.23): 색 있는 메뉴 · 꽉 찬 공종 딱지 · 폰 머리 줄이기 =====================
+   고른 것은 진한 남색(--ink), 누를 것은 파랑(--accent), 급한 것은 꽉 찬 빨강·노랑, 낙찰은 초록. 공종 색은 어디서나 같음(전기 파랑·통신 초록·소방 빨강) */
+.trd,.cr-l{font-style:normal;display:inline-block;flex:none;background:color-mix(in srgb,var(--c) 88%,#0b1220);color:#fff;border-radius:7px;padding:1px 8px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap}.trd{margin-right:5px;vertical-align:1px}:is(.bd2-l,.v71-tg,.bd2-tr) .trd{margin:0}
+/* 아래 메뉴: 화면마다 제 색 */
+.tabs2{display:flex;gap:4px;scrollbar-width:none}.tabs2::-webkit-scrollbar{display:none}
+.tabs2 button{--nc:#64748b;position:relative;border:0;box-shadow:none;background:none;color:var(--ink2);white-space:nowrap;font-weight:600}
+.tabs2 button:nth-child(1){--nc:#e8590c}.tabs2 button:nth-child(2){--nc:#2468f2}.tabs2 button:nth-child(3){--nc:#0c9668}.tabs2 button:nth-child(4){--nc:#8250df}.tabs2 button:nth-child(5){--nc:#c27803}.tabs2 button:nth-child(6){--nc:#d6336c}
+.tabs2 .ico{color:var(--nc);transition:background .18s,color .18s}[data-dk] .tabs2 .ico{color:color-mix(in srgb,var(--nc) 62%,#fff)}
+@media(max-width:700px){
+  .tabs2{position:fixed;z-index:50;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;padding:5px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:saturate(1.5) blur(16px);-webkit-backdrop-filter:saturate(1.5) blur(16px);box-shadow:0 14px 30px -14px rgba(10,24,50,.45)}
+  .tabs2 button{flex-direction:column;gap:3px;min-height:56px;padding:5px 0 4px;margin:0;border-radius:16px;font-size:11.5px}
+  .tabs2 .ico{width:31px;height:31px;padding:5.5px;border-radius:11px;stroke-width:2;background:color-mix(in srgb,var(--nc) 14%,var(--panel))}
+  .tabs2 button[aria-pressed=true]{color:var(--ink);font-weight:800}
+  .tabs2 button[aria-pressed=true] .ico{background:var(--nc);color:#fff;box-shadow:0 6px 12px -6px var(--nc)}
+}
+@media(min-width:701px){
+  .tabs2{display:inline-flex;width:auto;margin:6px 0 4px;padding:4px;border-radius:16px;background:var(--panel);box-shadow:var(--sh1)}
+  .tabs2 button{border-radius:12px;padding:9px 15px;margin:0;font-size:14.5px}.tabs2 .ico{width:20px;height:20px}
+  .tabs2 button[aria-pressed=true]{background:var(--ink);color:var(--panel);font-weight:700}.tabs2 button[aria-pressed=true] .ico{color:var(--panel)}
+}
+/* 화면 안 메뉴(목록·도면·검토·내역 등) */
+.tabs3{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.tabs3::-webkit-scrollbar{display:none}
+.tabs3 button{white-space:nowrap;border:0;border-radius:11px;min-height:36px;padding:5px 13px;font-size:14px;font-weight:600;color:var(--ink2);background:transparent;box-shadow:none}.tabs3 button[aria-pressed=true]{background:var(--ink);color:var(--panel);font-weight:700}
+/* 그림 아래 짧은 글이 붙은 단추(사업 화면 머리) */
+.v7-tl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;min-width:58px;min-height:48px;padding:4px 6px;border:0;border-radius:13px;background:var(--panel);box-shadow:var(--sh1);color:var(--ink);font-size:11.5px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.v7-tl .ico{width:20px;height:20px;color:var(--accent)}
+small{font-size:max(11.5px,.83em)}
+/* 칸 사이: 간격(gap)과 칸마다의 여백이 겹쳐 벌어지던 것 → 간격 하나로 */
+section.view:not(#v-qty,#v-map){gap:11px}section.view:not(#v-qty,#v-map)>*{margin-block:0!important}section.view:not(#v-qty,#v-map)>:is(.v7-sec,.gb-gh,h3,h4){margin:10px 3px -3px!important}
+/* 폰: 홈이 아닌 화면은 앱 이름 줄을 얇게 */
+@media(max-width:700px){body:not([data-tab=home]):not([data-tab=smh]) header.top{padding:6px 0 2px}body:not([data-tab=home]):not([data-tab=smh]) header.top :is(.logo){width:28px;height:28px;border-radius:9px}body:not([data-tab=home]):not([data-tab=smh]) header.top .logo svg{width:18px;height:18px}body:not([data-tab=home]):not([data-tab=smh]) header.top .brand h1{font-size:16px}body:not([data-tab=home]):not([data-tab=smh]) header.top .sub{display:none}}

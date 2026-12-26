@@ -48,10 +48,12 @@ var _v9rsT=null;addEventListener('resize',function(){clearTimeout(_v9rsT);_v9rsT
 var V9NAV=[['q','출장 시작','trip',function(){tripMode()}],['q','서류 넣기','inbox',function(){setTab('docs');setTimeout(function(){var c=$('inbIn');if(c)c.click()},250)}],['q','새 사업','plus',function(){projForm()}],
   ['h','업무'],['t','오늘','home','home',['home']],['t','사업','biz','prog',['prog','pj','qty','sum','spec','cab','qa','claude','cmp','dsg','cord','site','cdone','slog','reg']],['t','달력','cal','cal',['cal']],['t','현장 지도','map','map',['map']],['t','사진','cam','photo',['photo']],['t','서류','doc','docs',['docs']],['t','예산·발주','chart','bud',['bud','ord']],
   ['h','도구'],['t','자료실','book','elem',['elem','kec','gd','flow']],['t','더보기','dots','more',['more']]];
+/* 왼쪽 메뉴 그림 색(폰 아래 메뉴와 같은 색) */
+var V9_C={home:'#e8590c',cal:'#d6336c',map:'#0c9668',photo:'#8250df',docs:'#c27803',bud:'#0e7490',bid:'#3b5bdb',card:'#0d9488',more:'#64748b',set:'#64748b'};
 var V9_MINI=['qty','sum','spec','cab','qa','claude','cmp'];
 function v9SideHtml(){var h='<div class="v9-sb"><span class="logo">'+V9LOGO+'</span><div><b>'+APP_NAME+'</b><small>학교 전기·통신·소방 공사</small></div><button type="button" class="v9-col" id="v9Col" aria-label="메뉴 접기·펴기">'+v9ico('side')+'</button></div><div class="v9-qk">';
   V9NAV.forEach(function(x,i){if(x[0]==='q')h+='<button type="button" data-v9q="'+i+'" title="'+esc(x[1])+'">'+v9ico(x[2])+'<span>'+esc(x[1])+'</span></button>'});h+='</div><nav class="v9-nv" aria-label="메뉴">';
-  V9NAV.forEach(function(x,i){if(x[0]==='h')h+='<div class="v9-nh">'+esc(x[1])+'</div>';else if(x[0]==='t')h+='<button type="button" data-v9t="'+i+'" title="'+esc(x[1])+'">'+v9ico(x[2])+'<span>'+esc(x[1])+'</span><em data-v9n="'+x[3]+'"></em></button>'});
+  V9NAV.forEach(function(x,i){if(x[0]==='h')h+='<div class="v9-nh">'+esc(x[1])+'</div>';else if(x[0]==='t')h+='<button type="button" data-v9t="'+i+'" title="'+esc(x[1])+'" style="--c:'+((ST_C||{})[x[5]]||V9_C[x[3]]||'#2468f2')+'">'+v9ico(x[2])+'<span>'+esc(x[1])+'</span><em data-v9n="'+x[3]+'"></em></button>'});
   return h+'</nav>'+syBtnHtml('v9-sy',1)+'<div class="v9-nh">진행 중 사업</div><div class="v9-pl" id="v9Pl"></div><div class="v9-ft" id="v9Ft"></div>'}
 function v9Projs(){var L=(S.projs||[]).slice(),by={},out=[];L.sort(function(a,b){var ka=0,kb=0;try{ka=wjActive(wjSup(a).k)?0:1;kb=wjActive(wjSup(b).k)?0:1}catch(e){}return ka-kb||(b.mt||0)-(a.mt||0)});
   L.forEach(function(p){var k=p.biz||p.id;if(by[k])return;by[k]=1;out.push(p)});return out.slice(0,8)}

@@ -9,7 +9,7 @@ function crpLoad(){if(CRP.D)return Promise.resolve(CRP.D);if(CRP.p)return CRP.p;
 /* 명부에서 찾기(사업자번호 → 상호). 원주 업체가 아니어도 낙찰 목록에 있으면 {biz,name} */
 function crpFind(name,biz){if(!CRP.D)return null;biz=String(biz||'').replace(/\D/g,'');if(biz&&CRP.by[biz])return crpRow(CRP.by[biz]);var n=bcCn(name);if(n&&CRP.nm[n])return crpRow(CRP.nm[n]);if(!CRP.w){CRP.w={};CRP.D.N.forEach(function(x){CRP.w[bcCn(x[1])]=x;if(x[0])CRP.w['#'+x[0]]=x})}var w=biz&&CRP.w['#'+biz]||n&&CRP.w[n];return w?{biz:w[0],name:w[1]}:null}
 function crpRow(c){return {biz:c[0],name:c[1],ceo:c[2],addr:c[3],tel:c[4],lic:c[5],win:c[6],last:c[7],bid:c[8],first:c[9],won:1}}
-var CRP_L=[['전기','#f08c00'],['통신','#1098ad'],['소방','#e03131']];
+var CRP_L=Object.keys(TR_C).map(function(k){return [k,TR_C[k]]});
 function crpLic(m){return CRP_L.map(function(l,i){return m>>i&1?'<span class="cr-l" style="--c:'+l[1]+'">'+l[0]+'</span>':''}).join('')}
 function crpBz(b){b=String(b||'');return b.length===10?b.slice(0,3)+'-'+b.slice(3,5)+'-'+b.slice(5):b}
 /* 이 공사의 업체 */
@@ -94,11 +94,12 @@ async function gbLive(q,wk0,wks,onp){var no=gbNo(q),K=GB.k==='용역'?[['Servc',
 async function gbRank(b){var r=await gbApi('/as/ScsbidInfoService/getOpengResultListInfoOpengCompt',{bidNtceNo:b.no,bidNtceOrd:b.ord||'000',pageNo:1,numOfRows:300}),L=r.items.sort(function(a,c){return (+a.opengRank||999)-(+c.opengRank||999)}),x=Object.assign({},b,{nBid:L.length,top:L.slice(0,10).map(function(y){return {rank:+y.opengRank||null,name:y.prcbdrNm,biz:y.prcbdrBizno||'',amt:+y.bidprcAmt||0,rate:y.bidprcrt||'',note:y.rmrk||y.opengRsltDivNm||''}})});GB.live=GB.live.filter(function(y){return y.no!==b.no}).concat([x]);GB.m=null;return L.length}
 
 /* ---------- 화면 ---------- */
-var GB_ST={'입찰 중':'#2563eb','개찰 대기':'#d97706','개찰 결과 대기':'#d97706','개찰 완료':'#0ca678','낙찰':'#16a34a','취소':'#94a3b8'};
+var GB_ST={'입찰 중':'#2563eb','개찰 대기':'#d97706','개찰 결과 대기':'#d97706','개찰 완료':'#0ca678','낙찰':'#16a34a','취소':'#64748b'};
 function gbDt(s,t){s=String(s||'');if(!s)return '-';var d=s.slice(5,10).replace('-','.'),y=s.slice(0,4);return (y!==String(new Date().getFullYear())?y.slice(2)+'.':'')+d+(t&&s.length>13?' '+s.slice(11,16):'')}
 function gbRow(b,M){var w=gbWin(b),P=M[b.no]||[],on=b.status==='입찰 중',dl=b.status,sg=P.length||GB.for?[]:gbFor(b);if(on&&b.clseDt){var n=Math.ceil((new Date(b.clseDt.slice(0,10)+'T00:00')-new Date(ymd()+'T00:00'))/864e5);dl=n>0?'마감 D-'+n:'오늘 마감'}
-  return '<article class="gb-r"><button type="button" class="gb-m" data-gb="'+esc(b.no)+'"><b>'+esc(gbNm(b.name))+'</b><span class="gb-g"><span class="gb-s" style="--c:'+(GB_ST[b.status]||'#64748b')+'">'+esc(dl)+'</span>'+crpLic(gbTm(b))+'</span><small>'+esc([gbOrg(b),on&&b.clseDt?'마감 '+gbDt(b.clseDt,1):'',b.opengDt?'개찰 '+gbDt(b.opengDt,on||/대기/.test(b.status)):b.ntceDt?'공고 '+gbDt(b.ntceDt):'',w.name?'':b.base?'기초 '+wonK(b.base):b.presmpt?'추정 '+wonK(b.presmpt):''].filter(Boolean).join(' · '))+'</small></button>'+
-    (w.name?'<div class="gb-w"><button type="button" class="linkbtn" data-gc="'+esc((w.biz||'')+'|'+w.name)+'">'+esc(w.name)+'</button><span>'+(w.r1?'1순위 ':'낙찰 ')+(w.amt?wonS(w.amt)+'원':'')+(w.rate?' · '+(+w.rate).toFixed(2)+'%':'')+'</span></div>':'')+
+  var c=on&&b.clseDt?n<=2?'var(--bads)':n<=7?'#d9480f':'#3b5bdb':GB_ST[b.status]||'#64748b',dt=on&&b.clseDt?gbDt(b.clseDt,1)+' 마감':b.opengDt?'개찰 '+gbDt(b.opengDt,on||/대기/.test(b.status)):b.ntceDt?'공고 '+gbDt(b.ntceDt):'',pr=b.base||b.presmpt;
+  return '<article class="gb-r" style="--c:'+c+'"><button type="button" class="gb-m" data-gb="'+esc(b.no)+'"><span class="gb-g"><span class="gb-s">'+esc(dl)+'</span>'+crpLic(gbTm(b))+(dt?'<i class="gb-dt">'+esc(dt)+'</i>':'')+'</span><b>'+esc(gbNm(b.name))+'</b><small>'+(pr&&!w.name?(b.base?'기초 ':'추정 ')+'<strong>'+esc(wonK(pr))+'</strong> · ':'')+esc([gbOrg(b),on&&b.opengDt?'개찰 '+gbDt(b.opengDt,1):''].filter(Boolean).join(' · '))+'</small></button>'+
+    (w.name?'<div class="gb-w"><button type="button" class="linkbtn" data-gc="'+esc((w.biz||'')+'|'+w.name)+'">'+esc(w.name)+'</button><span>'+(w.r1?'1순위 ':'낙찰 ')+(w.amt?'<strong>'+esc(wonK(w.amt))+'</strong>':'')+(w.rate?' · '+(+w.rate).toFixed(2)+'%':'')+'</span></div>':'')+
     (P.length||sg.length||GB.for?'<div class="gb-l">'+(P.length?P.map(function(p){return '<button type="button" class="gb-p on" data-gp="'+esc(p.id)+'">'+tradeTag(p.trade)+esc((p.bizName||p.name).slice(0,26))+'</button>'}).join(''):sg.length?'<button type="button" class="gb-p" data-gk="'+esc(b.no)+'|'+esc(sg[0].p.id)+'">＋ ‘'+esc((sg[0].p.name||'').slice(0,26))+'’에 연결</button>':'<button type="button" class="gb-p x" data-gx="'+esc(b.no)+'">이 공고로 연결</button>')+'</div>':'')+'</article>'}
 function gbOrg(b){return String(b.dinst||b.inst||'').split(' ').pop().replace(/^강원특별자치도(?=.)/,'')}
 /* 볼 차례: 내 사업의 진행 중·새 결과 → 입찰 중(마감 가까운 순) → 개찰 기다림 → 최근 2주 결과 → 달마다 */

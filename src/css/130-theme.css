@@ -1,6 +1,6 @@
 /* ===================== 테마: 바탕(data-tone) × 포인트 색(data-ac) — tmApply(690-more-set.js)가 html에 붙임. data-dk = 지금 어두운가 ===================== */
-:root[data-tone=paper]{--bg:#f1eadc;--panel:#fffaf0;--panel2:#f9f2e4;--ink:#2f2a22;--ink2:#494134;--muted:#766b5a;--faint:#948873;--line:#e2d7c2;--line2:#eee5d4;--okbg:#e4f0dc;--warnbg:#fbeccb;--badbg:#fbe3dc;--infobg:#ebe9dc;--sh1:0 1px 2px rgba(84,62,24,.06),0 2px 8px -2px rgba(84,62,24,.08);--sh2:0 16px 40px -14px rgba(84,62,24,.35)}
-:root[data-tone=sun]{--bg:#fff;--panel:#fff;--panel2:#f3f4f6;--ink:#000;--ink2:#0b0f14;--muted:#2f3640;--faint:#3d4550;--line:#80868f;--line2:#dfe3e8;--ok:#00693e;--warn:#9a4d00;--bad:#b80019;--sh1:0 0 0 1.5px #80868f;--sh2:0 0 0 2px #000}
+:root[data-tone=paper]{--bg:#f1eadc;--panel:#fffaf0;--panel2:#f9f2e4;--ink:#2f2a22;--ink2:#494134;--muted:#62573f;--faint:#857859;--line:#d3c4a6;--line2:#e9dfc9;--okbg:#e4f0dc;--warnbg:#fbeccb;--badbg:#fbe3dc;--infobg:#ebe9dc;--sh1:0 0 0 1px rgba(84,62,24,.13),0 1px 2px rgba(84,62,24,.06),0 6px 14px -9px rgba(84,62,24,.2);--sh2:0 16px 40px -14px rgba(84,62,24,.35)}
+:root[data-tone=sun]{--bg:#fff;--panel:#fff;--panel2:#f3f4f6;--ink:#000;--ink2:#0b0f14;--muted:#2f3640;--faint:#3d4550;--line:#80868f;--line2:#dfe3e8;--ok:#00693e;--warn:#9a4d00;--bad:#b80019;--bads:#b80019;--sh1:0 0 0 1.5px #80868f;--sh2:0 0 0 2px #000}
 :root[data-tone=black]{--bg:#000!important;--panel:#101113!important;--panel2:#17181b!important;--line:#2b2d32!important;--line2:#1c1e22!important;--sh1:0 0 0 1px #212327!important}
 :root[data-ac=teal]{--ac:#0d9488;--brand2:#2563eb}:root[data-ac=green]{--ac:#16a34a;--brand2:#0d9488}:root[data-ac=violet]{--ac:#7c5cf6;--brand2:#db2777}:root[data-ac=orange]{--ac:#e8650d;--brand2:#e11d48}:root[data-ac=ink]{--ac:#475569;--brand2:#1f2937}
 :root[data-ac]:not([data-ac=blue]):not([data-ac=""]){--accent:var(--ac);--accent-soft:color-mix(in srgb,var(--ac) 11%,var(--panel));--infobg:var(--accent-soft);--accent-txt:color-mix(in srgb,var(--ac) 82%,#000)}
@@ -61,6 +61,5 @@ div.set-r{cursor:default}.set-t{flex:1;min-width:0;display:grid;gap:1px}.set-t b
 /* 테마에서 옅어 보이는 글자 바로잡기 */
 :root[data-tone=paper]{--warn:#a85b00;--info:#1f5fbf}
 :root[data-dk]{--info:#93c5fd}
-[data-dk] :is(.fl-road a,.fl-lab,.fl-badge,.fl-arr,.bd-kd,.gb-s){color:color-mix(in srgb,var(--c,#7b97ff) 52%,#fff)}
-:is([data-tone=paper],[data-tone=sun]) :is(.bd-kd,.gb-s){color:color-mix(in srgb,var(--c) 68%,#000)}
+[data-dk] :is(.fl-road a,.fl-lab,.fl-badge,.fl-arr){color:color-mix(in srgb,var(--c,#7b97ff) 52%,#fff)}
 /* 어두운 테마: 파란 단추의 흰 글자가 또렷하게 */:root[data-dk] button.primary,:root[data-dk] .btn.primary,:root[data-dk] .dr-t button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 76%,#0b1d3f)!important}
