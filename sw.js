@@ -6,7 +6,7 @@ const VERSION = '12.26.0';
 const FILES = {
  "index.html": "20c0d993b49b17a9",
  "app.css": "0e87fbf38c9d86a7",
- "app.js": "7a130c7cda9acb63",
+ "app.js": "30020f6e13c9d40c",
  "kec-data.js": "5285a81d0d4807c3",
  "law-data.js": "8944204fe7a232eb",
  "kds-data.js": "827357371b1d2d63",
