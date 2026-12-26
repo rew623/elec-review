@@ -258,7 +258,7 @@ async function scanAll(){
   if(supply.kvs[22.9])supply.kv=22.9;
   supply.kva=supply.tr.length?Math.max.apply(null,supply.tr):0;
   var best=null;scheds.forEach(function(s){if(!best||s.complete>best.complete)best=s});
-  S.idx=rows;
+  cvNm(rows,'title');S.idx=rows;
   var main=best&&best.complete>=3?best:null;
   S.an={sched:main?main.rows:[],schedPage:main?main.page:0,panels:panels,supply:supply,textPages:textPages,pages:n,trays:trays,extra:scheds.filter(function(s){return s!==main})};
   if(supply.kv&&!S.set.recvManual)S.set.recv=supply.kv>=1?'high':'low';

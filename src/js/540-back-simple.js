@@ -122,7 +122,7 @@ $('pdfFile').addEventListener('change',function(){if(SM.on&&this.files&&this.fil
 /* 도면 보기: 자동 세기 없이 그림과 메모만 */
 var _autoPage115=autoPage;autoPage=async function(){if(!SM.on)return _autoPage115.apply(this,arguments);S.groups=S.groups.filter(function(g){return !g.auto});S.groups.forEach(function(g){g.show=false});S.auto={mode:null};mdBar();renderMarkPanel();draw()};
 if(SM.on){var _mdBar115=mdBar;mdBar=function(){_mdBar115.apply(this,arguments);var m=$('mdBar'),t=m&&m.querySelector('span');if(t&&S.mode==='mark')t.textContent='메모할 곳을 누르세요';var b=$('tb2').querySelector('[data-tb=mark] span');if(b)b.textContent='메모';if(S.tab==='qty')renderMarkPanel()}}
-var _pxTap115=pxTap;pxTap=function(){return SM.on?false:_pxTap115.apply(this,arguments)};
+var _pxTap115=pxTap;pxTap=function(pt){return SM.on?cirTap(pt,function(){}):_pxTap115.apply(this,arguments)};
 var _setInsp115=setInsp;setInsp=function(g){return _setInsp115.call(this,SM.on?'mark':g)};
 var _modeHint115=modeHint;modeHint=function(){return SM.on?'':_modeHint115.apply(this,arguments)};
 var _renderMark115=renderMarkPanel;renderMarkPanel=function(){if(!SM.on)return _renderMark115.apply(this,arguments);var box=$('markPanel');if(!box)return;box.hidden=!S.segs.length;if(box.hidden)return;var M=mkLoad(),L=mkHere().slice().sort(function(a,b){return a.id-b.id}),ot={};M.list.forEach(function(m){if(m.pg!==S.pageNum)ot[m.pg]=(ot[m.pg]||0)+1});

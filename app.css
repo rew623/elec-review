@@ -1999,3 +1999,7 @@ body.stbig #v-qty .hint{display:none}
 body.stbig .stage{touch-action:none}
 /* 크게 볼 때 가려진 옆 칸·윗줄은 배치도 하지 않는다 */body.stbig #v-qty .side,body.stbig #v-qty .bar,body.stbig #v-qty .sp-q,body.stbig #v-qty #inspTabs{display:none!important}
 #pgTip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;max-width:70%;padding:8px 16px;border-radius:99px;background:rgba(15,23,42,.86);color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;animation:pgTip 1.5s ease forwards}@keyframes pgTip{0%{opacity:0}12%,72%{opacity:1}100%{opacity:0}}
+/* v12.21 번호 표시를 누르면 나오는 케이블 */
+#cirPop .pp1{grid-template-columns:auto minmax(0,1fr) auto}#cirPop .pp-t>b{white-space:normal}.cir-n{font-style:normal;font-weight:800;font-size:16px;min-width:34px;height:34px;padding:0 6px;border-radius:11px;display:grid;place-items:center;background:#f59f00;color:#1b1300}#cirPop .cir-s{color:var(--ink);font-size:13px;line-height:1.45}
+.cir-p{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cir-p button{flex:none;border:0;background:var(--accent-soft);color:var(--accent-txt);border-radius:10px;min-height:36px;padding:4px 12px;font-size:13px;font-weight:700}
+@media(max-width:979px) and (orientation:landscape){#cirPop{width:min(360px,calc(100% - 24px));padding:10px 10px 10px 12px;gap:7px}}

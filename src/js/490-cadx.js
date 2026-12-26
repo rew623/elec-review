@@ -465,7 +465,7 @@ var cadShow=function(C,file,fp){
   Object.keys(C).forEach(function(k){if(k.charAt(0)==='_')delete C[k]});C.segs=new SegL(C);C.fr=cxFrames(C);PGC.clear();
   S.cad=C;S.cadS=null;S.cxP=[];S.cxKs={};S.cxKn={};S.cxAo=null;S.elF=null;S.cadFp=fp||null;S.fileFp=fp||'';S.cadHid={};(C.L||[]).forEach(function(l,i){if(l.hid)S.cadHid[i]=1});S.cadSolo=null;S.cadCol=ls('ed-cadcol')||'color';S.cadAk=ls('ed-cadak')||(ls('ed-caddim')==='0'?'org':'mid');S.cadDim=S.cadAk!=='org';S.rv=ls('ed-cadbg')!=='0';S.cadPick=null;S.cxShp=null;S.cxCt=null;S.cxAll=false;S.cxTab='sym';S.cadQ='';
   S.file=file;if(C.opg)cxPgMig(C,fp);docNew();S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=vwW(F);
-  S.pdf=F.length?cxPdf(C):null;S.idx=F.length?F.map(function(f,i){return {page:i+1,no:f.num||null,title:f.t||''}}):null;S.loading=false;S.auto={mode:null};S.groups=[];
+  cvNm(F,'t');S.pdf=F.length?cxPdf(C):null;S.idx=F.length?F.map(function(f,i){return {page:i+1,no:f.num||null,title:f.t||''}}):null;S.loading=false;S.auto={mode:null};S.groups=[];
   $('pageTotal').textContent='/ '+(F.length||1);$('pageNo').max=F.length||1;setTab('qty');if(typeof setInsp==='function')setInsp('qty');setMode('pan');var bb=document.querySelector('#tb2 [data-tb=bg]');if(bb)bb.setAttribute('aria-pressed',S.rv?'true':'false');
   var lp=0;try{lp=parseInt(ls(lastPageKey())||'0',10)||0}catch(e){}
   cxPage(lp>F.length?0:lp).then(function(){fillPageSelect()});setStatus('CAD 열기 완료 · '+file.name+(F.length?' · 도면 '+F.length+'장':''));

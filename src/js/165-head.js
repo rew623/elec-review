@@ -34,6 +34,8 @@ function trOf(title,no){var P=S.noPs&&no>=10000?S.noPs[Math.floor(no/10000)]:(S.
   if(/^(T|TC|TE|TEL|IT|ICT|C|CT|EC|ET|통|통신)$/.test(p))return 'T';if(/^(F|FA|FE|FP|FS|FF|EF|MF|소|소방)$/.test(p))return 'F';
   var c=title.replace(/\s+/g,' ');if(/전등|전열|간선|동력|수변전|변전|태양광|피뢰|분전반/.test(c)&&!/통신\s*간선|방송\s*간선/.test(c))return 'E';if(TR_F.test(c)&&!/비상\s*방송/.test(c))return 'F';if(TR_T.test(c))return 'T';return p&&!/^(E|EE|EL|전|전기)$/.test(p)&&p?'':'E'}
 /* 지금 연 도면 묶음의 공종: 쪽 이름들의 다수 → 사업의 공종 */
+/* 맨 앞 장에만 번호도 이름도 없으면 표지다(못 읽은 것이 아님) */
+function cvNm(L,k){var a=L&&L[0];if(!a||L.length<5||a.no||a[k])return;if(L.filter(function(r){return r.no&&r[k]}).length>=(L.length-1)*.7)a[k]='표지'}
 function docTr(){if(!S.idx||!S.idx.length)return ((curProj()||{}).trade||'').charAt(0)==='통'?'T':((curProj()||{}).trade||'').charAt(0)==='소'?'F':'E';var k=(S.file?S.file.name+S.file.size:'')+S.idx.length+(S.noP||'')+(S.idx[0]&&S.idx[0].title||'');if(S._tr&&S._tr.k===k)return S._tr.v;var c={E:0,T:0,F:0};S.idx.forEach(function(r){var t=trOf(r.title,r.no);if(c[t]!=null&&r.title&&!/목록|표지|범례|시방|주기/.test(r.title))c[t]++});var v=c.E+c.T+c.F?(c.T>c.E&&c.T>=c.F?'T':c.F>c.E?'F':'E'):({'통신':'T','소방':'F'})[(curProj()||{}).trade]||trOf('',S.idx[0]&&S.idx[0].no)||'E';S._tr={k:k,v:v};return v}
 /* 다른 파일(지금 연 도면이 아닌)의 번호: 그 파일의 앞글자로 */
 function shNoA(no,an){if(!an)return shNo(no);var o=[S.noP,S.noPs,S.noW];S.noP=an.noP||'';S.noPs=an.noPs||null;S.noW=an.noW||0;try{return shNo(no)}finally{S.noP=o[0];S.noPs=o[1];S.noW=o[2]}}
