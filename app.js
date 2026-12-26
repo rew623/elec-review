@@ -707,9 +707,10 @@ function qaClassify(sheets,fname){
       if(a==='품명'&&qT(r,3)==='부위'&&/할증/.test(qT(r,8))){role='fsan';h=i;break}
       if(a==='품명'&&qT(r,1)==='규격'&&qT(r,2)==='단위'&&qT(r,3)==='수량'&&qT(r,4)==='재료비'&&/내역서/.test(nm)){role='nae';h=i;break}
     }
+    if(!role&&nm==='합산자재')role='mat';
     if(!role&&/^일위대가(표)?$/.test(nm))role='ilwi';
     if(!role&&/단가대비표/.test(nm))role='dan';
-    if(role)out.push({file:fname,sheet:sh.src||nm,role:role,h:h,rows:R});
+    if(role)out.push({file:fname,sheet:sh.src||nm,role:role,h:h,rows:R,sem:sh.sem});
   });
   return out;
 }
@@ -724,7 +725,11 @@ function qaStdRate(nm,sp,tr){var s=String(nm)+' '+String(sp),out=/옥외|지중|
   if(/HFIX|절연전선|전선(?!관)|나동선|GV/i.test(s))return out?5:10;
   if(/전선관/.test(s))return out?5:10;
   return null}
-function qaRun(files){
+/* 한 공종에 내역서가 둘 이상이면(전기소방·기계소방) 따로 본다 — 일위대가 번호(호표 1, 2 …)가 서로 겹치기 때문. 산출서만 든 파일은 이름이나 품목이 더 많이 맞는 쪽에 붙인다 */
+function qaGrp(files){var G={},key=function(f){var o={};f.parts.forEach(function(p){if(p.role==='nae')p.rows.forEach(function(r,i){if(i>p.h&&r&&qNum(r[3])!=null){var k=sfKey(qS(r,0),qS(r,1))||qK(r[0],r[1]);o[k]=1}});else if(/^(san|jip|fsan|fjip)$/.test(p.role))p.rows.forEach(function(r,i){if(i<=p.h||!r)return;var q=p.role==='san'?[6,7]:p.role==='jip'?[1,2]:[0,1],k=sfKey(qS(r,q[0]),qS(r,q[1]))||qK(r[q[0]],r[q[1]]);o[k]=1})});return o};
+  files.forEach(function(f){f.disc=f.d0=f.d0||f.disc;(G[f.d0]=G[f.d0]||[]).push(f)});Object.keys(G).forEach(function(g){var N=G[g].filter(function(f){return f.parts.some(function(p){return p.role==='nae'})&&f.parts.some(function(p){return p.role==='ilwi'})});if(N.length<2)return;var used={},sub=function(f,i){var t=f.name.replace(/\.[^.]+$/,''),s=/기계/.test(t)?'기계':/전기/.test(t)&&g!=='전기'?'전기':'';if(!s&&g==='소방'){var h=f.parts.filter(function(p){return p.role==='nae'})[0].rows.map(function(r){return qS(r,0)}).join(' ');s=/감지기|발신기|유도등|수신반/.test(h)?'전기':/소화|스프링클러|강관|펌프/.test(h)?'기계':''}if(!s||used[s])s=String(i+1);used[s]=1;return s};
+    N.forEach(function(f,i){f.disc=g+' '+sub(f,i);f._k=key(f)});G[g].forEach(function(f){if(N.indexOf(f)>=0)return;var b=null,bs=-1,m=key(f);N.forEach(function(q){var s=0;Object.keys(m).forEach(function(k){if(q._k[k])s++});if(/기계/.test(f.name)&&/기계/.test(q.disc)||/전기/.test(f.name.replace(g,''))&&/전기/.test(q.disc))s+=1e4;if(s>bs){bs=s;b=q}});f.disc=b.disc});N.forEach(function(f){delete f._k})})}
+function qaRun(files){qaGrp(files);
   var C=[];function chk(id,t,d,ref,lv){var c={id:id,t:t,d:d,ref:ref||[],lv:lv||'bad',items:[]};C.push(c);return c}
   var c1=chk('calc','산식 재계산','산출서에 적힌 산식(×가닥수·개소·할증)을 다시 계산해 적힌 수량과 다른 줄','',' bad');
   var c2=chk('s2j','산출서 → 집계표','같은 품목의 산출서 합계와 집계표 수량(할증 전)이 다른 것',[],'bad');
@@ -736,12 +741,12 @@ function qaRun(files){
   var c7=chk('pair','부속 짝 맞춤','아웃렛박스와 커버처럼 같은 수여야 할 부속이 다른 구역',[],'warn');
   var c8=chk('price','단가 선택','단가대비표에서 적용단가가 조사된 가격 중 최저가보다 높은 자재(조달청 우선 등 이유가 있으면 정상)',[],'info');
   var D={};/* 분야별로 모은다 */
-  files.forEach(function(F){F.parts.forEach(function(p){var d=D[F.disc]||(D[F.disc]={san:[],jip:[],nae:[],ilwi:[],dan:[],fsan:[],fjip:[]});d[p.role].push({f:F.name,p:p})})});
+  files.forEach(function(F){F.parts.forEach(function(p){if(p.role==='mat')return;var d=D[F.disc]||(D[F.disc]={san:[],jip:[],nae:[],ilwi:[],dan:[],fsan:[],fjip:[]});d[p.role].push({f:F.name,p:p})})});
   Object.keys(D).forEach(function(disc){
     var d=D[disc],S={},J={},N={},G={},where=function(x){return disc+' · '+x};
     /* --- 전기·통신 산출서 --- */
     d.san.forEach(function(o){var R=o.p.rows,sec='';for(var i=o.p.h+1;i<R.length;i++){var r=R[i]||[],s=qSec(r);if(s){sec=s;continue}
-      var nm=qS(r,6);if(!nm||/품\s*명/.test(nm))continue;var g=qNum(r[9])||1,tot=qNum(r[11]),v=qEval(r[10]);
+      var nm=qS(r,6);if(!nm||/품\s*명/.test(nm))continue;var g=qNum(r[9])||1,tot=qNum(r[11]),v=qEval(r[10]),ml=v!=null&&tot!=null&&qS(r,10).match(/^(.+)\*\(?(\d+(?:\.\d+)?)\)?$/);/* '3+6+(2)*(2)'처럼 끝의 배수를 앞 전체에 곱한 표기 */if(ml&&Math.abs((qEval(ml[1])||0)*ml[2]*g-tot)<.06)v=tot/g;
       if(v!=null&&tot!=null&&Math.abs(v*g-tot)>Math.max(0.051,Math.abs(tot)*1e-6))c1.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:nm+' '+qS(r,7),a:'산식 '+qS(r,10)+(g!==1?' × '+g+'가닥':'')+' = '+(+(v*g).toFixed(3)),b:'적힌 합계 '+tot});
       var k=qK(nm,r[7]);S[k]=S[k]||{nm:nm,sp:r[7],q:0,rows:[]};S[k].q+=tot||0;if(S[k].rows.length<3)S[k].rows.push(qR(r,i))}});
     d.jip.forEach(function(o){var R=o.p.rows,sec='';for(var i=o.p.h+1;i<R.length;i++){var r=R[i]||[],s=qSec(r);if(s){sec=s;continue}if(qS(r,0)==='재료코드'||!qS(r,1))continue;
@@ -773,10 +778,10 @@ function qaRun(files){
     d.nae.forEach(function(o){var R=o.p.rows,hd=R[o.p.h]||[],ci=-1,sec='',gov=false;
       for(var j=0;j<hd.length;j++)if(/공종코드/.test(qS(hd,j)))ci=j;
       for(var i=o.p.h+2;i<R.length;i++){var r=R[i]||[],q=qNum(r[3]),nm=qS(r,0).trim();
-        if(nm&&q==null&&(r[3]==null||r[3]==='')){var code=ci>=0?qS(r,ci):'';if(!/합\s*계|소\s*계/.test(nm)){sec=nm;gov=/관급/.test(nm)||(/^0102/.test(code)&&disc!=='소방')}continue}
+        if(nm&&q==null&&(r[3]==null||r[3]==='')){var code=ci>=0?qS(r,ci):'';if(!/합\s*계|소\s*계/.test(nm)){sec=nm;gov=/관급/.test(nm)||(/^0102/.test(code)&&!/^소방/.test(disc))}continue}
         if(!nm||q==null)continue;
         var u=[qNum(r[4])||0,qNum(r[6])||0,qNum(r[8])||0,qNum(r[10])||0],a=[qNum(r[5])||0,qNum(r[7])||0,qNum(r[9])||0,qNum(r[11])||0],lab=['재료비','노무비','경비','합계'];
-        for(var t=0;t<4;t++){if(Math.abs(u[t]*q-a[t])>Math.max(1.01,Math.abs(a[t])*1e-6)&&Math.abs(Math.floor(u[t]*q)-a[t])>1&&Math.abs(u[t]*q/100-a[t])>1)c5.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:nm+' '+qS(r,1),a:lab[t]+' 단가 '+u[t].toLocaleString()+' × '+q,b:'금액 '+a[t].toLocaleString()})}
+        for(var t=0;t<4;t++){if(Math.abs(u[t]*q-a[t])>Math.max(t===3?3.01:1.01,Math.abs(a[t])*1e-6)&&Math.abs(Math.floor(u[t]*q)-a[t])>1&&Math.abs(u[t]*q/100-a[t])>1)c5.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:nm+' '+qS(r,1),a:lab[t]+' 단가 '+u[t].toLocaleString()+' × '+q,b:'금액 '+a[t].toLocaleString()})}
         if(!(r[5]==null&&r[7]==null&&r[9]==null)&&Math.abs(a[0]+a[1]+a[2]-a[3])>2)c5.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:nm+' '+qS(r,1),a:'재료+노무+경비 '+(a[0]+a[1]+a[2]).toLocaleString(),b:'합계 '+a[3].toLocaleString()});
         var k=qK(nm,r[1]);N[k]=N[k]||{nm:nm,sp:r[1],q:0,g:0};if(gov||/관급/.test(sec))N[k].g+=q;else N[k].q+=q}});
     if(Object.keys(J).length&&Object.keys(N).length)Object.keys(J).forEach(function(k){var j=J[k],n=N[k]||{q:0},a=j.post,p0=j.pre,b=n.q,tol=function(x){return Math.max(1,x*0.005)};
@@ -813,11 +818,12 @@ async function qaAddFiles(list){
 }
 function renderQA(){
   var box=$('v-qa');if(!box)return;var F=S.qaFiles||[],R=S.qaRes,h='';
-  var roleNm={san:'산출서',jip:'집계표',nae:'내역서',ilwi:'일위대가',dan:'단가대비표',fsan:'수량산출서',fjip:'수량산출집계'};
+  var roleNm={san:'산출서',jip:'집계표',nae:'내역서',ilwi:'일위대가',dan:'단가대비표',fsan:'수량산출서',fjip:'수량산출집계',mat:'자재 합계표'};
   h+='<div class="card"><h2>내역 검토</h2><div class="mini">수량산출서·집계표·내역서(일위대가·단가대비표 포함)를 전기·통신·소방 구분 없이 한꺼번에 넣으세요. 스캔한 PDF 내역서도 글자를 읽어 엑셀 모양으로 바꿔 넣어요. 숫자끼리 맞춰 보는 검토라 <b>도면 인식보다 훨씬 정확</b>해요. 파일은 이 기기 안에서만 읽어요.</div>'+
     '<label class="btn primary" style="margin-top:10px;width:100%;box-sizing:border-box;cursor:pointer">내역 파일 고르기(엑셀·PDF, 여러 개)<input type="file" id="qaIn" accept=".xlsx,.xlsm,.xls,.pdf" multiple hidden></label>';
   if(F.length)h+='<div class="qa-files">'+F.map(function(f){var rs={};f.parts.forEach(function(p){rs[roleNm[p.role]]=(rs[roleNm[p.role]]||0)+1});
     return '<div class="qa-file"><span class="qa-disc">'+esc(f.disc)+'</span><div><b>'+esc(f.name)+'</b><div class="mini">'+(Object.keys(rs).length?Object.keys(rs).map(function(k){return k+(rs[k]>1?' '+rs[k]:'')}).join(' · '):'<span style="color:#c92a2a">알아본 시트 없음</span>')+'</div></div><button type="button" data-qx="'+esc(f.name)+'" aria-label="빼기">✕</button></div>'}).join('')+'</div>';
+  /* 산출서를 같이 받는 것이 보통이다: 없으면 무엇을 못 보는지 한 줄로 */if(F.length&&F.some(function(f){return f.parts.some(function(p){return p.role==='nae'})})&&!F.some(function(f){return f.parts.some(function(p){return /^(san|jip|fsan|fjip)$/.test(p.role)})}))h+='<div class="mini" style="margin-top:8px">산출서는 아직 없어요. 같이 넣으면 산출서 → 내역서 수량과 도면 회로별 길이까지 맞춰 봐요(내역서만으로도 금액·단가·도면 수량은 봐요).</div>';
   h+='</div>'+bfCard(F);
   if(R){
     h+='<div class="qa-tiles">'+R.map(function(c){var n=c.items.length,col=n?QA_LV[c.lv.trim()][0]:'#2b8a3e';return '<a href="#qa-'+c.id+'" class="qa-tile" style="--c:'+col+'"><b>'+n+'</b><span>'+esc(c.t)+'</span></a>'}).join('')+'</div>';
@@ -8052,11 +8058,11 @@ function bfLab(v){var w=bfW(v),o={};if(!w||w.length>16||typeof v==='number'||/(�
   if(/^((직접)?(재료비?|자재비|노무비?|노임|인건비|경비)|기계경비|산출경비|합계|총계|총액|계|소계|합|총|공사비|금액|단가|가격|도급|내역|적용|설계|계약|복합|합성|[()·\/,])+$/.test(w)){o.k=/재료|자재/.test(w)?'m':/노무|노임|인건/.test(w)?'l':/경비/.test(w)?'e':/합|계$|^계|총|공사비|복합/.test(w)?'t':undefined;var p=/단가/.test(w),a=/금액|가격|공사비|총액/.test(w);if(p!==a)o.f=p?'p':'a';return o}
   return o.st!=null&&/^[가-힣]{0,4}$/.test(w)?o:null}
 /* 머리줄 찾기 → {h 첫 줄, d 줄 수, C[칸]={st,g,k,f}} */
-function bfHead(R){var N=Math.min(R.length,45),lab=[],isH=function(i){var r=R[i];if(!r)return false;var L=lab[i]||(lab[i]=Array.from(r,bfLab)),n=0,un=0;for(var c=0;c<r.length;c++){if(r[c]==null||String(r[c]).trim()==='')continue;if(bfN(r[c])!=null)return false;if(L[c])n++;else un++}return un<=n*.5?n:false};/* 모르는 낱말(손료요율 등)이 조금 섞인 것은 괜찮고, 수가 있으면 머리줄이 아니다 */
+function bfHead(R){var N=Math.min(R.length,45),lab=[],isH=function(i){var r=R[i];if(!r)return false;var L=lab[i]||(lab[i]=Array.from(r,bfLab)),n=0,un=0,nu=0;for(var c=0;c<r.length;c++){if(r[c]==null||String(r[c]).trim()==='')continue;if(bfN(r[c])!=null){nu++;if(nu>2)return false;continue}if(nu)return false;if(L[c])n++;else un++}return un<=n*.5&&(!nu||n>=6)/* 머리줄 맨 끝에 계수(1·1)를 적어 둔 표 */?n:false};/* 모르는 낱말(손료요율 등)이 조금 섞인 것은 괜찮고, 수가 있으면 머리줄이 아니다 */
   for(var i=0;i<N;i++){var r=R[i];if(!r||!(isH(i)>1))continue;var h=i,d=1,has=function(re){for(var x=h;x<h+d;x++)if(lab[x].some(function(l){return l&&re.test(l.f||'')}))return true;return false};while(d<4&&isH(h+d))d++;if(!has(/^(n|ns|sec)$/))continue;
     var W=0,x,c;for(x=h;x<h+d;x++)W=Math.max(W,R[x].length);var C=[],P=[];for(x=h;x<h+d;x++){var L=Array.from({length:W},function(_,c){return lab[x][c]||null}),last=null;for(c=0;c<W;c++){var low=false;for(var y=x+1;y<h+d;y++)if(lab[y][c])low=true;if(L[c])last=/^(n|ns|s|u|b|no|code|sec|loc|cnt|fm)$/.test(L[c].f||'')?null:L[c];else if(low&&last)L[c]=Object.assign({up:1},last)}P.push(L)}
     for(c=0;c<W;c++){var o={},own=0;P.forEach(function(L){var l=L[c];if(!l)return;if(l.st!=null&&o.st==null){o.st=l.st;o.sw=l.w;o.g=l.g}if(l.k)o.k=l.k;if(l.f&&(!l.up||!o.f)&&!(o.f&&!own&&l.up))o.f=l.f;if(!l.up)own=1});C.push(own||o.st!=null?o:null)}
-    C.forEach(function(o){if(!o)return;if((o.f==='p'||o.f==='a')&&!o.k)o.k='t';if(o.k&&!o.f)o.f='x'});var F=function(f){return C.some(function(o){return o&&o.f===f})},pr=C.some(function(o){return o&&o.k});
+    C.forEach(function(o){if(!o)return;if((o.f==='p'||o.f==='a')&&!o.k)o.k='t';if(o.k&&!o.f)o.f='x'});/* 경비 단가·금액 다음에 단가가 또 있고 그 옆이 '계': 그 단가는 계의 단가 */C.forEach(function(o,c){var z=C[c+1];if(o&&o.f==='p'&&o.k&&o.k!=='t'&&z&&z.k==='t'&&/^[xa]$/.test(z.f)&&C.some(function(w,j){return j<c&&w&&w.k===o.k&&w.f==='p'})){C[c]=Object.assign({},o,{k:'t'});C[c+1]=Object.assign({},z,{f:'a'})}});var F=function(f){return C.some(function(o){return o&&o.f===f})},pr=C.some(function(o){return o&&o.k});
     if(F('u')&&(F('q')||pr||F('fm')||F('s'))||F('q')&&(F('s')||F('ns')||pr)||F('fm')||pr&&C.filter(function(o){return o&&o.k}).length>1||C.some(function(o){return o&&o.st===0})&&C.some(function(o){return o&&o.st===1}))return {h:h,d:d,C:C,W:W};i=h+d-1}
   return null}
 var BF_SUM=/^[\[(<【\-]*((일위대가)?(소계|합계|총계|총합계|계)|누계|합|중계|공종계|직접비계)[\])>】\-]*$/,BF_LINE=/^(당초|변경|증감|계약|준공|정산|기정|실시|증△감|금회|전회)$/;
@@ -8085,7 +8091,7 @@ function bfRows(sh){var R=sh.rows,H=bfHead(R);if(!H)return null;var C=H.C,at={},
     var hq=Object.keys(o.v).some(function(k){return o.v[k].q!=null});if(!o.n&&!any){/* 품명 칸 밖에 적은 제목(줄 전체를 합친 칸) */var L=[];for(c=0;c<r.length;c++)if(r[c]!=null&&String(r[c]).trim()&&bfN(r[c])==null)L.push(c);if(L.length!==1||L[0]===at.b||L[0]===lc||L[0]>nc&&L[0]>(at.s||0))continue;o.n=String(r[L[0]]).trim()}
     if(at.ns!=null&&at.s==null&&o.n&&(any||o.u)){var sp=bfSplit(o.n);o.n=sp[0];o.s=sp[1]}
     if(o.n&&BF_SUM.test(bfW(o.n)))o.t='sum';else if(o.n&&!any&&o.u&&lc<0)o.t='tt';else if(!hq&&!o.u&&o.n&&!(lc>=0&&BF_LINE.test(o.l)&&any))o.t=o.fm&&at.fm!=null?'it':'sec';else if(!o.n){if(o.s&&(o.u||hq))o.n=pn;else if(!hq&&!any)continue;else o.t=hq?'cont':'csum'}
-    if(o.t==='it'){pn=o.n;ps=o.s;pu=o.u}A.push(o)}
+    if(o.t==='sec'&&o.n.indexOf('::')>0)o.n=o.n.split('::').pop().trim();if(o.t==='it'){pn=o.n;ps=o.s;pu=o.u}A.push(o)}
   /* 한 품목을 두세 줄로(위 당초, 아래 변경, 그 아래 증감): 구분 칸이 있거나, 이름 없는 줄이 꼬박꼬박 따라오면 */
   var two=lc>=0;if(!two&&!mode){var it=0,co=0;A.forEach(function(o,k){if(o.t!=='it')return;it++;if(A[k+1]&&A[k+1].t==='cont')co++});two=it>2&&co>it*.6}
   if(two){var B=[],cur=null,st=function(l){for(var q=0;q<BF_ST.length;q++)if(BF_ST[q][0].test(l))return BF_ST[q][1];return null},mv=function(o,s){var x=o.v['-'];if(x){delete o.v['-'];o.v[s]=x}return o};
@@ -8109,9 +8115,13 @@ function bfNo(s){var m=String(s||'').match(/(?:호표|일위(?:대가)?|산근)\
 function bfRef(b){var m=/제?\s*(\d+)\s*호\s*표/.exec(b);return m&&!/호표\s*\d/.test(b)?b.replace(m[0],'호표 '+m[1]):b}
 function bfLine(o,x,b){return [o.n,o.s,o.u,x.q==null?null:x.q,x.mp,x.ma,x.lp,x.la,x.ep,x.ea,x.tp,x.ta,b==null?bfRef(o.b):b].map(function(v){return v===undefined?null:v})}
 /* 시트들을 앱이 쓰는 모양으로. 바꿀 것이 없는 시트는 받은 그대로 돌려준다 */
-function bfNorm(S){if(S._bf)return S;var O=S.map(function(sh){try{return bfSheet(sh)||sh}catch(e){try{console.warn('bfSheet',sh.name,e)}catch(x){}return sh}});bfPair(O);O._bf=1;return O}
+function bfNorm(S){if(S._bf)return S;var O=S.map(function(sh){try{return sfSheet(sh)||bfSheet(sh)||bfSub(sh)}catch(e){try{console.warn('bfSheet',sh.name,e)}catch(x){}return sh}});bfPair(O);try{sfMul(O)}catch(e){console.warn('sfMul',e)}O._bf=1;return O}
+/* 이미 앱 모양인 내역서의 '소 계' 줄: 수량 1 · 단가 0으로 적어 두어 품목처럼 보인다 → 수량을 비워 합계 줄로 */
+function bfSub(sh){var h=-1,R=sh.rows||[],ch=0;for(var i=0;i<Math.min(8,R.length);i++)if(qT(R[i],0)==='품명'&&/수량/.test(qT(R[i],3))){h=i;break}if(h<0||/일위|목록/.test(sh.name))return sh;var N=R.map(function(r,i){if(!r||i<=h||r[3]==null||!BF_SUM.test(qT(r,0))||qT(r,1)||qT(r,2))return r;var a=r.slice();a._r=qR(r,i);a[3]=null;ch=1;return a});return ch?Object.assign({},sh,{rows:N}):sh}
+/* 자재 합계표(합산자재)·단가표는 내역서가 아니다: 시트 이름이 '공종별내역서'여도 표 제목을 본다 */
+function bfNot(R){return R.slice(0,3).some(function(r){return (r||[]).some(function(v){return typeof v==='string'&&/(합산자재|자재집계|단가조사|단가대비)\s*(목록|표|서)?\s*$/.test(v)})})}
 var BF_SKIP=/공량|중기|노임|단가대비|단가조사|단가비교|단가산출|자재단가|표지|목차|설명서|시방|조건|산근|간지/;
-function bfSheet(sh){var nm=sh.name.replace(/\s+/g,''),R=sh.rows;if(!R||R.length<2||BF_SKIP.test(nm))return null;if(qaClassify([sh],'').some(function(p){return /^(san|jip|fjip|fsan)$/.test(p.role)}))return null;var K=bfCost(sh,nm);if(K)return K;if(/원가/.test(nm))return null;
+function bfSheet(sh){var nm=sh.name.replace(/\s+/g,''),R=sh.rows;if(!R||R.length<2||BF_SKIP.test(nm))return null;if(bfNot(R))return {name:'합산자재',src:sh.name,rows:R,top:R.slice(0,8)};if(qaClassify([sh],'').some(function(p){return /^(san|jip|fjip|fsan)$/.test(p.role)}))return null;var K=bfCost(sh,nm);if(K)return K;if(/원가/.test(nm))return null;
   /* 이미 앱 모양인가: 머리줄이 표준이고, 아래에 바꿀 거리(두 줄 당초·변경, 위에 적은 합계, 쪽마다 머리줄)가 없으면 그대로 */
   var X=bfRows(sh);if(!X||!X.A.length)return null;var H=X.H,h=H.h,q=function(c){return qT(R[h],c)},sb=function(c){return qT(R[h+1],c)==='단가'&&qT(R[h+1],c+1)==='금액'},std=q(0)==='품명'&&q(1)==='규격'&&q(2)==='단위'&&q(3)==='수량'&&q(4)==='재료비'&&q(6)==='노무비'&&q(8)==='경비'&&q(10)==='합계'&&sb(4)&&sb(6)&&sb(8)&&sb(10),qc=[1,2,3,4].filter(function(c){return q(c)==='수량'})[0],stj=q(0)==='품명'&&qc&&q(qc+1)==='재료비'&&q(qc+7)==='합계'&&sb(qc+1)&&sb(qc+7),A=X.A,F=function(f){return X.V.some(function(v){return v.f.slice(-1)===f&&v.f.length>1})},hq=X.V.some(function(v){return v.f==='q'}),pr=F('p')||F('a');
   var it=A.filter(function(o){return o.t==='it'}),tt=A.filter(function(o){return o.t==='tt'}),man=it.filter(function(o){return o.u==='인'}).length,hp=A.filter(function(o){return /^(sec|tt)$/.test(o.t)&&/호\s*표|일위/.test(o.n+o.no+o.s)}).length,st=X.mode==='chg'?1:X.mode==='gis'?0:null,role;if(!it.length)return null;
@@ -8169,6 +8179,61 @@ function bfCard(F){var h='',W=function(v){return Math.round(v).toLocaleString()}
         (L.length?'<details class="qx-rt"><summary>바뀐 품목 '+L.length+'개 보기</summary><div class="bf-l">'+L.slice(0,200).map(function(z){var x=z[0],a=x.a.q||0,b=x.b.q||0,u=esc(x.u||'');return '<div><span>'+esc((x.n+' '+(x.s||'')).trim())+'</span><em>'+(!a?'신규 '+n3(b)+' '+u:!b?n3(a)+' '+u+' → 빠짐':a===b?n3(a)+' '+u+' · 단가 '+W(x.a.tp)+' → '+W(x.b.tp):n3(a)+' → '+n3(b)+' '+u)+'</em><b class="'+(z[1]<0?'dn':z[1]>0?'up':'')+'">'+(z[1]>0?'+':'')+W(z[1])+'</b></div>'}).join('')+(L.length>200?'<div><span>'+(L.length-200)+'개 더 있어요</span></div>':'')+'</div></details>':'')+'</div>'}
     if(G.length){var s=function(k){return G.reduce(function(t,x){return t+(x[k].ta||0)},0)},A=s('a'),B=s('b'),c=s('c'),K=s('k')||B+c;h+='<div class="card bf-c"><h2>기성 <span class="mini">'+esc(f.name)+'</span></h2><div class="bf-s"><span>금회</span><b>'+W(c)+'원</b><em>누계 '+W(K)+(A?' ('+(K/A*100).toFixed(1)+'%)':'')+'</em></div><div class="mini">계약 '+W(A)+' · 전회까지 '+W(B)+' · 내역 금액(제비율 빼고)</div></div>'}});return h}
 var _qaRunBf=qaRun;qaRun=function(files){return bfChk(files).concat(_qaRunBf(files))};
+/* ▶ src/js/413-san-form.js */
+/* ===================== v12.27 산출서 서식이 달라도(sf*) =====================
+   설계사무소마다 산출서 모양이 다르다. 셋을 더 읽어 앱이 쓰는 모양(산출서 san·집계표 jip, 120 qaClassify)으로 옮긴다.
+   ① 가로표: 회로명 | 산출근거(규격 · 산식) | 산출계 | 전선관 HI 16 | HI 28 | 전선 HFIX 2.5㎟ … 재료마다 칸이 하나씩(품명 줄 · 규격 줄 · 상세 줄 세 줄 머리)
+   ② 목록별산출서: 산출목록 | 산출수식 | 수식계 | 코드 | 명칭 | 규격 | 단위 | 단위수식 | 단위계 | 계
+   ③ 산출집계: 코드 | 명칭 | 규격 | 단위 | 지급(계 · 할증 · 소계) | 구역마다 한 칸
+   옮긴 시트에는 san = [{pn 분전반, ck 회로, sec 구역, nm 이름, sp 규격 글, ex 산식, q 길이, r 줄, it:[{n,s,u,q,g}]}]을 붙인다 — 도면에서 잰 회로와 견줄 때 쓴다(507).
+   ①의 재료 이름은 머리줄의 약호(HI 16·F-CV 4C)뿐이라 내역의 품명과 글자가 다르다 → sh.sem=1, 규격 이름(sfKey)으로 맞춘다 */
+var SF_PIPE={HI:'경질비닐 전선관',CD:'합성수지제 가요전선관',ST:'강제전선관',G:'강제전선관',ELP:'파상형 폴리에틸렌 전선관',PE:'폴리에틸렌 전선관',FLEX:'1종 금속제 가요전선관',FX:'1종 금속제 가요전선관',E:'나사없는 전선관'};
+function sfT(v){return v==null?'':String(v).replace(/\s*[\r\n]+\s*/g,' ').replace(/\s+/g,' ').trim()}
+/* 머리줄 약호 → 품명·규격·단위. nk = 케이블 종류를 칸에 안 적음(그 줄의 규격 글에서 읽는다) */
+var SF_KD=/(HFIX|HIV|F-?GV|F-?CVV-?S?|F-?CV|FR-?CV|F-?FR-?\d|FR-?\d|ACF|UTP|STP|H?FBT|HF-?CO|CVV|GV|IV)/i;
+function sfKd(s){var m=String(s).match(SF_KD);return m?m[1].toUpperCase().replace(/^FBT$/,'HFBT'):''}
+function sfMat(g,s,d){var t=(s+' '+d).trim(),m;if(!s&&!d)return null;if(m=s.toUpperCase().match(/^(HI|CD|ST|G|ELP|PE|FLEX|FX|E)\s*-?\s*(\d{2,3})\s*(?:C|MM|㎜)?$/))return {n:SF_PIPE[m[1]],s:(/^(FLEX|FX)$/.test(m[1])?'FX':m[1]==='G'?'ST':m[1])+' '+m[2]+' mm'+(d?' ('+d+')':''),u:'M',old:/철거/.test(g+d)?1:0};
+  if(/트레이|TRAY/i.test(g)&&(m=s.match(/W?\s*(\d{3,4})\s*[X×*\s]\s*H?\s*(\d{2,3})/i)))return {n:g,s:'W'+m[1]+'×H'+m[2],u:/커버|COVER|엘보|ELBOW|TEE|티/i.test(g)?'EA':'M'};
+  var kd=sfKd(t),z=t.match(/(\d+(?:\.\d+)?)\s*㎟/)||(kd||/케이블/.test(g))&&t.match(/(\d+(?:\.\d+)?)\s*-\s*\d{1,2}\s*C/),c=t.match(/(\d{1,2})\s*C(?![A-Z])/);
+  if(kd&&(z||c||kd==='UTP')||z&&/케이블|전선(?!관)/.test(g)&&!/단자|러그|접속|헤드/.test(g))return {k:kd,nk:!kd,x:(/옥외/.test(g+d)?' 옥외':'')+(/재사용/.test(g+t)?' 재사용':/철거/.test(g+t)?' 철거':''),n:'',s:(c?c[1]+'C ':'')+(z?z[1]+'㎟':sfT(s)),u:'M'};
+  return {n:sfT((g&&!/^["〃″]+$/.test(g)?g+' ':'')+s),s:d,u:/덕트|DUCT|레이스웨이/i.test(g+s)?'M':'EA'}}
+function sfNm(m,sp){if(m.n)return m.n+(m.old?' 철거':'');var k=m.k||sfKd(sp)||'F-CV';return (/ACF/.test(k)?'ACF 케이블':/^(HFIX|HIV|F?-?GV|IV)$/.test(k)?k+' 전선':k+' 케이블')+m.x}
+/* 견줄 때 쓰는 규격 이름: 전선관·전선·트레이는 507 lnKy, 박스·풀박스는 여기. 모르는 것은 '' */
+function sfKey(n,s){var k=lnKy(n,s),t=fdNz(n+' '+s).toUpperCase(),m;if(k)return k.t+' '+lnNk(k.k);if(/철거|재사용/.test(t))return '';if(/풀\s*박스|PULL\s*BOX/.test(t)&&(m=t.match(/(\d{3})\s*[X×*]\s*(\d{3})\s*[X×*]\s*(\d{2,3})/)))return 'pull '+m[1]+'×'+m[2]+'×'+m[3];
+  if(/UTP/.test(t)&&(m=t.match(/(?:CAT\.?|UTP)\s*\.?\s*(5E|6A|6E|6|7)/)))return 'cab UTP '+m[1].replace('6E','6');if(/FBT/.test(t)&&(m=t.match(/(\d{1,2})\s*C/)))return 'cab HFBT '+m[1]+'C';return ''}
+/* 산식 → 계산할 수 있는 글자로 */
+function sfEx(s){return sfT(s).replace(/[ⓐ-ⓩⒶ-Ⓩ①-⑳]/g,'').replace(/[xX×]/g,'*').replace(/\s/g,'')}
+var SF_HN=['회로명','규격','산출식','산출계','','재료코드','품명','규격','단위','배수','산식','합계'];
+function sfMk(a,r){a._r=r+1;return a}
+/* ① 가로표 */
+function sfWide(sh){var R=sh.rows,h=-1,i,c,qc=-1;for(i=0;i<Math.min(8,R.length)&&h<0;i++)if(R[i]&&qT(R[i],0)==='회로명'&&/^산출(근거|내역|식)/.test(qT(R[i],1))){for(c=2;c<5&&qc<0;c++)if(/^산출?계|^계$|^길이$/.test(qT(R[i],c)))qc=c;/* '산출계'를 안 적은 표: 재료 칸 바로 앞 */if(qc<0)for(c=2;c<6&&qc<0;c++)if(qT(R[i],c)&&!/^산출|규격/.test(qT(R[i],c)))qc=c-1;if(qc>=2)h=i}if(h<0)return null;
+  /* 머리 아래 줄: 첫 칸이 비고 재료 칸에 글자만 있는 줄 */var hd=1;while(hd<4&&R[h+hd]&&!qT(R[h+hd],0)&&!qT(R[h+hd],1)&&(R[h+hd]||[]).some(function(v,j){return j>qc&&v!=null&&typeof v!=='number'&&String(v).trim()}))hd++;if(hd<2)return null;
+  var W=0;for(i=h;i<h+hd;i++)W=Math.max(W,R[i].length);var M=[],g='';for(c=qc+1;c<W;c++){var a=sfT(R[h][c]),s=sfT((R[h+1]||[])[c]),d=hd>2?sfT((R[h+2]||[])[c]):'';if(a&&!/^["〃″'“”]+$/.test(a))g=a;M[c]=sfMat(g,s,d)}
+  /* 칸 수: 회로명 | 규격 | 산식 | 산출계  또는  회로명(규격) | 산식 | 산출계 */var two=qc===2,num=function(v){return typeof v==='string'&&/[+*()]/.test(v)?null:qNum(v)},ru=[],rn=0,ti='';for(i=0;i<h;i++)if(sfT(R[i]&&R[i][0])){ti=sfT(R[i][0]).replace(/^공사명\s*:\s*/,'');break}var N={src:sh.name,name:sh.name,rows:[[ti||sh.name],SF_HN],sem:1,san:[]},sec='',pn='',ck='',last='',CKR=/^\(?([A-Z]{1,3}\d{1,3}(?:[-,~]\d+)*)\)?(?=\s|$|[가-힣(])/;
+  for(i=h+hd;i<R.length;i++){var r=R[i];if(!r)continue;var n=sfT(r[0]).replace(/^[*※○●▶]+\s*/,''),b=sfT(r[1]),ex=two?b:sfT(r[2]),q=num(r[qc]),any=M.some(function(m,k){return m&&num(r[k])});if(!any&&q==null){if(n&&!b&&!sfT(r[2])){if(qT(r,0)==='회로명')continue;var pk=fdKey(n.replace(/\s*\(.*$/,'')),cm=n.match(CKR);if(/^[A-Z]{1,4}-[A-Z]*\d*([-.][A-Z\d]+)?$/.test(pk)){pn=pk;ck=''}else if(cm)ck=cm[1];else{sec=n;ck='';if(/층|동$|간선/.test(n))pn=''}last=n}continue}
+    /* 합계 줄: '계'라고 적었거나, 칸마다 위에서 더해 온 수와 같은 줄 */if(/^[*\[(]*(소|합|총|누)?계[\])]*$/.test(n.replace(/\s/g,''))||rn&&!b&&!sfT(r[2])&&M.every(function(m,k){var v=m&&num(r[k])||0;return !m||Math.abs(v-(ru[k]||0))<=Math.max(.06,v*.002)}))continue;M.forEach(function(m,k){var v=m&&num(r[k]);if(v)ru[k]=(ru[k]||0)+v});rn++;
+    var sp=two?n:b,cn=n.match(CKR);if(cn&&!two){ck=cn[1];last=n}else if(n&&!two){last=n;if(/[▶→↔]/.test(n))ck=''}var o={pn:pn,ck:ck,sec:sec,nm:last,sp:sp,ex:ex,q:q||0,r:i,it:[]},f=0;
+    M.forEach(function(m,k){var v=m&&num(r[k]);if(!v)return;var w=q?v/q:0,gn=w>=1&&Math.abs(w-Math.round(w))<.004?Math.round(w):0,nm=sfNm(m,sp);o.it.push({n:nm,s:m.s,u:m.u,q:v,g:gn||1});N.rows.push(sfMk([f?'':last||n||' ',f?'':sp,f?'':ex,f?null:q,'','',nm,m.s,m.u,gn||1,!f&&gn?sfEx(ex):'',v],i));f=1});
+    /* 재료 칸이 비어도 산식은 본다 */if(!f&&q)N.rows.push(sfMk([last||n||' ',sp,ex,q,'','','','','',1,'',q],i));N.san.push(o)}
+  return N.san.length?N:null}
+/* ② 목록별산출서 ③ 산출집계 */
+function sfZ(s){return String(s||'').replace(/[▣■\[\]#\s]/g,'')}
+/* '공사명::1-1.전기공사::1-1-5.전열설비공사::1층 전열' → [공종, 구역] */
+function sfPath(s){var P=s.split('::'),k=P.length-1;while(k>0&&!/공사|설비$|구매|관급/.test(P[k]))k--;return [P[k].trim(),P.slice(k+1).join(' ').trim()]}
+function sfList(sh){var R=sh.rows,h=-1,C={},i,c,lab=function(r){return Array.from(r||[],function(v){return v==null?'':String(v).replace(/\s+/g,'')})},isH=function(T){return T.indexOf('명칭')>=0&&T.indexOf('규격')>0&&T.indexOf('단위')>0&&(T.indexOf('산출수식')>=0||T.indexOf('지급')>=0)};for(i=0;i<Math.min(10,R.length)&&h<0;i++){var T=lab(R[i]);if(isH(T)){h=i;T.forEach(function(t,k){if(t&&C[t]==null)C[t]=k})}}if(h<0)return null;
+  var li=C['산출수식']!=null,N={src:sh.name,name:sh.name,rows:[],san:[]},sec='',zn='',pn='',r,nm,q;
+  if(li){if(C['계']==null)return null;N.rows=[[sh.name],SF_HN];for(i=0;i<R.length;i++){r=R[i];if(!r)continue;nm=sfT(r[C['명칭']]);var mk=sfT(r[C['산출목록']]);q=qNum(r[C['계']]);if(/::/.test(mk)){var pa=sfPath(mk);if(pa[0]!==sec){sec=pa[0];N.rows.push(sfMk([sec],i))}if(pa[1])zn=pa[1];continue}if(i<=h||/^명칭$/.test(nm.replace(/\s/g,'')))continue;
+      if(!nm){if(mk&&q==null&&!sfT(r[C['산출수식']])){if(/▣/.test(mk))zn=mk.replace(/▣/g,'').trim();else if(/\[/.test(mk))pn=mk.replace(/[#\[\]]/g,'').trim()}continue}if(q==null)continue;
+      var L=N.san[N.san.length-1];if(mk||!L||L.pn!==pn)N.san.push(L={pn:pn,ck:'',sec:sec,z:sfZ(zn),nm:mk,sp:mk,ex:sfT(r[C['산출수식']]),q:qNum(r[C['수식계']])||0,r:i,it:[]});var u=sfT(r[C['단위']]),s1=sfT(r[C['규격']]);L.it.push({n:nm,s:s1,u:u,q:q,g:qNum(r[C['단위계']])||1});var y=sfMk([mk,'','',null,'',sfT(r[C['코드']]),nm,s1,u,1,'',q],i);y._z=sec+'|'+sfZ(zn);N.rows.push(y)}return N.san.length?N:null}
+  /* 지급 아래 줄: 계 · 할증 · 소계, 그 오른쪽은 구역마다 한 칸(이름이 세 줄에 걸침) */var g0=C['지급'],S={};for(i=h+1;i<h+3;i++)(R[i]||[]).forEach(function(v,k){var t=v==null?'':String(v).replace(/\s+/g,'');if(k>=g0&&k<g0+5&&t&&S[t]==null)S[t]=k});var qc=S['계'],sc=S['소계'];if(qc==null)return null;N.rows=[[sh.name],['재료코드','품명','규격','단위','할증전수량','할증률','할증후수량']];N.zn={};var n=0,ZC=[];
+  for(i=0;i<R.length;i++){r=R[i];if(!r)continue;nm=sfT(r[C['명칭']]);if(/::/.test(nm)){var s2=sfPath(nm)[0];if(s2!==sec){sec=s2;N.rows.push(sfMk([sec],i))}continue}if(isH(lab(r))){ZC=[];for(c=Math.max(qc,sc||0)+1;c<Math.max(r.length,(R[i+1]||[]).length,(R[i+2]||[]).length);c++)ZC[c]=sfZ([r].concat([1,2].map(function(k){var q=R[i+k]||[];return sfT(q[C['명칭']])?[]:q})).map(function(q){return q[c]==null||typeof q[c]==='number'?'':q[c]}).join(''));continue}
+    if(i<=h||!nm||!sfT(r[C['단위']]))continue;q=qNum(r[qc]);if(q==null)continue;n++;s1=sfT(r[C['규격']]);var qs=sc!=null&&qNum(r[sc])!=null?qNum(r[sc]):q;N.rows.push(sfMk([sfT(r[C['코드']])||'-',nm,s1,sfT(r[C['단위']]),qs,null,q],i));ZC.forEach(function(z,k){var v=qNum(r[k]);if(!z||!v)return;var o=N.zn[sec+'|'+z]||(N.zn[sec+'|'+z]={});o[nm+'|'+s1]=(o[nm+'|'+s1]||0)+v})}return n?N:null}
+/* 같은 모양의 방은 하나만 산출하고 집계에서 곱한다(단위교실 ×24): 구역마다 집계 ÷ 산출이 한 가지 정수면 그 배수를 산출서 줄에 곱한다. mul = {구역:배수} */
+function sfMul(O){var J=O.filter(function(s){return s.zn})[0];if(!J)return;O.forEach(function(s){if(!s.san||s.sem)return;var A={};s.rows.forEach(function(r){if(!r._z)return;var o=A[r._z]||(A[r._z]={}),k=r[6]+'|'+r[7];o[k]=(o[k]||0)+r[11]});s.mul={};Object.keys(A).forEach(function(z){/* 집계의 구역 이름은 열 글자쯤에서 잘리고 끝에 (24)처럼 곱을 적기도 한다 */var zk=J.zn[z]?z:Object.keys(J.zn).filter(function(k){var a=k.replace(/\(\d+\)$/,'');return a===z||a.length-a.indexOf('|')>5&&z.indexOf(a)===0})[0],o=J.zn[zk],V={},ex=+((zk||'').match(/\((\d+)\)$/)||[0,0])[1];if(!o)return;if(ex>1){s.mul[z]=ex;return}var n=0;Object.keys(A[z]).forEach(function(k){if(!o[k])return;n++;var m=o[k]/A[z][k],w=Math.round(m);if(w>=2&&Math.abs(m-w)<.02*w)V[w]=(V[w]||0)+1});var b=Object.keys(V).sort(function(x,y){return V[y]-V[x]})[0];if(b&&V[b]>n*.6)s.mul[z]=+b});
+    if(!Object.keys(s.mul).length)return;s.rows.forEach(function(r){var m=s.mul[r._z];if(m){r[9]=m;r[11]*=m}});s.san.forEach(function(o){var m=s.mul[o.sec+'|'+o.z];if(m)o.m=m})})}
+function sfSheet(sh){if(sh.san||!sh.rows||sh.rows.length<3)return null;return sfWide(sh)||sfList(sh)}
+/* 산출서에 적힌 회로 줄 모두(파일을 넘어) */
+function sfAll(){var o=[];(S.qaFiles||[]).forEach(function(f){(f.all||[]).forEach(function(sh){(sh.san||[]).forEach(function(x){o.push(x)})})});return o}
 /* ▶ src/js/415-scan.js */
 /* ===================== v12.4 스캔 내역서 읽기 — 그림으로 된 PDF 내역서도 엑셀처럼 =====================
    쪽 그림 → 방향·기울기 바로잡기 → 표 선으로 칸 나누기 → 칸마다 글자 읽기(Tesseract, 기기 안) → 수량×단가=금액, 재+노+경=합계, 공종 계로 스스로 검산해 바로잡기 → readXlsx와 같은 모양의 시트로.
@@ -9769,7 +9834,7 @@ function qxBuild(files){var D={};
       else if(/내역서$/.test(nm)&&!/일위|대비/.test(nm)){var h=-1;for(i=0;i<Math.min(8,R.length);i++)if(qT(R[i],0)==='품명'&&qT(R[i],3)==='수량'){h=i;break}if(h<0)return;var sec='',gov=false,ci=-1;(R[h]||[]).forEach(function(x,j){if(/공종코드/.test(String(x||'')))ci=j});var G=null;
         for(i=h+2;i<R.length;i++){r=R[i]||[];var n=qS(r,0).trim();if(!n)continue;var q1=qNum(r[3]);
           if(q1==null){if(/합\s*계|소\s*계/.test(n)){if(G&&!G.sum)G.sum={m:qNum(r[5])||0,l:qNum(r[7])||0,e:qNum(r[9])||0,t:qNum(r[11])||0,row:qR(r,i)};continue}
-            sec=n;var cd=ci>=0?qS(r,ci):'';gov=/관급|자재구매/.test(n)||/^0102/.test(cd)&&F.disc!=='소방';G={n:n,code:cd,gov:gov,f:F.name,row:qR(r,i),a:{m:0,l:0,e:0,t:0},cnt:0,sum:null};d.gong.push(G);continue}
+            sec=n;var cd=ci>=0?qS(r,ci):'';gov=/관급|자재구매/.test(n)||/^0102/.test(cd)&&!/^소방/.test(F.disc);G={n:n,code:cd,gov:gov,f:F.name,row:qR(r,i),a:{m:0,l:0,e:0,t:0},cnt:0,sum:null};d.gong.push(G);continue}
           var it={n:n,s:qS(r,1).trim(),u:qS(r,2).trim(),q:q1,mp:qNum(r[4])||0,ma:qNum(r[5])||0,lp:qNum(r[6])||0,la:qNum(r[7])||0,ep:qNum(r[8])||0,ea:qNum(r[9])||0,tp:qNum(r[10])||0,ta:qNum(r[11])||0,no:qxNo(qS(r,12)),memo:qS(r,12).trim(),sec:sec,gov:gov,f:F.name,row:qR(r,i)};d.nae.push(it);if(G){G.a.m+=it.ma;G.a.l+=it.la;G.a.e+=it.ea;G.a.t+=it.ta;G.cnt++}}}
       else if(/집계표$/.test(nm)&&!/산출|일위/.test(nm)){var h2=-1,qc=3;for(i=0;i<Math.min(8,R.length);i++)if(qT(R[i],0)==='품명'){h2=i;for(var j=1;j<5;j++)if(qT(R[i],j)==='수량')qc=j;break}if(h2<0||qT(R[h2],qc)!=='수량')return;
         for(i=h2+2;i<R.length;i++){r=R[i]||[];var gn=qS(r,0).trim();if(!gn)continue;var tot=/^합\s*계/.test(gn);if(qNum(r[qc])==null&&!tot)continue;d.grp.push({n:gn,tot:tot,m:qNum(r[qc+2])||0,l:qNum(r[qc+4])||0,e:qNum(r[qc+6])||0,t:qNum(r[qc+8])||0,code:qc===3?qS(r,13).trim():'',row:qR(r,i),f:F.name})}}
@@ -9777,19 +9842,26 @@ function qxBuild(files){var D={};
       else if(/공량산출/.test(nm)){d.gw=d.gw||[];for(i=0;i<R.length;i++){r=R[i]||[];var nx=R[i+1]||[];if(/^\[?\s*일위\s*\d+호/.test(qS(r,0)))for(j=5;j<r.length;j++){var wn=qS(r,j).trim(),wv=qNum(nx[j]);if(wn&&/공|인부|반장/.test(wn)&&wv>50000)d.gw.push({n:wn,p:wv,row:i+2,f:F.name,sh:sh.name})}}}
     })});
   /* 일위대가 이름을 목록의 품명·규격으로 */
-  Object.keys(D).forEach(function(k){var d=D[k],use={};d.blk.forEach(function(b){var L=d.list[b.no];if(L){b.n=L.n||b.t;b.s=L.s||'';b.u=L.u||'';if(!b.ref)b.ref=L.ref||'';if(/^[가-힣]/.test(L.ref||''))b.ref=L.ref}else{b.n=b.t;b.s=''}if(d.disc==='소방'&&b.t&&b.t.indexOf(b.n)<0)b.n=b.t.split(/\s{2,}/)[0]||b.n});
+  Object.keys(D).forEach(function(k){var d=D[k],use={};d.blk.forEach(function(b){var L=d.list[b.no];if(L){b.n=L.n||b.t;b.s=L.s||'';b.u=L.u||'';if(!b.ref)b.ref=L.ref||'';if(/^[가-힣]/.test(L.ref||''))b.ref=L.ref}else{b.n=b.t;b.s=''}if(/^소방/.test(d.disc)&&b.t&&b.t.indexOf(b.n)<0)b.n=b.t.split(/\s{2,}/)[0]||b.n});
     /* 일위대가마다 내역에서 쓰인 수량(다른 일위대가 안에서 쓰인 것도) */
     d.nae.forEach(function(it){if(it.no!=null&&!it.gov)use[it.no]=(use[it.no]||0)+it.q});for(var pass=0;pass<3;pass++){var add={};d.blk.forEach(function(b){var u=pass===0?use[b.no]:(b._a||0);if(!u)return;b.comps.forEach(function(c){if(c.no!=null&&c.no!==b.no)add[c.no]=(add[c.no]||0)+c.q*u})});d.blk.forEach(function(b){b._a=add[b.no]||0;use[b.no]=(use[b.no]||0)+b._a})}
     d.use=use;d.blk.forEach(function(b){delete b._a})});
   return D}
 /* 원가계산서: 줄마다 [비목, 금액, 산식 글자, 요율] — 요율은 글자(18.2%)든 숫자(0.182)든 */
-function qxCost(R){var rows=[],i,j,sec='';for(i=0;i<Math.min(60,R.length);i++){var r=R[i]||[],lab='',amt=null,ac=-1;
+function qxCost(R){var rows=[],i,j,sec='',wd=-1,wc=null;
+  /* '명칭 | 규격(산정 기준) | 단위 | 수량(요율) | 재료비 | 노무비 | 경비 | 계'로 적은 원가계산서: 첫 줄이 직접재료비·직접노무비·산출경비, 둘째 칸은 산식이다 */
+  for(i=0;i<Math.min(20,R.length)&&wd<0;i++){var T=Array.from(R[i]||[],function(v){return String(v==null?'':v).replace(/\s+/g,'')});if(/^(명칭|품명|비목|구분|공종)$/.test(T[0])&&T.indexOf('재료비')>1&&T.indexOf('노무비')>1&&T.indexOf('경비')>1){wd=i;wc=[T.indexOf('재료비'),T.indexOf('노무비'),T.indexOf('경비')];if(qT(R[i+1],wc[0])==='단가')wc=wc.map(function(c){return c+1})}}
+  if(wd>=0){var pt=[],sm=[0,0,0],r1=0;/* '전기 소방공사'와 '기계 소방공사'처럼 도급공사가 여러 줄일 수 있다 */for(i=wd+1;i<Math.min(R.length,wd+12);i++){var r0=R[i]||[],nm0=qT(r0,0),d=wc.map(function(c){return qNum(r0[c])||0});if(/간접/.test(nm0))break;if(/^(합|소|총)?계$/.test(nm0)){r1=i;continue}if(d[1]>0&&d[0]+d[1]>1000){pt.push({n:sfT(r0[0]),m:d[0],l:d[1],e:d[2],row:qR(r0,i)});sm=sm.map(function(v,k){return v+d[k]});r1=i}}
+    if(pt.length){['직접재료비','직접노무비','산출경비'].forEach(function(t,k){rows.push({t:t,sec:['재료비','노무비','경비'][k],a:sm[k],rt:null,tx:'',row:pt[0].row})});rows.pt=pt;wd=r1}}
+  for(i=rows.length?wd+1:0;i<Math.min(60,R.length);i++){var r=R[i]||[],lab='',amt=null,ac=-1;
     for(j=0;j<Math.min(r.length,14);j++){var v=r[j];if(typeof v==='number'&&Math.abs(v)>=1000){amt=v;ac=j;break}if(typeof v==='number'&&v===0&&j>3){amt=0;ac=j;break}}
-    for(j=0;j<(ac<0?Math.min(6,r.length):ac);j++){var s=String(r[j]==null?'':r[j]).replace(/\s+/g,'');if(!s||/^[A-Z]\d*$/.test(s)||/^\d/.test(s)||/순공사(비)?원가|^순공사$|구성비|%/.test(s))continue;if(/^(재료비|노무비|경비)$/.test(s))sec=s;lab=s}
-    if(!lab||amt==null)continue;var tx=[],rt=null;for(j=0;j<Math.min(r.length,14);j++){if(j===ac)continue;var x=r[j];if(typeof x==='number'&&x>0&&x<1&&rt==null)rt=x;else if(typeof x==='string'&&/%|의$|의\s*$|\*/.test(x)){tx.push(x.trim());if(rt==null){var pm=x.match(/([\d.]+)\s*%/);if(pm)rt=+pm[1]/100}}}
+    for(j=0;j<(ac<0?Math.min(6,r.length):ac);j++){var s=String(r[j]==null?'':r[j]).replace(/\s+/g,'');if(!s||/^[A-Z]\d*$/.test(s)||/^\d/.test(s)||/순공사(비)?원가|^순공사$|구성비|%/.test(s))continue;if(/^(재료비|노무비|경비)$/.test(s))sec=s;lab=s;if(rows.length&&wd>=0)break}
+    lab=lab.replace(/^\((소계|합계|총원가|계)\)$/,'$1');/* '경 비'를 세로로 나눠 적은 표 */if(sec==='노무비'&&/보험료|퇴직공제|안전관리비|^(기계|기타|산출|직접)경비/.test(lab)&&!/^(간접|직접)노무비/.test(lab))sec='경비';
+    if(!lab||amt==null)continue;var tx=[],rt=null;if(wd>=0&&lab==='소계'){/* 이 서식의 소계는 위를 모두 더한 것: 첫 소계에서 재료·노무를 빼면 경비 계 */if(rows._s)continue;rows._s=1;sec='경비';amt-=rows.reduce(function(a,q){return a+(/^(직접재료비|직접노무비|간접노무비)$/.test(q.t)?q.a:0)},0)}
+    for(j=0;j<Math.min(r.length,14);j++){if(j===ac)continue;var x=r[j];if(typeof x==='number'&&x>0&&x<1&&rt==null&&wd<0)rt=x;else if(wd>=0&&j===3&&typeof x==='number'&&qT(r,2)==='%')rt=x/100;else if(typeof x==='string'&&/%|의$|의\s*$|\*/.test(x)){tx.push(x.trim());if(rt==null){var pm=x.match(/([\d.]+)\s*%/);if(pm)rt=+pm[1]/100}}}
     rows.push({t:lab,sec:sec,a:amt,rt:rt,tx:tx.join(' '),row:qR(r,i)})}
   if(rows.length<8)return null;var g=function(re,sc){for(var i=0;i<rows.length;i++)if(re.test(rows[i].t)&&(!sc||rows[i].sec===sc))return rows[i];return null};
-  return {rows:rows,g:g}}
+  return {rows:rows,g:g,pt:rows.pt}}
 function qxHint(pq,u,F){if(!pq.hint)return '';for(var i=0;i<pq.hint.length;i++){var f=pqFit(pq.hint[i][0],u,F,[]);if(f.ok)return ' — '+pq.hint[i][1]+' '+pq.hint[i][0]+'인'+(f.by.length?' × '+f.by.map(function(e){return e[1]}).join(' × '):'')+'로 계산한 듯'}return ''}
 function qxWant(pq){return pq.mul?pq.want.filter(function(f){return !/철거/.test(f[1])}).concat([[pq.mul,'적힌 비율 '+Math.round(pq.mul*100)+'%']]):pq.want.slice()}
 /* ---------- 검산 ---------- */
@@ -9840,10 +9912,11 @@ function qxRun(files,pumTxt){var D=qxBuild(files),C=[];function chk(id,t,d,ref,l
     d.nae.forEach(function(it){if(it.no==null)return;var L=d.list[it.no]||(d.by[it.no]&&d.by[it.no].sum);if(!L)return;['m','l','e'].forEach(function(k){if(Math.abs(L[k]-it[k+'p'])>1.01)cL.items.push({w:wh(it.f,'내역서',it.row),bk:[dk,it.no],s:it.sec,m:it.n+' '+it.s,a:'일위대가 호표 '+it.no+' '+{m:'재료비',l:'노무비',e:'경비'}[k]+' '+W0(L[k]),b:'내역 단가 '+W0(it[k+'p']),won:Math.abs(L[k]-it[k+'p'])*it.q})})});
     /* 공종 합계 */
     d.gong.forEach(function(g){if(!g.cnt)return;if(g.sum&&!g.gov&&!/한전|인입/.test(g.n))['m','l','e'].forEach(function(k){if(Math.abs(g.a[k]-g.sum[k])>Math.max(3,g.cnt))cG.items.push({w:wh(g.f,'내역서',g.sum.row),m:g.n,a:'줄 합 '+W0(g.a[k]),b:'합계 줄 '+W0(g.sum[k]),won:Math.abs(g.a[k]-g.sum[k])})});
-      var key=function(s){return s.replace(/^[\d.\s]+/,'').replace(/\s+/g,'')},J=d.grp.filter(function(x){return !x.tot&&(g.code&&x.code?x.code===g.code:key(x.n)===key(g.n))})[0];if(J)['m','l','e'].forEach(function(k){if(Math.abs(g.a[k]-J[k])>(g.gov||/한전|인입/.test(g.n)?1001:Math.max(3,g.cnt)))cG.items.push({w:wh(J.f,'집계표',J.row),m:g.n+' '+{m:'재료비',l:'노무비',e:'경비'}[k],a:'내역서 '+W0(g.a[k]),b:'집계표 '+W0(J[k]),won:Math.abs(g.a[k]-J[k])})})});
+      var key=function(s){return s.replace(/^[\d.\-\s]+/,'').replace(/\s+/g,'')},J=d.grp.filter(function(x){return !x.tot&&(g.code&&x.code?x.code===g.code:key(x.n)===key(g.n))})[0];if(J)['m','l','e'].forEach(function(k){if(Math.abs(g.a[k]-J[k])>(g.gov||/한전|인입/.test(g.n)?1001:Math.max(3,g.cnt)))cG.items.push({w:wh(J.f,'집계표',J.row),m:g.n+' '+{m:'재료비',l:'노무비',e:'경비'}[k],a:'내역서 '+W0(g.a[k]),b:'집계표 '+W0(J[k]),won:Math.abs(g.a[k]-J[k])})})});
     /* 원가 */
-    var K=d.cost;if(K){var g=K.g,dm=g(/직접재료비/),dl=g(/직접노무비/),il=g(/간접노무비/),mk=g(/기계경비/),net=d.grp.filter(function(x){return x.tot})[0];
-      if(!net){var c0=d.grp.filter(function(x){return x.code==='0101'})[0];net=c0}
+    var K=d.cost;if(K){var g=K.g,dm=g(/직접재료비/),dl=g(/직접노무비/),il=g(/간접노무비/),mk=g(/기계경비|산출경비/),net=d.grp.filter(function(x){return x.tot})[0];
+      if(!net){var c0=d.grp.filter(function(x){return x.code==='0101'})[0];net=c0}/* 합계 줄에 관급이 섞인 집계표: 도급공사 줄이 원가와 맞으면 그 줄로 */if(dl){var nk=d.grp.filter(function(x){return (x.tot||/^01(01)?$/.test(x.code))&&Math.abs(x.l-dl.a)<=3&&(!dm||Math.abs(x.m-dm.a)<=3)})[0];if(nk)net=nk}
+      /* 도급공사가 두 줄(전기소방·기계소방)인 원가: 줄마다 그 내역의 집계표와 */if(K.pt&&K.pt.length>1){var gs=Object.keys(D).filter(function(k){return k.split(' ')[0]===dk.split(' ')[0]}).map(function(k){return D[k].grp.filter(function(x){return x.tot||/^01(01)?$/.test(x.code)})}).filter(function(L){return L.length});net=null;K.pt.forEach(function(q){if(gs.length<K.pt.length||gs.some(function(L){return L.some(function(x){return Math.abs(x.l-q.l)<=3&&Math.abs(x.m-q.m)<=3})}))return;cG.items.push({w:wh(K.f,K.sheet,q.row),m:q.n+' 직접비',a:'집계표에 같은 금액이 없어요',b:'원가계산서 재료비 '+W0(q.m)+' · 노무비 '+W0(q.l),won:0})})}
       if(net&&dm&&Math.abs(net.m-dm.a)>3)cG.items.push({w:wh(K.f,K.sheet,dm.row),m:'직접재료비',a:'집계표 '+W0(net.m),b:'원가계산서 '+W0(dm.a),won:Math.abs(net.m-dm.a)});
       if(net&&dl&&Math.abs(net.l-dl.a)>3)cG.items.push({w:wh(K.f,K.sheet,dl.row),m:'직접노무비',a:'집계표 '+W0(net.l),b:'원가계산서 '+W0(dl.a),won:Math.abs(net.l-dl.a)});
       if(net&&mk&&Math.abs(net.e-mk.a)>3)cG.items.push({w:wh(K.f,K.sheet,mk.row),m:'기계경비(직접경비)',a:'집계표 '+W0(net.e),b:'원가계산서 '+W0(mk.a),won:Math.abs(net.e-mk.a)});
@@ -9884,35 +9957,44 @@ function qxPumText(b,lab,TX){var r=String(b.ref||'').replace(/\s/g,''),m=r.match
     if(!ok)bad.push({n:c.n,q:c.q,p:c.lp||c.tp||0})});return {bad:bad,ref:(m[1]||'전기')+' '+m[2],key:'L:'+bk+':'+m[2]}}
 
 /* 산출서 → 집계표 → 내역서를 품목 하나로 이어 본다(재료코드 우선, 공종별) — 옛 s2j·j2n 두 검사를 한 줄로 */
-function qxChain(files,D){var out=[],nz=function(x){return String(x==null?'':x).normalize('NFKC').replace(/[\s\u3000]+/g,'').toLowerCase()},ns=function(x){return nz(x).replace(/^[\d.]+/,'').replace(/[-–](수량산출.*)$/,'')};
-  var M={};files.forEach(function(F){(F.parts||[]).forEach(function(p){if(!/^(san|jip|fsan|fjip)$/.test(p.role))return;var d=M[F.disc]||(M[F.disc]={R:[],code:{},nm:{},san:0,jip:0}),secs=Object.keys((D[F.disc]||{nae:[]}).nae.reduce(function(a,i){a[i.sec]=1;return a},{})).map(function(s){return [ns(s),s]}).sort(function(a,b){return b[0].length-a[0].length}),
-      find=function(t){t=ns(t);for(var i=0;i<secs.length;i++)if(secs[i][0]&&t.indexOf(secs[i][0])>=0)return secs[i][1];return ''},R=p.rows,sec=/^f/.test(p.role)?find(p.sheet):'';for(var h=0;h<=p.h&&!/^f/.test(p.role);h++){var f0=find(qS(R[h]||[],0));if(f0)sec=f0}
+function qxChain(files,D){var big=function(a,b){var A={},n=0,m=0;for(var i=0;i<a.length-1;i++){A[a.substr(i,2)]=1;m++}for(i=0;i<b.length-1;i++){if(A[b.substr(i,2)])n++}return n*2/(m+b.length-1||1)};var out=[],nz=function(x){return String(x==null?'':x).normalize('NFKC').replace(/[\s\u3000]+/g,'').toLowerCase()},ns=function(x){return nz(x).replace(/^[\d.\-]+/,'').replace(/[-–](수량산출.*)$/,'')};
+  var M={},SM={};files.forEach(function(F){(F.parts||[]).forEach(function(p){if(p.sem)SM[F.disc]=1})});files.forEach(function(F){(F.parts||[]).forEach(function(p){if(!/^(san|jip|fsan|fjip)$/.test(p.role))return;var d=M[F.disc]||(M[F.disc]={R:[],code:{},nm:{},san:0,jip:0,sem:SM[F.disc]}),secs=Object.keys((D[F.disc]||{nae:[]}).nae.reduce(function(a,i){a[i.sec]=1;return a},{})).map(function(s){return [ns(s),s]}).sort(function(a,b){return b[0].length-a[0].length}),
+      find=function(t){if(p.sem){var no=String(t).match(/^\s*0*(\d+)\s*\./),tk=ns(t).replace(/\(.*$/,''),bs=0,b='';secs.forEach(function(s){var n2=s[1].match(/(?:^|\s)0*(\d+)\s*\./),v=big(s[0],tk)+(no&&n2&&no[1]===n2[1]?.35:0);if(v>bs){bs=v;b=s[1]}});if(bs>.6)return b}t=ns(t);for(var i=0;i<secs.length;i++)if(secs[i][0]&&t.indexOf(secs[i][0])>=0)return secs[i][1];return ''},R=p.rows,sec=/^f/.test(p.role)?find(p.sheet):'';for(var h=0;h<=p.h&&!/^f/.test(p.role);h++){var f0=find(qS(R[h]||[],0));if(f0)sec=f0}
     if(p.role==='san'||p.role==='fsan')d.san++;else d.jip++;
     for(var i=p.h+1;i<R.length;i++){var r=R[i]||[],s=qSec(r),o=null;
-      if(p.role==='san'||p.role==='jip'){var h0=qS(r,0);if(s||(/공사/.test(h0)&&!qS(r,1)&&!qS(r,6))){var f=find(s||h0);if(f)sec=f;continue}
+      if(p.role==='san'||p.role==='jip'){var h0=qS(r,0);if(s||(/공사/.test(h0)&&!qS(r,1)&&!qS(r,6))){var f=p.sem?'':find(s||h0);if(f)sec=f;continue}
         if(p.role==='san'){if(!qS(r,6)||/품\s*명/.test(qS(r,6)))continue;o={t:'a',c:qS(r,5),n:qS(r,6),s:qS(r,7),q:qNum(r[11])||0,q2:qNum(r[11])||0}}
         else{if(h0==='재료코드'||!qS(r,1))continue;o={t:'j',c:h0,n:qS(r,1),s:qS(r,2),q:qNum(r[4])||0,q2:qNum(r[6])||0};d.nm[nz(o.n+o.s)]=1;if(o.c&&!d.code[o.c])d.code[o.c]=nz(o.n+o.s)}}
       else{var nm=qS(r,0);if(!nm||s||/^\[/.test(nm))continue;if(p.role==='fsan'){var raw=qNum(r[7]),po=qNum(r[9]);if(raw==null&&po==null)continue;o={t:'a',n:nm,s:qS(r,1),q:raw||0,q2:po!=null?po:raw||0}}else{var q=qNum(r[4]),p2=qNum(r[6]);if(q==null&&p2==null)continue;o={t:'j',n:nm,s:qS(r,1),q:q||0,q2:p2!=null?p2:q||0}}}
       if(o){o.sec=sec;o.row=i+1;d.R.push(o)}}})});
   Object.keys(M).forEach(function(dk){var d=M[dk],N=D[dk]?D[dk].nae:[],I={},hasN=N.length>0,g=function(k,o){return I[k]=I[k]||{n:o.n,s:o.s,S:{},a:0,a2:0,j:0,j2:0,d:0,g:0,na:0,nj:0,nd:0,up:0,rows:[]}},sc=function(o,s){return o.S[s]=o.S[s]||{a2:0,j2:0,d:0}};
-    d.R.forEach(function(o){var k=nz(o.n+o.s);if(o.t==='a'&&!d.nm[k]&&o.c&&d.code[o.c])k=d.code[o.c];var x=g(k,o),z=sc(x,o.sec);if(o.t==='a'){x.a+=o.q;x.a2+=o.q2;x.na++;z.a2+=o.q2;if(x.rows.length<3)x.rows.push(o.row)}else{x.j+=o.q;x.j2+=o.q2;x.nj++;z.j2+=o.q2;x.n=o.n;x.s=o.s}});
-    N.forEach(function(i){var k=nz(i.n+i.s),x=I[k];if(!x){if(i.gov||!d.jip&&!d.san)return;x=g(k,{n:i.n,s:i.s})}if(i.gov){x.g+=i.q;return}x.d+=i.q;x.nd++;sc(x,i.sec).d+=i.q;if(i.tp>0)x.up=i.tp});
-    Object.keys(I).forEach(function(k){var x=I[k],tol=function(v){return Math.max(1,Math.abs(v)*.006)},t2=function(v){return Math.max(.06,Math.abs(v)*.001)},f=function(v){return (+v.toFixed(2)).toLocaleString()};
+    d.R.forEach(function(o){var k=d.sem?sfKey(o.n,o.s):nz(o.n+o.s);if(!k)return;if(!d.sem&&o.t==='a'&&!d.nm[k]&&o.c&&d.code[o.c])k=d.code[o.c];var x=g(k,d.sem?{n:k.replace(/^\w+ /,''),s:''}:o),z=sc(x,o.sec);if(o.t==='a'){x.a+=o.q;x.a2+=o.q2;x.na++;z.a2+=o.q2;if(x.rows.length<3)x.rows.push(o.row)}else{x.j+=o.q;x.j2+=o.q2;x.nj++;z.j2+=o.q2;x.n=o.n;x.s=o.s}});
+    N.forEach(function(i){var k=d.sem?sfKey(i.n,i.s):nz(i.n+i.s);if(!k)return;var x=I[k];if(!x){if(i.gov||!d.jip&&!d.san)return;x=g(k,d.sem?{n:k.replace(/^\w+ /,''),s:''}:{n:i.n,s:i.s})}if(i.gov){x.g+=i.q;return}x.d+=i.q;x.nd++;sc(x,i.sec).d+=i.q;if(i.tp>0)x.up=i.tp});
+    Object.keys(I).forEach(function(k){var x=I[k],tol=function(v){return Math.max(1,Math.abs(v)*.006)},t2=function(v){return Math.max(1,Math.abs(v)*.001)/* 집계에서 1 미만을 버리거나 올린 것 */},f=function(v){return (+v.toFixed(2)).toLocaleString()};
       var hasA=d.san>0,hasJ=d.jip>0,e1=hasA&&hasJ&&(x.na||x.nj)?Math.abs(x.a-x.j)>t2(x.j)&&Math.abs(x.a2-x.j2)>t2(x.j2):false,ref=hasJ?x.j2:x.a2,ref0=hasJ?x.j:x.a,has=hasJ?x.nj:x.na;
       var e2=hasN&&(has||x.nd)&&!(x.g&&!x.d)&&Math.abs(ref-x.d)>tol(ref)&&Math.abs(ref0-x.d)>tol(ref0);
       if(!has&&!x.na&&x.nd){if(/식|구성/.test('')||!(hasA||hasJ))return}
       if(!e1&&!e2)return;
       var ok2=hasN&&hasA&&x.na&&Math.abs(x.d-x.a2)<=Math.abs(x.d-x.j2)&&(Math.abs(x.a-x.d)<=tol(x.a)||Math.abs(x.a2-x.d)<=tol(x.a2)),exp=x.na&&hasA?(x.j?x.a2*(x.j2/x.j||1):x.a2):ref,won=0,why,lv='bad';
       if(ok2&&e1){why='집계표만 달라요 — 산출서와 내역서는 같으니 금액 영향은 없고 집계표만 고치면 돼요';lv='info'}
-      else{won=(x.d-exp)*x.up;var L=[];Object.keys(x.S).forEach(function(s){var z=x.S[s],w=hasJ?z.j2:z.a2;if(s&&Math.abs(w-z.d)>tol(w))L.push((s.replace(/^[\d.\s]+/,'')).slice(0,14)+' '+f(w)+'→'+f(z.d))});
+      else{won=(x.d-exp)*x.up;var L=[];Object.keys(x.S).forEach(function(s){var z=x.S[s],w=hasJ?z.j2:z.a2;if(s&&Math.abs(w-z.d)>tol(w))L.push((s.replace(/^[\d.\-\s]+/,'')).slice(0,14)+' '+f(w)+'→'+f(z.d))});
         why=!x.nd&&hasN?'내역서에 없음 — 빠졌는지, 다른 이름으로 들어갔는지':!x.na&&hasA&&!x.nj&&hasJ?'산출서·집계표에 없음 — 근거 수량이 없어요':!x.na&&hasA?'산출서에 없음':e2&&!e1?'내역서만 달라요':e1&&!e2?'집계표·내역서는 같고 산출서만 달라요':'셋 다 달라요';
-        if(e1&&!e2){L=[];Object.keys(x.S).forEach(function(s){var z=x.S[s];if(s&&Math.abs(z.a2-z.j2)>t2(z.j2))L.push(s.replace(/^[\d.\s]+/,'').slice(0,14)+' 산출서 '+f(z.a2)+' ↔ 집계표 '+f(z.j2))})}
+        if(e1&&!e2){L=[];Object.keys(x.S).forEach(function(s){var z=x.S[s];if(s&&Math.abs(z.a2-z.j2)>t2(z.j2))L.push(s.replace(/^[\d.\-\s]+/,'').slice(0,14)+' 산출서 '+f(z.a2)+' ↔ 집계표 '+f(z.j2))})}
         if(L.length&&L.length<=4)why+=' ('+L.join(', ')+')'}
-      out.push({id:!x.nd&&hasN?'miss':!has&&!x.na?'nosrc':'dif',lv:lv,w:dk+(x.rows.length?' · 산출서 '+x.rows.join(',')+'행':''),m:x.n+' '+x.s,a:(hasA?'산출서 '+f(x.a)+(Math.abs(x.a2-x.a)>.01?'(할증 후 '+f(x.a2)+')':''):'')+(hasJ?(hasA?' → ':'')+'집계표 '+f(x.j)+(Math.abs(x.j2-x.j)>.01?'(할증 후 '+f(x.j2)+')':''):'')+(hasN?' → 내역서 '+f(x.d):''),b:why,won:won,sg:won?1:0,_dk:dk,_k:nz(x.n),_q:x.d||ref})})});
+      out.push({id:!x.nd&&hasN?'miss':!has&&!x.na?'nosrc':'dif',lv:lv,w:dk+(x.rows.length?' · 산출서 '+x.rows.join(',')+'행':''),m:x.n+' '+x.s,a:(hasA?'산출서 '+f(x.a)+(Math.abs(x.a2-x.a)>.01?'(할증 후 '+f(x.a2)+')':''):'')+(hasJ?(hasA?' → ':'')+'집계표 '+f(x.j)+(Math.abs(x.j2-x.j)>.01?'(할증 후 '+f(x.j2)+')':''):'')+(hasN?' → 내역서 '+f(x.d):''),b:why,won:won,sg:won?1:0,_dk:dk,_k:nz(x.n),_n0:x.n,_s0:x.s,_q:x.d||ref})})});
   /* 이름만 바뀐 것: 한쪽은 내역에 없음, 다른 쪽은 산출 근거 없음인데 수량이 같고 이름이 비슷 → 한 줄로 */
-  var ms=out.filter(function(o){return o.id==='miss'}),nsr=out.filter(function(o){return o.id==='nosrc'}),big=function(a,b){var A={},n=0,m=0;for(var i=0;i<a.length-1;i++){A[a.substr(i,2)]=1;m++}for(i=0;i<b.length-1;i++){if(A[b.substr(i,2)])n++}return n*2/(m+b.length-1||1)};
-  ms.forEach(function(o){var best=null,bs=.45;nsr.forEach(function(p){if(p.z||p._dk!==o._dk||Math.abs(p._q-o._q)>Math.max(1,o._q*.12))return;var s=big(nz(o.m),nz(p.m));if(s>bs){bs=s;best=p}});if(best){best.z=1;o.id='dif';o.lv='info';o.won=0;o.sg=0;o.b='내역서에는 다른 이름으로: '+best.m+' '+best._q+' — 이름만 다른지 확인'}});
-  ms.forEach(function(o){if(o.id!=='miss')return;var best=null,bs=.72;nsr.forEach(function(p){if(p.z||p._dk!==o._dk)return;var s=big(nz(o.m),nz(p.m));if(s>bs){bs=s;best=p}});if(best){best.z=1;o.id='dif';o.won=best.won;o.sg=1;o.b='내역서에는 '+best.m+' '+best._q+'(으)로 들어가 있어요 — 규격·수량이 바뀌었는지 확인'}});
+  var ms=out.filter(function(o){return o.id==='miss'}),nsr=out.filter(function(o){return o.id==='nosrc'});
+  /* 견줄 때 보는 규격 수(이름 속 수·전압은 빼고) · 이음쇠 종류 */
+  var szs=function(o){var t=String(/\d/.test(o._s0||'')?o._s0:o.m).normalize('NFKC');return (t.replace(/ks\s*d?\s*\d{4}|0\.6\s*\/\s*1\s*kv|450\s*\/\s*75[0o]\s*v?/gi,'').match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return a-b}).join()},
+    fit=function(m){var t=String(m).replace(/\s/g,''),q=t.match(/엘보|리듀[서샤]|소켓|유니온|니플|플랜지|캡|백티|흑티|티이|커플링/),d=(t.match(/(?:[DΦφ]|\*)(\d{2,3})/g)||[]).map(function(x){return +x.replace(/\D/g,'')});return q&&d.length?q[0].replace(/[백흑]티|티이/,'티')+(/용접/.test(t)?'용접':/나사/.test(t)?'나사':'')+Math.max.apply(null,d):''};
+  /* 이음쇠: 산출서는 D32*25처럼 양쪽 지름으로, 내역은 큰 지름 하나로 적는다 → 큰 지름으로 묶어 수량이 같으면 같은 것 */
+  var FT={};ms.concat(nsr).forEach(function(o){var k=fit(o.m);if(!k)return;var g=FT[o._dk+k]||(FT[o._dk+k]={a:[],b:[]});(o.id==='miss'?g.a:g.b).push(o)});Object.keys(FT).forEach(function(k){var g=FT[k],sm=function(L){return L.reduce(function(a,o){return a+o._q},0)};if(g.a.length&&g.b.length&&Math.abs(sm(g.a)-sm(g.b))<.6)g.a.concat(g.b).forEach(function(o){o.z=1})});
+  /* '콘크리트박스 커버'가 '콘크리트박스(커버포함)'에 든 것 */ms.forEach(function(o){if(/커버/.test(o.m)&&!/포함/.test(o.m)&&nsr.some(function(p){return p._dk===o._dk&&/커버\s*포함/.test(p.m)&&(/4각/.test(p.m)===/4각/.test(o.m))}))o.z=1});
+  ms.forEach(function(o){if(o.z)return;var best=null,bs=.45,so=szs(o),fo=fit(o.m);nsr.forEach(function(p){if(p.z||p._dk!==o._dk||Math.abs(p._q-o._q)>Math.max(1,o._q*.12))return;var eq=Math.abs(p._q-o._q)<=Math.max(.6,o._q*.006),same=so===szs(p);if(fo&&fit(p.m)&&fo!==fit(p.m))return;if(!same&&big(nz(o._n0),nz(p._n0))<.7&&!(eq&&/[㎟]/.test(o.m+p.m)))return;var s=big(nz(o.m),nz(p.m))+(eq&&so&&same?.3:0);if(s>bs){bs=s;best=p}});
+    if(best){best.z=1;o.id='dif';o.lv='info';o.won=0;o.sg=0;var sm=so===szs(best);if(sm&&Math.abs(best._q-o._q)<=Math.max(.6,o._q*.006))o._nm=[String(o._n0).trim(),String(best._n0).trim()];else if(!sm)o.lv='bad';o.b='내역서에는 '+best.m.trim()+' '+best._q+(sm?' — 이름만 다른지 확인':' — 수량은 같은데 규격이 달라요. 어느 쪽이 맞는지 확인')}});
+  ms.forEach(function(o){if(o.id!=='miss'||o.z)return;var best=null,bs=.72;nsr.forEach(function(p){if(p.z||p._dk!==o._dk)return;var s=big(nz(o.m),nz(p.m));if(s>bs){bs=s;best=p}});if(best){best.z=1;o.id='dif';o.won=best.won;o.sg=1;o.b='내역서에는 '+best.m+' '+best._q+'(으)로 들어가 있어요 — 규격·수량이 바뀌었는지 확인'}});
+  /* 이름만 다르고 규격·수량이 같은 것이 여럿이면 한 줄로 묶는다 */
+  Object.keys(M).forEach(function(dk){var L=out.filter(function(o){return o._nm&&o._dk===dk&&!o.z});if(L.length<4)return;var P={};L.forEach(function(o){var k=o._nm.join(' → ');P[k]=(P[k]||0)+1;o.z=1});var K=Object.keys(P).sort(function(a,b){return P[b]-P[a]});out.push({id:'dif',lv:'info',w:dk,m:'이름만 다르고 규격·수량은 같은 품목 '+L.length+'개',a:K.slice(0,4).map(function(k){return k+(P[k]>1?' ('+P[k]+'가지)':'')}).join(' / ')+(K.length>4?' 외 '+(K.length-4):''),b:'산출서 → 내역서 이름이에요. 같은 자재인지 확인',won:0,sg:0,_dk:dk})});
   return out.filter(function(o){return !o.z})}
 /* 옛 검사(산출→집계→내역 등)에도 금액 영향을 붙인다 */
 function qxWon(C,D){var UP={},MU={},nk=function(x){return String(x).replace(/\s+/g,'')};Object.keys(D).forEach(function(dk){var d=D[dk];d.nae.forEach(function(it){var k=dk+nk(it.n+it.s);if(!(UP[k]>0)&&it.tp>0)UP[k]=it.tp;MU[k]=(MU[k]||0)+(it.no==null?it.q:0)});d.blk.forEach(function(b){var u=d.use[b.no]||0;b.comps.forEach(function(c){if(c.u==='인'||c.u==='식'||c.x)return;var k=dk+nk(c.n+c.s);MU[k]=(MU[k]||0)+c.q*u})})});
@@ -9939,7 +10021,7 @@ function qxCard(){var X=S.qx;if(!X||!S.qaRes)return '';var D=X.D,ds=Object.keys(
   if(nb)h+='<div class="qx-p"><b>품셈 대조</b> 일위대가 '+(P.ok+P.bad+P.no)+'개 중 맞음 <b>'+P.ok+'</b>'+(P.bad?' · 확인 <b class="w">'+P.bad+'</b>':'')+(P.no?' · 대조 못 함 '+P.no+' <span class="mini">('+Object.keys(P.by).map(function(k){return esc(k)+' '+P.by[k]}).join(', ')+' — 품셈 절이 안 적혔거나 견적 품이라 눈으로 확인)</span>':'')+'</div>';
   var ub=udAll().L;h+='<div class="qx-p"><b>재료 단가</b> '+(ub.length?'‘'+esc(ub[0].name)+'’'+(ub.length>1?' 등':'')+'와 견줘 1.5배가 넘는 것을 위에 넣었어요':'교육청 일위대가·단가 엑셀을 넣어 두면 비싼 재료도 찾아요')+' <button type="button" class="linkbtn" id="qxUd">'+(ub.length?'자료 보기':'엑셀 넣기')+'</button></div>';
   var rt=[];ds.forEach(function(dk){(D[dk].ratio||[]).forEach(function(o){rt.push([dk,o])})});
-  if(rt.length)h+='<details class="qx-rt"><summary>공종별 한눈표 (전선÷관, 기구↔박스)</summary><div class="qx-tw"><table><tr><th>공종</th><th>전선관 m</th><th>전선 m</th><th>관 1m당</th><th>케이블 m</th><th>콘센트·스위치</th><th>스위치박스</th><th>등기구</th><th>아웃렛박스</th></tr>'+rt.map(function(r){var o=r[1],f=function(v){return v?Math.round(v).toLocaleString():''},c=function(k){return o.bad.indexOf(k)>=0?' class="w"':''};return '<tr><td>'+esc(r[0]+' '+o.s.replace(/^[\d.\s]+/,''))+'</td><td>'+f(o.pipe)+'</td><td>'+f(o.wire)+'</td><td'+c('r')+'>'+(o.r?o.r.toFixed(1):'')+'</td><td>'+f(o.cable)+'</td><td'+c('d')+'>'+f(o.dev)+'</td><td'+c('d')+'>'+f(o.swb)+'</td><td'+c('l')+'>'+f(o.lum)+'</td><td'+c('l')+'>'+f(o.box)+'</td></tr>'}).join('')+'</table></div></details>';
+  if(rt.length)h+='<details class="qx-rt"><summary>공종별 한눈표 (전선÷관, 기구↔박스)</summary><div class="qx-tw"><table><tr><th>공종</th><th>전선관 m</th><th>전선 m</th><th>관 1m당</th><th>케이블 m</th><th>콘센트·스위치</th><th>스위치박스</th><th>등기구</th><th>아웃렛박스</th></tr>'+rt.map(function(r){var o=r[1],f=function(v){return v?Math.round(v).toLocaleString():''},c=function(k){return o.bad.indexOf(k)>=0?' class="w"':''};return '<tr><td>'+esc(r[0]+' '+o.s.replace(/^[\d.\-\s]+/,''))+'</td><td>'+f(o.pipe)+'</td><td>'+f(o.wire)+'</td><td'+c('r')+'>'+(o.r?o.r.toFixed(1):'')+'</td><td>'+f(o.cable)+'</td><td'+c('d')+'>'+f(o.dev)+'</td><td'+c('d')+'>'+f(o.swb)+'</td><td'+c('l')+'>'+f(o.lum)+'</td><td'+c('l')+'>'+f(o.box)+'</td></tr>'}).join('')+'</table></div></details>';
   return h+'</div>'}
 function qxRep(){var R=qxRank(S.qaRes||[]),r=R.filter(function(o){return o.x._v==='rep'});return r.length?r:R.filter(function(o){return (o.x.lv||o.c.lv.trim())!=='info'}).slice(0,20)}
 function qxText(){return '[내역서 검토의견]\n'+qxRep().map(function(o,i){return (i+1)+'. '+(o.x.m||o.c.t)+'\n   - '+o.x.a+' / '+o.x.b+'\n   - 위치: '+o.x.w}).join('\n')+'\n\n위 내용을 확인하시어 수정하시거나, 산출 근거를 보내 주시기 바랍니다.'}
@@ -11587,9 +11669,9 @@ async function lnAll(cb){if(LN.run)return;var fp=lnFp(),L=lnPgs(),A={v:2,hr:1,k:
     PP.end();if(!LN.run.stop&&lnFp()===fp){/* 간선 도면도 */if((!LN.F||LN.F.fp!==fp)&&lnHasFd())LN.F=await lnFdGet();LN.A=A;LN.dirty=0;var j=JSON.stringify(A);if(j.length<4e5)ls('ed-lnall-'+fp,j);var on=ov.isConnected;LN.run=0;lnRender();if(on){lnCmp();if(typeof cb==='function')cb()}else snack('모든 도면 길이를 다 쟀어요','보기',lnCmp)}}finally{PP.end();LN.run=0;LN.pr=null}}
 function lnHasFd(){var N=S.cad?(S.cad.fr||[]).length:S.pdf.numPages,o=LN.FT&&LN.FT.k===lnFp()?LN.FT.o:{};for(var i=1;i<=N;i++)if(lnKd(lnT(i)).fd||o[i])return true;return false}
 /* 내역 품목 → 규격 이름(도면 쪽과 같은 말) */
-function lnKy(n,s){var a=fdNz(n),b=fdNz(s),t=(a+' '+b).toUpperCase();if(/철거|부품|커넥터|커플링|밴드|행거|지지|박스|접속|단말|성단|시험|새들|클램프|로크너트|부싱/.test(a+b)&&!/재\s*설치|재설치/.test(a))return null;if(/전선관|가요관|CONDUIT/.test(t)){var z=t.match(/\b(?:E|CD|HI|PE|ELP|FX|ST)\s*(\d{2,3})\b/)||b.match(/(\d{2,3})\s*(?:㎜|mm|C|호|D)/i)||b.match(/(\d{2,3})/);if(!z)return null;var k=/나사\s*없는/.test(t)?'E':/파상형|ELP/.test(t)?'ELP':/1종\s*금속제|금속제\s*가요|후렉시블|FLEX/.test(t)?'FX':/합성수지제\s*가요|\bCD\b/.test(t)?'CD':/경질\s*비닐|\bHI\b/.test(t)?'HI':/강제\s*전선관|후강|아연도/.test(t)?'ST':/폴리에틸렌|\bPE\b/.test(t)?'PE':'';return {t:'pip',k:(k?k+' ':'')+(+z[1])+'C'}}
-  if(/트레이|TRAY/.test(t)){var w=t.match(/W?\s*(\d{3,4})\s*(?:MM)?\s*[X×*]\s*H?\s*(\d{2,3})/);return w?{t:'tray',k:'W'+w[1]+'×H'+w[2]}:null}
-  var kd=/HFIX|저독성/.test(t)?'HFIX':/\bHIV\b|2종\s*비닐/.test(t)?'HIV':/F-?GV|접지용\s*전선|접지용\s*비닐|비닐절연\s*접지/.test(t)?'F-GV':/F-?FR-?8|FR-?8|내화\s*전선/.test(t)?'FR-8':/F-?FR-?3|FR-?3|내열\s*전선/.test(t)?'FR-3':/CVV|제어용/.test(t)?'F-CVV':/ACF|피\s*케이블/.test(t)?'ACF':/UTP/.test(t)?'UTP':/F-?CV|가교\s*폴리에틸렌/.test(t)?'F-CV':/\bGV\b/.test(t)?'F-GV':'';if(!kd||kd==='UTP')return null;var q=t.replace(/0\.6\s*\/\s*1\s*KV/,' '),sz=q.match(/(\d+(?:\.\d+)?)\s*(?:㎟|MM2|SQ)/),c=q.match(/(\d{1,2})\s*C(?![A-Z])/);if(!sz)return null;return {t:'cab',k:kd+' '+(+sz[1])+'㎟'+(/^(HFIX|HIV|F-GV)$/.test(kd)?'':'/'+(c?+c[1]:1)+'C')}}
+function lnKy(n,s){var a=fdNz(n),b=fdNz(s),t=(a+' '+b).toUpperCase();if(/철거|부품|커넥터|커플링|밴드|행거|지지|박스|접속|단말|성단|시험|새들|클램프|로크너트|부싱/.test(a+b)&&!/재\s*설치|재설치/.test(a))return null;if(/전선관|가요관|CONDUIT|파상형/.test(t)){var z=t.match(/\b(?:E|CD|HI|PE|ELP|FX|ST)\s*(\d{2,3})\b/)||b.match(/(\d{2,3})\s*(?:㎜|mm|C|호|D)/i)||b.match(/(\d{2,3})/);if(!z)return null;var k=/나사\s*없는/.test(t)?'E':/파상형|ELP/.test(t)?'ELP':/1종\s*금속제|금속제\s*가요|후렉시블|FLEX/.test(t)?'FX':/합성수지제\s*가요|\bCD\b/.test(t)?'CD':/경질\s*비닐|\bHI\b/.test(t)?'HI':/강제\s*전선관|후강|아연도/.test(t)?'ST':/폴리에틸렌|\bPE\b/.test(t)?'PE':'';return {t:'pip',k:(k?k+' ':'')+(+z[1])+'C'}}
+  if(/트레이|TRAY/.test(t)&&/ELBOW|엘보|TEE|REDUCER|레[듀]?[서셔]|JOINER|조이너|컨넥터|END\s*CAP|부속|지지/.test(t))return null;if(/트레이|TRAY/.test(t)&&/커버|COVER/.test(t)&&(!/STRAIGHT|직선|본체/.test(t)||/^\s*COVER/i.test(b)))return null;if(/트레이|TRAY/.test(t)){var w=t.match(/W?\s*(\d{3,4})\s*(?:MM)?\s*[X×*]\s*H?\s*(\d{2,3})/);if(w)return {t:'tray',k:'W'+w[1]+'×H'+w[2]};if(!/제어용|CVV|전력\s*케이블/.test(t))return null}
+  var kd=/HFIX|저독성/.test(t)?'HFIX':/\bHIV\b|2종\s*비닐/.test(t)?'HIV':/F-?GV|접지용\s*전선|접지용\s*비닐|비닐절연\s*접지/.test(t)?'F-GV':/F-?FR-?8|FR-?8|내화\s*전선/.test(t)?'FR-8':/F-?FR-?3|FR-?3|내열\s*전선/.test(t)?'FR-3':/CVV|제어용/.test(t)?'F-CVV':/ACF|피복?\s*케이블/.test(t)?'ACF':/UTP/.test(t)?'UTP':/F-?CV|가교\s*폴리에틸렌/.test(t)?'F-CV':/\bGV\b/.test(t)?'F-GV':'';if(!kd||kd==='UTP')return null;var q=t.replace(/0\.6\s*\/\s*1\s*KV/,' '),sz=q.match(/(\d+(?:\.\d+)?)\s*(?:㎟|MM2|SQ)/)||q.match(/(\d+(?:\.\d+)?)\s*(?:㎜|MM)(?![\d×X*])/)/* 전선 굵기를 ㎜로 잘못 적은 내역 */,c=q.match(/(\d{1,2})\s*C(?![A-Z])/);if(!sz)return null;return {t:'cab',k:kd+' '+(+sz[1])+'㎟'+(/^(HFIX|HIV|F-GV)$/.test(kd)?'':'/'+(c?+c[1]:1)+'C')}}
 function lnNk(k){return String(k).replace(/^F-FR-8/,'FR-8').replace(/^F-CVV-?S$/,'F-CVV').replace(/ (\d+)\.0㎟/,' $1㎟')}
 /* 도면 합계(모든 배선 도면 + 간선) */
 function lnSumAll(flat){var T={pip:{},cab:{},tray:{}},A=lnAG(),F=LN.F&&LN.F.fp===lnFp()?LN.F:null,W={};if(A)Object.keys(A.pg).forEach(function(p){if(A.pg[p].ru)return;lnTot(A.pg[p].G,A.pg[p].nt,T,flat)});if(F)F.S.forEach(function(s){s=flat?{sum:s.sum0,ct:s.ct}:s;Object.keys(s.sum.cab).forEach(function(k){T.cab[k]=(T.cab[k]||0)+s.sum.cab[k].m});Object.keys(s.sum.pip).forEach(function(k){var q=lnPk(k);T.pip[q]=(T.pip[q]||0)+s.sum.pip[k].m});/* 제어선 도면의 트레이는 간선 도면에 이미 있다 */if(s.ct&&F.S.some(function(q){return !q.ct&&Object.keys(q.sum.tray).length}))return;Object.keys(s.sum.tray).forEach(function(k){var q=s.sum.tray[k].k;T.tray[q]=(T.tray[q]||0)+s.sum.tray[k].m})});var N={pip:{},cab:{},tray:T.tray};['pip','cab'].forEach(function(z){Object.keys(T[z]).forEach(function(k){var q=lnNk(k);N[z][q]=(N[z][q]||0)+T[z][k]})});return {T:N,A:A,F:F}}
