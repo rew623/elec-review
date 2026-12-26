@@ -161,7 +161,7 @@ function paint(){
       ctx.beginPath();ctx.rect(h.x-R,h.y-R,2*R,2*R);ctx.strokeStyle=g.color;ctx.lineWidth=Math.max(0.7,2/k);ctx.stroke();
     });
   });
-  paintAuto(ctx,k);
+  if(!S.cad)paintAuto(ctx,k);/* CAD는 심벌 목록·배선 띠로 보여 준다(겹쳐 그리지 않음) */
   paintColorFx(k);
   paintClash(k);
   paintMarks(k);

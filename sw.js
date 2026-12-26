@@ -4,9 +4,9 @@
    · 바로 앞 버전 캐시를 하나 남겨 두어, 새 버전이 안 열리면 index.html의 안내에서 '이전 버전으로'(ROLLBACK) */
 const VERSION = '12.27.0';
 const FILES = {
- "index.html": "f8880a8d54ac828e",
+ "index.html": "1418bbf4fd1efb62",
  "app.css": "144fa10e41a7e21d",
- "app.js": "e40ac4096d8dd9d7",
+ "app.js": "d1360eff7d02fad0",
  "kec-data.js": "5285a81d0d4807c3",
  "law-data.js": "8944204fe7a232eb",
  "kds-data.js": "827357371b1d2d63",
