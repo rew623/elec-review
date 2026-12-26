@@ -68,14 +68,14 @@ function pid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{S.cur=JSON.parse(localStorage.getItem('ed-cur')||'null')}catch(e){S.cur=null}
 function curProj(){return (S.projs||[]).filter(function(p){return S.cur&&p.id===S.cur.p})[0]||null}
-function curRev(){var p=curProj();return p&&p.revs.filter(function(r){return r.id===S.cur.r})[0]||null}
+function curRev(){var p=curProj();return p&&revAll(p).filter(function(r){return r.id===S.cur.r})[0]||null}
 async function projLoad(){try{S.projs=migrate(await PDB.list())}catch(e){S.projs=[]}projSnapInit();pjSortL(S.projs);if(syncOn())setTimeout(function(){cloudSync()},600);else setTimeout(function(){SYA.need()},900)}
 async function fileOf(f){var b=await PDB.get(f.fid);return b?new File([b],f.name,{type:f.type||'',lastModified:f.mod||0}):null}
 /* 지금 연 도면이 든 사업과 차수 {p,r} — 없으면 null. 고른 사업(S.cur)과 다를 수 있다(도면을 연 채 다른 사업을 보거나, 사업에 안 넣고 연 것).
    도면에서 나온 것(건축 정보·의견서·가림 글자)은 고른 사업이 아니라 이것에 붙인다. 여는 중(S.opn)이면 열 도면 쪽 */
 function docRev(){var f=S.file,c=S.cur||{},q=S._dr;if(!f&&!S.opn||!S.projs)return null;if(q&&q.f===f&&q.o===S.opn&&q.p===c.p&&q.r===c.r&&q.L===S.projs&&Date.now()-q.t<2500)return q.v;
-  var hit=function(x){return !!(x&&f&&x.name===f.name&&x.size===f.size)},at=function(p){var r=p&&(p.revs||[]).filter(function(r){return revFiles(r).some(hit)})[0];return r?{p:p,r:r}:null},p0=curProj(),r0=curRev(),v=null,o=S.opn;
-  if(o){var P1=projById(o.p),R1=P1&&(P1.revs||[]).filter(function(r){return r.id===o.r})[0];if(!R1||revFiles(R1).some(hit)||Date.now()-o.t>9e4)S.opn=null;else v={p:P1,r:R1}}
+  var hit=function(x){return !!(x&&f&&x.name===f.name&&x.size===f.size)},at=function(p){var r=p&&revAll(p).filter(function(r){return revFiles(r).some(hit)})[0];return r?{p:p,r:r}:null},p0=curProj(),r0=curRev(),v=null,o=S.opn;
+  if(o){var P1=projById(o.p),R1=P1&&revAll(P1).filter(function(r){return r.id===o.r})[0];if(!R1||revFiles(R1).some(hit)||Date.now()-o.t>9e4)S.opn=null;else v={p:P1,r:R1}}
   if(!v&&r0&&revFiles(r0).some(hit))v={p:p0,r:r0};if(!v&&p0)bizSibsOf(p0).some(function(s){return v=at(s)});if(!v)S.projs.some(function(s){return v=at(s)});
   S._dr={f:f,o:S.opn,p:c.p,r:c.r,L:S.projs,t:Date.now(),v:v};return v}
 /* 검토 화면·의견서에 적을 사업·차수. 사업에 안 넣고 연 도면이면 비운다(다른 학교 이름이 찍히지 않게). 도면 없이 내역만 든 차수는 고른 것 그대로 */
@@ -83,7 +83,7 @@ function docPR(){var d=docRev(),r;if(d)return d;r=curRev();return S.file&&!(r&&!
 async function revOpen(p,r){
   S.homeView='proj';
   S.cur={p:p.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}
-  if(r.pdf){S.opn={p:p.id,r:r.id,t:Date.now()};var f=await fileOf(r.pdf);if(!f)S.opn=null;if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
+  if(r.pdf){S.opn={p:p.id,r:r.id,t:Date.now()};var f=await revDoc(r);if(!f)S.opn=null;if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
   S.qaFiles=[];S.qaRes=null;S.qaRaw=[];S.qx=null;
   if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length)await qaAddFiles(fs)}
   renderHome();

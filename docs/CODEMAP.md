@@ -62,6 +62,7 @@
 | `js/480-qx.js` | 내역 자동 검산(QX) |
 | `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
 | `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 |
+| `js/495-cad-set.js` | 나뉜 도면 한 벌: 차수의 DWG 여러 개를 이어 하나처럼 `revDoc`·`cxsJoin`(파일마다 축척은 `fr.sf`) |
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
@@ -107,6 +108,7 @@
 | `js/608-convert.js` | 파일 바꾸기 fc*: 할 일 표 `FC_OP`, 하는 함수 `FC_DO`, 창 `fcSheet(files,할 일,{p,d})`, 표 칸 나누기 `fcTabs`, PDF → DXF `fcPdf2Dxf`, 압축 풀기 `fcUnzip`, 한글·워드 보기 `rdView`, 끌어 놓는 칸 `fcDrag` |
 | `js/609-page-edit.js` | PDF 쪽 고치기·합치기 `pgSheet`(`pgBuild`), 가리기·자르기 `hdSheet`(번호 찾기 HD_RE) |
 | `js/610-flow-pj.js` | 서류 읽기·사업 흐름(ST)·사업 화면(PJ2) |
+| `js/613-upload.js` | 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |
 | `js/612-doc-out.js` | 앱이 만든 문서 창(`openPrint`: 인쇄·PDF·한글·보내기), 한글 파일 만들기 `hxMake`·`hxHtml` |
 | `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
 | `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |

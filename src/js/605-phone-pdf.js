@@ -3,7 +3,7 @@
    쪽 번호 = 도면 차례, 쪽 좌표 = CAD 도면 좌표(폭 1190.55) 그대로 → 폰에서 남긴 메모·검토 표시가 PC의 DWG에도 같은 자리에 보인다(File.mkAs로 같은 저장 이름을 쓴다) */
 function vwPhone(){return MOB}
 function vwCad(r){return !!(r&&r.pdf&&/\.(dwg|dxf)$/i.test(r.pdf.name||''))}
-function vwOk(r){return vwCad(r)&&r.vw&&r.vw.of===r.pdf.fid?r.vw:null}
+function vwOk(r){return vwCad(r)&&r.vw&&r.vw.of===r.pdf.fid&&(r.vw.nf||1)===rvDraws(r).length?r.vw:null}
 function vwW(F){var c={},b=0;F.forEach(function(f){if(f.num!=null)c[f.w]=(c[f.w]||0)+1});Object.keys(c).forEach(function(w){if(!b||c[w]>c[b])b=+w});return b||2}
 function vwKey(f){return f.name+'|'+f.size+'|'+(f.mod||0)}
 function vwTag(f,v){if(f&&v&&v.mk){f.mkAs=v.mk;f.vw=v}return f}
@@ -12,14 +12,14 @@ var _mkId124=mkId;mkId=function(){return S.file&&S.file.mkAs||_mkId124.apply(thi
 var _rngKey124=rngKey;rngKey=function(){return S.file&&S.file.mkAs?'ed-rng-'+S.file.mkAs:_rngKey124.apply(this,arguments)};
 var _rv2RevOf124=rv2RevOf;rv2RevOf=function(){var r=curRev();return r&&vwOk(r)&&S.file&&S.file.mkAs===r.vw.mk?r:_rv2RevOf124.apply(this,arguments)};
 /* 폰에서 차수를 열 때: 폰용 PDF가 있으면 그것을(DWG가 꼭 필요하면 '⋯ › DWG로 열기') */
-var _revOpen124=revOpen;revOpen=function(p,r,dwg){var v=!dwg&&vwPhone()&&vwOk(r);if(!v)return _revOpen124.apply(this,arguments);return PDB.get(v.fid).then(function(b){return _revOpen124(p,b?Object.assign({},r,{pdf:v}):r)})};
+var _revOpen124=revOpen;revOpen=function(p,r,dwg){var v=!dwg&&vwPhone()&&vwOk(r);if(!v)return _revOpen124.apply(this,arguments);return PDB.get(v.fid).then(function(b){return _revOpen124(p,b?Object.assign({},r,{pdf:v,more:null}):r)})};
 /* 만들기: 지금 열어 둔 도면이면 그 결과로, 아니면 읽어서 */
-async function vwMake(p,r,say){var f=await _fileOf124(r.pdf);if(!f)throw new Error('이 기기에 없는 도면이에요. 동기화된 뒤에 다시 해 주세요.');
-  var C=S.cad&&S.file&&S.file.name===r.pdf.name&&S.file.size===r.pdf.size?S.cad:null,own=!!C;
+async function vwMake(p,r,say){var f=await revDoc(r);if(!f)throw new Error('이 기기에 없는 도면이에요. 동기화된 뒤에 다시 해 주세요.');
+  var C=S.cad&&S.file&&S.file.name===r.pdf.name&&S.file.size===r.pdf.size&&(S.cad.src?S.cad.src.length:1)===(f._set?f._set.length:1)?S.cad:null,own=!!C;
   if(!C){PR.now=function(t){say(String(t).replace(/…$/,''))};try{C=await cadRead(f)}finally{PR.now=null}}
   var s=prCad(C,f,C.fp||S.cadFp||'');if(own)s.hid=Object.assign({},S.cadHid);await oiAll(C);
   var bl=await plPdf(s.pg.map(function(_,i){return {s:s,p:i+1}}),{view:1,dr:false,paper:'A3',col:'color',ad:45,mg:0,w:{e:.22,s:.3,a:.12},aci:{},lay:{},by:'grp',sc:0},function(i,n){say((i+1)+' / '+n+'장')});
-  if(!bl)throw new Error('멈췄어요');var id=pid();await PDB.put(id,bl);var old=r.vw,v={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+'_폰용.pdf',size:bl.size,type:'application/pdf',mod:Date.now(),of:r.pdf.fid,mk:vwKey(r.pdf),tt:C.fr.map(function(f){return [f.num||0,f.t||'']}),ps:(C.frPs||[]).slice(),w:vwW(C.fr)};
+  if(!bl)throw new Error('멈췄어요');var id=pid();await PDB.put(id,bl);var old=r.vw,v={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+'_폰용.pdf',size:bl.size,type:'application/pdf',mod:Date.now(),of:r.pdf.fid,nf:rvDraws(r).length,mk:vwKey(r.pdf),tt:C.fr.map(function(f){return [f.num||0,f.t||'']}),ps:(C.frPs||[]).slice(),w:vwW(C.fr)};
   await edDo('폰용 PDF '+s.pg.length+'장을 만들었어요 ('+(bl.size/1048576).toFixed(1)+'MB). 폰에서는 이걸로 열려요',[p],function(){r.vw=v});if(old&&old.fid!==id&&!old.gid)PDB.del(old.fid).catch(function(){});return v}
 function vwBtn(b,p,r,then){var t=b.innerHTML;if(b._bz)return;b._bz=1;b.disabled=true;vwMake(p,r,function(s){b.textContent=s}).then(function(){if(then)then()}).catch(function(e){toast(e.message||'만들지 못했어요.',4500)}).finally(function(){b._bz=0;b.disabled=false;b.innerHTML=t})}
 /* 차수 창에 단추: PC = 폰용 PDF 만들기, 폰 = DWG로 열기 */

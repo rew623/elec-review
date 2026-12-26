@@ -185,7 +185,7 @@ var _cxScan127=cxScan;cxScan=async function(){var r=await _cxScan127.apply(this,
 var _ovOpen127=ovOpen;ovOpen=async function(f){var r=await _ovOpen127.apply(this,arguments),k=scanKey();if(f&&f.name&&!ahGet()&&!AH.busy){AH.busy=1;setTimeout(async function(){try{var q=await ahFiles([f],function(){},function(){return scanKey()===k&&!ahGet()});if(q&&q.A&&q.A.R.length>1&&!ahGet())await ahSave(q.A,'건축 도면의 마감표를 읽어 방 이름 옆에 적었어요 · 방 '+q.A.R.length+'곳')}catch(e){}finally{AH.busy=0}},1500)}return r};
 /* ---------- 창 ---------- */
 var AH_ACC='.pdf,.dwg,.dxf,application/pdf';
-function ahPick(p){pickFile(/Android/i.test(navigator.userAgent)?'':AH_ACC,function(F){ahGo(F,p)},{many:1})}
+function ahPick(p){pickFile(/Android/i.test(navigator.userAgent)?'':AH_ACC,function(F){axPut(p,F);ahGo(F,p)},{many:1})}
 /* 읽는 동안은 창에 진행, 끝나면 결과 창 */
 async function ahGo(F,p){var live=true,ov=budSheet('<div class="es-head"><span class="es-ic">'+tlI('arc')+'</span><div><b>건축 도면 읽는 중</b><div class="mini">'+esc(F.map(function(f){return f.name}).join(', ').slice(0,80))+'</div></div><button type="button" id="esX" aria-label="그만">✕</button></div><div class="fc-w"><div class="fc-sp"></div><b id="ahP">준비 중</b><span>기기 안에서만 읽어요</span></div>'),say=function(t){var e=$('ahP');if(e)e.textContent=t},on=function(){return live&&ov.isConnected};
   try{var r=await ahFiles(F,say,on,p);live=false;if(!r)return;if(!ov.isConnected)return;closeSheet();if(r.A&&(r.A.R.length||Object.keys(r.A.F).length))await ahSave(r.A,'건축 도면을 읽었어요 · 방 '+r.A.R.length+'곳',p);if(r.m.length)toast(r.m.join('\n'),6500);ahSheet(p)}catch(e){closeSheet();toast('건축 도면을 읽지 못했어요: '+(e&&e.message||e),6000);try{console.error(e)}catch(x){}}}

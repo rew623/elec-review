@@ -106,7 +106,7 @@ function wonK(v){v=+v||0;return v>=1e8?(Math.round(v/1e7)/10)+'억':v>=1e4?Math.
 /* ---------- 홈 ---------- */
 /* ---------- 사업 화면: 좌우 단계 카드 ---------- */
 function pjUp(x,step,acc){pickFile(acc,async function(f){try{await stepUpload(x,step,f)}catch(e){toast('넣지 못했어요: '+(e&&e.message||e),5000)}if(S.tab==='pj')renderPj()},{many:1})}
-function pjMark(x,id){var sd=supOf(x).stepDone=supOf(x).stepDone||{};if(sd[id])delete sd[id];else sd[id]=Date.now();PDB.save(S.projs).then(renderPj)}
+function pjMark(x,id){var sd=supOf(x).stepDone=supOf(x).stepDone||{};if(sd[id])delete sd[id];else{sd[id]=Date.now();pjOffDel(x,id)}PDB.save(S.projs).then(renderPj)}
 function pjBody(m,t){var x=m.x,L=m.L,lp=L.plan||{},b='';
   var B=function(a,lab,p){return '<button type="button" class="v7-btn'+(p?' p':'')+'" data-a="'+a+'">'+lab+'</button>'};
   var done=function(id){return '<button type="button" class="linkbtn v7-mk" data-mk="'+id+'">'+(t.done?'완료 취소':'완료로 표시')+'</button>'};

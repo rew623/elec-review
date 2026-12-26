@@ -44,7 +44,7 @@ function fpNew(P){var m=/^(.+)공사$/.exec(P[1]||''),t=m?m[1]:'',i=m?2:1,s=P[i]
   if(s==='도면검토'||s==='기타')return fpath(p,s==='기타'?'etc':'rev').concat(P.slice(i+1));
   var g=CON.filter(function(q){return q.t===s})[0];if(!g||!x)return null;var n=x.replace(/^\d+\.\s*/,''),st=g.steps.filter(function(q){return q.t===n})[0];return (st?fpStep(p,st.id):fpath(p,g.id,n)).concat(z)}
 /* 드라이브에 올린 것 전부와 있어야 할 자리 — gp는 지금 놓인 자리 */
-function gpItems(){var L=[];(S.projs||[]).forEach(function(p){docsOf(p).forEach(function(d){if(d.gid)L.push({o:d,w:fpKey(docPath(p,d)),was:function(){return fpNew(fpOldDoc(p,d))}})});(p.revs||[]).forEach(function(r){var w=fpKey(revPath(p,r));revFiles(r).forEach(function(f){if(f.gid)L.push({o:f,w:w})})})});
+function gpItems(){var L=[];(S.projs||[]).forEach(function(p){docsOf(p).forEach(function(d){if(d.gid)L.push({o:d,w:fpKey(docPath(p,d)),was:function(){return fpNew(fpOldDoc(p,d))}})});revAll(p).forEach(function(r){var w=fpKey(revPath(p,r));revFiles(r).forEach(function(f){if(f.gid)L.push({o:f,w:w})})})});
   (S.photos||[]).forEach(function(m){if(m.gid)L.push({o:m,w:fpKey(phPath(m)),ph:1})});return L}
 function gpOldAt(g){return !g||/^[^\/]+\/(?!\d\. )[^\/]+공사\//.test(g)}
 /* 옛 모양 폴더를 폴더째 옮긴다(앱이 모르는 파일도 같이 간다) */

@@ -268,7 +268,7 @@ async function winSheet(){var p=curProj(),R=p?(p.revs||[]).filter(function(r){re
 async function winBoot(){var q=new URLSearchParams(location.search);if(q.get('win')!=='2')return;S.win2=true;document.body.classList.add('win2');document.title='공감 · 비교 창';S.winFollow=q.get('f')==='1';winCh();
   for(var i=0;i<60&&!S.projs;i++)await new Promise(function(r){setTimeout(r,100)});
   var p=(S.projs||[]).filter(function(x){return x.id===q.get('p')})[0],r=p&&(p.revs||[]).filter(function(x){return x.id===q.get('r')})[0],f=null;
-  if(r&&r.pdf){f=await fileOf(r.pdf);S.cur={p:p.id,r:r.id}}else{var L=await PDFSAVE.get().catch(function(){return null});if(L)f=vwTag(new File([L.blob],L.meta.name||'도면.pdf',{type:'application/pdf',lastModified:L.meta.mod||0}),L.meta.vw)}
+  if(r&&r.pdf){f=await revDoc(r);S.cur={p:p.id,r:r.id}}else{var L=await PDFSAVE.get().catch(function(){return null});if(L)f=vwTag(new File([L.blob],L.meta.name||'도면.pdf',{type:'application/pdf',lastModified:L.meta.mod||0}),L.meta.vw)}
   if(!f){toast('열 도면을 찾지 못했어요.');return}setTab('qty');await openPdf(f);
   var no=q.get('no')!==''&&q.get('no')!=null?+q.get('no'):null,pg=+q.get('pg')||1;for(var k=0;k<200;k++){if(S.idx&&S.idx.length&&(no==null||S.idx.some(function(x){return x.no===no})||!/읽는 중/.test($('status').textContent)))break;await new Promise(function(r){setTimeout(r,150)})}
   var row=no!=null&&S.idx?S.idx.filter(function(x){return x.no===no})[0]:null;S.winQuiet=true;loadPage(row?row.page:pg);

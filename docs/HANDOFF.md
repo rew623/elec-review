@@ -42,7 +42,9 @@
 사업(프로젝트) 모델:
 ```
 { id, name, ts, biz, bizName, trade('전기'|'통신'|'소방'), mt, v,   // 사업 묶음 아래 공종 하나 = 프로젝트 하나(v4.9)
-  revs: [{ id, label, date, memo, pdf:{fid,name,size,type}, vw:{폰용 PDF — fid,…,of:원본 fid,mk:도면 저장 이름,tt:[[번호,이름]]}, xlsx:[{fid,…}], steps }],   // 도면검토 차수
+  ax: [{…revs와 같은 모양, arch:1}],   // 대표 건축 도면(사업 묶음에 하나, 대표 공종에). 차수 파일을 모두 훑을 때는 revAll(p)
+  // sup.stepOff: {c1:때,…} 손으로 취소한 단계(610 pjModel의 k) — 서류·계약이 남아 있어도 안 끝난 것으로
+  revs: [{ id, label, date, memo, pdf:{fid,name,size,type}, more:[{나머지 도면 — 여러 DWG면 495가 한 벌로 이어 엶}], vw:{폰용 PDF — fid,…,of:원본 fid,mk:도면 저장 이름,tt:[[번호,이름]]}, xlsx:[{fid,…}], steps }],   // 도면검토 차수
   plan: { school, year, cat, budget, fee, designStart, designEnd, buildStart, buildEnd, stage('auto'|LIFE id),
           orderDate, designer, builder, contracts:[{kind,name,contractor,amount,start,end,date}], g2b:[], g2bNo:[], g2bSnap:{} },
   sup:  { info:{title,vendor,start,end}, chk:{'SUP단계:번호':ts}, logs:[{id,stage,kind,date,no,title,memo,st,ts}],

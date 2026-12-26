@@ -63,7 +63,7 @@ async function pcPut(parts,name,blob){var d=await pcDirOf(parts),nm=pcName(name)
 function pcKick(){if(!pcCan())return;pcLoad().then(function(){if(PC.h&&PC.ok)pcSync(false)})}
 /* PC 폴더에 둘 것 전부: P 자리 · n 이름(같은 자리에 같은 이름이면 (2)) · o 옛 자리(12.8까지) · get 내용 */
 function pcRows(){var R=[],U={},add=function(P,n0,o,get){var n=n0,i=2,k;while(U[k=fpKey(P.concat([n]))]){n=n0.replace(/(\.[^.]*)?$/,function(x){return ' ('+i+')'+x});i++}U[k]=1;R.push({P:P,n:n,n0:n0,o:o,get:get})};
-  (S.projs||[]).forEach(function(p){docsOf(p).forEach(function(d){add(docPath(p,d),d.name,fpOldDoc(p,d),function(){return PDB.get(d.fid)})});(p.revs||[]).forEach(function(r){var P=revPath(p,r);revFiles(r).forEach(function(f){add(P,f.name,fpOld(p).concat(['도면검토',P[P.length-1]]),function(){return PDB.get(f.fid)})})})});
+  (S.projs||[]).forEach(function(p){docsOf(p).forEach(function(d){add(docPath(p,d),d.name,fpOldDoc(p,d),function(){return PDB.get(d.fid)})});revAll(p).forEach(function(r){var P=revPath(p,r);revFiles(r).forEach(function(f){add(P,f.name,fpOld(p).concat(['도면검토',P[P.length-1]]),function(){return PDB.get(f.fid)})})})});
   (S.photos||[]).forEach(function(m){var p=projById(m.pid),P=phPath(m),o=(p?fpOld(p):[m.pname||'미분류']).concat(['공사감독','현장사진',P[P.length-1]]),n=(m.date||'')+'_'+new Date(m.ts).toTimeString().slice(0,8).replace(/:/g,'')+(m.loc?'_'+m.loc:'')+'.jpg';
     add(P,n,o,function(){return PHDB.blob(m.id)});if(m.orig)add(P.concat([FP_RAW]),n,o.concat([FP_RAW]),function(){return PHDB.blob(m.id+'_o')})});return R}
 async function pcSync(loud){if(!PC.h||!PC.ok||PC.busy)return;PC.busy=true;var n=0,err=0;try{if(!S.photos)await phLoad();for(var r of pcRows()){try{var b=await r.get();if(b&&await pcPut(r.P,r.n,b))n++}catch(e){err++}}
