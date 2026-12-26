@@ -210,7 +210,7 @@ async function autoPage(){
 function legendSig(lg){return lg.items.map(function(i){return i.type+':'+i.desc}).join('|')}
 function cntHits(g,ex){return findHits(g).filter(function(h){return !ex.some(function(b){return h.x>b[0]&&h.x<b[2]&&h.y>b[1]&&h.y<b[3]})})}
 async function runLegend(L,pn){
-  S.auto={mode:'legend',busy:true,L:L,items:[]};renderAutoPanel();
+  /* 세는 동안 같은 쪽을 다시 열면 새로 시작한 쪽이 이어서 센다 */var A0=S.auto={mode:'legend',busy:true,L:L,items:[]};renderAutoPanel();
   var ex=L.map(function(l){return l.bbox}),ci=0;
   for(var li=0;li<L.length;li++){
     var lg=L[li],sig=legendSig(lg);
@@ -222,7 +222,7 @@ async function runLegend(L,pn){
       for(var c=0;c<cands.length;c++){
         var ks=legendScale(cands[c].sel,lg.bbox).slice(0,12);
         for(var j=0;j<ks.length;j++){var n=cntHits(groupFromSegs(cands[c].sel,'t',ks[j]),ex).length;if(n){score[ks[j]]=(score[ks[j]]||0)+1+Math.min(n,200)/1000}}
-        setStatus('전등표 축척 찾는 중… '+(c+1)+'/'+cands.length);await sleep0();if(S.pageNum!==pn)return;
+        setStatus('전등표 축척 찾는 중… '+(c+1)+'/'+cands.length);await sleep0();if(S.pageNum!==pn||S.auto!==A0)return;
       }
       var bs=0;for(var kk in score)if(score[kk]>bs){bs=score[kk];k=parseFloat(kk)}
       if(k)S.kCache[sig]=k;
@@ -268,7 +268,7 @@ async function runLegend(L,pn){
         color:AUTO_COL[ci++%AUTO_COL.length],expected:it.qty==null?'':String(it.qty),
         tmpl:g?g.tmpl:[],cx:0,cy:0,tw:g?g.tw:4,th:g?g.th:4,hits:hits.map(function(h){return {x:h.x,y:h.y,off:false}}),manual:[],show:!S.focusOnly,key:key,legend:li,circ:!!(sel.length&&findCircles(sel).length),pure:pureCircle(sel)};
       S.groups.push(grp);S.auto.items.push(grp);
-      if(t%2===1){setStatus('전등 자동 집계 중… '+it.type);renderAutoPanel();draw();await sleep0();if(S.pageNum!==pn)return}
+      if(t%2===1){setStatus('전등 자동 집계 중… '+it.type);renderAutoPanel();draw();await sleep0();if(S.pageNum!==pn||S.auto!==A0)return}
     }
   }
   /* 동그라미만 있는 심벌(D형 등)은 다른 원형 심벌(I형: 원+꼬리 등)의 원 부분에도 맞는다 → 다른 타입이 이미 잡은 자리는 그쪽으로 */

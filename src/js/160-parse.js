@@ -139,7 +139,7 @@ function parsePanels(items,w,h){
   var kx=1190.55/w,ky=841.89/h,A=[];
   items.forEach(function(it){var t=(it.str||'').trim();if(t)A.push({t:t,x:it.transform[4]*kx,y:it.transform[5]*ky})});
   if(!A.some(function(a){return /설치위치/.test(a.t)}))return [];
-  var heads=A.filter(function(a){return a.y>755&&!/설치위치|AC\s*\d{3}|^[123]\s*[ØΦ]|^L\d|^NOTE|^WHM|^MCCB|^MCB|^\d/.test(a.t)&&/^[A-Z][A-Z0-9\-\/~ ]*(\s*\(.+\))?$/.test(a.t)&&a.t.length<40});
+  var heads=A.filter(function(a){return a.y>755&&!/설치위치|AC\s*\d{3}|^[123]\s*[ØΦ]|^L\d|^NOTE|^WHM|^MCCB|^MCB|^\d/.test(a.t)&&/^[A-Z][A-Z0-9\-\/~ ]*(\s*\(.+\))?$/.test(a.t)&&a.t.length<40&&!/^(N|E|G|R|S|T|PE|ET|NT|M ?G|SP|SPD|ON|OFF|TO|FROM TO)$/.test(a.t)});
   heads.sort(function(a,b){return a.x-b.x});
   if(!heads.length)return [];
   var bounds=heads.map(function(hd,i){return {lo:i===0?-1:hd.x-30,hi:i===heads.length-1?1e9:heads[i+1].x-30,name:hd.t}});
@@ -172,6 +172,7 @@ function parsePanels(items,w,h){
       if(parseBreaker(a.t)||/^(MCCB|MCB|RCBO|CBR|ELCB|ELB|ACB)\b/.test(a.t)||/^\d|원격검침|외형도|조작전원|트립|^TO:|^FROM/.test(a.t))return false;
       return /\((전등|전열|예비|동력|난방|냉방|냉난방|조명|비상|공조|급수|배수|승강|설비|기타|[^)]*)\)\s*$/.test(a.t)||/^(SP|ET|NT)\b/.test(a.t)||/^[A-Z]{1,4}\d{0,2}(-\d)?\s*\(/.test(a.t);
     }).map(function(a){return {t:a.t,x:a.x,y:a.y,used:false}});
+    /* 한 줄에 차단기와 이름이 같은 수로 나란히 있으면 순서대로 짝짓는다(이름이 옆으로 밀려 있어도) */var bRow={};brs.forEach(function(bk){var k=Object.keys(bRow).filter(function(y){return Math.abs(y-bk.y)<3})[0];if(k==null)bRow[k=bk.y]=[];bRow[k].push(bk)});Object.keys(bRow).forEach(function(y){var B=bRow[y].sort(function(a,b){return a.x-b.x});if(B.length<3)return;var N=names.filter(function(n){return !n.used&&Math.abs(n.y-y)<=48&&n.x>B[0].x-70&&n.x<B[B.length-1].x+60}).sort(function(a,b){return a.x-b.x});if(N.length!==B.length||N.some(function(n){return Math.abs(n.y-N[0].y)>4})||N.some(function(n,i){return Math.abs((n.x-B[i].x)-(N[0].x-B[0].x))>16}))return;B.forEach(function(b,i){b.name=N[i].t;N[i].used=true})});
     var pairs=[];
     brs.forEach(function(bk,bi){names.forEach(function(n,ni){var dx=Math.abs(n.x-bk.x),dy=Math.abs(n.y-bk.y);if(dx<=60&&dy<=48)pairs.push({bi:bi,ni:ni,d:dx+dy*2.2})})});
     pairs.sort(function(a,b){return a.d-b.d});
@@ -246,6 +247,13 @@ function conduitFindings(cd,S){
   else if(cd.fill>cd.lim+1)f.push({sev:'warn',t:'배관 '+nm+' 충전율 '+fmt(cd.fill,1)+'% > 기준 '+cd.lim+'% (직접 정한 기준 · KEC에는 수치 기준 없음)'});
   return f;
 }
+/* 'LC-1~5'처럼 묶어 적은 분전반 → LC-1 … LC-5 */
+function pnRng(k){var m=String(k).match(/^(.*?)(\d{1,2})[~∼](?:\D*)(\d{1,2})$/),K=[];if(!m||+m[3]<=+m[2]||m[3]-m[2]>30)return [k];for(var i=+m[2];i<=+m[3];i++)K.push(m[1]+i);return K}
+/* 결선도의 회로 이름 'TR(전열)6' → TR6. 상 표시(L1·L2·L3)·예비는 아니다 */
+function ckNm(t){t=String(t||'').toUpperCase();var c=t.replace(/\(.*?\)|[\s.]/g,'');return /^[A-Z]{1,4}\d{1,2}$/.test(c)&&!/^(SP|ET|NT)\d/.test(c)&&!(/^L[123]$/.test(c)&&!/\(/.test(t))?c:''}
+/* 한 결선도에 같은 회로 이름이 두 번 */
+function ckDup(P){var L=[];P.forEach(function(p){var C={};p.br.forEach(function(b){var c=ckNm(b.name);if(c)(C[c]||(C[c]=[])).push((String(b.name).match(/\(([^)]*)\)/)||[,''])[1])});Object.keys(C).forEach(function(c){if(C[c].length>1)L.push({p:p,c:c,d:C[c].filter(function(v,i,a){return v&&a.indexOf(v)===i})})})});if(!L.length)return [];var f=function(o){return o.p.name+' '+o.c+(o.d.length>1?'('+o.d.join('·')+')':'')};
+  return [{c:'분전반',sev:'warn',t:'결선도에 같은 회로 이름이 두 번 적혀 있어요 — '+L.slice(0,6).map(f).join(', ')+(L.length>6?' 외 '+(L.length-6):''),pg:L[0].p.page||0,ps:rv2Ps(L.map(function(o){return o.p.page})),f:[L[0].c,L[0].p.name],op:'분전반 결선도에 같은 회로 이름이 두 번 적힘: '+L.map(f).join(', ')+'. 회로 이름을 바로잡고 평면도와 맞추어 주시기 바랍니다.'}]}
 function buildReview(ctx){
   var S=ctx.settings,P=ctx.panels||[],SC=ctx.schedule||[],res={panels:[],cables:[],cross:[],notes:[]};
   var byKey={};P.forEach(function(p){if(!byKey[keyFromName(p.name)])byKey[keyFromName(p.name)]=p});
@@ -375,11 +383,12 @@ function buildReview(ctx){
     return {i:ti,name:t.name,w:W,lay:t.lay,sum:sum,items:items,findings:f,sev:st,n:Object.keys(t.rows||{}).filter(function(k){return t.rows[k]}).length};
   });
   /* --- 도면 간 대조 --- */
-  var schedTo={};SC.forEach(function(r){toList(r.to).forEach(function(k){schedTo[k]=r.no})});
+  var schedTo={},fed={},mis=[];SC.forEach(function(r){toList(r.to).forEach(function(k){schedTo[k]=r.no})});P.forEach(function(p){p.br.forEach(function(b){if(/-/.test(b.name||''))pnRng(keyFromName(b.name)).forEach(function(k){fed[k]=1})})});
   P.forEach(function(p){
     var k=keyFromName(p.name);
-    if(p.from&&!schedTo[k]&&!schedTo[k.replace(/(\D)(\d)$/,'$1-$2')])res.cross.push({sev:'warn',t:p.name+' 분전반 결선도('+(p.no?shNo(p.no):'')+')가 있으나 간선 목록에 도착지로 나오지 않습니다.'});
+    if(p.from&&!pnRng(k).every(function(k){return schedTo[k]||schedTo[k.replace(/(\D)(\d)$/,'$1-$2')]||fed[k]}))mis.push(p);
   });
+  /* 간선 목록이 없는 파일이면 묻지 않는다. 있으면 한 줄로 */if(SC.length>2&&mis.length)res.cross.push({sev:'warn',t:'결선도는 있는데 어디서 전기를 받는지 안 적힌 분전반 — '+mis.slice(0,8).map(function(p){return p.name}).join(', ')+(mis.length>8?' 외 '+(mis.length-8)+'면':'')+' (간선 목록과 다른 분전반 결선도에 없음)',pg:mis[0].page||0,ps:rv2Ps(mis.map(function(p){return p.page}).slice(0,6).concat(ctx.schedPage||0)),f:[mis[0].name]});
   var pk={};P.forEach(function(p){pk[keyFromName(p.name)]=1});
   Object.keys(schedTo).forEach(function(k){
     if(!pk[k]&&/^[A-Z]{1,3}(-[A-Z0-9~]+)+$/.test(k)&&!/^(SS|LV|PV|BIPV)/.test(k)){
@@ -387,6 +396,7 @@ function buildReview(ctx){
     }
   });
   if(ctx.cross)res.cross=ctx.cross.slice();
+  ckDup(P).forEach(function(o){res.cross.push(o)});
   return res;
 }
 /*RV-END*/
