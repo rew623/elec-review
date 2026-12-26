@@ -106,7 +106,7 @@ button.pr-fn{flex:1;min-width:0;display:grid;justify-items:start;justify-content
 .dc-f{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin:6px 0 20px}@media(min-width:1000px){.dc-l{columns:2;column-gap:14px}}@media(min-width:1700px){.dc-l{columns:3}}
 @media(max-width:700px){.dc-pj>select{flex:1 1 100%}.dc-pj .seg{flex:1}}
 /* 출장 */
-.tm-c{display:grid!important;grid-template-columns:1fr auto;gap:8px;align-items:center}.tm-ct b{display:block}.tm-c .seg{grid-column:1/-1;grid-row:2;margin:0;display:flex!important;flex-direction:row}.tm-c .seg button{flex:1;width:auto!important}.tm-ca{display:flex!important;flex-direction:row!important;gap:6px}.tm-ca button{width:auto!important;margin:0!important}.tm-st{font-style:normal;font-size:12px;color:var(--muted);font-weight:700}
+.tm-c{display:grid!important;grid-template-columns:1fr auto;gap:8px;align-items:center}.tm-ct b{display:block}.tm-c .seg{grid-column:1/-1;grid-row:2;margin:0;display:flex!important;flex-direction:row}.tm-c .seg button{flex:1;width:auto!important}.tm-ca{display:flex!important;flex-direction:row!important;gap:6px}.tm-ca button{width:auto!important;margin:0!important}
 .cam-top select.ovsel{background-color:#111!important;color:#fff!important;border-color:#333!important}.cam-top select optgroup,.cam-top select option{background:#111;color:#fff}
 .cn-c{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--panel)),var(--panel));border-radius:20px;padding:16px;margin:10px 0}.cn-c p{margin:4px 0 10px;color:var(--muted);font-size:14px}
 .bd-how{margin:8px 2px 12px;font-size:13.5px;color:var(--muted)}.bd-how summary{cursor:pointer;font-weight:700}.bd-how p{margin:6px 0;line-height:1.55}
