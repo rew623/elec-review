@@ -11,6 +11,8 @@ function dashPath(p,tot,Q,cb){var n=Q.length,L=0,i;for(i=2;i<n;i+=2)L+=Math.hypo
   var h=(p[0]+L-r*tot)/2,s=0,at=2,done=0,sl=Math.hypot(Q[2]-Q[0],Q[3]-Q[1]),dot=tot*.012,
     put=function(a,b){/* 길이 a~b를 그린다 */if(b-a<dot){var m=(a+b)/2;a=Math.max(0,m-dot/2);b=Math.min(L,m+dot/2)}while(at<n){if(a>=done+sl-1e-9&&at+2<n){done+=sl;at+=2;sl=Math.hypot(Q[at]-Q[at-2],Q[at+1]-Q[at-1]);continue}var k=sl||1,u=(a-done)/k,e=Math.min(b,done+sl),v=(e-done)/k,X=Q[at-2],Y=Q[at-1],dx=Q[at]-X,dy=Q[at+1]-Y;cb(X+dx*u,Y+dy*u,X+dx*v,Y+dy*v);if(b<=done+sl+1e-9||at+2>=n)return;a=e}};
   put(0,h);s=h;for(var j=0;j<r;j++)for(i=1;i<=p.length;i++){if(i===p.length){if(j===r-1){put(s,L);return}put(s,s+p[0]);s+=p[0]}else{var l=Math.abs(p[i]);if(p[i]>=0)put(s,s+l);s+=l}}}
+/* CAD 선 굵기(기기 점): 한 장이 다 보일 때는 가늘게, 다가가면 1.15px까지. 전체 배치는 도면 한 장이 화면에서 차지하는 크기로 */
+function cadLw(k){var C=S.cad,u=1;if(C&&!S.cadS&&!GLX.ov&&C.fr&&C.fr.length){if(!C._fw){var L=C.fr.map(function(f){return f.x1-f.x0}).sort(function(a,b){return a-b});C._fw=L[L.length>>1]/1190.55}u=C._fw}return Math.min(1.15*dpr,Math.max(1.15,.5*dpr,.55*k*u))}
 var GLX={cv:null,gl:null,off:false,D:null,
   init:function(){if(this.gl||this.off)return !!this.gl;try{var c=document.createElement('canvas'),g=c.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance',desynchronized:false});if(!g)throw 0;this.cv=c;this.gl=g;var self=this;try{var dx=g.getExtension('WEBGL_debug_renderer_info'),rn=String(dx?g.getParameter(dx.UNMASKED_RENDERER_WEBGL):'');this.sw=/swiftshader|llvmpipe|software|basic render/i.test(rn)}catch(x){}c.addEventListener('webglcontextlost',function(e){e.preventDefault();self.gl=null;self.off=true;self.D&&(self.D.up=false);draw()});c.addEventListener('webglcontextrestored',function(){self.off=false;self.gl=null;self.cv=null;draw()});
       var sh=function(t,s){var x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x},pr=function(v,f){var p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,v));g.attachShader(p,sh(g.FRAGMENT_SHADER,f));g.bindAttribLocation(p,0,'a');g.bindAttribLocation(p,1,'b');g.bindAttribLocation(p,2,'m');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));var u={};['V','pal','lay','S','w0','ov'].forEach(function(n){u[n]=g.getUniformLocation(p,n)});return {p:p,u:u}};
@@ -29,7 +31,7 @@ var GLX={cv:null,gl:null,off:false,D:null,
     for(var l=0;l<3;l++){if(l===0&&big){/* 아주 큰 도면의 전체 배치: 자세한 단계는 도면 한 장씩(sheets) */D.L.push({n:0,st:new Uint32Array(NT+2),buf:new ArrayBuffer(0),F:new Float32Array(0),U:new Uint32Array(0)});continue}var t=th[l],q=nq[l],cap=0,X,M,A,m=0;if(l===0){for(i=0;i<n;i++)cap+=C.lens[i]===8?q:1}else cap=Math.min(n*3+16,1<<19);
       X=new Float32Array(cap*4);M=new Uint32Array(cap);var on=false,sx=0,sy=0,ex=0,ey=0,mm=0,acc=0,qx=NaN,qy=0,qm=0,add=function(x0,y0,x1,y1,me){qx=x1;qy=y1;qm=me;if(m>=cap){cap=Math.ceil(cap*1.7);var X2=new Float32Array(cap*4),M2=new Uint32Array(cap);X2.set(X);M2.set(M);X=X2;M=M2}X[m*4]=x0;X[m*4+1]=y0;X[m*4+2]=x1;X[m*4+3]=y1;M[m++]=me},flush=function(){if(on){if(acc>=t*.45||qx===sx&&qy===sy&&qm===mm&&acc>t*.02)add(sx,sy,ex,ey,mm);on=false}};
       var line=function(x0,y0,x1,y1,me){if(l===0){add(x0,y0,x1,y1,me);return}var L=Math.abs(x1-x0)+Math.abs(y1-y0);if(on&&me===mm&&Math.abs(x0-ex)+Math.abs(y0-ey)<t*.15){acc+=L;ex=x1;ey=y1;if(acc>=t)flush();return}flush();if(L>=t){add(x0,y0,x1,y1,me);return}on=true;sx=x0;sy=y0;ex=x1;ey=y1;mm=me;acc=L};
-      for(i=0;i<n;i++){var o=off[i],me=C.lay[i]|C.col[i]<<16|(C.pdf?C.dk[i]:1)<<24,ld=C.lt&&C.lt[i]?C.LT[C.lt[i]]:null,lt=ld&&ld.p?dashSum(ld.p):0;if(lt>t*3){/* 점선 */var Q=[P[o],P[o+1]];if(C.lens[i]===4)Q.push(P[o+2],P[o+3]);else{var zn=Math.max(6,Math.min(24,Math.ceil((Math.abs(P[o+6]-P[o])+Math.abs(P[o+7]-P[o+1]))/3)));for(var zz=1;zz<=zn;zz++){var u1=zz/zn,v1=1-u1,a1=v1*v1*v1,b1=3*v1*v1*u1,c1=3*v1*u1*u1,d1=u1*u1*u1;Q.push(a1*P[o]+b1*P[o+2]+c1*P[o+4]+d1*P[o+6],a1*P[o+1]+b1*P[o+3]+c1*P[o+5]+d1*P[o+7])}}dashPath(ld.p,lt,Q,function(x0,y0,x1,y1){if(l)flush();line(x0,y0,x1,y1,me)});if(l)flush();continue}if(C.lens[i]===4)line(P[o],P[o+1],P[o+2],P[o+3],me);else{var px=P[o],py=P[o+1],qn=q,ch=Math.abs(P[o+6]-px)+Math.abs(P[o+7]-py);/* 곡선 나누기: 큰 원은 잘게, 작은 원은 성글게(각져 보이지 않게) */if(l)qn=Math.max(1,Math.min(16,Math.ceil(Math.sqrt(ch*(l===2?.5:2)))));else if(ch>16)qn=Math.min(48,Math.ceil(Math.sqrt(ch)*1.6));for(var z=1;z<=qn;z++){var u=z/qn,v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u,nxp=a*P[o]+b*P[o+2]+c*P[o+4]+d*P[o+6],nyp=a*P[o+1]+b*P[o+3]+c*P[o+5]+d*P[o+7];line(px,py,nxp,nyp,me);px=nxp;py=nyp}}}
+      var EH=C._eh;for(i=0;i<n;i++){if(EH&&EH[i])continue;var o=off[i],me=C.lay[i]|C.col[i]<<16|(C.pdf?C.dk[i]:1)<<24,ld=C.lt&&C.lt[i]?C.LT[C.lt[i]]:null,lt=ld&&ld.p?dashSum(ld.p):0;if(lt>t*3){/* 점선 */var Q=[P[o],P[o+1]];if(C.lens[i]===4)Q.push(P[o+2],P[o+3]);else{var zn=Math.max(6,Math.min(24,Math.ceil((Math.abs(P[o+6]-P[o])+Math.abs(P[o+7]-P[o+1]))/3)));for(var zz=1;zz<=zn;zz++){var u1=zz/zn,v1=1-u1,a1=v1*v1*v1,b1=3*v1*v1*u1,c1=3*v1*u1*u1,d1=u1*u1*u1;Q.push(a1*P[o]+b1*P[o+2]+c1*P[o+4]+d1*P[o+6],a1*P[o+1]+b1*P[o+3]+c1*P[o+5]+d1*P[o+7])}}dashPath(ld.p,lt,Q,function(x0,y0,x1,y1){if(l)flush();line(x0,y0,x1,y1,me)});if(l)flush();continue}if(C.lens[i]===4)line(P[o],P[o+1],P[o+2],P[o+3],me);else{var px=P[o],py=P[o+1],qn=q,ch=Math.abs(P[o+6]-px)+Math.abs(P[o+7]-py);/* 곡선 나누기: 큰 원은 잘게, 작은 원은 성글게(각져 보이지 않게) */if(l)qn=Math.max(1,Math.min(16,Math.ceil(Math.sqrt(ch*(l===2?.5:2)))));else if(ch>16)qn=Math.min(48,Math.ceil(Math.sqrt(ch)*1.6));for(var z=1;z<=qn;z++){var u=z/qn,v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u,nxp=a*P[o]+b*P[o+2]+c*P[o+4]+d*P[o+6],nyp=a*P[o+1]+b*P[o+3]+c*P[o+5]+d*P[o+7];line(px,py,nxp,nyp,me);px=nxp;py=nyp}}}
       flush();
       /* 칸으로 나누기(계수 정렬). 칸 두 개보다 긴 선은 '긴 선' 묶음(항상 그림) */
       var cnt=new Uint32Array(NT+2),wh=new Uint16Array(m),lim=cs*1.0;for(i=0;i<m;i++){var x0=X[i*4],y0=X[i*4+1],x1=X[i*4+2],y1=X[i*4+3],w=Math.abs(x1-x0)>lim||Math.abs(y1-y0)>lim?NT:cell((x0+x1)/2,(y0+y1)/2);wh[i]=w;cnt[w+1]++}
@@ -55,7 +57,7 @@ var GLX={cv:null,gl:null,off:false,D:null,
   /* 큰 도면의 전체 배치를 확대하면: 화면에 걸린 도면(6장까지)을 한 장씩 자세한 선으로 겹쳐 그림. 아직 안 만든 장은 한 번에 하나씩 만들고 그동안은 굵은 단계로 */
   sheets:function(k,x0,y0,x1,y1){var C=S.cad,F=C&&C.fr||[],V=[],self=this,no=0,v=S.view;F.forEach(function(f,i){if(f.x1>x0&&f.x0<x1&&f.y1>y0&&f.y0<y1)V.push(i+1)});if(!V.length||V.length>6)return false;
     V.forEach(function(n){var s=(C._sub||[]).filter(function(q){return q.sub===n})[0];if(!s||!s._glx)no=no||n});
-    if(no){clearTimeout(this.shT);this.shT=setTimeout(function(){if(S.cad!==C||S.cadS)return;var s=cxSub(C,no);if(!s._glx){s._glx=self.build(s);s._glx.C=s}draw()},30);return false}
+    if(no){clearTimeout(this.shT);this.shT=setTimeout(function go(){if(S.cad!==C||S.cadS)return;if(vBusy()){self.shT=setTimeout(go,150);return}var s=cxSub(C,no);if(!s._glx){s._glx=self.build(s);s._glx.C=s}draw()},30);return false}
     var L=V.map(function(n){return cxSub(C,n)}),T=ctx.getTransform();try{L.forEach(function(s){self.ov=s;var q=k/s.k,w={x:(v.x-s.x0)*s.k,y:(v.y-s.y0)*s.k,z:v.z/s.k};S.view=w;ctx.setTransform(q,0,0,q,-w.x*q,-w.y*q);self.paint(q,w.x,w.y,w.x+(x1-x0)*s.k,w.y+(y1-y0)*s.k)})}finally{self.ov=null;S.view=v;ctx.setTransform(T)}return true},
   paint:function(k,x0,y0,x1,y1){var D=this.use();if(!D)return;var px=1/k,li=px>1.05?2:px>.26?1:0;if(D.big&&!li){if(this.sheets(k,x0,y0,x1,y1))return;D=this.use();li=1}var L=D.L[li],r=this.runs(L,x0,y0,x1,y1);this.last={lod:li,n:r.n,all:D.L[0].n};
     /* 적으면(가까이 보면) 캔버스로 진짜 곡선 */
@@ -66,7 +68,7 @@ var GLX={cv:null,gl:null,off:false,D:null,
     var PA=this.pal(),LA=this.lay(),tx=function(u,t,w,h,A){g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t);if(A){g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,A);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST)}};
     tx(0,this.tp,256,1,this.ptx?null:PA);this.ptx=true;tx(1,this.tl,1024,1,this.ltx?null:LA);this.ltx=true;
     g.viewport(0,0,W,H);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
-    var v=S.view,V=[2*k/W,-2*k/H,-2*v.x*k/W-1,2*v.y*k/H+1],w0=D.pdf?Math.max(.35*k,1):1.15*dpr,w1=D.pdf?Math.max(.15*k,1):1.15*dpr,thick=w0>1.35&&r.n<400000;
+    var v=S.view,V=[2*k/W,-2*k/H,-2*v.x*k/W-1,2*v.y*k/H+1],w0=D.pdf?Math.max(.35*k,1):cadLw(k),w1=D.pdf?Math.max(.15*k,1):w0,thick=w0>1.35&&r.n<400000;
     var set=function(p){g.useProgram(p.p);g.uniform4fv(p.u.V,V);g.uniform1i(p.u.pal,0);g.uniform1i(p.u.lay,1);g.uniform4f(p.u.ov,0,0,0,0)};
     if(D.tri){set(this.P1);g.bindBuffer(g.ARRAY_BUFFER,D.tri.b);this.at(g,12,0);g.drawArrays(g.TRIANGLES,0,D.tri.n*3)}
     g.bindBuffer(g.ARRAY_BUFFER,L.b);
@@ -76,14 +78,14 @@ var GLX={cv:null,gl:null,off:false,D:null,
   at:function(g,st,o){g.enableVertexAttribArray(0);g.disableVertexAttribArray(1);g.enableVertexAttribArray(2);g.vertexAttribPointer(0,2,g.FLOAT,false,st,o);g.vertexAttribIPointer(2,4,g.UNSIGNED_BYTE,st,o+8)},
   css:function(m){var L=(this.lay()),i=(m&65535)*4,a=L[i+3];if(!a)return null;if(a<200)return 'rgb('+L[i]+','+L[i+1]+','+L[i+2]+')';var P=this.pal(),j=(m>>>16&255)*4;return 'rgba('+P[j]+','+P[j+1]+','+P[j+2]+','+(P[j+3]/255).toFixed(3)+')'},
   /* 캔버스(가까이·WebGL 없음): 색끼리 모아 한 번에 */
-  soft:function(D,L,r,k,x0,y0,x1,y1){var F=L.F,U=L.U,G={},self=this,minw=1/k;r.R.forEach(function(q){for(var i=q[0],e=q[0]+q[1];i<e;i++){var o=i*6,m=U[o+2];(G[m]||(G[m]=new Path2D()));var p=G[m];p.moveTo(F[o],F[o+1]);p.lineTo(F[o+3],F[o+4])}});this.tris(D,k,x0,y0,x1,y1);Object.keys(G).forEach(function(m){var c=self.css(+m);if(!c)return;ctx.strokeStyle=c;ctx.lineWidth=D.pdf?(+m>>>24&1?Math.max(.35,minw):Math.max(.15,minw)):1.15*dpr/k;ctx.stroke(G[m])})},
+  soft:function(D,L,r,k,x0,y0,x1,y1){var F=L.F,U=L.U,G={},self=this,minw=1/k;r.R.forEach(function(q){for(var i=q[0],e=q[0]+q[1];i<e;i++){var o=i*6,m=U[o+2];(G[m]||(G[m]=new Path2D()));var p=G[m];p.moveTo(F[o],F[o+1]);p.lineTo(F[o+3],F[o+4])}});this.tris(D,k,x0,y0,x1,y1);Object.keys(G).forEach(function(m){var c=self.css(+m);if(!c)return;ctx.strokeStyle=c;ctx.lineWidth=D.pdf?(+m>>>24&1?Math.max(.35,minw):Math.max(.15,minw)):cadLw(k)/k;ctx.stroke(G[m])})},
   /* 칠: 같은 색끼리 한 길로 모아 한 번에(세모마다 칠하면 맞닿은 자리에 실금이 보임) */
   tris:function(D,k,x0,y0,x1,y1){if(!D.tri)return;var F=D.tri.F,U=D.tri.U,G={};for(var i=0;i<D.tri.n;i++){var o=i*9,ax=F[o],ay=F[o+1],bx=F[o+3],by=F[o+4],cx=F[o+6],cy=F[o+7];if(Math.max(ax,bx,cx)<x0||Math.min(ax,bx,cx)>x1||Math.max(ay,by,cy)<y0||Math.min(ay,by,cy)>y1)continue;var p=G[U[o+2]]||(G[U[o+2]]=new Path2D());p.moveTo(ax,ay);if((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)>0){p.lineTo(bx,by);p.lineTo(cx,cy)}else{p.lineTo(cx,cy);p.lineTo(bx,by)}p.closePath()}
     Object.keys(G).forEach(function(m){var c=GLX.css(+m);if(c){ctx.fillStyle=c;ctx.fill(G[m])}})},
   vec:function(D,r,k,x0,y0,x1,y1){/* 원래 선(곡선 그대로) — 칸마다 원래 번호를 기억 */
     if(!D.ix){var C=D.C,n=C.lens.length,cs=D.cs,cnt=new Uint32Array(D.NT+2),wh=new Uint16Array(n),P=C.pts,i;for(i=0;i<n;i++){var o=D.off[i],e=o+C.lens[i],a=1e9,b=1e9,c=-1e9,d=-1e9;for(var j=o;j<e;j+=2){var X=P[j],Y=P[j+1];if(X<a)a=X;if(X>c)c=X;if(Y<b)b=Y;if(Y>d)d=Y}var w;if(c-a>cs||d-b>cs)w=D.NT;else{var p=Math.floor((a+c)/2/cs)+1,q=Math.floor((b+d)/2/cs)+1;w=(p<0?0:p>=D.nx?D.nx-1:p)+(q<0?0:q>=D.ny?D.ny-1:q)*D.nx}wh[i]=w;cnt[w+1]++}for(i=1;i<D.NT+2;i++)cnt[i]+=cnt[i-1];var pos=cnt.slice(0,D.NT+1),ord=new Uint32Array(n);for(i=0;i<n;i++)ord[pos[wh[i]]++]=i;D.ix={n:n,st:cnt,o:ord}}
-    var R=this.runs(D.ix,x0,y0,x1,y1),C2=D.C,P2=C2.pts,G={},self=this,minw=1/k;R.R.forEach(function(q){for(var i=q[0];i<q[0]+q[1];i++){var s=D.ix.o[i],o=D.off[s],e=C2.lens[s],a=P2[o],b=P2[o+1],c=P2[o+e-2],d=P2[o+e-1],mg=e===8?Math.abs(P2[o+2]-a)+Math.abs(P2[o+3]-b)+Math.abs(P2[o+4]-c)+Math.abs(P2[o+5]-d):0;if(Math.max(a,c)+mg<x0||Math.min(a,c)-mg>x1||Math.max(b,d)+mg<y0||Math.min(b,d)-mg>y1)continue;var m=(C2.lay[s]|C2.col[s]<<16|(C2.pdf?C2.dk[s]:1)<<24)*128+(C2.lt?C2.lt[s]:0),p=G[m]||(G[m]=new Path2D());p.moveTo(a,b);if(e===4)p.lineTo(c,d);else p.bezierCurveTo(P2[o+2],P2[o+3],P2[o+4],P2[o+5],c,d)}});
-    this.tris(D,k,x0,y0,x1,y1);ctx.lineCap='round';Object.keys(G).forEach(function(q){var i=(+q%128+128)%128,m=(+q-i)/128,c=self.css(m);if(!c)return;var d=i&&C2.LT[i]&&C2.LT[i].p;ctx.strokeStyle=c;ctx.lineWidth=D.pdf?(m>>>24&1?Math.max(.35,minw):Math.max(.15,minw)):1.15*dpr/k;if(d&&dashSum(d)*k>3)ctx.setLineDash(d.map(function(v){return Math.abs(v)||minw}));ctx.stroke(G[q]);if(d)ctx.setLineDash([])});ctx.lineCap='butt'}
+    var R=this.runs(D.ix,x0,y0,x1,y1),C2=D.C,P2=C2.pts,G={},self=this,minw=1/k;R.R.forEach(function(q){for(var i=q[0];i<q[0]+q[1];i++){var s=D.ix.o[i];if(C2._eh&&C2._eh[s])continue;var o=D.off[s],e=C2.lens[s],a=P2[o],b=P2[o+1],c=P2[o+e-2],d=P2[o+e-1],mg=e===8?Math.abs(P2[o+2]-a)+Math.abs(P2[o+3]-b)+Math.abs(P2[o+4]-c)+Math.abs(P2[o+5]-d):0;if(Math.max(a,c)+mg<x0||Math.min(a,c)-mg>x1||Math.max(b,d)+mg<y0||Math.min(b,d)-mg>y1)continue;var m=(C2.lay[s]|C2.col[s]<<16|(C2.pdf?C2.dk[s]:1)<<24)*128+(C2.lt?C2.lt[s]:0),p=G[m]||(G[m]=new Path2D());p.moveTo(a,b);if(e===4)p.lineTo(c,d);else p.bezierCurveTo(P2[o+2],P2[o+3],P2[o+4],P2[o+5],c,d)}});
+    this.tris(D,k,x0,y0,x1,y1);ctx.lineCap='round';Object.keys(G).forEach(function(q){var i=(+q%128+128)%128,m=(+q-i)/128,c=self.css(m);if(!c)return;var d=i&&C2.LT[i]&&C2.LT[i].p;ctx.strokeStyle=c;ctx.lineWidth=D.pdf?(m>>>24&1?Math.max(.35,minw):Math.max(.15,minw)):cadLw(k)/k;if(d&&dashSum(d)*k>3)ctx.setLineDash(d.map(function(v){return Math.abs(v)||minw}));ctx.stroke(G[q]);if(d)ctx.setLineDash([])});ctx.lineCap='butt'}
 };
 
 /* PDF를 색 그대로 볼지: 색 선이 있는 쪽이면 켜짐(도구에서 끌 수 있음) */
@@ -110,22 +112,21 @@ var CADSAVE={lim:MOB?500:1000,
   ix:function(){return CADSAVE.tx('readonly',function(o){return o.get('ix')})}};
 /* ---------- 그리기 ---------- */
 var raf=0;
-function draw(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;paint()})}
+function draw(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;if(VW.hold)return;/* 도면을 넘기는 중: 끝나면 한 번에 그림 */paint()})}
 function resize(){
   var r=stage.getBoundingClientRect();
   cv.width=Math.max(10,Math.round(r.width*dpr));cv.height=Math.max(10,Math.round(r.height*dpr));
 }
-function paint(){
-  var W=cv.width,H=cv.height,se=$('stageEmpty');if(se)se.hidden=!!(S.pdf||S.cad||(S.segs&&S.segs.length));
-  var RC=rvColors();stage.classList.toggle('rv',!!S.rv);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=RC.cv;ctx.fillRect(0,0,W,H);
+/* 바탕·용지·그림·선·글자만. lite: 앞뒤 도면을 미리 그려 둘 때(겹쳐보기·실 구분 빼고) */
+function paintCore(lite){
+  var W=cv.width,H=cv.height,RC=rvColors();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=RC.cv;ctx.fillRect(0,0,W,H);
   var v=S.view,k=v.z*dpr;
   ctx.setTransform(k,0,0,k,-v.x*k,-v.y*k);
   /* 용지 */
-  ctx.strokeStyle=RC.seg2;ctx.lineWidth=1/k;ctx.strokeRect(0,0,S.pw,S.ph);
+  if(!S.cad||S.cadS){ctx.strokeStyle=RC.seg2;ctx.lineWidth=1/k;ctx.strokeRect(0,0,S.pw,S.ph)}
   var x0=v.x,y0=v.y,x1=v.x+W/k,y1=v.y+H/k;
-  paintOv();
-  paintZones(k);
-  if(S.bg){if(S.rv)ctx.filter='invert(1) hue-rotate(180deg)';ctx.drawImage(S.bg,0,0,S.pw,S.ph);ctx.filter='none'}
+  if(!lite){paintOv();paintZones(k)}
+  if(S.bg){if(S.rv)ctx.filter='invert(1) hue-rotate(180deg)';ctx.drawImage(S.bg,0,0,S.pw,S.ph);ctx.filter='none'}else if(!lite&&S.pdf&&!S.cad){/* 스캔 쪽 그림이 아직이면 미리 그려 둔 것으로 */var pv=vGet(S.pageNum);if(pv&&pv.im)ctx.drawImage(pv.c,pv.x,pv.y,stage.clientWidth/pv.z,stage.clientHeight/pv.z)}
   if(S.cad&&S.cad.im)cxImDraw(ctx,S.cad,S.cadS,S.cadHid,k);
   /* 선: 그래픽카드(GLX) */
   GLX.paint(k,x0,y0,x1,y1);
@@ -141,6 +142,10 @@ function paint(){
     }
     ctx.setTransform(k,0,0,k,tx0,ty0);
   }
+}
+function paint(){
+  var se=$('stageEmpty');if(se)se.hidden=!!(S.pdf||S.cad||(S.segs&&S.segs.length));stage.classList.toggle('rv',!!S.rv);
+  paintCore();var k=S.view.z*dpr;
   paintMdl(k);
   paintCad(k);
   /* 표시 */
@@ -166,20 +171,25 @@ function paint(){
     var q=S.sel;ctx.setLineDash([4/k*3,3/k*3]);ctx.strokeStyle=css('--accent');ctx.lineWidth=Math.max(0.4,1.6/k);
     ctx.strokeRect(Math.min(q.x0,q.x1),Math.min(q.y0,q.y1),Math.abs(q.x1-q.x0),Math.abs(q.y1-q.y0));ctx.setLineDash([]);
   }
+  vDone();
 }
 /* 넓은 화면은 위쪽 단추 자리를 비우고 맞춤 */
 function fitTop(){if(PV.on)return 0;var b=document.getElementById('tb2');return innerWidth>=980&&b&&b.offsetHeight?b.offsetHeight+18:0}
 /* 폰(세로)은 아래쪽 단추 줄 자리를 비움. 폰을 가로로 보면 단추가 옆이라 비울 것 없음 */
 function fitBot(){var p=document.getElementById('pvBar');if(p)return p.offsetHeight+20;var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight&&b.offsetWidth>b.offsetHeight?b.offsetHeight+14:0}
-function fitZof(){var r=stage.getBoundingClientRect();return Math.min(r.width/S.pw,(r.height-fitTop()-fitBot())/S.ph)}
-function fitView(){
-  var r=stage.getBoundingClientRect(),tp=fitTop(),h=r.height-tp-fitBot(),z=fitZof();S.fitZ=z;
-  S.view={z:z,x:-(r.width/z-S.pw)/2,y:-(h/z-S.ph)/2-tp/z};
-}
+/* 폰을 가로로 들면 오른쪽 세로 단추 줄 자리를 비움 */
+function fitRt(){if(PV.on)return 0;var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight>b.offsetWidth?b.offsetWidth+12:0}
+/* 왼쪽은 크게 볼 때의 ◀ ▶ */function fitLt(){var b=innerWidth<980&&vBig()&&document.getElementById('pgNav');return b&&b.offsetHeight>b.offsetWidth?b.offsetWidth+12:0}
+function fitFor(pw,ph,x0,y0){var r=stage.getBoundingClientRect(),tp=fitTop(),lt=fitLt(),w=r.width-fitRt()-lt,h=r.height-tp-fitBot(),z=Math.min(w/pw,h/ph);return {z:z,x:(x0||0)-(w/z-pw)/2-lt/z,y:(y0||0)-(h/z-ph)/2-tp/z}}
+/* 전체 배치는 도면들이 놓인 자리에 */
+function fitBox(){var F=S.cad&&!S.cadS&&S.cad.fr||[];if(!F.length)return {x:0,y:0,w:S.pw,h:S.ph};if(S.cad._fb)return S.cad._fb;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;F.forEach(function(f){x0=Math.min(x0,f.x0);y0=Math.min(y0,f.y0);x1=Math.max(x1,f.x1);y1=Math.max(y1,f.y1)});var w=x1-x0,h=y1-y0;return S.cad._fb={x:x0-w*.025,y:y0-h*.09,w:w*1.05,h:h*1.12}}
+function fitNow(){var b=fitBox();return fitFor(b.w,b.h,b.x,b.y)}
+function fitZof(){return fitNow().z}
+function fitView(){S.view=fitNow();S.fitZ=S.view.z}
 function centerOn(x,y){var r=stage.getBoundingClientRect();S.view.x=x-r.width/2/S.view.z;S.view.y=y-r.height/2/S.view.z;draw()}
 function zoomAt(f,sx,sy){
   var v=S.view,nz=Math.max(S.fitZ*0.8,Math.min(S.cad?3000:60,v.z*f));
   var px=v.x+sx/v.z,py=v.y+sy/v.z;
-  v.z=nz;v.x=px-sx/nz;v.y=py-sy/nz;draw();
+  v.z=nz;v.x=px-sx/nz;v.y=py-sy/nz;vdraw();
 }
 

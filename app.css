@@ -1991,3 +1991,11 @@ body.stbig #v-qty .hint{display:none}
 @media(min-width:980px){#pgNav{max-width:max(210px,calc(100% - 540px))}}
 .stage:not([data-mode=pan])[data-mode] #pgNav,.stage.pv-on #pgNav{display:none}
 @media(max-width:979px) and (orientation:landscape){#pgNav{left:6px;top:6px;flex-direction:column}#pgNav label{display:none}}
+/* v12.20 도면 넘기기·움직이기 */
+#cv{position:relative;transform-origin:0 0}#drCv{transform-origin:0 0}
+#pgU{position:absolute;inset:0;overflow:hidden;pointer-events:none}#pgU[hidden]{display:none}#pgU>*{position:absolute;left:0;top:0;transform-origin:0 0}
+.pg-ph{display:grid;place-content:center;justify-items:center;gap:6px;background:color-mix(in srgb,var(--panel) 12%,transparent);color:var(--muted);text-align:center}.pg-ph b{font-size:16px}.pg-ph small{font-size:13px}
+.stage.pg-mv #nmLay,.stage.pg-mv .cx-pop{opacity:0}
+body.stbig .stage{touch-action:none}
+/* 크게 볼 때 가려진 옆 칸·윗줄은 배치도 하지 않는다 */body.stbig #v-qty .side,body.stbig #v-qty .bar,body.stbig #v-qty .sp-q,body.stbig #v-qty #inspTabs{display:none!important}
+#pgTip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;max-width:70%;padding:8px 16px;border-radius:99px;background:rgba(15,23,42,.86);color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;animation:pgTip 1.5s ease forwards}@keyframes pgTip{0%{opacity:0}12%,72%{opacity:1}100%{opacity:0}}

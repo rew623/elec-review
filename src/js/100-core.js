@@ -77,13 +77,13 @@ async function loadPage(n){
   if(seq!==S.pgSeq)return;/* 그림 쪽도 표시·고치기가 되게 보이지 않는 선 하나 */if(!segs.length)segs=[{p:[0,0,.01,.01],lw:.01,dk:false}];
   pageApply(n,vp,segs,fills,texts,null);
   if(scan)return;/* 그림 쪽은 열 때마다 그림을 새로 그린다 */
-  PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles});pgAhead(n);
+  PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles,w:vp.width,h:vp.height});pgAhead(n);
 }
 /* 다음 쪽 미리 읽기: 한가할 때 다음(PC는 앞쪽도) 쪽을 조금씩 읽어 두면 넘길 때 바로 뜬다 */
 var PGAT=0;
 function pgAhead(n){clearTimeout(PGAT);if(!S.pdf||S.win2)return;var mob=MOB,pdf=S.pdf;if(mob&&navigator.deviceMemory&&navigator.deviceMemory<4)return;
   PGAT=setTimeout(async function(){var L=mob?[n+1]:[n+1,n-1];for(var i=0;i<L.length;i++){var p=L[i];if(p<1||p>pdf.numPages||PGC.has(pdf,p))continue;for(var w=0;w<40&&(S.pageLoading||S.auto&&S.auto.busy||S.symBusy||S.aiBusy||S.scanOn);w++)await new Promise(function(r){setTimeout(r,400)});if(S.pdf!==pdf||S.pageNum!==n||document.hidden)return;
-      try{var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),stop=function(){return S.pdf!==pdf||S.pageNum!==n||S.pageLoading},R=await pageParse(pg,vp,true,stop);if(!R||R.odd||!R.segs.length||pdf.scan&&!pdf.scan.vec||stop())return;await sleep0();var o=darkOf(R.segs);await sleep0();if(stop())return;if(R.segs.length)R.segs._glx=GLX.build(GLX.fromSegs(R.segs,R.fills),vp.width,vp.height);PGC.put(pdf,p,{segs:R.segs,fills:R.fills,texts:R.texts,D:o.D,grid:o.grid,cell:o.cell,circles:o.circles},true)}catch(e){return}}},900)}
+      try{var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),stop=function(){return S.pdf!==pdf||S.pageNum!==n||S.pageLoading},R=await pageParse(pg,vp,true,stop);if(!R||R.odd||!R.segs.length||pdf.scan&&!pdf.scan.vec||stop())return;await sleep0();var o=darkOf(R.segs);await sleep0();if(stop())return;if(R.segs.length)R.segs._glx=GLX.build(GLX.fromSegs(R.segs,R.fills),vp.width,vp.height);PGC.put(pdf,p,{segs:R.segs,fills:R.fills,texts:R.texts,D:o.D,grid:o.grid,cell:o.cell,circles:o.circles,w:vp.width,h:vp.height},true);pgPre()}catch(e){return}}},900)}
 /* PDF 한 쪽의 선·칠·글자 읽기. slow=true면 화면이 멈추지 않게 조금씩 쉬어 가며 */
 async function pageParse(page,vp,slow,stop){
   var OPS=lib().OPS,V=vp.transform;
@@ -189,6 +189,7 @@ async function pageParse(page,vp,slow,stop){
 var PGC={L:[],max:MOB?3:6,
   has:function(pdf,n){return this.L.some(function(e){return e.pdf===pdf&&e.n===n})},
   get:function(pdf,n){for(var i=0;i<this.L.length;i++){var e=this.L[i];if(e.pdf===pdf&&e.n===n){this.L.splice(i,1);this.L.unshift(e);return e.v}}return null},
+  peek:function(pdf,n){var e=this.L.filter(function(e){return e.pdf===pdf&&e.n===n})[0];return e?e.v:null},
   put:function(pdf,n,v,ahead){this.L=this.L.filter(function(e){return !(e.pdf===pdf&&e.n===n)});if(ahead)this.L.splice(1,0,{pdf:pdf,n:n,v:v});else this.L.unshift({pdf:pdf,n:n,v:v});if(this.L.length>this.max)this.L.length=this.max},
   clear:function(){this.L=[]}};
 function pageApply(n,vp,segs,fills,texts,hit){
@@ -209,10 +210,12 @@ function pageApply(n,vp,segs,fills,texts,hit){
   renderGroups();draw();
   $('hint').textContent=modeHint();
   if($('pageSel'))$('pageSel').value=n;$('pageNo').value=n;
-  S.pageLoading=false;S.mdl=null;if(S.mode==='mdl'){mdlLoad();renderMdlPanel()}if(typeof fillPageSelect==='function'&&S.idx)fillPageSelect();
+  S.pageLoading=false;S.mdl=null;if(S.mode==='mdl'){mdlLoad();renderMdlPanel()}if(typeof fillPageSelect==='function'&&S.idx&&!(vBig()&&$('pageSel').options.length>1))fillPageSelect();
   winSend(n);
-  if(hit&&hit.snap){S.groups=S.groups.concat(hit.snap.groups);S.auto=hit.snap.auto;renderGroups();renderAutoPanel();renderSumTable();draw()}else setTimeout(function(){autoPage()},30);
+  if(hit&&hit.snap){S.groups=S.groups.concat(hit.snap.groups);S.auto=hit.snap.auto;renderGroups();renderAutoPanel();renderSumTable();draw()}else autoSoon();
 }
+/* 자동 집계는 쪽을 연 바로 뒤에. 크게 볼 때는 넘기고 확대하는 것이 먼저라 손을 뗀 지 1초 뒤에 */
+var autoT=0;function autoSoon(){clearTimeout(autoT);var f=function(){if(vBig()&&(VW.hold||vBusy())){autoT=setTimeout(f,500);return}autoPage()};autoT=setTimeout(f,vBig()?1100:30)}
 /* 쪽을 떠날 때 그 쪽의 자동 집계 결과(고친 것 포함)를 기억 → 돌아오면 다시 세지 않고 그대로 */
 function pgSnapSave(){if(!S.pdf||!S.pageNum||!S.auto||S.auto.busy||!S.auto.mode)return;for(var i=0;i<PGC.L.length;i++){var e=PGC.L[i];if(e.pdf===S.pdf&&e.n===S.pageNum){e.v.snap={auto:S.auto,groups:S.groups.filter(function(g){return g.auto})};return}}}
 function buildDark(){/* 큰 CAD는 블록으로 세므로 기호 맞추기용 자료를 미리 만들지 않는다(필요할 때 cadDark) */if(S.segs instanceof SegL&&S.segs.length>150000){S.D=[];S.grid={};S.cell=.5;S.circles=[];return}var o=darkOf(S.segs);S.D=o.D;S.grid=o.grid;S.cell=o.cell;S.circles=o.circles}

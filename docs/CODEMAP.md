@@ -11,6 +11,7 @@
 | `js/102-cid-text.js` | 글자 정보(ToUnicode)가 없는 PDF의 한글 되살리기 `cidLib`(lib()이 감쌈)·`cidOpen`(글자표 끼운 사본) |
 | `js/105-txpool.js` | PDF 읽는 일꾼 여럿(txDocs·txPool)·쪽 글자 모양 txPos |
 | `js/110-draw.js` | 도면 그리기: GLX(WebGL2)·옛 캔버스 |
+| `js/111-view.js` | 도면 보기(VW): 보는 자리만 바뀔 때 `vdraw`(cv를 옮기고 키움 → 멈추면 `vPaint`), 밑그림 `vGrab`·`vMake`·`pgPre`, 부드럽게 `vTo`·`vGlide`, 넘기기 `pgDrag`·`pgGo`·`pgTurn`, 전체↔한 장 `pgAll` |
 | `js/120-qa.js` | 내역 검토 엔진 1: 산출서·집계표·내역서 읽기·맞추기 |
 | `js/130-cad-ies.js` | CAD 열기 1 |
 | `js/140-model.js` | 검토 모델링: 축척·장비 이격·조도·트레이·3D 보기 |
@@ -82,7 +83,7 @@
 | `js/545-arch.js` | 건축 도면 정보 ah*: 마감표 `ahTab`·층 높이 `ahLv`·보 `ahBm`·CH `ahCH` → `ahScan`·`ahPack`(plan.arch), 방 짝짓기 `ahFind`·`ahRooms`, 점검 `ahChkPg`·`ahChk`·`ahAll`, 꼬리표 `ahMk`·`ahPaint`, 창 `ahSheet`·`ahRoom`, 저절로 읽기 `ahAuto` · 사업마다(`ahWho` 고르기, `ahMove` 옮기기) |
 | `js/546-sound.js` | 방송·음향 미리 보기 sd*(PV_X.snd): 울림·소리 크기·STI `sdRun`, 스피커 갈래 `SD_T`, 흡음률 `sdAl`, 앰프·장비 점검 `sdSheet`(`SD_EQ`) |
 | `js/540-back-simple.js` | 뒤로 버튼·사진 크게·폰 간단 모드·출장 끝·학교 연결 |
-| `js/541-split.js` | 화면 나누기 막대(`.sp` data-sp: q 도면·m 지도, `spGet`·`spPut`·`spOpen`, 기기별 ed-split)·크게 볼 때 도면 넘기기(`pgNav`·`pgTurn`·옆으로 밀기 `pgSwipe`) — 모양은 css/139-split |
+| `js/541-split.js` | 화면 나누기 막대(`.sp` data-sp: q 도면·m 지도, `spGet`·`spPut`·`spOpen`, 기기별 ed-split)·크게 볼 때 ◀ 이름 ▶ `pgNav` — 모양은 css/139-split |
 | `js/547-mat.js` | 자재 치수 mt*: 케이블 바깥지름 `MT_W`(`mtOd`), 전선관 `MT_P`(`mtPi` 안지름), 트레이 `MT_T`·재질 `MT_M`, 도면 글 → 케이블 `mtRead` |
 | `js/548-amp.js` | 허용전류표 am*: 표 `AM_T`, 보정 `AM_C`(온도)·`AM_G`(묶음), 한 칸 `amOf`, 창 `amOpen`. 검토는 `S.set.amp`(160 `iz`·`ampPh`·`amNew`). 시험 `tools/tray-test.js` |
 | `js/549-tray3d.js` | 트레이·전선관 3D t3*: 배치 `t3Tray`·`t3Pipe`·`t3Duct`, 판정 `t3Judge`, 단면 `t3Draw`, 입체 `t3Build`, 창 `t3Open`·`t3Form`, 도면에서 `t3Fd`·`t3Wr`·`t3Docs`, 검토 목록 `t3Rv`. 시험 `tools/tray-test.js` |

@@ -19,20 +19,23 @@ function modeHint(){
     '동그라미를 누르면 제외/복구, 빈 곳을 누르면 선택한 그룹에 직접 추가됩니다.';
 }
 var ptrs={},pinch=null,drag=null;
-function pos(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+function pos(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left-stage.clientLeft,y:e.clientY-r.top-stage.clientTop}}/* 그림(cv)은 움직이는 동안 옮겨지므로 도면 칸 기준으로 */
 function toPage(p){return {x:S.view.x+p.x/S.view.z,y:S.view.y+p.y/S.view.z}}
-cv.addEventListener('pointerdown',function(e){
-  cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]=pos(e);
+function cvDown(e){
+  if(VW.turn)vFin(true);S.clamp=(S.clamp||0)+1;/* 미끄러지던 것 멈춤 */
+  try{cv.setPointerCapture(e.pointerId)}catch(x){}ptrs[e.pointerId]=pos(e);
   if(e.button===1){/* 휠을 누르고 끌면 어떤 상태에서든 이동(CAD처럼) */e.preventDefault();var w=pos(e);drag={sx:w.x,sy:w.y,vx:S.view.x,vy:S.view.y,moved:false,mid:true,start:toPage(w)};S.sel=null;return}
   var ids=Object.keys(ptrs);
   if(ids.length===2){
-    var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:S.view.z,p:toPage({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};drag=null;S.sel=null;
+    if(drag&&drag.sw===1)vTrans(0);var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:S.view.z,p:toPage({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};drag=null;S.sel=null;
   }else{
     var p=pos(e);drag={sx:p.x,sy:p.y,vx:S.view.x,vy:S.view.y,moved:false,start:toPage(p)};
     if(S.mode==='mdl'&&S.mdl&&mdlDragStart(drag.start))drag.m=1;else if(S.mode==='dr'&&drDragStart(drag.start,e.pointerType))drag.m=2;else if(S.mode==='pv'&&pvDragStart(drag.start,e.pointerType))drag.m=3;
     if((S.mode==='sel'||S.mode==='er'||S.mode==='fix'&&(ED.box||e.shiftKey))&&S.segs.length){S.sel={x0:drag.start.x,y0:drag.start.y,x1:drag.start.x,y1:drag.start.y}}
   }
-});
+}
+cv.addEventListener('pointerdown',cvDown);/* 브라우저가 튕기기(플링)로 여기면 바로 다음 단추 누름을 먹어 버린다 */cv.addEventListener('touchmove',function(e){if(e.cancelable)e.preventDefault()},{passive:false});
+/* 도면을 넘기는 중에는 그림이 옆으로 나가 있어 손가락이 빈 바탕에 닿는다 */stage.addEventListener('pointerdown',function(e){if(e.target===stage&&S.segs.length)cvDown(e)});
 cv.addEventListener('pointermove',function(e){
   if(!ptrs[e.pointerId])return;ptrs[e.pointerId]=pos(e);
   var ids=Object.keys(ptrs);
@@ -45,14 +48,14 @@ cv.addEventListener('pointermove',function(e){
   if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>4)drag.moved=true;
   if(!drag.mid&&(S.mode==='sel'||S.mode==='er'||S.mode==='fix')&&S.sel){var q=toPage(p);S.sel.x1=q.x;S.sel.y1=q.y;draw()}
   else if(drag.m){if(drag.moved)(drag.m===3?pvDragMove:drag.m===2?drDragMove:mdlDragMove)(toPage(p))}
-  else if(drag.moved){S.view.x=drag.vx-(p.x-drag.sx)/S.view.z;S.view.y=drag.vy-(p.y-drag.sy)/S.view.z;draw()}
+  else if(drag.moved){vTrack(drag,p,e);if(pgDrag(drag,p,e))return;S.view.x=drag.vx-(p.x-drag.sx)/S.view.z;S.view.y=drag.vy-(p.y-drag.sy)/S.view.z;vdraw()}
 });
 function endPtr(e){
   var had=ptrs[e.pointerId],pin=pinch;delete ptrs[e.pointerId];var rest=Object.keys(ptrs);
   if(rest.length<2)pinch=null;
   if(pin&&rest.length===1){/* 한 손가락을 먼저 떼면 남은 손가락으로 이어서 이동 */var r1=ptrs[rest[0]];drag={sx:r1.x,sy:r1.y,vx:S.view.x,vy:S.view.y,moved:true,pz:1,start:toPage(r1)};return}
   if(!had||!drag)return;
-  var d=drag;drag=null;if(d.moved&&!d.m&&!d.pz&&S.mode==='pan'&&e.type==='pointerup'&&e.pointerType==='touch'&&pgSwipe(d,had))return;if(d.moved)viewClamp();
+  var d=drag;drag=null;if(d.sw===1){pgDrop(d,had,e.type==='pointerup');return}if(d.sw===2){if(e.type==='pointerup'&&Math.abs(d.off)>36)pgTurn(d.off<0?1:-1);return}if(d.moved&&!(e.type==='pointerup'&&!d.m&&!d.pz&&!d.mid&&!S.sel&&e.pointerType!=='mouse'&&vGlide(d,e)))viewClamp();
   if(d.mid){if(!d.moved&&S.midT&&Date.now()-S.midT<400){fitView();draw()}S.midT=Date.now();return}/* 휠 두 번 누르기 = 전체 맞춤 */
   if(d.m&&(d.m===1||d.moved)){(d.m===3?pvDragEnd:d.m===2?drDragEnd:mdlDragEnd)();return}DR.dg=null;
   if(S.mode==='pv'){if(!d.moved)pvTap(d.start);return}
@@ -61,7 +64,7 @@ function endPtr(e){
   if(NM.pin&&!d.moved&&S.segs.length&&nmPinTap(d.start))return;
   if(S.mode==='mark'&&!d.moved&&S.segs.length){mkTap(d.start);return}
   if(S.mode==='align'&&!d.moved&&S.segs.length){ovTap(d.start);return}
-  if((S.mode==='pan'||S.mode==='fix')&&!d.moved&&S.segs.length){var mh=mkHit(d.start);if(mh){mkForm(mh,false);return}if(S.mode==='pan'){var dh=drHere().length&&drHit(d.start,e.pointerType!=='mouse');if(dh){setMode('dr');DR.sel=dh;drBar();draw();return}if(ahHit(d.start))return;if(S.cad?cxTap(d.start):pxTap(d.start)){S.tapT=0;return}/* 빈 곳 두 번: 그 자리 크게 ↔ 전체 맞춤 */var n=Date.now();if(S.tapT&&n-S.tapT<340&&Math.hypot(d.sx-S.tapX,d.sy-S.tapY)<28){S.tapT=0;if(S.view.z>S.fitZ*1.6){fitView();draw()}else{zoomAt(3.2,d.sx,d.sy);viewClamp()}return}S.tapT=n;S.tapX=d.sx;S.tapY=d.sy}}
+  if((S.mode==='pan'||S.mode==='fix')&&!d.moved&&S.segs.length){var mh=mkHit(d.start);if(mh){mkForm(mh,false);return}if(S.mode==='pan'){var dh=drHere().length&&drHit(d.start,e.pointerType!=='mouse');if(dh){setMode('dr');DR.sel=dh;drBar();draw();return}if(ahHit(d.start))return;if(S.cad?cxTap(d.start):pxTap(d.start)){S.tapT=0;return}/* 빈 곳 두 번: 그 자리 크게 ↔ 전체 맞춤 */var n=Date.now();if(S.tapT&&n-S.tapT<340&&Math.hypot(d.sx-S.tapX,d.sy-S.tapY)<28){S.tapT=0;if(S.view.z>S.fitZ*1.6)vTo(fitNow(),220);else vZoomTo(3.2,d.sx,d.sy);return}S.tapT=n;S.tapX=d.sx;S.tapY=d.sy}}
   if(S.mode==='fix'){var fs=S.sel;S.sel=null;if(!S.segs.length)return;if(fs&&d.moved&&Math.abs(fs.x1-fs.x0)*S.view.z>8&&Math.abs(fs.y1-fs.y0)*S.view.z>8)eqBox(fs.x0,fs.y0,fs.x1,fs.y1);else if(!d.moved)eqTap(d.start);else if(fs)draw();return}
   if(S.mode==='er'){var er=S.sel;S.sel=null;if(S.segs.length){if(er&&d.moved&&Math.abs(er.x1-er.x0)*S.view.z>8&&Math.abs(er.y1-er.y0)*S.view.z>8)erBox(er.x0,er.y0,er.x1,er.y1);else if(!d.moved)erTap(d.start)}draw();return}
   if(S.mode==='sel'&&S.sel){
@@ -75,8 +78,8 @@ cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endP
 var whT=0;cv.addEventListener('wheel',function(e){e.preventDefault();var p=pos(e),dy=Math.max(-140,Math.min(140,e.deltaY*(e.deltaMode?33:1)));zoomAt(Math.exp(-dy*.0021),p.x,p.y);clearTimeout(whT);whT=setTimeout(viewClamp,260)},{passive:false});
 cv.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault()});
 /* 손을 떼었을 때: 도면이 화면보다 작으면 가운데로, 크면 가장자리가 화면 안쪽으로 너무 들어오지 않게 되돌린다(살짝 미끄러지듯) */
-function viewClamp(){if(!S.pw||!S.ph||!S.segs.length||pinch||drag)return;var r=stage.getBoundingClientRect(),v=S.view,tp=fitTop()/v.z,bt=fitBot()/v.z,W=r.width/v.z,H=r.height/v.z-tp-bt,m=Math.min(W,H)*.18,ax=function(p,s,q){return p<=s?(p-s)/2:Math.max(-m,Math.min(p-s+m,q))},x=ax(S.pw,W,v.x),y=ax(S.ph,H,v.y+tp)-tp,dx=x-v.x,dy=y-v.y;if(Math.abs(dx)+Math.abs(dy)<.5/v.z)return;
-  var t0=performance.now(),x0=v.x,y0=v.y,z0=v.z,id=S.clamp=(S.clamp||0)+1;(function step(){if(S.clamp!==id||S.view.z!==z0||pinch||drag)return;var u=Math.min(1,(performance.now()-t0)/170),e=1-(1-u)*(1-u);S.view.x=x0+dx*e;S.view.y=y0+dy*e;draw();if(u<1)requestAnimationFrame(step)})()}
+function vBound(v){var R=fitBox(),r=stage.getBoundingClientRect(),tp=fitTop()/v.z,bt=fitBot()/v.z,lt=fitLt()/v.z,W=(r.width-fitRt())/v.z-lt,H=r.height/v.z-tp-bt,m=Math.min(W,H)*.18,ax=function(p,s,q){return p<=s?(p-s)/2:Math.max(-m,Math.min(p-s+m,q))};return {z:v.z,x:R.x+ax(R.w,W,v.x-R.x+lt)-lt,y:R.y+ax(R.h,H,v.y-R.y+tp)-tp}}
+function viewClamp(){if(!S.pw||!S.ph||!S.segs.length||pinch||drag)return;var v=S.view;if(v.z<S.fitZ*.985){vTo(fitNow(),190);return}var b=vBound(v);if(Math.abs(b.x-v.x)+Math.abs(b.y-v.y)<.5/v.z)return;vTo(b,170)}
 
 /* 마지막으로 연 도면은 이 기기 브라우저(IndexedDB)에 저장해 두고, 앱을 다시 켜면 자동으로 연다(서버로는 보내지 않음) */
 var PDFSAVE={
@@ -95,9 +98,9 @@ $('modePan').addEventListener('click',function(){setMode('pan')});
 $('modeSel').addEventListener('click',function(){setMode('sel')});
 $('modeFix').addEventListener('click',function(){setMode('fix')});$('modeEr').addEventListener('click',function(){setMode(S.mode==='er'?'pan':'er')});$('plotBtn').addEventListener('click',function(){plSheet()});
 $('modeMdl').addEventListener('click',function(){setMode(S.mode==='mdl'?'pan':'mdl')});
-$('zin').addEventListener('click',function(){var r=stage.getBoundingClientRect();zoomAt(1.6,r.width/2,r.height/2)});
-$('zout').addEventListener('click',function(){var r=stage.getBoundingClientRect();zoomAt(1/1.6,r.width/2,r.height/2)});
-$('zfit').addEventListener('click',function(){fitView();draw()});
+$('zin').addEventListener('click',function(){var r=stage.getBoundingClientRect();vZoomTo(1.6,r.width/2,r.height/2)});
+$('zout').addEventListener('click',function(){var r=stage.getBoundingClientRect();vZoomTo(1/1.6,r.width/2,r.height/2)});
+$('zfit').addEventListener('click',function(){vTo(fitNow(),200)});
 $('stageOpen').addEventListener('click',function(){$('pdfFile').click()});
 $('liteBtn').addEventListener('click',function(){liteSheet()});
 $('winBtn').addEventListener('click',function(){if(!S.pdf){toast('먼저 도면을 열어 주세요.');return}winSheet()});
