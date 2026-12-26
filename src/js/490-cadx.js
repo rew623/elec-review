@@ -197,6 +197,7 @@ function cxSub(C,n){/* n번째 도면의 선·글자만 떼어 쪽 좌표(폭 11
 function cxHid(C){if(C===S.cad)return S.cadHid||{};if(!C._hd){C._hd={};C.L.forEach(function(l,i){if(l.hid)C._hd[i]=1})}return C._hd}
 function cxTexts(C,n,all){var f=C.fr[n-1],k=CXW/(f.x1-f.x0),hid=cxHid(C);return f.tx.map(function(i){var t=C.texts[i];return {i:i,s:t.s,x:(t.x-f.x0)*k,y:(t.y-f.y0)*k,r:t.r,z:t.z*k,w:t.w*k,l:t.l,c:t.c,xs:t.xs,m:t.m}}).filter(function(t){return all||!hid[t.l]})}
 /* cxAk: 심벌로 세지 않을 레이어(건축·글자·도곽·치수) · cxBld: 화면·출력에서 흐리게 할 건물 레이어(글자·도곽 레이어는 진하게 남긴다) */
+/* 기둥 중심선·천장 격자 레이어: 방을 나누지 않는다 */var CX_AXL=/(^|[-_ .])(cen|center|centre|axis|grid|중심선?|기준선|통심)([-_ .]|$)/i;
 var CX_TXL=/text|문자|글자|도면틀|도곽|office|title|^sht$|frame|form|표제/i;
 function cxBld(C){return C._bld||(C._bld=Uint8Array.from(cxAk(C),function(v,i){return v&&!(CX_TXL.test(C.L[i].n)&&!/^[as]-|arch|건축|plan/i.test(C.L[i].n))?1:0}))}
 function cxAk(C){return C._ak||(C._ak=Uint8Array.from(C.L.map(function(l){return CX_ARC.test(l.n)&&!CX_EL.test(l.n)||/^(251|252|253|8|9)$/.test(l.c)&&!CX_EL.test(l.n)?1:0})))}

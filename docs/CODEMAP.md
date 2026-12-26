@@ -21,7 +21,7 @@
 | `js/170-study.js` | 검토 노트(STUDY) |
 | `js/180-elem.js` | 도면 세트·시공요소 사전(ELEM)·쪽마다 이 도면 |
 | `js/190-mark.js` | 검토 표시(m.also = 관련 도면에도 같은 번호, mkOn)·검토 화면·건축 겹쳐보기 |
-| `js/200-insp.js` | 검사창·자주 나오는 지적·컬러 보기·3D 조감도·의견서 |
+| `js/200-insp.js` | 검사창·자주 나오는 지적·컬러 보기·의견서 |
 | `js/210-ai.js` | 대조 자료·사업/차수 보관(PDB)·차수 비교·콘센트 세기 · `docRev`·`docPR`: 지금 연 도면이 든 사업·차수(고른 사업 `curProj`와 다를 수 있다 — 도면에서 나온 것은 이쪽에) |
 | `js/220-spec.js` | 시방·법규 점검·규격 대조·Claude 2차 검토·표시 PDF |
 | `js/230-photo.js` | 공사감독 절차·사진 저장소(PHDB)·카메라·보드판·드라이브 연결·사진첩 |
@@ -65,10 +65,11 @@
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
-| `js/505-feeder.js` | 전력간선 길이 fd*: 번호표 `fdTab`·`fdSch`, 선 그래프 `fdNet`·`fdPath`, 트레이 `fdTray`·`fdBand`, 번호 동그라미 `fdMark`, 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) |
-| `js/506-wire.js` | 배선 구간 wr*: 빗금 `wrTick`, 도면의 견본에서 약속 배우기 `wrSpec`, 구간 `wrRuns`, 번호 규격 `wrNos`·`wrCm`(㎟ 없는 통신선), 번호가 가리키는 선 `wrHint`, 상세도·도면틀 빼기 `wrDet`·`wrFrm`, 귀로 화살표 `wrHome`(결선도 회로 이름·벽 수 `wrWal`), 쪽 하나 `wrPage` |
-| `js/507-len.js` | 배선·간선 길이 화면 ln*: 카드 `lnRender`(#lnPanel), 저절로 재기 `lnKick`, 도면에 표시 `lnPaint`, 고치기 `lnTap`·`lnBox`(537의 막대), 모든 도면 `lnAll`, 한 줄로 이어 반올림 `lnChn`, 결선도 회로 `lnCkt`·이름이 다른 곳 `lnCkRv`, 내역 비교 `lnCmp`·왜 다를까 `lnWhy`, 안 그린 물량 `lnUnd`·`lnUndHtml`, 읽은 약속 `lnPm`, 단자 높이 `lnHt`·`lnOc`, 기준값 `lnOpt`(산출서에서 배우기 `lnSan`, 내역에 맞춰 `lnLrn`), 도면의 번호 눌러 켜기 `lnNoTap`, 숫자 고치기 `lnLab`·`lnUEd`, 선 긋기 `lnPen`, 엑셀 `lnXl`. 시험 `tools/wire-test.js` |
-| `js/508-circuit.js` | 번호 표시·케이블 표 줄을 누르면 그 케이블: 표·번호 읽기 `cirGet`, 누름 `cirTap`, 창 `cirPop`, 이 쪽 길 `cirRoute`·전체 `cirFull` |
+| `js/505-feeder.js` | 전력간선 길이 fd*: 번호 글자 규칙 `fdNo`(한 곳), 번호표 `fdTab`·`fdSch`·표 이름 `fdTtl`·남의 몫 `fdXt`, 선 그래프 `fdNet`·`fdPath`, 트레이 `fdTray`·`fdBand` + 이름표 `fdTips`·나란한 선 `fdPair`·고르기 `fdTrk`, 번호 동그라미 `fdMark`, 방 이름 → 그 방 분전반 `fdOwn`(`fdAsg`), 분전반 쪽 내려오기 `fdEndT`, 못 믿는 까닭 `fdDt`(c.dt), 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) |
+| `js/506-wire.js` | 배선 구간 wr*: 빗금 `wrTick`, 도면의 견본에서 약속 배우기 `wrSpec`, 구간 `wrRuns`, 번호 규격 `wrNos`·`wrCm`(㎟ 없는 통신선), 표 없는 번호 `fdNoT`, 번호가 가리키는 선 `wrHint`, 상세도·도면틀 빼기 `wrDet`·`wrFrm`, 귀로 화살표 `wrHome`(결선도 회로 이름·벽 수 `wrWal`), 쪽 하나 `wrPage` |
+| `js/507-len.js` | 배선·간선 길이 화면 ln*: 카드 `lnRender`(#lnPanel), 저절로 재기 `lnKick`, 도면에 표시 `lnPaint`, 고치기 `lnTap`·`lnBox`(537의 막대), 모든 도면 `lnAll`, 한 줄로 이어 반올림 `lnChn`, 결선도 회로 `lnCkt`·이름이 다른 곳 `lnCkRv`, 내역 비교 `lnCmp`·왜 다를까 `lnWhy`, 안 그린 물량 `lnUnd`·`lnUndHtml`, 읽은 약속 `lnPm`, 단자 높이 `lnHt`·`lnOc`, 기준값 `lnOpt`(산출서에서 배우기 `lnSan`, 내역에 맞춰 `lnLrn`), 도면의 번호 눌러 켜기 `lnNoTap`, 트레이 켜기 `lnTrayAt`·있는 도면으로 `lnOnPg`, 숫자 고치기 `lnLab`·`lnUEd`, 선 긋기 `lnPen`, 엑셀 `lnXl`. 시험 `tools/wire-test.js` |
+| `js/508-circuit.js` | 번호 표시·케이블 표 줄을 누르면 그 케이블: 표·번호 읽기 `cirGet`, 누름 `cirTap`, 창 `cirPop`, 이 쪽 길 `cirRoute`·전체 `cirFull`, 표 없는 번호 `cirLone` |
+| `js/509-fdsan.js` | 간선 회로 ↔ 산출서 fdSan*: 산출서 묶음 `fdSanC`, 짝짓기 `fdSanX`, 회로 줄 글 `fdSanTx`, 카드 `fdSanHtml`, 검토 목록 `fdSanRv`·`fdSanGo`. 시험 `tools/wire-test.js` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진 |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
@@ -78,7 +79,7 @@
 | `js/538-draft.js` | 재기·덧그리기·글자 찾기(DR): 명령표 `DR_A`, 모양 `drGeo`, 붙기 `drSnap`, 막대 `drBar`, 인쇄에 섞기 `plSub`(DWG)·`drLib`(PDF), 저장 ed-dr- |
 | `js/539-preview.js` | 설치 전 미리 보기(PV): 방 나누기 `pvGrid`, 조명 `pvLight`, 감지기 `pvDet`, 헤드 `pvHead`, 거리 `pvDist`, 와이파이 `pvAp`, CCTV `pvCam`, 방 이름 지시선 `pvLbl`·`pvLead`, 코트 선 합치기 `pvCourt`, 막대 `pvBar` — 종류를 더할 때 `PV_K`·`pvKs`·`pvRun` |
 | `js/542-lux.js` | 조도 계산 lx*: 배광 파일 읽기 `lxIes`·`lxLdt`·`lxRead`, 빔각만 아는 등 `lxBm`, 광도 `lxI`, 바로 온 빛 `lxD1`, 방 되튐 `lxRoom`(방사도법), 도면 한 장 `lxCalc`(539 `pvLight`가 그림으로), 네모 방 시험 `lxTry` — 고치면 `node tools/lux-test.js` |
-| `js/543-lux-sheet.js` | 배광 보관함 `lxPut`·`lxTb`(ed-lxl), 넣기 `lxTake`·`lxGive`, 조도 계산표 `lxSheet`·`lxAll`, 엑셀 `lxXl`·인쇄 `lxPrt` |
+| `js/543-lux-sheet.js` | 배광 보관함 `lxPut`·`lxTb`(ed-lxl), 넣기 `lxTake`·`lxGive`, 조도 계산표 `lxSheet`·`lxAll`(계산해 둔 것 `lxC`), 햇빛 요약 `lxDyS`, 엑셀 `lxXl`·인쇄 `lxPrt` |
 | `js/548-lux-doc.js` | 설계사 조도계산서 읽기 lxd*: Relux·DIALux PDF `lxdPages`·`lxdVal`, 광속법 표 `lxdTab`, 방 짝짓기 `lxdMatch`·점검 `lxdFlag` |
 | `js/544-gym-light.js` | 체육관 조명 점검 gl*: 바꿔 보기 `glTry`·`glGrid`, 내역의 승하강장치·보호망 `glBoq`, 창 `glSheet` |
 | `js/545-arch.js` | 건축 도면 정보 ah*: 마감표 `ahTab`·층 높이 `ahLv`·보 `ahBm`·CH `ahCH` → `ahScan`·`ahPack`(plan.arch), 방 짝짓기 `ahFind`·`ahRooms`, 점검 `ahChkPg`·`ahChk`·`ahAll`, 꼬리표 `ahMk`·`ahPaint`, 창 `ahSheet`·`ahRoom`, 저절로 읽기 `ahAuto` · 사업마다(`ahWho` 고르기, `ahMove` 옮기기) |
@@ -88,6 +89,9 @@
 | `js/547-mat.js` | 자재 치수 mt*: 케이블 바깥지름 `MT_W`(`mtOd`), 전선관 `MT_P`(`mtPi` 안지름), 트레이 `MT_T`·재질 `MT_M`, 도면 글 → 케이블 `mtRead` |
 | `js/548-amp.js` | 허용전류표 am*: 표 `AM_T`, 보정 `AM_C`(온도)·`AM_G`(묶음), 한 칸 `amOf`, 창 `amOpen`. 검토는 `S.set.amp`(160 `iz`·`ampPh`·`amNew`). 시험 `tools/tray-test.js` |
 | `js/549-tray3d.js` | 트레이·전선관 3D t3*: 배치 `t3Tray`·`t3Pipe`·`t3Duct`, 판정 `t3Judge`, 단면 `t3Draw`, 입체 `t3Build`, 창 `t3Open`·`t3Form`, 도면에서 `t3Fd`·`t3Wr`·`t3Docs`, 검토 목록 `t3Rv`. 시험 `tools/tray-test.js` |
+| `js/553-plan3d.js` | 평면도 → 방·벽·문·창·계단 b3*: `b3Plan`, 벽 `b3Pairs`, 창 `b3Win`, 나뉜 방 잇기 `b3Uni`. 시험 `tools/b3-test.js` |
+| `js/554-view3d.js` | 3D 도면 화면 `b3Open`·`b3Draw`: 심벌 높이 `b3Kind`, 다른 도면 겹치기 `b3Fit`, 트레이·간선 `b3Tray`, 방 안으로 `b3In`, 살펴볼 것 `B3.ck`, 나침반 `b3North`(ed-b3n-지문) |
+| `js/555-daylight.js` | 햇빛 dl*: 하늘 `dlSky`, 바깥 창 `dlWins`, 점·방 `dlPt`·`dlRoom`, 도면 한 장 `dlAdd`(q.dy), 창 쪽 등 `dlRow`·`dlLet`, 글 `dlSay`·`dlKec`, 나침반 `dlCp` |
 | `js/551-onepage.js` | 한 장 표 o1*: 자료 `o1Data`(전선관 p·허용전류 a) 하나로 화면 `o1Html`·그림 `o1Img`·인쇄 `o1Prt` |
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
 | `js/560-cards-nav.js` | 그림 카드·화면 전환 |
@@ -109,7 +113,7 @@
 | `js/640-review.js` | 한 번에 검토(rv2)·검토의견서. 새 지적은 rv2List에 add — 두 곳을 견줬으면 ps·pn·at/xy로 견준 도면을 모두 단다(rv2At 자리, rv2Go 가기) |
 | `js/650-setup.js` | 처음 설정(ST 설정) |
 | `js/660-memo.js` | 떠다니는 메모·메모 모음 |
-| `js/670-bid-corp.js` | 나라장터 조회·업체 명부 |
+| `js/670-bid-corp.js` | 나라장터 조회·업체 명부. 공종 칸 `GB.tr`(비트: 1 전기·2 통신·4 소방·7 셋 다·0 전체), 지원청이 낸 것 `gbOff` |
 | `js/680-gmail.js` | 구글 메일 |
 | `js/690-more-set.js` | **더보기(MORE)·설정(SET_G)·테마(TM·AC)** — 도구·설정을 더할 때 한 줄 |
 | `js/980-start.js` | 앱 켜기 — 모든 조각 뒤에 한 번만 그림 |
@@ -140,7 +144,7 @@ VOLT 코드 지도 — 이 파일 하나에 앱 전체가 들어 있다. 찾을 
    [도면 엔진]   PDF 열기·쪽 추출(loadPage) → 심벌 찾기(findHits) → 그리기(paint) → 도면 분석기(글자) → 검토 판정
                  → 범례 자동 인식(runLegend)·원형 심벌·도면 중심 자동 분석(autoPage)·배선·간선 길이(505~507)·산출서 비교
    [내역]        내역 검토 엔진(readXlsx·parseBoq) · 도면·내역 대조(v2.3·v2.5·v2.6)
-   [CAD·3D]      DWG·DXF(cad-worker.js — 펼치기 cadParse·DXF 읽기 / cad-dwg.js — DWG 직접 읽기 dwgOpen, 확인은 tools/dwg-cmp.mjs) · 배광(IES·LDT) · 검토 모델링 · 3D 보기 · 3D 조감도(openBird)
+   [CAD·3D]      DWG·DXF(cad-worker.js — 펼치기 cadParse·DXF 읽기 / cad-dwg.js — DWG 직접 읽기 dwgOpen, 확인은 tools/dwg-cmp.mjs) · 배광(IES·LDT) · 검토 모델링 · 3D 보기 · 3D 도면(b3Open 554, 벽 553) · 햇빛(555)
    [검토 작업대] v2.1 검토 표시(mk*)·겹쳐보기(ov*) · v2.2 검사창·보기 방식 · 검토의견서 · v2.7~2.9 Claude 2차 검토·표시 PDF
    [사업]        v2.4 프로젝트·차수(PDB)·차수 비교 · v4.0 대시보드(renderDash)·사업 허브(hubHead)·사업 목록 엑셀
                  · v4.1 나라장터(g2b*)·계약서(ct*) · v4.4 에듀파인 품의서(openEdu)

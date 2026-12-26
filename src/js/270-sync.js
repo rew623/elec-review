@@ -94,7 +94,7 @@ function devName(){return IOS&&!/iPhone|iPod/i.test(navigator.userAgent)?'아이
    같은 기기의 다른 창은 BroadcastChannel 'gk-data'로 바로 맞추고, 드라이브에는 한 창만(navigator.locks) 올린다.
    드라이브 연결은 1시간짜리라 SYA가 아래 메뉴를 누를 때 저절로 다시 잇는다. 날마다 한 번 이 기기 모습을 'sybak:날짜'로 5개까지 남긴다(되돌리기 — sySheet). */
 var CLOUD={id:null,busy:false,t:0,at:0,err:'',step:''};
-var SY_LS=/^ed-(mk-|dr-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|pxed-|lned-|mfs-|tp3$|mtod$|pvl-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$|lxl$)/;
+var SY_LS=/^ed-(mk-|dr-|grp-|rng-|cl-|in-|leg-|mdl-|cxer-|cxadd-|pxed-|lned-|b3n-|mfs-|tp3$|mtod$|pvl-|fl-|flowprojs$|myboards$|g2b-inst$|g2b-hist$|forms$|phrases$|mails$|rvnote$|cal$|gcal$|eduup$|qxv$|cxmap$|dfx$|cards$|trip$|trip-last$|trip-who$|trip-sign$|set-v1$|wxreg$|wjx$|udb$|lxl$)/;
 var SY_PHX={th:1,synced:1,synced0:1,lb:1};   /* 사진에서 기기마다 다른 것 */
 var SY={act:Date.now(),q:false,last:0,wait:0,ch:null,wid:Math.random().toString(36).slice(2),n:null};
 function syDev(){var d=ls('ed-sync-dev');if(!d){d=Math.random().toString(36).slice(2,10);ls('ed-sync-dev',d)}return d}
