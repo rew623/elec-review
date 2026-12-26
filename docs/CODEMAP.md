@@ -6,6 +6,7 @@
 ## 파일
 | 파일 | 하는 일 |
 |---|---|
+| `js/099-ime.js` | 한글 입력 지키기 im*: innerHTML로 다시 그려도 치고 있는 글 칸은 그대로(`imKeep`). 시험 `tools/ime-test.js` |
 | `js/100-core.js` | 뼈대: $·S·toast, PDF 열기, 쪽 선·글자 추출, 심벌 찾기, 직접 지정 |
 | `js/102-cid-text.js` | 글자 정보(ToUnicode)가 없는 PDF의 한글 되살리기 `cidLib`(lib()이 감쌈)·`cidOpen`(글자표 끼운 사본) |
 | `js/105-txpool.js` | PDF 읽는 일꾼 여럿(txDocs·txPool)·쪽 글자 모양 txPos |

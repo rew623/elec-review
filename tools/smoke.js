@@ -31,6 +31,7 @@ function inspect() {
       const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 11 && out.tiny.length < 6) out.tiny.push(name(el) + ' ' + fs + 'px "' + el.textContent.trim().slice(0, 14) + '"');
     }
   });
+  document.querySelectorAll('[data-noic]').forEach((e) => { if (out.over.length < 8) out.over.push('아이콘 없음 ' + e.dataset.noic); });
   const view = [...document.querySelectorAll('section.view')].find((s) => !s.hidden);
   out.view = view ? view.id : '(없음)'; out.viewH = view ? Math.round(view.getBoundingClientRect().height) : 0;
   out.viewW = view ? Math.round(view.getBoundingClientRect().width) : 0;

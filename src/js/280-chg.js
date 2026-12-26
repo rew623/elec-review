@@ -187,7 +187,7 @@ async function openChg(p,ri,opt){p=p||curProj();if(!p){toast('먼저 사업을 �
     $('psGo').addEventListener('click',function(){var o=JSON.stringify([R.items,R.add]),nq=0,nn=0;ok.forEach(function(x,i){if(x.k==='qty'){if(!x.r.isNew&&x.q===x.r.q0)delete R.items[x.r.id];else R.items[x.r.id]=x.q;nq++}else{var a={id:'n'+Date.now().toString(36)+i,g:B.g||C.base.groups[0]||'',n:x.n,s:x.s||'',u:x.u||'',q:x.q,mp:x.mp||0,lp:x.lp||0,ep:x.ep||0,tp:(x.mp||0)+(x.lp||0)+(x.ep||0),note:x.k==='con'?'신규(계약단가)':'신규'};if(x.au)a.ilwi=x.au;R.add=(R.add||[]).concat([a]);R.items[a.id]=x.q;nn++}});
       V.mode='';V.g='';V.q='';V.only=true;PDB.save(S.projs);draw();snack('수량 '+nq+'개를 고치고 새 품목 '+nn+'개를 넣었어요.','되돌리기',function(){var x=JSON.parse(o);R.items=x[0];R.add=x[1];PDB.save(S.projs);draw()})})}
   function h0(){return '<div class="es-box chg-box"><div class="es-head"><span class="es-ic">'+ico('table')+'</span><div><b>설계변경 · '+(V.iw&&V.mode==='ilwi'&&V.iw.rep||V.lb&&V.mode==='lib'&&V.lb.rep?'품목 바꾸기':'신규 비목')+'</b><div class="mini">'+esc(p.name)+'</div></div><button type="button" id="esX">✕</button></div>'}
-  function later(){setTimeout(draw,0)}
+  function later(){setTimeout(function(){if(ov.isConnected)draw()},0)}
   function newRound(){var last=C.rounds[C.rounds.length-1];if(last&&last.st!=='done'){toast('앞 회차('+last.no+'회)를 먼저 확정해 주세요.');return}var n=C.rounds.length+1;C.rounds.push({id:pid(),no:n,title:n+'회 설계변경',date:ymd(),reason:'',items:{},add:[],st:'draft',rate:(C.rounds[n-2]||{}).rate||100});V.ri=n-1;PDB.save(S.projs);draw()}
   draw()}
 function chgTable(C,ri,all){var rows=chgRows(C,ri),sum=chgSum(rows),by={},order=[];rows.forEach(function(r){if(!all&&r.q0===r.q1&&!r.isNew)return;var g=r.it.g||'(공종 없음)';if(!by[g]){by[g]=[];order.push(g)}by[g].push(r)});

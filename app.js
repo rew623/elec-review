@@ -1,5 +1,36 @@
 (function(){
 'use strict';
+/* ▶ src/js/099-ime.js */
+/* ===== v12.15.2 한글 입력 지키기(im*) — 찾기 칸에 한글을 치면 'ㅂ바ㄹㅅ'처럼 흩어지던 것 =====
+   까닭: 글자를 칠 때마다 화면을 innerHTML로 새로 그려서, 자판이 글자를 조합하고 있는 칸이 없어지고 새 칸으로 바뀐다. 삼성 자판은 한 낱말을 치는 내내 '조합 중'이고, 아이폰은 조합 중이라고 알려 주지도 않는다.
+   사업노트(app.js 1.146·1.171)는 조합 중인 입력을 화면 코드에 넘기지 않고 다시 그리기를 미뤘다. 여기서는 뿌리에서: 지금 치고 있는 글 칸이 든 화면을 새로 그리면 그 칸(과 그 칸을 감싼 칸들)은 그대로 두고 둘레만 바꾼다(imKeep).
+   모든 innerHTML에 걸리므로 앞으로 만드는 찾기 칸도 저절로 된다. 지킬 것은 하나 — 글 칸에 id(또는 그 칸만의 data-*)를 붙인다. 확인은 tools/ime-test.js(모든 화면의 글 칸에 한글을 조합하며 쳐 본다) */
+var IM={c:null/* 조합 중인 칸 */,k:null,kt:0/* 방금 지킨 칸과 때 */,nb:0/* 못 지킨 횟수(시험용) */},IM_L=new WeakMap(),
+  IM_TX='input:not([type]),input[type=text],input[type=search],input[type=tel],input[type=url],input[type=email],input[type=password],input[type=number],textarea,[contenteditable=""],[contenteditable=true]';
+function imTx(e){return !!(e&&e.nodeType===1&&e.matches(IM_TX))}
+/* 새로 그릴 글에서 같은 칸 찾기: id가 같은 것, 없으면 value·모양 빼고 속성이 같은 것끼리 같은 차례 */
+function imTwin(box,a,F){var q,o;if(a.id){q=F.querySelectorAll('[id="'+a.id+'"]');o=box.querySelectorAll('[id="'+a.id+'"]')}else{var sg=function(e){return Array.prototype.filter.call(e.attributes,function(x){return !/^(value|class|style|placeholder|title|aria-.*|min|max|step)$/.test(x.name)}).map(function(x){return x.name+'='+x.value}).sort().join('&')},s=sg(a),L=function(r){return Array.prototype.filter.call(r.querySelectorAll(a.tagName),function(e){return sg(e)===s})};q=L(F);o=L(box);if(q.length!==o.length)return null}
+  var t=q[Array.prototype.indexOf.call(o,a)];return t&&t.tagName===a.tagName&&t.type===a.type?t:null}
+/* 다시 그리면 사라졌을 칸이므로 앞에 붙인 일(이벤트)은 지운다 — 그린 뒤 화면 코드가 새로 붙인다 */
+function imClr(e){(IM_L.get(e)||[]).forEach(function(x){e.removeEventListener(x[0],x[1],x[2])});IM_L.delete(e);['onclick','oninput','onchange','onkeydown','onkeyup','onfocus','onblur'].forEach(function(k){if(e[k])e[k]=null})}
+function imKeep(box,h,a){var T=document.createElement('template'),F,b,A=[],B=[],x,i;T.innerHTML=h==null?'':h;F=T.content;b=imTwin(box,a,F);if(!b)return false;for(x=a;x!==box;x=x.parentNode)A.push(x);for(x=b;x!==F;x=x.parentNode)B.push(x);if(A.length!==B.length||A.some(function(e,j){return e.tagName!==B[j].tagName}))return false;
+  var po=box,pn=F;for(i=A.length-1;i>=0;i--){var eo=A[i],en=B[i];while(po.firstChild!==eo)po.removeChild(po.firstChild);while(eo.nextSibling)po.removeChild(eo.nextSibling);while(pn.firstChild!==en)po.insertBefore(pn.firstChild,eo);while(en.nextSibling)po.appendChild(en.nextSibling);imClr(eo);
+    Array.prototype.slice.call(eo.attributes).forEach(function(q){if(!en.hasAttribute(q.name)&&!(i===0&&q.name==='value'))eo.removeAttribute(q.name)});Array.prototype.slice.call(en.attributes).forEach(function(q){if(!(i===0&&q.name==='value')&&eo.getAttribute(q.name)!==q.value)eo.setAttribute(q.name,q.value)});po=eo;pn=en}
+  /* 화면 코드가 칸을 비우거나 바꾼 것(빠른 넣기 뒤 등)은 따른다. 조합 중에는 치고 있는 글이 먼저 */
+  if(IM.c!==a&&!a.isContentEditable){var v=b.tagName==='TEXTAREA'?b.defaultValue:b.getAttribute('value')||'';if(v!==a.value&&!(a.validity&&a.validity.badInput))a.value=v}
+  IM.k=a;IM.kt=performance.now();return true}
+/* 막 지킨 칸에 다시 초점·커서를 주면 그것만으로도 조합이 끊긴다 */
+function imHold(e){return IM.c===e||IM.k===e&&performance.now()-IM.kt<250}
+(function(){var E=Element.prototype,D=Object.getOwnPropertyDescriptor(E,'innerHTML'),add=EventTarget.prototype.addEventListener,fo=HTMLElement.prototype.focus;if(!D||!D.set)return;
+  Object.defineProperty(E,'innerHTML',{configurable:true,enumerable:D.enumerable,get:D.get,set:function(h){var a=document.activeElement;if(a&&a!==this&&this.nodeType===1&&imTx(a)&&this.contains(a)){try{if(imKeep(this,h,a))return}catch(e){console.warn(e)}if(IM.c===a)IM.nb++}D.set.call(this,h)}});
+  E.addEventListener=function(t,f,o){if(f&&this.tagName!=='BUTTON'){var L=IM_L.get(this);if(!L)IM_L.set(this,L=[]);L.push([t,f,o])}return add.call(this,t,f,o)};
+  /* 아이폰·아이패드는 같은 값을 다시 넣기만 해도 커서를 새로 잡는다 */[HTMLInputElement,HTMLTextAreaElement].forEach(function(C){var f=C.prototype.setSelectionRange,V=Object.getOwnPropertyDescriptor(C.prototype,'value');if(V&&V.set)Object.defineProperty(C.prototype,'value',{configurable:true,enumerable:V.enumerable,get:V.get,set:function(v){if(document.activeElement===this&&imHold(this)&&String(v)===V.get.call(this))return;V.set.call(this,v)}});C.prototype.setSelectionRange=function(a,b,d){if(document.activeElement===this&&imHold(this))return;return f.call(this,a,b,d)}});
+  HTMLElement.prototype.focus=function(o){if(document.activeElement===this&&imHold(this))return;return fo.call(this,o)};
+  document.addEventListener('compositionstart',function(e){if(imTx(e.target))IM.c=e.target},true);
+  document.addEventListener('compositionend',function(e){if(IM.c===e.target)IM.c=null},true);
+  document.addEventListener('blur',function(e){if(IM.c===e.target)IM.c=null},true);
+  /* 조합을 끝내는 엔터는 '확인'으로 치지 않는다(맥·아이패드에서 두 번 들어가던 것) */
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.isComposing||e.keyCode===229)&&imTx(e.target))e.stopImmediatePropagation()},true)})();
 /* ▶ src/js/100-core.js */
 var $=function(id){if(id==='esX'){var L=document.querySelectorAll('#esX');return L[L.length-1]||null}return document.getElementById(id)};
 /* 기기: 아이패드 사파리는 자기를 맥(Macintosh)이라고 하므로 손가락 터치로 가려낸다. MOB = 폰·태블릿, IOS = 아이폰·아이패드 */
@@ -4302,7 +4333,7 @@ async function openChg(p,ri,opt){p=p||curProj();if(!p){toast('먼저 사업을 �
     $('psGo').addEventListener('click',function(){var o=JSON.stringify([R.items,R.add]),nq=0,nn=0;ok.forEach(function(x,i){if(x.k==='qty'){if(!x.r.isNew&&x.q===x.r.q0)delete R.items[x.r.id];else R.items[x.r.id]=x.q;nq++}else{var a={id:'n'+Date.now().toString(36)+i,g:B.g||C.base.groups[0]||'',n:x.n,s:x.s||'',u:x.u||'',q:x.q,mp:x.mp||0,lp:x.lp||0,ep:x.ep||0,tp:(x.mp||0)+(x.lp||0)+(x.ep||0),note:x.k==='con'?'신규(계약단가)':'신규'};if(x.au)a.ilwi=x.au;R.add=(R.add||[]).concat([a]);R.items[a.id]=x.q;nn++}});
       V.mode='';V.g='';V.q='';V.only=true;PDB.save(S.projs);draw();snack('수량 '+nq+'개를 고치고 새 품목 '+nn+'개를 넣었어요.','되돌리기',function(){var x=JSON.parse(o);R.items=x[0];R.add=x[1];PDB.save(S.projs);draw()})})}
   function h0(){return '<div class="es-box chg-box"><div class="es-head"><span class="es-ic">'+ico('table')+'</span><div><b>설계변경 · '+(V.iw&&V.mode==='ilwi'&&V.iw.rep||V.lb&&V.mode==='lib'&&V.lb.rep?'품목 바꾸기':'신규 비목')+'</b><div class="mini">'+esc(p.name)+'</div></div><button type="button" id="esX">✕</button></div>'}
-  function later(){setTimeout(draw,0)}
+  function later(){setTimeout(function(){if(ov.isConnected)draw()},0)}
   function newRound(){var last=C.rounds[C.rounds.length-1];if(last&&last.st!=='done'){toast('앞 회차('+last.no+'회)를 먼저 확정해 주세요.');return}var n=C.rounds.length+1;C.rounds.push({id:pid(),no:n,title:n+'회 설계변경',date:ymd(),reason:'',items:{},add:[],st:'draft',rate:(C.rounds[n-2]||{}).rate||100});V.ri=n-1;PDB.save(S.projs);draw()}
   draw()}
 function chgTable(C,ri,all){var rows=chgRows(C,ri),sum=chgSum(rows),by={},order=[];rows.forEach(function(r){if(!all&&r.q0===r.q1&&!r.isNew)return;var g=r.it.g||'(공종 없음)';if(!by[g]){by[g]=[];order.push(g)}by[g].push(r)});
@@ -6563,7 +6594,8 @@ var V9I={fire:'<path d="M12 3c.6 3.2 5 5 5 10a5 5 0 0 1-10 0c0-1.7.7-2.9 1.7-3.9
   chev:'<path d="m9 6 6 6-6 6"/>',side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>'};
 Object.assign(V9I,{gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.900l.1.1a2 2 0 1 1-2.9 2.900l-.1-.1a1.7 1.7 0 0 0-2.9 1.200v.2a2 2 0 0 1-4 0V21a1.7 1.7 0 0 0-2.9-1.100l-.1.1A2 2 0 1 1 4 17.100l.1-.1a1.7 1.7 0 0 0-1.2-2.900h-.2a2 2 0 0 1 0-4H3a1.7 1.7 0 0 0 1.1-2.900L4 7a2 2 0 1 1 2.9-2.900l.1.1a1.7 1.7 0 0 0 2.9-1.200v-.2a2 2 0 0 1 4 0V3a1.7 1.7 0 0 0 2.9 1.100l.1-.1A2 2 0 1 1 19.9 7l-.1.100a1.7 1.7 0 0 0 1.2 2.900h.2a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.500M16 7l2.5 2.500M13.5 9.500l2 2"/>',shield:'<path d="M12 3l7.5 3v5.500c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.500V6z"/><path d="M9 12l2.2 2.200L15.2 10"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>'});
-function v9ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(V9I[n]||V9I.dots)+'</svg>'}
+/* 이름이 없는 아이콘은 …로 그리고 표시를 남긴다(tools/smoke.js가 잡아낸다) */
+function v9ico(n){var g=V9I[n]||ICON[n];return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(g?'':' data-noic="'+n+'"')+'>'+(g||V9I.dots)+'</svg>'}
 var V9LOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.6s-7.2-6.1-7.2-12a7.2 7.2 0 0 1 14.4 0c0 5.9-7.2 12-7.2 12z" fill="#fff"/><path d="m8.7 9.6 2.3 2.3 4.3-4.4" fill="none" stroke="#4a6cf7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* 홈 — 오늘 날짜 아래 큰 문장 하나(토스식 '지금 할 일') */
 var _renderHome790=renderHome7;renderHome7=function(){var r=_renderHome790.apply(this,arguments);try{v9HomeCols()}catch(e){}try{var box=$('v-home'),h=box&&box.querySelector('.v7-hello');if(h&&!box.querySelector('.v9-hero')){var L=[];try{L=tdMerge(todayItems())}catch(e){}var late=L.filter(function(x){return x.late}).length,n=L.length,act=(S.projs||[]).filter(function(p){try{return wjActive(wjSup(p).k)}catch(e){return false}}).length;
@@ -8483,7 +8515,7 @@ function dsNm(s){return String(s).replace(/^\(?\d\)?\s+(?=\d\s*층)/,'').replace
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.15.1';
+var APP_VERSION='12.15.2';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -9031,7 +9063,7 @@ async function stlForm(p){p=p||curProj();if(!p){toast('먼저 사업을 고르�
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});S.m3dClose=closeSheet;
   var all=false,W={act:Object.assign({},st.act||{}),gp:st.done||st.gp===true?st.gp:'ins',r1000:st.r1000!==false,paid:+st.paid||(st.done?0:gisPaid(p)),date:st.date||ymd()};
   function head(){return '<div class="es-head"><span class="es-ic">'+ico('sheet')+'</span><div><b>준공 정산서</b><div class="mini">'+esc(p.name)+(B?' — 기준: '+esc(B.lab):'')+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'}
-  function redraw(){setTimeout(draw,0)}function draw(){var y=ov.querySelector('.es-box')?ov.querySelector('.es-box').scrollTop:0,h='<div class="es-box stl-box">'+head();
+  function redraw(){setTimeout(function(){if(ov.isConnected)draw()},0)}function draw(){var y=ov.querySelector('.es-box')?ov.querySelector('.es-box').scrollTop:0,h='<div class="es-box stl-box">'+head();
     if(!B){h+='<div class="es-sec"><p>정산할 기준 원가계산서가 없어요. 설계변경에서 계약 산출내역서를 넣었으면 그걸 쓰고, 아니면 <b>계약(또는 변경) 내역서 엑셀</b>을 여기 넣어 주세요 — 원가계산서 시트를 읽어요.</p><button type="button" class="primary" id="stlUp">내역서 엑셀 넣기</button></div></div>';ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);
       $('stlUp').addEventListener('click',function(){pickFile('.xlsx,.xlsm,.xls',async function(F){var f=F[0];try{var c=costParse(await boqSheets(await f.arrayBuffer()));if(!c){toast('원가계산서 시트를 찾지 못했어요(시트 이름에 ‘원가’).',5000);return}st.cost=c;st.costName=f.name;await PDB.save(S.projs);B=await stlBase(p);redraw()}catch(e){toast('읽지 못했어요: '+e.message,5000)}})});return}
     var K=stlCalc(B.rows,W.act,W),con=K.con,f=function(n){return Math.round(n).toLocaleString()};
@@ -9102,7 +9134,7 @@ tripForm=async function(p,opt){opt=opt||{};p=p||curProj();if(!p){toast('먼저 �
     if(!L.length)L.push('○ 다음 현장 점검 시 공정 진행 상황 재확인');return L.join('\n')};
   var items=function(){var o=[];src.forEach(function(s){if(V.pull[s.k]&&s.items)o=o.concat(s.items)});return o};
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(ev2){if(ev2.target===ov)closeSheet()});S.m3dClose=closeSheet;
-  function redraw(){setTimeout(draw,0)}function draw(){if(!V.eb)V.body=autoBody();if(!V.ep)V.plan=autoPlan();var days={};P.forEach(function(m){(days[m.date]=days[m.date]||[]).push(m)});var A=selA();
+  function redraw(){setTimeout(function(){if(ov.isConnected)draw()},0)}function draw(){if(!V.eb)V.body=autoBody();if(!V.ep)V.plan=autoPlan();var days={};P.forEach(function(m){(days[m.date]=days[m.date]||[]).push(m)});var A=selA();
     var h='<div class="es-box tp2-box'+(V.pv?' pv':'')+'"><div class="es-head"><span class="es-ic">'+ico('sheet')+'</span><div><b>출장복명서</b><div class="mini">'+esc(p.name)+' — 사진·지적·설계변경·기록에서 앱이 초안을 쓰고, 고쳐서 저장해요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div class="tp2-cols"><div class="tp2-f">'+(V.res?'<div class="tp2-res">저장한 복명서를 이어서 고쳐요. 저장하면 같은 파일을 바꿔요. <button type="button" class="linkbtn" id="tNew">처음부터 다시 쓰기</button></div>':'');
     h+='<div class="g3"><div class="es-sec"><h4>출장일</h4><input type="date" id="tD" value="'+esc(V.date)+'"></div><div class="es-sec"><h4>시각</h4><div class="tp2-tm"><input type="time" id="t1" value="'+esc(V.t1)+'"><span>~</span><input type="time" id="t2" value="'+esc(V.t2)+'"></div></div><div class="es-sec"><h4>출장자</h4><input type="text" id="tW" value="'+esc(V.who)+'" placeholder="직·성명"></div></div>';
     h+='<div class="es-sec"><h4>출장지</h4><input type="text" id="tP" value="'+esc(V.place)+'"></div><div class="es-sec"><h4>출장 목적</h4><input type="text" id="tO" value="'+esc(V.purpose)+'"></div>';
@@ -13502,6 +13534,7 @@ function lxDocHtml(X){var b=$('lxC');if(!b)return;if(!LXD||!LXD.Q||LXD.k!==scanK
    기준: 트레이 KEC 232.41.1(지름 합계 ≤ 안쪽 폭, 한 층, 삼각 묶음 사이 ≥ 단심 지름 2배), 금속덕트 KEC 232.31.1(20%, 제어·신호만 50%), 통신 배관 고시 제28조 ⑤(32%), 통신+전력 같은 관·트레이 = 난연 격벽(고시 제23조 ③)
          전력 전선관의 충전율은 KEC에 숫자가 없다 → 검토 설정의 값(32·48·53%)을 '관행값'으로만 */
 var T3={s:null,v:'3',R:null},T3_VW={th:.5,ph:.5,z:1,px:0,py:0};Object.assign(T3,T3_VW);
+V9I.cube='<path d="M12 3 4 7.500v9L12 21l8-4.500v-9z"/><path d="M4 7.500 12 12l8-4.500M12 12v9"/>';
 var T3_DF={m:'t',t:{ty:'L',mt:'st',w:300,h:100,lay:'1',gp:0,wl:0},p:{k:'CD',z:16},d:{w:200,h:100},L:[{k:'F-CV',c:1,s:120,n:4},{k:'F-CV',c:4,s:25,n:1},{k:'F-GV',c:1,s:50,n:1}]};
 /* 탭마다 따로: 지금 탭의 전선은 s.L, 다른 탭 것은 s.q{t,p,d}. 처음 값은 그 자리에 흔한 것 */
 var T3_QD={p:[{k:'HFIX',c:1,s:2.5,n:5}],d:[{k:'HFIX',c:1,s:4,n:12},{k:'HFIX',c:1,s:2.5,n:12}]};
