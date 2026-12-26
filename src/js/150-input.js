@@ -11,7 +11,7 @@ function setMode(m){
 }
 function modeHint(){
   if(!S.segs.length)return S.pdf?'쪽 번호를 입력하고 ‘열기’를 누르세요.':'PDF를 열면 여기에 도면이 표시됩니다.';
-  return S.mode==='pan'?S.cad?(S.cadS?'심벌을 누르면 같은 것을 모두 찾아 세요. 끌면 이동, 휠·두 손가락으로 확대.':'마우스 휠·두 손가락으로 확대 · 도면을 누르면 한 장으로'):'한 손가락으로 이동, 두 손가락으로 확대·축소 (PC는 휠).':
+  return S.mode==='pan'?S.cad?'':'한 손가락으로 이동, 두 손가락으로 확대·축소 (PC는 휠).':
     S.mode==='sel'?S.cad?'셀 심벌 하나를 네모로 감싸세요. 같은 모양을 도면 전체에서 찾아요.':'확대한 뒤, 심벌 하나가 완전히 들어오게 네모로 드래그하세요.':
     S.mode==='mark'?'이상한 곳을 누르면 검토 표시가 생겨요. 표시를 누르면 고칠 수 있어요. 끌면 화면 이동.':
     S.mode==='align'?alHint():
@@ -50,9 +50,9 @@ cv.addEventListener('pointermove',function(e){
 function endPtr(e){
   var had=ptrs[e.pointerId],pin=pinch;delete ptrs[e.pointerId];var rest=Object.keys(ptrs);
   if(rest.length<2)pinch=null;
-  if(pin&&rest.length===1){/* 한 손가락을 먼저 떼면 남은 손가락으로 이어서 이동 */var r1=ptrs[rest[0]];drag={sx:r1.x,sy:r1.y,vx:S.view.x,vy:S.view.y,moved:true,start:toPage(r1)};return}
+  if(pin&&rest.length===1){/* 한 손가락을 먼저 떼면 남은 손가락으로 이어서 이동 */var r1=ptrs[rest[0]];drag={sx:r1.x,sy:r1.y,vx:S.view.x,vy:S.view.y,moved:true,pz:1,start:toPage(r1)};return}
   if(!had||!drag)return;
-  var d=drag;drag=null;if(d.moved)viewClamp();
+  var d=drag;drag=null;if(d.moved&&!d.m&&!d.pz&&S.mode==='pan'&&e.type==='pointerup'&&e.pointerType==='touch'&&pgSwipe(d,had))return;if(d.moved)viewClamp();
   if(d.mid){if(!d.moved&&S.midT&&Date.now()-S.midT<400){fitView();draw()}S.midT=Date.now();return}/* 휠 두 번 누르기 = 전체 맞춤 */
   if(d.m&&(d.m===1||d.moved)){(d.m===3?pvDragEnd:d.m===2?drDragEnd:mdlDragEnd)();return}DR.dg=null;
   if(S.mode==='pv'){if(!d.moved)pvTap(d.start);return}

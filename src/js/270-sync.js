@@ -15,7 +15,7 @@ PDB.save=function(L){var now=Date.now(),seen={},T=null;(L||[]).forEach(function(
   Object.keys(PSNAP).forEach(function(id){if(!seen[id]){T=T||tombs();T[id]=now;delete PSNAP[id]}});if(T)try{localStorage.setItem('ed-tomb',JSON.stringify(T))}catch(e){}
   var r=_pdbSave0.call(PDB,L);cloudSoon();r.then(function(){syTell('p')}).catch(function(){});return r};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,String(v))}catch(e){return null}}
-var BK_SECRET=/^ed-(ver$|upd|pgm-|simple|dfc|nx|ak|aoc|amcp|g2b-key|gtok|sync-|syncpol|bk-|vwkey|vwdomain|ccrv|kakaokey|wj-eng|sikey|sistu|wx)/;   /* 키·토큰·기기별 상태는 백업·동기화에 넣지 않는다 */
+var BK_SECRET=/^ed-(ver$|split$|upd|pgm-|simple|dfc|nx|ak|aoc|amcp|g2b-key|gtok|sync-|syncpol|bk-|vwkey|vwdomain|ccrv|kakaokey|wj-eng|sikey|sistu|wx)/;   /* 키·토큰·기기별 상태는 백업·동기화에 넣지 않는다 */
 function lsPick(re){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(re.test(k)&&!BK_SECRET.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function fmtMB(n){return n>=1048576?(n/1048576).toFixed(n>=104857600?0:1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
 function agoStr(t){if(!t)return '없음';var d=Math.floor((Date.now()-t)/864e5);if(d<1){var h=Math.floor((Date.now()-t)/36e5);return h<1?'방금':h+'시간 전'}return d+'일 전'}
