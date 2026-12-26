@@ -112,22 +112,26 @@ function planWalls(mpt){
 /* ---------- 3D 조감도 ---------- */
 async function openBird(){
   if(!S.segs.length){toast('먼저 도면을 여세요.');return}
-  try{await loadThree()}catch(e){toast(e.message,5000);return}
-  var T=THREE,mpt=planScale(),night=true,show={wall:true,light:true,label:true};
+  if(document.querySelector('.m3d'))return;/* 두 번 누르면 두 겹이 되어 위 창이 비고 닫기도 안 먹는다 */
   var ov=document.createElement('div');ov.className='m3d bird';
-  ov.innerHTML='<div class="m3dbar"><b>3D 조감도</b><span class="mini" id="bdInfo"></span><div class="seg"><button type="button" id="bdN" aria-pressed="true">밤</button><button type="button" id="bdW" aria-pressed="true">벽</button><button type="button" id="bdL" aria-pressed="true">빛</button><button type="button" id="bdT" aria-pressed="true">실 이름</button></div><button type="button" id="bdX">닫기</button></div><div id="bdBox"></div><div class="mini m3dhelp">끌기: 돌리기 · 두 손가락(오른쪽 버튼·Shift+끌기): 이동 · 벌리기(휠): 확대</div>';
+  ov.innerHTML='<div class="m3dbar"><b>3D 조감도</b><span class="mini" id="bdInfo"></span><div class="seg"><button type="button" id="bdN" aria-pressed="true">밤</button><button type="button" id="bdW" aria-pressed="true">벽</button><button type="button" id="bdL" aria-pressed="true">빛</button><button type="button" id="bdT" aria-pressed="true">실 이름</button></div><button type="button" id="bdX">닫기</button></div><div id="bdBox"><div class="mini ln-w" id="bdWt"><i class="spin"></i>3D 만드는 중…</div></div><div class="mini m3dhelp">끌기: 돌리기 · 두 손가락(오른쪽 버튼·Shift+끌기): 이동 · 벌리기(휠): 확대</div>';
   document.body.appendChild(ov);
+  /* 닫기는 가장 먼저 잇는다: 만들다 멈추거나 실패해도 닫을 수 있게 */
+  var R=null,onR=null;function close(){if(!ov.parentNode)return;if(onR)window.removeEventListener('resize',onR);try{if(R){R.dispose();if(R.forceContextLoss)R.forceContextLoss()}}catch(e){}ov.remove();S.m3dClose=null;S.bird=null}
+  $('bdX').addEventListener('click',close);S.m3dClose=close;
+  try{await loadThree();await new Promise(function(r){requestAnimationFrame(function(){setTimeout(r,30)})});if(!ov.parentNode)return;birdBuild()}catch(e){console.warn('3D',e);close();toast(e&&e.message&&/불러|인터넷/.test(e.message)?e.message:'3D를 만들지 못했어요. 도면을 다시 열고 눌러 보세요.',5000)}
+  function birdBuild(){var T=THREE,mpt=planScale(),night=true,show={wall:true,light:true,label:true};
   var host=$('bdBox'),W=host.clientWidth,H=host.clientHeight;
-  var R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,H);host.appendChild(R.domElement);
+  R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,H);$('bdWt').remove();host.appendChild(R.domElement);
   var sc=new T.Scene(),cam=new T.PerspectiveCamera(40,W/H,0.1,5000);
   var hemi=new T.HemisphereLight(0xffffff,0x667788,0.8);sc.add(hemi);var dl=new T.DirectionalLight(0xffffff,0.55);dl.position.set(-40,80,30);sc.add(dl);
   var PW=S.pw*mpt,PH=S.ph*mpt;
   /* 바닥: 도면을 그림으로 깐다 */
-  function floorTex(){var f=Math.min(4096/Math.max(S.pw,S.ph),6),c=document.createElement('canvas');c.width=Math.round(S.pw*f);c.height=Math.round(S.ph*f);var g=c.getContext('2d');
+  function floorTex(){var f=Math.min((matchMedia('(pointer:coarse)').matches?3072:4096)/Math.max(S.pw,S.ph),6),c=document.createElement('canvas');c.width=Math.round(S.pw*f);c.height=Math.round(S.ph*f);var g=c.getContext('2d');
     g.fillStyle=night?'#0c1322':'#eef1f5';g.fillRect(0,0,c.width,c.height);g.setTransform(f,0,0,f,0,0);
     [[false,night?'rgba(120,145,180,.45)':'rgba(90,100,120,.45)'],[true,night?'rgba(200,214,230,.7)':'rgba(30,40,60,.85)']].forEach(function(pp){g.beginPath();S.segs.forEach(function(s){if(s.dk!==pp[0])return;var p=s.p;g.moveTo(p[0],p[1]);if(p.length===4)g.lineTo(p[2],p[3]);else g.bezierCurveTo(p[2],p[3],p[4],p[5],p[6],p[7])});g.strokeStyle=pp[1];g.lineWidth=pp[0]?0.5:0.3;g.stroke()});
     var t=new T.CanvasTexture(c);t.anisotropy=8;return t}
-  var floorM=new T.MeshBasicMaterial({map:floorTex()}),floor=new T.Mesh(new T.PlaneGeometry(PW,PH),floorM);floor.rotation.x=-Math.PI/2;floor.position.set(PW/2,0,PH/2);sc.add(floor);
+  var floorM=new T.MeshBasicMaterial({color:0xffffff}),floor=new T.Mesh(new T.PlaneGeometry(PW,PH),floorM);floor.rotation.x=-Math.PI/2;floor.position.set(PW/2,0,PH/2);sc.add(floor);
   /* 벽 */
   var Wl=planWalls(mpt),wh=2.1,pos=[],x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
   function box(xa,xb,za,zb){var y0=0,y1=wh;[[xa,za],[xb,za],[xb,zb],[xa,zb]];var v=[[xa,y0,za],[xb,y0,za],[xb,y0,zb],[xa,y0,zb],[xa,y1,za],[xb,y1,za],[xb,y1,zb],[xa,y1,zb]],f=[[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];f.forEach(function(t){t.forEach(function(i){pos.push(v[i][0],v[i][1],v[i][2])})});x0=Math.min(x0,xa);x1=Math.max(x1,xb);z0=Math.min(z0,za);z1=Math.max(z1,zb)}
@@ -153,7 +157,7 @@ async function openBird(){
   mkHere().forEach(function(m){if(m.pg!==S.pageNum){var q0=mkOn(m,S.pageNum);m=Object.assign({},m,{x:q0[0],y:q0[1]})}var s=sprite(String(m.id)+' '+m.txt.slice(0,14),m.st==='done'?'#6b7280':mkLv(m.lv)[2],'#fff',Math.max(1.1,Math.max(x1-x0,z1-z0,10)/70));s.position.set(m.x*mpt,3.6,m.y*mpt);labels.add(s)});
   if(x0>x1){x0=0;x1=PW;z0=0;z1=PH}
   var cx=(x0+x1)/2,cz=(z0+z1)/2,span=Math.max(x1-x0,z1-z0,10),th=-0.9,ph=0.9,dist=span*0.62;
-  function theme(){sc.background=new T.Color(night?0x0a0f1c:0xdfe6ee);sc.fog=new T.Fog(night?0x0a0f1c:0xdfe6ee,span*1.2,span*4);hemi.intensity=night?0.45:0.95;dl.intensity=night?0.25:0.6;wallM.color.set(night?0x64748b:0xf8fafc);wallM.emissive&&wallM.emissive.set(night?0x1e293b:0x000000);floorM.map=floorTex();floorM.needsUpdate=true;
+  function theme(){sc.background=new T.Color(night?0x0a0f1c:0xdfe6ee);sc.fog=new T.Fog(night?0x0a0f1c:0xdfe6ee,span*1.2,span*4);hemi.intensity=night?0.45:0.95;dl.intensity=night?0.25:0.6;wallM.color.set(night?0x64748b:0xf8fafc);wallM.emissive&&wallM.emissive.set(night?0x1e293b:0x000000);if(floorM.map)floorM.map.dispose();floorM.map=floorTex();floorM.needsUpdate=true;
     lights.children.forEach(function(o){if(o.material&&o.material.blending===T.AdditiveBlending)o.material.opacity=night?.9:.45})}
   function place(){cam.position.set(cx+dist*Math.cos(ph)*Math.cos(th),dist*Math.sin(ph),cz+dist*Math.cos(ph)*Math.sin(th));cam.lookAt(cx,0,cz);R.render(sc,cam)}
   theme();place();
@@ -169,9 +173,7 @@ async function openBird(){
   function up(e){delete P[e.pointerId];if(Object.keys(P).length<2)pd=null}
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',function(e){e.preventDefault();dist=Math.max(2,dist*(e.deltaY>0?1.12:0.89));place()},{passive:false});
-  function onR(){var w=host.clientWidth,h=host.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();place()}window.addEventListener('resize',onR);
-  function close(){if(!ov.parentNode)return;window.removeEventListener('resize',onR);R.dispose();ov.remove();S.m3dClose=null}
-  $('bdX').addEventListener('click',close);S.m3dClose=close;S.bird={place:place};
+  onR=function(){var w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();place()};window.addEventListener('resize',onR);S.bird={place:place}}
 }
 
 /* ---------- 겹쳐보기: 같은 층 자동 찾기·테두리 맞추기·간섭 ---------- */

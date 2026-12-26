@@ -16,7 +16,7 @@ function cirSame(a,b){return a.no===b.no&&fdKey(a.fr)===fdKey(b.fr)&&fdKey(a.to)
 function cirIx(R,x){for(var i=0;i<R.length;i++)if(cirSame(R[i],x))return i;for(i=0;i<R.length;i++)if(R[i].no===x.no)return i;return -1}
 /* 누른 자리 → {no} 번호 표시 · {row} 표 줄 */
 function cirHit(pt){var d=CIR.d,g=7/S.view.z,b=null,bd=1e9;d.M.forEach(function(m){var q=Math.hypot(pt.x-m.x,pt.y-m.y);if(q<m.r*1.05+g&&q<bd){bd=q;b=m}});if(b&&!b.tb)return {no:b.no};for(var i=0;i<d.rows.length;i++){var r=d.rows[i].rb;if(r&&pt.x>r[0]&&pt.x<r[2]&&pt.y>r[1]&&pt.y<r[3])return {row:i}}return b?{no:b.no}:null}
-function cirGo(h){var R=CIR.d.rows,i=h.row;if(i==null){var L=R.map(function(r,j){return j}).filter(function(j){return R[j].no===h.no}),at=L.indexOf(CIR.i);/* 한 번호에 회로가 여럿이면 누를 때마다 다음 것 */i=L[(at+1)%L.length]}cirOn(i)}
+function cirGo(h){var R=CIR.d.rows,i=h.row;if(i==null){var L=R.map(function(r,j){return j}).filter(function(j){return R[j].no===h.no}),at=L.indexOf(CIR.i);/* 한 번호에 회로가 여럿이면 누를 때마다 다음 것, 마지막까지 봤으면 끈다 */if(at>=0&&at===L.length-1){cirOff();return}i=L[at+1]}else if(i===CIR.i){cirOff();return}cirOn(i)}
 function cirTap(pt,next){if(S.tab!=='qty'||LN.ed||!S.pageNum||S.mode!=='pan')return false;
   if(cirOk()){var h=CIR.d.rows.length?cirHit(pt):null;if(h){cirGo(h);return true}cirOff();return false}
   /* 아직 안 읽은 쪽: 글자 하나를 눌렀을 때만 읽고 나서 판단 */var g=7/S.view.z;if(!S.texts.some(function(t){return /^\(?(\d{1,3}|[A-Z]\d{0,2})\)?$/.test(t.s.trim())&&Math.hypot(pt.x-t.x-(t.w||0)/2,pt.y-t.y+t.z*.36)<t.z*1.6+g}))return false;

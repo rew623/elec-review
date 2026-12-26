@@ -126,7 +126,7 @@ tr.pk{cursor:pointer}tr.pk.act td{background:var(--accent-soft)}
 .ver{font-family:var(--mono);font-size:12.5px;min-height:40px;color:var(--muted)}
 .updbar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff3bf;color:#5c3c00;border:1px solid #ffd43b;border-radius:12px;padding:8px 12px;font-weight:600}
 .updbar[hidden]{display:none!important}
-.ihelp{position:fixed;inset:0;background:rgba(10,15,30,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.ihelp{position:fixed;inset:0;background:rgba(10,15,30,.45);display:grid;place-items:center;z-index:66;padding:16px}
 .ibox{background:var(--panel);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .ibox h2{margin:0 0 8px;font-size:17px}.ibox ol{padding-left:20px;line-height:1.8}.ibox button{margin-top:10px;width:100%}
 .flw-top .fl-title{font-size:22px;margin:2px 0 6px}.fl-title span{background:linear-gradient(transparent 62%,#fff3bf 62%)}

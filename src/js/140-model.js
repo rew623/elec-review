@@ -329,11 +329,12 @@ function clash3(){
 async function open3D(){
   if(!S.mdl.k){toast('먼저 축척을 맞춰 주세요.');return}
   if(!S.mdl.items.length){toast('먼저 실·장비·트레이를 그려 주세요.');return}
-  try{await loadThree()}catch(e){toast(e.message,5000);return}
-  var ov=document.createElement('div');ov.className='m3d';ov.innerHTML='<div class="m3dbar"><b>3D 검토</b><span class="mini" id="m3dInfo"></span><button type="button" id="m3dClose">닫기</button></div><div id="m3dBox"></div><div class="mini m3dhelp">한 손가락 끌기: 돌리기 · 두 손가락/휠: 확대 · 빨간색: 높이 간섭</div>';
-  document.body.appendChild(ov);
+  if(document.querySelector('.m3d'))return;try{await loadThree()}catch(e){toast(e.message,5000);return}
+  if(document.querySelector('.m3d'))return;var ov=document.createElement('div');ov.className='m3d';ov.innerHTML='<div class="m3dbar"><b>3D 검토</b><span class="mini" id="m3dInfo"></span><button type="button" id="m3dClose">닫기</button></div><div id="m3dBox"></div><div class="mini m3dhelp">한 손가락 끌기: 돌리기 · 두 손가락/휠: 확대 · 빨간색: 높이 간섭</div>';
+  document.body.appendChild(ov);var R=null;function close(){if(!ov.parentNode)return;try{if(R){R.dispose();if(R.forceContextLoss)R.forceContextLoss()}}catch(e){}ov.remove();S.m3dClose=null}
+  $('m3dClose').addEventListener('click',close);S.m3dClose=close;
   var T=THREE,host=$('m3dBox'),W=host.clientWidth,H=host.clientHeight,k=S.mdl.k/1000;
-  var R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,H);host.appendChild(R.domElement);
+  R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,H);host.appendChild(R.domElement);
   var sc=new T.Scene();sc.background=new T.Color(0xf1f3f5);
   var cam=new T.PerspectiveCamera(45,W/H,0.05,2000);
   sc.add(new T.HemisphereLight(0xffffff,0x888888,0.9));var dl=new T.DirectionalLight(0xffffff,0.6);dl.position.set(10,20,10);sc.add(dl);
@@ -365,8 +366,5 @@ async function open3D(){
   function up(e){delete P[e.pointerId];if(Object.keys(P).length<2)pd=null}
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',function(e){e.preventDefault();dist=Math.max(1,dist*(e.deltaY>0?1.15:0.87));place()},{passive:false});
-  function close(){if(!ov.parentNode)return;R.dispose();ov.remove();S.m3dClose=null}
-  $('m3dClose').addEventListener('click',close);
-  S.m3dClose=close;
 }
 

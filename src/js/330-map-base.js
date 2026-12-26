@@ -15,8 +15,8 @@ function wjWords(s){var t='',w=[],pv=' ';for(var c of String(s||'')){if(!/\s/.te
 function wjHas(T,k){for(var i=T.t.indexOf(k);i>=0;i=T.t.indexOf(k,i+1)){var b=T.t.slice(0,i);if(WJ_CITY.test(b))continue;if(T.w[i]||/(원주시?|교육지원청|강원)$/.test(b))return true}return false}
 /* 사업 ↔ 학교: plan.wjId(직접 고른 것) → 학교·사업 이름에 학교 이름(긴 것 먼저) */
 function wjMatch(p){var sib=p.biz?bizSibs(p):[p];if(!sib.length)sib=[p];for(var s of sib){var id=(s.plan||{}).wjId;if(id&&wjFind(id))return wjFind(id)}
-  var best=null,bl=0,T=wjWords(sib.map(function(s){return [(s.plan||{}).school,s.bizName,s.name].join(' | ')}).join(' | '));
-  (WJ.rows||[]).forEach(function(r){[r.name,wjShort(r.name),wjShort(r.name).replace(/(초|중|고)$/,'$1등'),wjShort(r.name).replace(/여자(중|고)$/,'여$1')].forEach(function(k){if(k.length>=3&&k.length>bl&&wjHas(T,k)){best=r;bl=k.length}})});return best}
+  var tx=sib.map(function(s){return [(s.plan||{}).school,s.bizName,s.name].join(' | ')}).join(' | ');if(WJ.mR!==WJ.rows){/* 같은 이름은 한 번만 찾는다(홈을 그릴 때마다 사업 × 학교 × 4) */WJ.mR=WJ.rows;WJ.mM=new Map()}if(WJ.mM.has(tx))return WJ.mM.get(tx);var best=null,bl=0,T=wjWords(tx);
+  (WJ.rows||[]).forEach(function(r){[r.name,wjShort(r.name),wjShort(r.name).replace(/(초|중|고)$/,'$1등'),wjShort(r.name).replace(/여자(중|고)$/,'여$1')].forEach(function(k){if(k.length>=3&&k.length>bl&&wjHas(T,k)){best=r;bl=k.length}})});if(WJ.rows){if(WJ.mM.size>800)WJ.mM.clear();WJ.mM.set(tx,best)}return best}
 var WJ_SS={late:['준공 지남','#dc2626'],iss:['지적 기한 지남','#db2777'],build:['공사 중','#f97316'],pre:['착공 전','#0ea5e9'],plan:['설계·검토','#8b5cf6'],done:['준공','#10b981']},WJ_ORD=['late','iss','build','pre','plan','done'];
 function wjDays(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
 /* 공종 하나의 감독 상태: 계약·공기(착공~준공)·진행률·미조치 지적·마지막 사진·다음 할 일 */

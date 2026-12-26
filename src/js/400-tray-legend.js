@@ -106,12 +106,14 @@ function legendScale(sel,excl){
   });
   return Object.keys(hist).map(function(k){return {k:parseFloat(k),n:hist[k]}}).filter(function(o){return o.n>=2}).sort(function(x,y){return y.n-x.n}).slice(0,25).map(function(o){return o.k});
 }
+/* 도면의 원들. 칠한 것(fills)에는 다각형도 섞여 있어 반지름이 있는 것만 */
+function cirAll(){return (S.circles||[]).concat((S.fills||[]).filter(function(f){return f.r>0}))}
 /* 범례의 원형 심벌들은 도면에서 모두 같은 비율(kc)로 줄어든다 → 반지름 비(예: D/B)가 맞는 비율을 한 번에 찾는다 */
 function circleScale(tm,excl,exboxes){
   var items=[];
   tm.forEach(function(x){var cl=findCircles(x.sel);if(!cl.length)return;var o=cl.reduce(function(a,b){return b.r>a.r?b:a});items.push({r:o.r,q:x.it.qty})});
   if(items.length<1)return null;
-  var plan=(S.circles||[]).concat(S.fills||[]).filter(function(c){return !(exboxes&&exboxes.some(function(b){return c.cx>b[0]&&c.cx<b[2]&&c.cy>b[1]&&c.cy<b[3]}))});
+  var plan=cirAll().filter(function(c){return !(exboxes&&exboxes.some(function(b){return c.cx>b[0]&&c.cx<b[2]&&c.cy>b[1]&&c.cy<b[3]}))});
   var rs=plan.map(function(c){return c.r}),cand={};
   items.forEach(function(it){rs.forEach(function(r){var k=r/it.r;if(k>=0.1&&k<=1.2)cand[Math.round(k*200)/200]=1})});
   var best=null;
@@ -162,7 +164,7 @@ function circleHits(sel,qty,excl,kFix){
   /* 범례 원이 속 빈 고리면 도면의 채운 점(스위치 ● 등)은 후보에서 뺀다 */
   var lr=o.segs[0]&&o.segs[0].lw?o.segs[0].lw/o.r:0;
   function solid(c){if(c.filled)return true;var w=c.segs&&c.segs[0]&&c.segs[0].lw;return !!w&&w/c.r>Math.max(0.5,2.5*lr)}
-  var plan=(S.circles||[]).concat(S.fills||[]).filter(function(c){return !solid(c)&&!(excl&&excl.some(function(b){return c.cx>b[0]&&c.cx<b[2]&&c.cy>b[1]&&c.cy<b[3]}))});
+  var plan=cirAll().filter(function(c){return !solid(c)&&!(excl&&excl.some(function(b){return c.cx>b[0]&&c.cx<b[2]&&c.cy>b[1]&&c.cy<b[3]}))});
   var hist={};plan.forEach(function(c){var k=c.r/o.r;if(k<0.15||k>2.5)return;var kk=Math.round(k*100)/100;hist[kk]=(hist[kk]||0)+1});
   var ks=Object.keys(hist).map(function(k){return {k:parseFloat(k),n:hist[k]}}).sort(function(a,b){return b.n-a.n}).slice(0,10);
   if(kFix)ks=[{k:kFix,n:1}];
@@ -264,6 +266,7 @@ async function runLegend(L,pn){
         if(lb&&ln>=0.7*hits.length){var h2=hits.filter(function(h,i){return hl[i]==null||Math.abs(hl[i]-lb)<=0.08*lb});if(h2.length<hits.length){hits=h2;lfilter=true}}
         var hd=[];hits.forEach(function(h){if(!hd.some(function(m){return Math.hypot(m.x-h.x,m.y-h.y)<0.2*g.tw}))hd.push(h)});hits=hd;
       }
+      /* 표에 0이라고 적힌 타입: 선 하나·원 하나처럼 헷갈리는 모양이 다른 데서 걸린 것은 세지 않는다 */if(it.qty===0&&hits.length&&status!=='manual'&&(simple||status==='guess')){hits=[];status='none'}if(status==='guess'&&it.qty>0&&hits.length===it.qty)status='auto';
       var grp={id:Date.now()+Math.random(),auto:true,name:name,type:it.type,desc:it.desc,qty:it.qty,status:status,simple:simple,lfilter:lfilter,
         color:AUTO_COL[ci++%AUTO_COL.length],expected:it.qty==null?'':String(it.qty),
         tmpl:g?g.tmpl:[],cx:0,cy:0,tw:g?g.tw:4,th:g?g.th:4,hits:hits.map(function(h){return {x:h.x,y:h.y,off:false}}),manual:[],show:!S.focusOnly,key:key,legend:li,circ:!!(sel.length&&findCircles(sel).length),pure:pureCircle(sel)};

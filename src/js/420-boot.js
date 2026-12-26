@@ -20,7 +20,7 @@ var APP_VERSION='__VERSION__';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
-function updSwap(w,type,no){if(UPD.busy)return;UPD.busy=UPD.want=true;var end=function(){if(!UPD.busy)return;UPD.busy=UPD.want=false;if(no)no()},m=new MessageChannel();m.port1.onmessage=function(e){if(!e.data)end()};w.postMessage({type:type},[m.port2]);
+function updSwap(w,type,no){if(UPD.busy)return;UPD.busy=UPD.want=true;var end=function(){if(!UPD.busy)return;UPD.busy=UPD.want=false;if(no)no()},m=new MessageChannel();m.port1.onmessage=function(e){if(!e.data)end()};w.postMessage({type:type},[m.port2]);/* 사파리는 바뀌고도 controllerchange를 안 주는 때가 있다 → 새 것이 켜진 것을 보고 새로 연다 */w.addEventListener('statechange',function(){if(w.state==='activated')setTimeout(function(){if(UPD.busy){UPD.busy=false;location.reload()}},900)});
   [600,1600,3200].forEach(function(t){setTimeout(function(){if(UPD.busy)try{window.stop()}catch(e){}},t)});setTimeout(end,5000)}
 function updAsk(){try{return localStorage.getItem('ed-upd')==='ask'}catch(e){return false}}
 /* 켤 때: index.html이 미리 본 '기다리는 새 버전'이 있으면 화면을 그리기 전에 바꾼다. 못 바꾸면 그대로 켠다 */
