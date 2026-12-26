@@ -169,7 +169,7 @@ S.set=defaultSettings();S.an={sched:[],schedPage:0,panels:[],supply:null,textPag
 function loadSet(){
   try{var r=JSON.parse(localStorage.getItem(LS_SET)||'null');
     if(r){['recv','kind','distAllow','loadRate','tempF','groupF','recvManual','condFill','condFill1','condFillSame'].forEach(function(k){if(r[k]!=null)S.set[k]=r[k]});if(r.od&&r.od.CV1)S.set.od=odNew(r.od);
-      if(r.limits)S.set.limits=r.limits;if(r.amp&&r.amp.E)S.set.amp=r.amp}}catch(e){}
+      if(r.limits)S.set.limits=r.limits;if(r.amp&&r.amp.E)S.set.amp=amNew(r.amp)}}catch(e){}
 }
 function saveSet(){
   try{var o={};['recv','kind','distAllow','loadRate','tempF','groupF','recvManual','limits','amp','od','condFill','condFill1','condFillSame'].forEach(function(k){o[k]=S.set[k]});localStorage.setItem(LS_SET,JSON.stringify(o))}catch(e){}
@@ -406,18 +406,18 @@ function renderCab(){
 }
 /* 지금 검토에 쓰는 케이블 허용전류표(설정값) — 간선·분전반 검토할 때 같이 본다 */
 function ampTableHtml(open){
-  var s=S.set,E=s.amp.E||{},F=s.amp.F||{},tf=s.tempF||1,gf=s.groupF||1;
+  var s=S.set,E=s.amp.E||{},F=s.amp.F||{},E2=s.amp.E2||{},tf=s.tempF||1,gf=s.groupF||1;
   var ks=Object.keys(E).concat(Object.keys(F)).map(Number).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return a-b});
   var cf=(tf!==1||gf!==1);
   var rows=ks.map(function(k){var e=E[k],f=F[k];
-    return '<tr><td>'+k+'</td><td>'+(e!=null?e:'-')+'</td><td>'+(f!=null?f:'-')+'</td>'+(cf?'<td>'+(e!=null?Math.round(e*tf*gf):'-')+'</td><td>'+(f!=null?Math.round(f*tf*gf):'-')+'</td>':'')+'</tr>'}).join('');
+    return '<tr><td>'+k+'</td><td>'+(e!=null?e:'-')+'</td><td>'+(f!=null?f:'-')+'</td><td>'+(E2[k]!=null?E2[k]:'-')+'</td>'+(cf?'<td>'+(e!=null?Math.round(e*tf*gf):'-')+'</td><td>'+(f!=null?Math.round(f*tf*gf):'-')+'</td>':'')+'</tr>'}).join('');
   return '<details class="card amptbl"'+(open?' open':'')+'><summary>케이블 허용전류표 <span class="mini">(지금 검토에 쓰는 값, A)</span></summary>'+
-    '<div class="tblwrap"><table><thead><tr><th>㎟</th><th>다심(E)</th><th>단심(F)</th>'+(cf?'<th>다심×보정</th><th>단심×보정</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<div class="mini" style="margin-top:6px">구리·XLPE(90℃) 기본값 — '+lk('KEC 232.5')+'는 KS C IEC 60364-5-52 부속서 B 표를 따르게 하고 그 표는 KEC 본문에 없어서, 설계도서·시방서 값과 다르면 ‘검토 기준 설정’에서 고쳐 쓰세요. 보정계수: 온도 '+tf+' · 집합 '+gf+'. 판정: 허용전류(보정 후) ≥ 차단기 AT ('+lk('KEC 212.4.1')+')</div></details>';
+    '<div class="tblwrap"><table><thead><tr><th>㎟</th><th>3·4심 3상</th><th>단심 3상</th><th>2심 단상</th>'+(cf?'<th>다심×보정</th><th>단심×보정</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="mini" style="margin-top:6px"><button type="button" class="am-go" data-amgo="1">전선관·지중·저감까지 보기</button> 구리·XLPE(90℃) 기본값 — '+lk('KEC 232.5')+'는 KS C IEC 60364-5-52 부속서 B 표를 따르게 하고 그 표는 KEC 본문에 없어서, 설계도서·시방서 값과 다르면 ‘검토 기준 설정’에서 고쳐 쓰세요. 보정계수: 온도 '+tf+' · 집합 '+gf+'. 판정: 허용전류(보정 후) ≥ 차단기 AT ('+lk('KEC 212.4.1')+')</div></details>';
 }
 function settingsHtml(open){
   var s=S.set,lm=s.limits;
-  var ampE=Object.keys(s.amp.E).sort(function(a,b){return a-b}),ampF=Object.keys(s.amp.F).sort(function(a,b){return a-b});
+  var aRow=function(t,n){return '<div class="mini" style="margin-top:6px">'+n+'</div><div class="amp">'+Object.keys(s.amp[t]||{}).sort(function(a,b){return a-b}).map(function(k){return ampIn(t,k)}).join('')+'</div>'};
   function ampIn(t,k){return '<label>'+k+'㎟<input type="number" data-amp="'+t+':'+k+'" value="'+s.amp[t][k]+'" min="1"></label>'}
   return '<details class="set card" id="setBox"'+(open?' open':'')+'><summary>검토 기준 설정 <span class="mini">(직접 정하는 값 — 바꾸면 바로 다시 계산)</span></summary>'+
    '<div class="setgrid">'+
@@ -430,9 +430,8 @@ function settingsHtml(open){
    '<label>다회로(그룹) 보정계수<input type="number" step="0.01" id="sGrp" value="'+s.groupF+'"></label>'+
    '<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sDist"'+(s.distAllow?' checked':'')+' style="min-height:auto;width:auto"> 100m 초과 가산(0.005%/m, 최대 0.5%)</label>'+
    '</div>'+
-   '<div class="mini" style="margin-top:10px"><b>허용전류 표</b> — '+lk('KEC 232.5.2')+'는 KS C IEC 60364-5-52 부속서 B의 표를 따르도록 정하고 있고, 그 표는 KEC 본문에 없습니다. 아래는 구리·XLPE·공기 중(트레이)·부하 3선·30℃ 기준 기본값이니 KS 표와 다르면 고치세요. 다심 케이블은 E, 단심은 F 값을 씁니다(4심은 3심과 같음, '+lk('KEC 232.5.4')+').</div>'+
-   '<div class="mini" style="margin-top:6px">다심(E)</div><div class="amp">'+ampE.map(function(k){return ampIn('E',k)}).join('')+'</div>'+
-   '<div class="mini" style="margin-top:6px">단심(F)</div><div class="amp">'+ampF.map(function(k){return ampIn('F',k)}).join('')+'</div>'+
+   '<div class="mini" style="margin-top:10px"><b>허용전류 표</b> — '+lk('KEC 232.5.2')+'는 KS C IEC 60364-5-52 부속서 B의 표를 따르도록 정하고 있고, 그 표는 KEC 본문에 없습니다. 아래는 구리·XLPE·공기 중(트레이)·30℃ 값입니다(LS전선·대한전선·KBI 카탈로그의 KS 값). 3·4심은 3상, 2심은 단상 값을 씁니다('+lk('KEC 232.5.4')+').</div>'+
+   aRow('E','3·4심 케이블, 3상(E)')+aRow('F','단심 케이블, 3상 삼각(F)')+aRow('E2','2심 케이블, 단상(E)')+aRow('F2','단심 2가닥, 단상(F)')+
    '<div class="mini" style="margin-top:12px"><b>배관 충전율 기준</b> — 전선 바깥지름으로 구한 단면적 합 ÷ 관 내단면적. KEC에는 수치 기준이 없어 직접 정합니다(기본값: 여러 가닥·다른 굵기 32%, 같은 굵기 48%, 1가닥 53%). 관 내경은 호칭(예: E 51 → 51mm)으로 계산합니다.</div>'+
    '<div class="setgrid"><label>다른 굵기 섞임(%)<input type="number" id="cf" value="'+s.condFill+'"></label><label>같은 굵기(%)<input type="number" id="cfs" value="'+s.condFillSame+'"></label><label>1가닥(%)<input type="number" id="cf1" value="'+s.condFill1+'"></label></div>'+
    '<div class="mini" style="margin-top:12px"><b>전선 바깥지름(mm)</b> — 근사값입니다. 실제 쓰는 제조사 카탈로그 값으로 고치세요(트레이·배관 계산에 씁니다).</div>'+odGrid(s)+

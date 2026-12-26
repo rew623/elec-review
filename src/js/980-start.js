@@ -8,3 +8,4 @@ function checkLib(n){
   setStatus('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.',true);
 }
 checkLib(10);
+/* 검토 화면의 허용전류표 카드 → 전체 표(548) */document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-amgo]');if(b){e.preventDefault();amOpen()}});
