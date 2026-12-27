@@ -11,7 +11,7 @@ function bkClose(o){var a=document.activeElement;if(a&&o.contains(a)&&a.blur)a.b
   if(bkHold(o))return true;var s=bkMine(o,BK_STEP);if(s.length){s[s.length-1].click();return true}
   var x=bkMine(o,BK_X)[0]||bkMine(o,'.es-head>button,.es-h>button,.m3dbar>button').pop();if(x)x.click();else if(o.matches('.esheet')&&S.m3dClose)S.m3dClose();else o.remove();return true}
 function bkBack(){var o=bkTop();if(o)return bkClose(o);
-  if(S.tab==='qty'){var x=[].slice.call(document.querySelectorAll('#stage .cx-pop [aria-label="닫기"],#cxPop [aria-label="닫기"],#nmWalk [aria-label="닫기"]')).filter(bkVis)[0];if(x){x.click();return true}if(S.elF){S.elF=null;elFx();draw();return true}if(S.mode!=='pan'){S.symPend=null;setMode('pan');try{mdBar();renderMarkPanel()}catch(e){}return true}if(document.body.classList.contains('stbig')){stBig(true);return true}}
+  if(S.tab==='qty'){var x=[].slice.call(document.querySelectorAll('#tqBar [aria-label="닫기"],#stage .cx-pop [aria-label="닫기"],#cxPop [aria-label="닫기"],#nmWalk [aria-label="닫기"]')).filter(bkVis)[0];if(x){x.click();return true}if(S.elF){S.elF=null;elFx();draw();return true}if(S.mode!=='pan'){S.symPend=null;setMode('pan');try{mdBar();renderMarkPanel()}catch(e){}return true}if(document.body.classList.contains('stbig')){stBig(true);return true}}
   if(S.tab==='photo'&&Object.keys(S.phSel||{}).length){S.phSel={};renderPhoto();return true}
   if(S.tab==='map'){var m=$('wjLyM'),q=$('wjQ'),r=$('wjQr'),b=$('wjBc');if(bkVis(m)){m.hidden=true;return true}if(bkVis(b)){wjBcClose();return true}if(q&&(q.value||bkVis(r))){q.value='';if(r)r.hidden=true;q.blur();return true}var w=[].slice.call(document.querySelectorAll('.wj-px')).filter(bkVis)[0];if(w){w.click();return true}if(WJ.sel){wjPanelClose();return true}}
   return false}

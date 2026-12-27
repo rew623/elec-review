@@ -14,7 +14,7 @@ function css(n){return getComputedStyle(document.documentElement).getPropertyVal
 function lib(){var L=window.pdfjsLib||window['pdfjs-dist/build/pdf'];return L?cidLib(L):L}
 function setStatus(m,bad){var s=$('status');s.textContent=m;s.className=bad?'bad':''}
 /* 다른 도면을 열면 앞 도면에서 나온 결과를 모두 비운다(PDF·CAD 모두) — 안 비우면 앞 도면의 지적이 새 도면 목록에 섞인다. 도면마다 생기는 결과를 새로 만들면 여기에도 더한다 */
-function docNew(){S.rngRes={};S.spec=null;S.spx=null;S.tfS=null;S.pxA=null;S._rcx=null;S.rvAt=null;S.rngUsed=null;RV2.k='';RV2.f='all';RV2.all=0}
+function docNew(){S.rngRes={};S.spec=null;S.spx=null;S.tfS=null;S.pxA=null;S._rcx=null;S.rvAt=null;S.rngUsed=null;RV2.k='';RV2.f='all';RV2.all=0;TQ.i=null;TQ.on=null;TQ.z='';TQ.seq=null}
 async function openPdf(file){
   S.cad=null;S.cadPick=null;if($('cadPanel'))$('cadPanel').hidden=true;
   setStatus('선택한 파일: '+file.name+' ('+(file.size/1048576).toFixed(1)+'MB)');
