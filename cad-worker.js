@@ -272,17 +272,19 @@ function spPts(e){const o=[];spBez(e).forEach((b,i)=>{for(let j=i?1:0;j<=6;j++){
 /* ===================== 4. 펼치기 ===================== */
 /* 건축 바탕 레이어 이름(가림판으로 지워도 되는 것) */
 const BLD=/^[as]-|arch|건축|plan|wall|벽|창호|door|window|가구|furn|위생|sanit|col\b|기둥|계단|stair|dim|치수|hatch|xref|center|cen$|grid/i,BLX=/^e[-_ ]|[-_]e[-_]|ewire|elec|전등|전열|조명|콘센트|스위치|동력|통신|방송|감지|유도|소방|소화|cable|wire|cctv|fire|접지|피뢰|배관|배선/i;
-function cadParse(S,name,CAP){CAP=CAP||3000000;
-  const unit={1:25.4,2:304.8,4:1,5:10,6:1000}[S.iu]||1,LY=S.L,L0=S.L0,TAU=2*Math.PI,AR=LY.map(l=>BLD.test(l.n)&&!BLX.test(l.n));/* 건축 바탕 레이어인지 */
+/* 선이 한도를 넘는 아주 큰 도면(합친 파일 등): 뒤쪽 도면이 통째로 빠지지 않게, 눈에 안 보일 만큼 짧은 건축 선(글자 높이의 1/8부터)을 덜고 다시 편다 */
+function cadParse(S,name,cap){let C=cadParse1(S,name,cap,0);const th=C.th;for(const q of [.13,.3,.6]){if(!C.over||!th)break;C=null;say('큰 도면이라 잔선을 덜고 다시 펴는 중…',50);C=cadParse1(S,name,cap,th*q);C.slim=q}return C}
+function cadParse1(S,name,CAP,SL){CAP=CAP||3000000;
+  const unit={1:25.4,2:304.8,4:1,5:10,6:1000}[S.iu]||1,LY=S.L,L0=S.L0,TAU=2*Math.PI,AR=LY.map(l=>BLD.test(l.n)&&!BLX.test(l.n)),sa1=l=>(BLD.test(l.n)||/^(251|252|253|8|9)$/.test(l.c))&&!BLX.test(l.n),SA=SL>0?LY.map(sa1):null;/* 건축 바탕 레이어인지(SA: 회색 레이어까지) */
   /* 선은 Float32 + 기준점(OX,OY) — 큰 좌표에서도 0.1mm 안쪽, 메모리는 절반(1천만 선 넘는 도면까지) */
   let OX=null,OY=0,n=0,k=0,P=new Float32Array(1<<20),LE=new Uint8Array(1<<18),LA=new Uint16Array(1<<18),CO=new Uint8Array(1<<18),LS=new Uint8Array(1<<18),LW=new Uint8Array(1<<18),over=false,cl=0,cc=7,ct=0,cw=0,anyT=false,anyW=false;
   /* 해치 무늬: 진짜 선과 섞이지 않게 따로 모아 맨 뒤에 붙인다 */
   let hn=0,H=new Float32Array(1<<12),HL=[],HC=[];const HCAP=Math.min(CAP*.25,600000);
-  const texts=[],ins=[],T=[],TL=[],TC=[],WO=[],IM=[],XL=[],miss={},ms=(k2,v)=>{const m=miss[k2]||(miss[k2]={n:0,v:[]});m.n++;if(v&&m.v.indexOf(v)<0&&m.v.length<40)m.v.push(v)};
+  const texts=[],ins=[],T=[],TL=[],TC=[],WO=[],IM=[],XL=[],XB=[],miss={},ms=(k2,v)=>{const m=miss[k2]||(miss[k2]={n:0,v:[]});m.n++;if(v&&m.v.indexOf(v)<0&&m.v.length<40)m.v.push(v)};
   function need(m){if(k+m>P.length){const q=new Float32Array(Math.ceil(P.length*1.6));q.set(P);P=q}if(n+1>LE.length){const z=Math.ceil(LE.length*1.7),up=(A,C)=>{const a=new C(z);a.set(A);return a};LE=up(LE,Uint8Array);LA=up(LA,Uint16Array);CO=up(CO,Uint8Array);LS=up(LS,Uint8Array);LW=up(LW,Uint8Array)}}
   function done(l){LE[n]=l;LA[n]=cl;CO[n]=cc;LS[n]=ct;LW[n]=cw;n++}
-  function seg(m,x0,y0,x1,y1){if(n>=CAP){over=true;return}need(4);const ax=m[0]*x0+m[2]*y0+m[4],ay=m[1]*x0+m[3]*y0+m[5];if(OX===null){if(!isFinite(ax+ay))return;OX=ax;OY=ay}P[k++]=ax-OX;P[k++]=ay-OY;P[k++]=m[0]*x1+m[2]*y1+m[4]-OX;P[k++]=m[1]*x1+m[3]*y1+m[5]-OY;done(4)}
-  function bez(m,p){if(n>=CAP){over=true;return}need(8);if(OX===null){const x=m[0]*p[0]+m[2]*p[1]+m[4],y=m[1]*p[0]+m[3]*p[1]+m[5];if(!isFinite(x+y))return;OX=x;OY=y}for(let i=0;i<8;i+=2){P[k++]=m[0]*p[i]+m[2]*p[i+1]+m[4]-OX;P[k++]=m[1]*p[i]+m[3]*p[i+1]+m[5]-OY}done(8)}
+  function seg(m,x0,y0,x1,y1){if(n>=CAP){over=true;return}if(SL>0&&SA[cl]&&Math.abs(m[0]*(x1-x0)+m[2]*(y1-y0))+Math.abs(m[1]*(x1-x0)+m[3]*(y1-y0))<SL)return;need(4);const ax=m[0]*x0+m[2]*y0+m[4],ay=m[1]*x0+m[3]*y0+m[5];if(OX===null){if(!isFinite(ax+ay))return;OX=ax;OY=ay}P[k++]=ax-OX;P[k++]=ay-OY;P[k++]=m[0]*x1+m[2]*y1+m[4]-OX;P[k++]=m[1]*x1+m[3]*y1+m[5]-OY;done(4)}
+  function bez(m,p){if(n>=CAP){over=true;return}if(SL>0&&SA[cl]&&Math.abs(m[0]*(p[6]-p[0])+m[2]*(p[7]-p[1]))+Math.abs(m[1]*(p[6]-p[0])+m[3]*(p[7]-p[1]))<SL)return;need(8);if(OX===null){const x=m[0]*p[0]+m[2]*p[1]+m[4],y=m[1]*p[0]+m[3]*p[1]+m[5];if(!isFinite(x+y))return;OX=x;OY=y}for(let i=0;i<8;i+=2){P[k++]=m[0]*p[i]+m[2]*p[i+1]+m[4]-OX;P[k++]=m[1]*p[i]+m[3]*p[i+1]+m[5]-OY}done(8)}
   function hx(m,x0,y0,x1,y1){if(hn>=HCAP||OX===null)return;const o=hn*4;if(o+4>H.length){const q=new Float32Array(H.length*2);q.set(H);H=q}H[o]=m[0]*x0+m[2]*y0+m[4]-OX;H[o+1]=m[1]*x0+m[3]*y0+m[5]-OY;H[o+2]=m[0]*x1+m[2]*y1+m[4]-OX;H[o+3]=m[1]*x1+m[3]*y1+m[5]-OY;HL.push(cl);HC.push(cc);hn++}
   function tri(m,a,b,c){if(T.length>3e6)return;T.push(m[0]*a[0]+m[2]*a[1]+m[4],m[1]*a[0]+m[3]*a[1]+m[5],m[0]*b[0]+m[2]*b[1]+m[4],m[1]*b[0]+m[3]*b[1]+m[5],m[0]*c[0]+m[2]*c[1]+m[4],m[1]*c[0]+m[3]*c[1]+m[5]);TL.push(cl);TC.push(cc)}
   /* 칠: 구멍 있는 여러 테두리도 되게, 꼭짓점 높이마다 가로로 잘라 사다리꼴로(짝홀 규칙) */
@@ -333,15 +335,22 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
   let PI=-1;/* 지금 펼치는 블록의 바깥 블록 번호 */
   /* 선 종류 번호: 무늬 × 배율마다 하나. 0 = 실선 */
   const LT=[{n:'실선',p:null}],LK=new Map(),ltx=(id,sc)=>{if(!(id>0))return 0;const d=S.LT[id];if(!d||!d.p)return 0;sc=(sc||1)*(S.lts||1)*unit;const key=id+'|'+sc.toPrecision(3);let i=LK.get(key);if(i===undefined){i=LT.length<120?LT.push({n:d.n,p:d.p.map(v=>v*sc)})-1:0;LK.set(key,i)}return i};
+  /* 외부참조(XREF): 같이 온 파일(S.refs, 이름 → 읽은 것)이 있으면 그 파일의 모형을 블록 속처럼 끼워 그린다. 레이어는 CAD의 약속대로 '블록이름|레이어'
+     (주 도면에 그 이름이 있으면 거기 적힌 색·켜짐을 쓰고, 0번 레이어는 끼운 자리의 레이어), 선 종류는 주 도면 표 뒤에 붙인다. 그 파일이 또 불러오는 것도 같은 식으로 */
+  const XM=S.refs||null,XC=new Map(),LNI=new Map();LY.forEach((l,i)=>{const n=l.n.toUpperCase();if(!LNI.has(n))LNI.set(n,i)});const HLT=S.LT,HLS=S.lts;
+  function xsrc(b){if(!XM)return null;const q=XM.get(xrn(b.path||b.n))||XM.get(xrn(b.n));if(!q)return null;const key=b.n.toUpperCase();let r=XC.get(key);if(r)return r.on?null:r;
+    const off=HLT.length-1;(q.LT||[]).slice(1).forEach(t=>HLT.push(t));const lo=q.L.map((l,i)=>{if(i===q.L0)return L0;const n=b.n+'|'+l.n,u=n.toUpperCase();let j=LNI.get(u);if(j===undefined){j=LY.length;LY.push(Object.assign({},l,{n:n,lt:l.lt>0?l.lt+off:0}));AR.push(BLD.test(l.n)&&!BLX.test(l.n));if(SA)SA.push(sa1(l));LNI.set(u,j)}return j}),mv=i=>lo[i]===undefined?L0:lo[i];
+    XB.push((b.path||b.n).split(/[\\/]/).pop());r={on:0,s:{top:q.top,LT:HLT,lts:HLS,pd:q.pd,ps:q.ps,sig:x=>q.sig(x),hid:x=>q.hid(x),at:(E,i)=>{const e=q.at(E,i);if(!e)return e;const c=Object.assign({},e);c.li=mv(e.li);if(c.lt>0)c.lt+=off;if(e.at&&e.at.map)c.at=e.at.map(a=>Object.assign({},a,{li:mv(a.li)}));return c}}};XC.set(key,r);return r}
   /* 블록 하나 펼치기 → 이 블록이 차지한 선 번호 범위로 크기를 잰다 */
   function insert(e,m,depth,li,ci,lt,lw,top){const b=e.b,bp=b?b.base:{x:0,y:0},cr=Math.cos(e.rot||0),sr=Math.sin(e.rot||0),nc=Math.min(200,e.nc||1),nr=Math.min(200,e.nr||1),nm=b?b.n:'',at={};let hasA=false;
     (e.at||[]).forEach(a=>{const v=fixStr(a.s||'');at[fixStr(a.tag||'')]=v;hasA=true;if(!(a.fl&1)&&a.vis!==false){const cl0=cl,cc0=cc;cl=a.li===L0&&depth?li:a.li;if(FZ>=0)cl=FZ;cc=colOf(a,cl,ci);text(m,a);cl=cl0;cc=cc0}});
-    if(b&&b.xr&&!b.ents.length)ms('xref',(b.path||b.n).split(/[\\/]/).pop());
+    const XS=b&&b.xr&&!b.ents.length&&depth<12?xsrc(b):null;if(b&&b.xr&&!b.ents.length&&!XS)ms('xref',(b.path||b.n).split(/[\\/]/).pop());
     for(let ic=0;ic<nc;ic++)for(let ir=0;ir<nr;ir++){const tx=ic*e.ds,ty=ir*e.dr,L=amul(amul(amul(ocs(m,e),[1,0,0,1,e.x,e.y]),[cr,sr,-sr,cr,cr*tx-sr*ty,sr*tx+cr*ty]),amul([e.sx,0,0,e.sy,0,0],[1,0,0,1,-bp.x,-bp.y])),w=ap(L,bp.x,bp.y);let o=null;const n0=n,k0=k,t0=T.length,x0=texts.length,h0=hn,i0=ins.length;
       if(nm&&(nm[0]!=='*'||/^\*U/i.test(nm))){o={n:nm[0]==='*'?sig(b):fixStr(nm),l:li,x:w[0],y:w[1],top:!!top,r:Math.atan2(L[1],L[0]),h:e.o?S.hid(e.o):e.h,p:PI};if(hasA)o.at=at;ins.push(o)}
       if(b&&b.ents.length&&depth<12){const pi=PI;if(o)PI=ins.length-1;walk(b.ents,L,depth+1,li,ci,lt,lw);PI=pi}
+      else if(XS){const pi=PI,S0=S;if(o)PI=ins.length-1;S=XS.s;XS.on=1;walk(S.top,L,depth+1,li,ci,lt,lw);XS.on=0;S=S0;PI=pi}
       if(e.clip&&e.clip.length>2)cut(e.clip.map(q=>ap(L,q[0],q[1])),n0,k0,t0,x0,h0,i0+(o?1:0));
-      if(o&&n>n0){let a=1e300,c=1e300,d=-1e300,f=-1e300;for(let z=k0;z<k;z+=2){const x=P[z],y=P[z+1];if(x<a)a=x;if(x>d)d=x;if(y<c)c=y;if(y>f)f=y}if(d>=a){o.bb=[a+OX,c+OY,d+OX,f+OY];o.sn=n-n0;o.s0=n0}}}}
+      if(o&&n>n0){let a=1e300,c=1e300,d=-1e300,f=-1e300;for(let z=k0;z<k;z+=2){const x=P[z],y=P[z+1];if(x<a)a=x;if(x>d)d=x;if(y<c)c=y;if(y>f)f=y}if(d>=a){o.bb=[a+OX,c+OY,d+OX,f+OY];o.sn=n-n0;o.s0=n0}}if(o&&T.length>t0){/* 칠(세모) 차례 — DXF로 낼 때 블록 안에 넣는다 */o.t0=t0/6;o.tn=(T.length-t0)/6}}}
   /* 잘라낸 블록: 틀 밖의 것을 뺀다(틀에 걸친 선은 잘라서). 이 블록이 넣은 n0부터 끝까지만 */
   function cut(Q,n0,k0,t0,x0,h0,i0){const q=Q.map(p=>[p[0]-OX,p[1]-OY]);let a=1e300,b=1e300,c=-1e300,d=-1e300;q.forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])});if(OX===null)return;
     const old=P.slice(k0,k),oL=LE.slice(n0,n),oA=LA.slice(n0,n),oC=CO.slice(n0,n),oS=LS.slice(n0,n),oW=LW.slice(n0,n),N=oL.length,sv=[cl,cc,ct,cw],I=[1,0,0,1,OX,OY],mp=new Uint32Array(N+1),kp=new Uint32Array(N+1);n=n0;k=k0;let z=0;
@@ -349,7 +358,7 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
       const keep=x0s>=a&&x1s<=c&&y0s>=b&&y1s<=d&&q.length===4&&boxy(q);if(l===4){if(keep){seg(I,old[o],old[o+1],old[o+2],old[o+3]);continue}clipSeg(q,old[o],old[o+1],old[o+2],old[o+3],true,(u,v,s,t)=>seg(I,u,v,s,t))}
       else{let all=true,any=false;for(let j=0;j<=4;j++){const p=bzAt(old,o,j/4),r=inPg(p[0],p[1],q);all=all&&r;any=any||r}if(keep||all)bez(I,old.slice(o,o+8));else if(any){let p0=bzAt(old,o,0);for(let j=1;j<=8;j++){const p=bzAt(old,o,j/8);clipSeg(q,p0[0],p0[1],p[0],p[1],true,(u,v,s,t)=>seg(I,u,v,s,t));p0=p}}}}
     mp[N]=n;kp[N]=k;/* 안에 든 블록의 선 번호도 줄어든 만큼 옮긴다. 선이 하나도 안 남은(틀 밖의) 심벌은 자리를 지워 세지 않게 */for(let i=i0;i<ins.length;i++){const o=ins[i];if(o.bb===undefined||o.s0==null)continue;const s=o.s0-n0,e=s+o.sn;if(s<0||e>N)continue;const a1=mp[s],b1=mp[e];if(b1<=a1){delete o.bb;delete o.sn;delete o.s0;continue}if(b1-a1!==o.sn){let a=1e300,c=1e300,d=-1e300,f=-1e300;for(let z=kp[s];z<kp[e];z+=2){const x=P[z],y=P[z+1];if(x<a)a=x;if(x>d)d=x;if(y<c)c=y;if(y>f)f=y}o.bb=[a+OX,c+OY,d+OX,f+OY]}o.s0=a1;o.sn=b1-a1}
-    [cl,cc,ct,cw]=sv;const cen=(x,y)=>inPg(x-OX,y-OY,q);let w=t0,wi=t0/6;for(let i=t0;i<T.length;i+=6){if(!cen((T[i]+T[i+2]+T[i+4])/3,(T[i+1]+T[i+3]+T[i+5])/3))continue;for(let j=0;j<6;j++)T[w+j]=T[i+j];TL[wi]=TL[i/6];TC[wi]=TC[i/6];w+=6;wi++}T.length=w;TL.length=TC.length=wi;
+    [cl,cc,ct,cw]=sv;const cen=(x,y)=>inPg(x-OX,y-OY,q);let w=t0,wi=t0/6;const tb=t0/6,tq=[];for(let i=t0;i<T.length;i+=6){tq.push(wi);if(!cen((T[i]+T[i+2]+T[i+4])/3,(T[i+1]+T[i+3]+T[i+5])/3))continue;for(let j=0;j<6;j++)T[w+j]=T[i+j];TL[wi]=TL[i/6];TC[wi]=TC[i/6];w+=6;wi++}tq.push(wi);for(let i=i0;i<ins.length;i++){const o=ins[i];if(o.tn>0&&o.t0>=tb){const a=tq[o.t0-tb],b=tq[o.t0+o.tn-tb];o.t0=a;o.tn=b-a}}T.length=w;TL.length=TC.length=wi;
     let y=x0;for(let i=x0;i<texts.length;i++){const t=texts[i],m2=t.W/2;if(cen(t.X+Math.cos(t.a)*m2,t.Y+Math.sin(t.a)*m2)||cen(t.X,t.Y))texts[y++]=t}texts.length=y;
     let h=h0;for(let i=h0;i<hn;i++){const o=i*4;if(!inPg((H[o]+H[o+2])/2,(H[o+1]+H[o+3])/2,q))continue;if(h!==i){for(let j=0;j<4;j++)H[h*4+j]=H[o+j];HL[h]=HL[i];HC[h]=HC[i]}h++}hn=h;HL.length=HC.length=h}
   function boxy(q){for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];if(Math.abs(a[0]-b[0])>1e-3&&Math.abs(a[1]-b[1])>1e-3)return false}return true}
@@ -373,7 +382,7 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
         case 'MTEXT':mtext(m,e);break;
         case 'INSERT':case 'TABLE':{const z=FZ;if(FZ<0&&ly.frz)FZ=li;insert(e,m,depth,li,ci,lt,lw,!depth);FZ=z;break}
         case 'DIMENSION':if(e.b&&depth<12)walk(e.b.ents,m,depth+1,li,ci,lt,lw);break;
-        case 'SOLID':case 'TRACE':case '3DFACE':{const M2=ocs(m,e);let v=e.v;if(Math.abs(v[2][0]-v[3][0])+Math.abs(v[2][1]-v[3][1])<1e-9||Math.abs(v[3][0]-v[0][0])+Math.abs(v[3][1]-v[0][1])<1e-9)v=v.slice(0,3);if(t!=='3DFACE')fillL(M2,[v]);for(let j=0;j<v.length;j++){const a=v[j],b=v[(j+1)%v.length];seg(M2,a[0],a[1],b[0],b[1])}break}
+        case 'SOLID':case 'TRACE':case '3DFACE':{const M2=ocs(m,e);let v=e.v;if(Math.abs(v[2][0]-v[3][0])+Math.abs(v[2][1]-v[3][1])<1e-9||Math.abs(v[3][0]-v[0][0])+Math.abs(v[3][1]-v[0][1])<1e-9)v=v.slice(0,3);if(t!=='3DFACE')fillL(M2,[v]);if(S.own&&t==='SOLID')break;/* 앱이 낸 DXF의 칠은 해치에서 온 것이라 테두리가 없다 */for(let j=0;j<v.length;j++){const a=v[j],b=v[(j+1)%v.length];seg(M2,a[0],a[1],b[0],b[1])}break}
         case 'HATCH':hatch(ocs(m,e),e);break;
         case 'LEADER':lead(ocs(m,e),e.v,e.sp,e.ar,e.as,e.an);break;
         case 'MULTILEADER':{if(e.kind!==0)e.L.forEach(V=>lead(m,V,e.kind===2,true,e.as,e.an));if(e.t){e.t.ez=1;const L=mtext(m,e.t);if(e.fr&&L.length){const h=e.t.h,W=Math.max(...L.map(l=>twid(l.s,l.F)*l.h))+h*.8,Y=h*(1+(L.length-1)*5/3*(e.t.ls||1))+h*.8,x=e.t.x-(e.t.at===2?W/2:e.t.at===3?W-h*.4:h*.4),y=e.t.y+h*.4;[[x,y,x+W,y],[x+W,y,x+W,y-Y],[x+W,y-Y,x,y-Y],[x,y-Y,x,y]].forEach(q=>seg(m,q[0],q[1],q[2],q[3]))}}
@@ -453,7 +462,7 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
     map.set(n1,n);for(let i=0;i<h1;i++){const o=i*4,p=ap(mo,H[o],H[o+1]),r=ap(mo,H[o+2],H[o+3]);if(fz[HL[i]]||Math.min(p[0],r[0])<a||Math.max(p[0],r[0])>X1||Math.min(p[1],r[1])<b||Math.max(p[1],r[1])>Y1)continue;cl=HL[i];cc=HC[i];hx(I,p[0]-OX,p[1]-OY,r[0]-OX,r[1]-OY)}
     [cl,cc,ct,cw]=sv;for(let i=0;i<t1;i+=6){if(fz[TL[i/6]]||T.length>3e6)continue;const p=ap(m,T[i],T[i+1]),r=ap(m,T[i+2],T[i+3]),t=ap(m,T[i+4],T[i+5]),gx=(p[0]+r[0]+t[0])/3,gy=(p[1]+r[1]+t[1])/3;if(gx<a||gx>X1||gy<b||gy>Y1)continue;T.push(p[0],p[1],r[0],r[1],t[0],t[1]);TL.push(TL[i/6]);TC.push(TC[i/6])}
     for(let i=0;i<x1;i++){const t=texts[i];if(fz[t.l])continue;const p=ap(m,t.X,t.Y),g=ap(m,t.X+Math.cos(t.a)*t.W/2,t.Y+Math.sin(t.a)*t.W/2);if(g[0]<a||g[0]>X1||g[1]<b||g[1]>Y1)continue;texts.push(Object.assign({},t,{X:p[0],Y:p[1],h:t.h*s,W:t.W*s,a:t.a+(e.tw||0)}))}
-    const im=new Map();for(let i=0;i<i1;i++){const o=ins[i],p=ap(m,o.x,o.y);if(fz[o.l]&&LY[o.l].frz||p[0]<a||p[0]>X1||p[1]<b||p[1]>Y1)continue;const r=Object.assign({},o,{x:p[0],y:p[1],r:o.r+(e.tw||0),p:im.has(o.p)?im.get(o.p):-1});if(o.bb){const B=[[o.bb[0],o.bb[1]],[o.bb[2],o.bb[1]],[o.bb[2],o.bb[3]],[o.bb[0],o.bb[3]]].map(v=>ap(m,v[0],v[1])),xs=B.map(v=>v[0]),ys=B.map(v=>v[1]);r.bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];const s0=map.get(o.s0),s1=map.get(o.s0+o.sn);if(s0==null||s1==null||s1<=s0){delete r.bb;delete r.sn;delete r.s0}else{r.s0=s0;r.sn=s1-s0}}im.set(i,ins.length);ins.push(r)}}
+    const im=new Map();for(let i=0;i<i1;i++){const o=ins[i],p=ap(m,o.x,o.y);if(fz[o.l]&&LY[o.l].frz||p[0]<a||p[0]>X1||p[1]<b||p[1]>Y1)continue;const r=Object.assign({},o,{x:p[0],y:p[1],r:o.r+(e.tw||0),p:im.has(o.p)?im.get(o.p):-1});delete r.tn;delete r.t0;if(o.bb){const B=[[o.bb[0],o.bb[1]],[o.bb[2],o.bb[1]],[o.bb[2],o.bb[3]],[o.bb[0],o.bb[3]]].map(v=>ap(m,v[0],v[1])),xs=B.map(v=>v[0]),ys=B.map(v=>v[1]);r.bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];const s0=map.get(o.s0),s1=map.get(o.s0+o.sn);if(s0==null||s1==null||s1<=s0){delete r.bb;delete r.sn;delete r.s0}else{r.s0=s0;r.sn=s1-s0}}im.set(i,ins.length);ins.push(r)}}
   /* 해치 무늬를 맨 뒤에 붙임 */
   const nr=n;if(hn){const sv=over;for(let i=0;i<hn;i++){need(4);const o=i*4;P[k++]=H[o];P[k++]=H[o+1];P[k++]=H[o+2];P[k++]=H[o+3];LE[n]=4;LA[n]=HL[i];CO[n]=HC[i];LS[n]=0;LW[n]=0;n++}over=sv}H=null;
   /* 화면 좌표: 그림이 A1 정도(약 2400pt)에 들어가게 줄이고 위아래를 뒤집는다(CAD는 y가 위로). 멀리 떨어진 부스러기는 빼고 재되, 그림 자체는 모두 남긴다 */
@@ -466,9 +475,9 @@ function cadParse(S,name,CAP){CAP=CAP||3000000;
   const tp=new Float32Array(T.length);for(let i=0;i<T.length;i+=2){tp[i]=(T[i]-x0)*f;tp[i+1]=(y1-T[i+1])*f}
   FC.forEach(F=>{const r=F.r.sort((a,b)=>a-b);F.q=r.length>4?Math.max(.6,Math.min(1.6,r[r.length>>1])):1});
   const T2=texts.map(t=>{const o={s:t.s,x:tx(t.X),y:ty(t.Y),r:-t.a,z:t.h*f,w:t.W*(t.tw?1:t.F.q)*f,l:t.l,c:t.c,xs:t.xs,m:t.F.m};if(self.DBG)o.fn=t.F.c+'|'+t.F.k;return o});
-  const I2=ins.map(o=>{const r={n:o.n,l:LY[o.l].n,li:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at||{},r:-o.r,h:o.h,p:o.p};if(o.bb){r.bb=[tx(o.bb[0]),ty(o.bb[3]),tx(o.bb[2]),ty(o.bb[1])];r.sn=o.sn;r.s0=o.s0}return r});
+  const I2=ins.map(o=>{const r={n:o.n,l:LY[o.l].n,li:o.l,x:tx(o.x),y:ty(o.y),top:o.top,at:o.at||{},r:-o.r,h:o.h,p:o.p};if(o.bb){r.bb=[tx(o.bb[0]),ty(o.bb[3]),tx(o.bb[2]),ty(o.bb[1])];r.sn=o.sn;r.s0=o.s0}if(o.tn>0){r.t0=o.t0;r.tn=o.tn}return r});
   LT.forEach(t=>{if(t.p)t.p=t.p.map(v=>v*f)});
-  const C={v:2,cf:1,cap:CAP,name:name,nseg:nr,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:Hh*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[S.iu]||'mm(가정)',L:LY,layers:LY.map(l=>l.n)};
+  const C={v:2,cf:1,cap:CAP,name:name,nseg:nr,pts:pts,lens:LE.slice(0,n),lay:LA.slice(0,n),col:CO.slice(0,n),tri:tp,triL:Uint16Array.from(TL),triC:Uint8Array.from(TC),texts:T2,ins:I2,f:f,ox:x0,oy:y1,pw:W*f,ph:Hh*f,over:over,units:{1:'inch',2:'feet',4:'mm',5:'cm',6:'m'}[S.iu]||'mm(가정)',L:LY,layers:LY.map(l=>l.n),tb:1};if(over){const hs=texts.map(t=>t.h).sort((a,b)=>a-b);C.th=hs.length?hs[hs.length>>1]:0}if(XB.length)C.xb=XB;
   if(anyT){C.lt=LS.slice(0,n);C.LT=LT}if(anyW)C.lw=LW.slice(0,n);
   if(lo.length)C.lo=lo.map(o=>({n:o.n,x0:tx(o.x0),y0:ty(o.y1),x1:tx(o.x1),y1:ty(o.y0)}));
   /* 그림: 바이트는 하나씩만(같은 그림이 여러 장에 놓임) */
@@ -556,7 +565,7 @@ function dxfSrc(u8){
   /* 잘라낸 블록(XCLIP): 필터 → 사전 → 사전 → 블록 */SF.forEach(f=>{const e=XD[DO[f.w]]||XD[f.w],I=f.m.slice(-24,-12);if(!e||I.length<12||f.p.length<2)return;const V=f.p.map(q=>[q.x,q.y]),P=V.length===2?[[V[0][0],V[0][1]],[V[1][0],V[0][1]],[V[1][0],V[1][1]],[V[0][0],V[1][1]]]:V;e.clip=P.map(v=>[I[0]*v[0]+I[1]*v[1]+I[3],I[4]*v[0]+I[5]*v[1]+I[7]])});
   const lay=[];LY.filter(y=>!/^model$/i.test(y.n)).forEach(y=>{let E=pap[y.n];const b=BN[(HB[y.h]||'').toUpperCase()];if((!E||!E.length)&&b)E=b.ents;if((!E||!E.length)&&/^\*paper_space$/i.test(HB[y.h]||''))E=pap[''];if(E&&E.length)lay.push({n:y.n,k:y.k,ents:E})});if(!LY.length&&pap[''])lay.push({n:'배치',k:1,ents:pap['']});
   lay.forEach(y=>y.ents.forEach(e=>{if(e.type==='VIEWPORT'){e.h=e.hh;e.fz={};e.fzh.forEach(h=>{if(LH[h]!=null)e.fz[LH[h]]=1})}}));
-  return {iu:iu,lts:lts,pd:pd,ps:ps,L:L,L0:L0,LT:LTD,top:top,lay:lay.sort((a,b)=>a.k-b.k),blocks:BL,
+  return {own:/^999\s+GONGGAM/.test(hd),iu:iu,lts:lts,pd:pd,ps:ps,L:L,L0:L0,LT:LTD,top:top,lay:lay.sort((a,b)=>a.k-b.k),blocks:BL,
     at:(E,i)=>{const e=E[i];if(e.ln!==undefined){e.lt=lid(e.ln);e.ln=undefined}return e},peek:e=>e.type,
     sig:b=>{const k={};let r=0;b.ents.forEach(e=>{if(e.vis===false)return;k[e.type]=(k[e.type]||0)+1;if(e.r)r+=e.r});return sigOf(k,r)},hid:o=>o,name:b=>b.n}}
 
@@ -582,13 +591,19 @@ function bufs(C){return ['pts','lens','lay','col','lt','lw','tri','triL','triC']
 const KIT={fixStr,fontOf,ltOk,lwOf,aciOf,arcPts,elPts,plPts,spPts,joinE,imgE,oleImg,wfix,sigOf};
 const noDraw=(C,S)=>{if(!C.nseg&&!C.texts.length&&!C.triL.length&&!C.im)throw new Error(S.blocks.some(b=>b.xr)?'XREF':'EMPTY')};
 /* DWG 바로 읽기. 못 읽는 물체가 많으면(형식을 잘못 안 것) 판독기로 넘긴다 */
-function rawDwg(d){say('파일 읽는 중…',10);const S=dwgOpen(d.buf,Object.assign({say:p=>say('파일 읽는 중…',p)},KIT));say('선·블록 펼치는 중…',45);const C=cadParse(S,d.name,d.cap);if(S.st.e>20&&S.st.e>S.st.n*.003)throw new Error('RAWREAD '+S.st.e+'/'+S.st.n);noDraw(C,S);if(S.so)C.so=1;return C}
+/* 외부참조 파일: 읽어 보니 필요한 이름이 있으면 앱에 묻고(need) 받은 것을 S.refs에. 받은 파일이 또 부르는 것까지 네 번 */
+const xrn=s=>{s=String(s||'').split(/[\\/]/).pop().replace(/\.(dwg|dxf|dws|dwt)$/i,'').trim();try{s=s.normalize('NFC')}catch(e){}return s.toUpperCase()};
+let ASK=null;
+async function refsOf(S,d){if(!d.ask)return;const M2=new Map(),seen={};let L=[S];for(let r=0;r<4&&L.length;r++){const N={};L.forEach(s=>(s.blocks||[]).forEach(b=>{if(b.xr&&!b.ents.length){const n=(b.path||b.n).split(/[\\/]/).pop(),k=xrn(n);if(k&&!seen[k]){seen[k]=1;N[k]=n}}}));const nm=Object.values(N);if(!nm.length)break;
+    const got=await new Promise(ok=>{ASK=ok;postMessage({type:'need',names:nm})});L=[];for(const g of got){try{say('외부참조 '+g.name+' 읽는 중…',30);const q=/\.dxf$/i.test(g.name)?dxfSrc(new Uint8Array(g.buf)):dwgOpen(g.buf,KIT);if(q&&q.top&&q.top.length){M2.set(xrn(g.name),q);L.push(q)}}catch(x){if(self.DBG)console.log('XREF',g.name,x)}}}if(M2.size)S.refs=M2}
+async function rawDwg(d){say('파일 읽는 중…',10);const S=dwgOpen(d.buf,Object.assign({say:p=>say('파일 읽는 중…',p)},KIT));await refsOf(S,d);say('선·블록 펼치는 중…',45);const C=cadParse(S,d.name,d.cap);if(S.st.e>20&&S.st.e>S.st.n*.003)throw new Error('RAWREAD '+S.st.e+'/'+S.st.n);noDraw(C,S);if(S.so)C.so=1;return C}
 self.onmessage=async function(e){
   const d=e.data;
+  if(d&&d.refs){const f=ASK;ASK=null;if(f)f(d.refs);return}
   if(d&&d.warm){postMessage({type:'warm'});return}/* 미리 띄우기: 파일 고르는 동안 이 작업자만 준비 */
   try{
-    if(d.isDxf){say('DXF 읽는 중…',20);let dx=null;try{dx=dxfSrc(new Uint8Array(d.buf))}catch(x){}if(dx){say('선·블록 펼치는 중…',70);const C=cadParse(dx,d.name,d.cap);noDraw(C,dx);dx=null;postMessage({type:'done',C:C},bufs(C));return}}
-    else{let C=null;try{C=rawDwg(d)}catch(x){const m=String(x&&x.message||x);if(/^(EMPTY|XREF)$/.test(m))throw x;if(self.DBG)self.RAWERR=x}if(C){postMessage({type:'done',C:C},bufs(C));return}}
+    if(d.isDxf){say('DXF 읽는 중…',20);let dx=null;try{dx=dxfSrc(new Uint8Array(d.buf))}catch(x){}if(dx){await refsOf(dx,d);say('선·블록 펼치는 중…',70);const C=cadParse(dx,d.name,d.cap);noDraw(C,dx);dx=null;postMessage({type:'done',C:C},bufs(C));return}}
+    else{let C=null;try{C=await rawDwg(d)}catch(x){const m=String(x&&x.message||x);if(/^(EMPTY|XREF)$/.test(m))throw x;if(self.DBG)self.RAWERR=x}if(C){postMessage({type:'done',C:C},bufs(C));return}}
     let C=null,last=null;
     for(let i=0;i<BASES.length&&!C;i++){let dwg=0;
       try{

@@ -12,8 +12,8 @@ function cxImDraw(g,C,q,hid,k){cxIms(C,q).forEach(function(z){if(hid&&hid[z.o.l]
 /* ---------- ② 못 그린 것 ---------- */
 var CX_MS={xref:'외부참조(따로 있는 DWG)',image:'그림 파일',ole:'붙여 넣은 개체(엑셀 등)',proxy:'전용 프로그램 객체',solid:'3차원 입체'};
 function cxMissL(C){var m=C&&C.miss||{};return ['xref','image','ole','proxy','solid'].filter(function(k){return m[k]}).map(function(k){return {k:k,t:CX_MS[k],n:m[k].v.length||m[k].n,v:m[k].v}})}
-function cxMissHtml(C){var L=cxMissL(C);return L.length?'<div class="cx-ms">'+ico('alert')+'<span><b>이 파일에 없어 안 보이는 것</b> '+L.map(function(x){return esc(x.t)+' '+x.n+(x.v.length?' <small>('+esc(x.v.slice(0,4).join(', '))+(x.v.length>4?' …':'')+')</small>':'')}).join(' · ')+(C.miss.xref?'<br>외부참조는 CAD에서 <b>결합(BIND)</b>해서 저장한 파일을 열면 보여요.':'')+'</span></div>':''}
-function cxMissSay(C){var x=C.miss&&C.miss.xref;if(x)toast('외부참조 파일 '+(x.v.length||x.n)+'개('+x.v.slice(0,2).join(', ')+(x.v.length>2?' …':'')+')가 같이 오지 않아 그 부분은 비어 보여요. CAD에서 결합(BIND)해 저장한 파일을 받아 주세요.',8000)}
+function cxMissHtml(C){var L=cxMissL(C);return L.length?'<div class="cx-ms">'+ico('alert')+'<span><b>이 파일에 없어 안 보이는 것</b> '+L.map(function(x){return esc(x.t)+' '+x.n+(x.v.length?' <small>('+esc(x.v.slice(0,4).join(', '))+(x.v.length>4?' …':'')+')</small>':'')}).join(' · ')+(C.miss.xref?'<br>외부참조는 그 DWG 파일을 주면 제자리에 끼워 보여 줘요. <button type="button" class="linkbtn" data-xrput="1">파일 넣기</button>':'')+'</span></div>':''}
+function cxMissSay(C){var x=C.miss&&C.miss.xref;if(x)snack('외부참조 파일 '+(x.v.length||x.n)+'개('+x.v.slice(0,2).join(', ')+(x.v.length>2?' …':'')+')가 같이 오지 않아 그 부분은 비어 보여요. 그 DWG를 넣으면 제자리에 끼워 보여 줘요.','파일 넣기',cxrPut)}
 var _cxLayMs=cxLayHtml;cxLayHtml=function(){return cxMissHtml(S.cad)+_cxLayMs.apply(this,arguments)};
 /* ---------- ③ 자리 옮기기: 저장한 자리는 '파일 전체 좌표'(C.f·ox·oy 틀). 틀을 같이 적어 두고, 다르면 실제 좌표를 거쳐 옮긴다 ---------- */
 function cxFr(C){return [C.f,C.ox,C.oy]}
@@ -23,7 +23,7 @@ var _cxErF=cxEr;cxEr=function(){var C=S.cad;if(!C||C._er)return _cxErF.apply(thi
   /* 선·글자·블록을 번호로 지운 것은 판독 방식(pv)이 같을 때만 뜻이 있다 */if(E.ops.length&&(E.pv||3)!==(C.pv||CADPV)){var n=E.ops.length;E.ops=E.ops.filter(function(o){return !(o.k==='r'||o.k==='t'||o.k==='b'&&o.o!=null)});if(E.ops.length<n)setTimeout(function(){toast('CAD를 새 방식으로 다시 읽으면서 선을 하나씩 지운 기록 '+(n-E.ops.length)+'건은 되살렸어요.',6000)},1500)}
   E.fr=cxFr(C);E.pv=C.pv||CADPV;return E};
 /* 전에 읽어 둔 결과(O)가 남아 있으면 번호로 지운 것을 새 번호로 옮겨 적는다 — 같은 자리·같은 모양을 찾아서 */
-function cxErMig(O,C,fp){var k='ed-cxer-'+fp,E=null;try{E=JSON.parse(ls(k)||'null')}catch(e){}if(!E||!E.ops||(E.pv||3)===C.pv)return;var R=E.ops.filter(function(o){return o.k==='r'||o.k==='t'||o.k==='b'&&o.o!=null});if(!R.length)return;
+function cxErMig(O,C,fp,force){var k='ed-cxer-'+fp,E=null;try{E=JSON.parse(ls(k)||'null')}catch(e){}if(!E||!E.ops||(E.pv||3)===C.pv&&!force)return;var R=E.ops.filter(function(o){return o.k==='r'||o.k==='t'||o.k==='b'&&o.o!=null});if(!R.length)return;
   var wx=function(K,v){return v/K.f+K.ox},wy=function(K,v){return K.oy-v/K.f},T=2/* mm */,cell=function(x,y){return Math.round(x/T)+','+Math.round(y/T)},ends=function(K,o,l){var P=K.pts;return [wx(K,P[o]),wy(K,P[o+1]),wx(K,P[o+l-2]),wy(K,P[o+l-1])]},W=new Map(),i,z;
   var off=new Uint32Array(O.nseg+1);for(i=0,z=0;i<O.nseg;i++){off[i]=z;z+=O.lens[i]}
   R.forEach(function(o,j){o.nw=[];if(o.k==='r')o.i.forEach(function(r){for(var a=r[0];a<=r[1]&&a<O.nseg;a++){var e=ends(O,off[a],O.lens[a]),c=cell((e[0]+e[2])/2,(e[1]+e[3])/2);(W.get(c)||W.set(c,[]).get(c)).push({j:j,e:e,l:O.lens[a]})}})});
