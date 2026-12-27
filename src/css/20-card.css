@@ -103,7 +103,7 @@ a.keclink{color:var(--accent);font-weight:600;text-decoration:underline;text-und
 .tchk label{font-size:12.5px;display:flex;gap:6px;align-items:flex-start;padding:3px 0;border-bottom:1px solid var(--line)}
 .tchk input{margin-top:3px}
 .pgsel{flex:1 1 100%;order:1;min-width:0;max-width:100%;box-sizing:border-box}
-.pgsel select{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:4px 8px}
+.pgsel select{flex:1 1 auto;min-width:0;max-width:560px;/* 넓은 화면에서도 ◀ ▶ 사이가 너무 멀지 않게 */font:inherit;font-size:14px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:4px 8px}
 .pgsel button{min-width:42px;padding:6px}
 .bar .pg:not(.pgsel){display:none}
 .autop h2{font-size:15px;color:var(--ink)}
