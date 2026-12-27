@@ -35,4 +35,4 @@ body.stbig .stage{touch-action:none}
 .cir-p{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cir-p button{flex:none;border:0;background:var(--accent-soft);color:var(--accent-txt);border-radius:10px;min-height:36px;padding:4px 12px;font-size:13px;font-weight:700}
 @media(max-width:979px) and (orientation:landscape){#cirPop,#tpPop{width:min(360px,calc(100% - 24px));padding:10px 10px 10px 12px;gap:7px}}
 
-.ln-r.ln-sub{margin-left:18px}
+.ln-r.ln-sub{margin-left:18px;width:calc(100% - 18px)}

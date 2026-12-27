@@ -2000,7 +2000,7 @@ body.stbig .stage{touch-action:none}
 .cir-p{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cir-p button{flex:none;border:0;background:var(--accent-soft);color:var(--accent-txt);border-radius:10px;min-height:36px;padding:4px 12px;font-size:13px;font-weight:700}
 @media(max-width:979px) and (orientation:landscape){#cirPop,#tpPop{width:min(360px,calc(100% - 24px));padding:10px 10px 10px 12px;gap:7px}}
 
-.ln-r.ln-sub{margin-left:18px}
+.ln-r.ln-sub{margin-left:18px;width:calc(100% - 18px)}
 /* ===================== 보기 좋게(v12.23): 색 있는 메뉴 · 꽉 찬 공종 딱지 · 폰 머리 줄이기 =====================
    고른 것은 진한 남색(--ink), 누를 것은 파랑(--accent), 급한 것은 꽉 찬 빨강·노랑, 낙찰은 초록. 공종 색은 어디서나 같음(전기 파랑·통신 초록·소방 빨강) */
 .trd,.cr-l{font-style:normal;display:inline-block;flex:none;background:color-mix(in srgb,var(--c) 88%,#0b1220);color:#fff!important;/* 'i{color:…}' 같은 곳에 놓여도 */border-radius:7px;padding:1px 8px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap}.trd{margin-right:5px;vertical-align:1px}:is(.bd2-l,.v71-tg,.bd2-tr) .trd{margin:0}

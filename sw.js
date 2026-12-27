@@ -2,11 +2,11 @@
    · FILES = 파일마다 내용 지문. 업데이트할 때 지난 버전 캐시에 같은 지문이 있으면 그대로 옮기고, 바뀐 파일만 받는다(법령·품셈 5MB를 매번 다시 받지 않게)
    · 받은 파일의 지문이 다르면(올리는 중에 섞임) 설치를 멈추고 다음에 이어서 — 화면과 코드가 섞이지 않음
    · 바로 앞 버전 캐시를 하나 남겨 두어, 새 버전이 안 열리면 index.html의 안내에서 '이전 버전으로'(ROLLBACK) */
-const VERSION = '12.37.0';
+const VERSION = '12.38.0';
 const FILES = {
- "index.html": "2a1bb1ab301811a2",
- "app.css": "0493d4903eeb6db4",
- "app.js": "9e679a0973c03e01",
+ "index.html": "77d07cd480378c1b",
+ "app.css": "1cd38a6681033742",
+ "app.js": "d60dc975909b0823",
  "kec-data.js": "5285a81d0d4807c3",
  "law-data.js": "8944204fe7a232eb",
  "kds-data.js": "827357371b1d2d63",
@@ -21,7 +21,7 @@ const FILES = {
  "pdf.worker.min.js": "feabdf309770ed24",
  "manifest.json": "6538e9d0a89d57f0",
  "docs/review-std.md": "f69d318ccf0737a4",
- "data/news.json": "0d9ce49d262ac024",
+ "data/news.json": "5954bcdc128e57b4",
  "data/wonju-schools.json": "4e3ccb3143064f93",
  "data/wonju-bld.json": "2e05437a92c0efc6",
  "icons/icon.svg": "c93b0d6d101be692",
