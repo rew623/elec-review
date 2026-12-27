@@ -41,7 +41,7 @@ function rv2List(){var L=[],Q=rv2Q(),n0={};
     add({id:'spec-'+r.id,c:'시방',s:r.lv==='chk'?'info':r.lv==='warn'?'warn':'bad',t:r.t,q:l[0].s,d:r.d,w:l.length>1?l.length+'곳':'',pg:l[0].page,ps:ps,xy:xy,x:l[0].x,y:l[0].y,ref:(r.tr&&r.tr[docTr()]||r.r).map(rv2Law).join(', ')})})}
   var X=!S.cad&&pxAGet();if(X)pxTot(X).forEach(function(r){r.pg.forEach(function(q){if(q.st[0]!=='bad')return;var k=X.pg[q.p].k;add({c:CX_TG.test(r.c.kd)?'통신':CX_FG.test(r.c.kd)&&k!=='light'?'소방':k==='outlet'?'전열':'전등',s:'bad',t:pxLab(r.c)+(r.c.tag?' '+r.c.tag:'')+' — '+(/^합쳐서/.test(q.st[1])?q.st[1]:'수량표 '+(q.e.q+(q.e.xq||0))+' · 도면 '+(q.gn!=null?q.gn:q.e.n)),w:'',pg:q.p,px:r.i,f:[r.c.ty,r.c.nm]})})});
   /* 복사해 둔 갯수표·합계가 안 맞는 표 */if(X)Object.keys(X.pg).forEach(function(p){var g=X.pg[p],c=rv2Kd(g.k);if(g.cp)add({c:c,s:'bad',t:'갯수표가 '+rv2Sh(g.cp)+'와 똑같아요 — 다른 층 표를 복사해 두고 안 고친 것 같아요',w:rv2Tt(g.t),pg:+p,ps:[+p,g.cp]});(g.tt||[]).forEach(function(v){add({c:c,s:'warn',t:'갯수표 합계가 안 맞아요 — 적힌 합계 '+v[0]+' · 더하면 '+v[1],w:rv2Tt(g.t),pg:+p})})});
-  /* 도면에서 센 수 ↔ 내역(확실한 짝만) */rv2Cx().forEach(function(x){add(x)});
+  /* 도면에서 센 수 ↔ 내역(확실한 짝만) */var OT=lnOut();rv2Cx().forEach(function(x){/* 이 내역에 없는 설비(비상방송 등) 도면에만 있는 기구는 도면 한 줄(lnOutRv)로 */var P=x.ps||[x.pg];if(P.length&&P.every(function(p){return OT[p]}))return;add(x)});
   /* 배선·배관 길이 ↔ 내역(모든 도면을 쟀을 때) */try{lnRv().forEach(function(x){add(x)})}catch(e){console.warn(e)}
   /* 트레이·전선관에 넣어 본 것(549) */try{t3Rv().forEach(function(x){add(x)})}catch(e){console.warn(e)}
   /* 평면도 ↔ 확대평면도 */if(S.cad){cxZoomL().forEach(function(x){add(x)});cxPipe().forEach(function(x){if(x.st!=='ok')add({id:'pipe-'+x.nm,c:'내역',s:'warn',t:x.nm+' 길이 — 도면 '+x.a+' m · 내역 '+x.b+' m',w:x.st==='short'?'내역이 평면 길이보다 짧아요':'내역이 평면의 '+x.r.toFixed(1)+'배예요',pg:x.pg[0],ps:x.pg})})}
@@ -64,6 +64,7 @@ async function rv2Run(){var k=scanKey();if(RV2.busy||!S.pdf||!S.rev)return;RV2.k
     S.rngRes=S.rngRes||{};for(var i=0;i<RNG.length;i++){var g=RNG[i];if(!rngPages(g.k).length)continue;st(g.nm+' 도면 보는 중');var l=await rngChk(g.k);if(!live())return;var old=(S.rngRes[g.k]||{}).list||[];S.rngRes[g.k]={list:l.concat(old.filter(function(x){return x.ai&&!l.some(function(y){return y.t===x.t})}))}}
     if(S.qaFiles&&S.qaFiles.length){st('도면 규격 ↔ 내역 보는 중');await specCross();if(!live())return}
     if(!S.cad&&pxPages().length&&(innerWidth>=900||pxPages().length<=12)&&!pxAGet()&&!S.pxBusy){st('심벌 세는 중');await pxAll()}else if((S.idx||[]).some(function(r){return /^[tf]_sys$/.test(sheetType(r.title||'').k)})){st('계통도와 평면도 맞추는 중');await tfSys()}
+    /* 배선 길이 ↔ 산출서 · 랙 구간 표시 · 계통도 ↔ 평면도(507). 장수가 많으면 뒤에서 재고 다 되면 목록에 더한다 */if(S.cad&&!lnAG()&&!LN.run){var nl=lnPgs().length;if(nl&&(!MOB||nl<=12)){if(nl<=10){st('배선 길이 재는 중');await lnAll(null,1);if(!live())return}else lnAll(null,1).then(function(){if(live()&&S.tab==='sum')renderSum()}).catch(function(e){console.warn(e)})}}
     if(ahGet()){st('건축 마감·층고와 맞춰 보는 중');await ahChk(1);if(!live())return}
   }catch(e){console.warn(e);toast('검토하다 멈췄어요: '+(e&&e.message||e),5000)}finally{RV2.busy=0;RV2.step='';if(S.tab==='sum')renderSum();if(S.tab==='cls')renderCls()}}
 /* 의견 글: 앱 말투를 문서 말투로 */
