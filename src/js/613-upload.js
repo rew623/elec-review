@@ -17,7 +17,7 @@ function rvPick(p,o){pickFile(MOB?'':'application/pdf,.pdf,.dwg,.dxf,.xlsx,.xlsm
 async function rvMulti(p,files,o){if(!files.length)return;var ok=files.filter(function(f){return /\.(pdf|dwg|dxf|xlsx|xlsm|xls)$/i.test(f.name)}),R=[],no=files.length-ok.length;if(!ok.length){toast('도면(PDF·DWG·DXF)이나 내역 엑셀을 골라 주세요.');return}
   if(!(S.projs||[]).length){toast('사업을 먼저 만들어 주세요.');return}toast(ok.length+'개 파일을 살펴보는 중…',1500);
   for(var f of ok){var xl=rvBoqN(f.name),g=rvTradeOf(f.name,''),t='',q=p;if(!g&&!/\.(dwg|dxf)$/i.test(f.name)&&(!p||bizSibs(p).length>1)){try{t=await docPeek(f)}catch(e){}g=rvTradeOf('',t)}
-    if(!q)q=inbProj(f.name,t,'');var sib=q?bizSibsOf(q):[],z=g==='*'?sib[0]:sib.filter(function(s){return s.trade===g})[0];R.push({f:f,xl:xl,s:z||q||null,all:g==='*'&&!xl&&sib.length>1,sure:!!z,moved:!!(p&&z&&z!==p)})}
+    if(!q)q=o&&o.hint||inbProj(f.name,t,'');var sib=q?bizSibsOf(q):[],z=g==='*'?sib[0]:sib.filter(function(s){return s.trade===g})[0];R.push({f:f,xl:xl,s:z||q||null,all:g==='*'&&!xl&&sib.length>1,sure:!!z,moved:!!(p&&z&&z!==p)})}
   /* 공종을 모르는 파일은 같이 넣은 것들의 공종을 따른다 */if(!p){var c={};R.forEach(function(r){if(r.sure)c[r.s.id]=(c[r.s.id]||0)+1});var top=Object.keys(c).sort(function(a,b){return c[b]-c[a]})[0];R.forEach(function(r){if(!r.sure&&top&&(!r.s||bizSibsOf(r.s).indexOf(projById(top))>=0))r.s=projById(top)})}
   R.sort(function(a,b){return a.xl-b.xl||a.f.name.localeCompare(b.f.name,'ko',{numeric:true})});
   var W={},day=ymd(),ov=budSheet('');ov.firstElementChild.classList.add('rvm');
@@ -31,9 +31,11 @@ async function rvMulti(p,files,o){if(!files.length)return;var ok=files.filter(fu
     $('esX').addEventListener('click',closeSheet);$('rvmD').addEventListener('change',function(e){day=e.target.value||ymd()});
     ov.querySelectorAll('[data-ri]').forEach(function(e){e.addEventListener('change',function(){var r=R[+e.dataset.ri];r.moved=0;r.all=e.value==='*';r.s=r.all?bizSibsOf(p)[0]:projById(e.value);draw()})});ov.querySelectorAll('[data-rx]').forEach(function(e){e.addEventListener('click',function(){R.splice(+e.dataset.rx,1);if(R.length)draw();else closeSheet()})});ov.querySelectorAll('[data-rw]').forEach(function(e){e.addEventListener('click',function(){var q=e.dataset.rw.split('|');W[q[0]]=q[1];draw()})});
     var go=function(open){return function(){busyBtn($(open?'rvmGo':'rvmK'),(async function(){var made=await rvPut(R.filter(function(r){return r.s}),W,day);closeSheet();if(!made.length)return;var z=made.filter(function(q){return q.s===p&&q.r.pdf})[0]||made.filter(function(q){return q.r.pdf})[0]||made[0];
-        toast(made.map(function(q){return q.s.trade+' '+rvName(q.s,q.r)}).join(' · ')+'에 넣었어요.');if(open&&p&&z)await rvGo(z.s,z.r);else{if(!p&&made.length===1){S.cur={p:z.s.id,r:z.r.id};v7save();V7.tr=null;V7.sel=null;setTab('pj')}else edPaint();if(S.tab==='pj')renderPj()}})().catch(function(e){toast('보관하지 못했어요(저장 공간 부족일 수 있어요): '+(e&&e.message||e),6000)}))}};
+        toast(made.map(function(q){return q.s.trade+' '+rvName(q.s,q.r)}).join(' · ')+'에 넣었어요.');if(o&&o.keep){/* 이미 열어 본 도면: 다시 읽지 않고 그 차수로 */S.cur={p:z.s.id,r:z.r.id};v7save();S._dr=null;V7.tr=z.s.id;setTab(S.tab)}else if(open&&p&&z)await rvGo(z.s,z.r);else{if(!p&&made.length===1){S.cur={p:z.s.id,r:z.r.id};v7save();V7.tr=null;V7.sel=null;setTab('pj')}else edPaint();if(S.tab==='pj')renderPj()}})().catch(function(e){toast('보관하지 못했어요(저장 공간 부족일 수 있어요): '+(e&&e.message||e),6000)}))}};
     $('rvmGo').addEventListener('click',go(1));if($('rvmK'))$('rvmK').addEventListener('click',go(0))}
   draw()}
+/* 사업에 안 넣고 연 도면(끌어 놓기·도면 열기) → 사업에 넣기. 고른 사업에서 도면의 공종을 먼저 고르고, 다른 사업으로 바꿀 수 있다 */
+function rvPutOpen(){var f=S.file;if(!f)return;var c=curProj(),t={E:'전기',T:'통신',F:'소방'}[docTr()];if(!c&&S.projs.length===1)c=S.projs[0];rvMulti(null,f._xs&&f._xs.length?f._xs.slice():f._set||[f],{keep:1,hint:c?bizSibsOf(c).filter(function(s){return s.trade===t})[0]||c:null})}
 /* 차수 r에 파일 더하기: 이름이 같으면 새것으로 바꾸고, 도면은 뒤에 잇는다. PDF끼리는 하나로 */
 async function rvAdd(r,F){var D=F.filter(function(f){return !rvBoqN(f.name)}),X=F.filter(function(f){return rvBoqN(f.name)}),msg='',same=function(L,f){for(var i=0;i<L.length;i++)if(L[i].name===f.name)return i;return -1};
   for(var x of X){var rx=await fileRec(x),A=r.xlsx=r.xlsx||[],i=same(A,x);if(i>=0)A[i]=rx;else A.push(rx)}
@@ -84,3 +86,7 @@ async function flZip(nm,L,say){var Z=[],no=[],used={},k=0;for(var x of L){if(say
 /* 이 사업(모든 공종)에 넣은 파일 전부 */
 function flAll(p){var L=[],has={},S0=bizSibsOf(p),put=function(d,f){if(!has[f.fid]){has[f.fid]=1;L.push([d,f])}};S0.forEach(function(s){var h=S0.length>1&&s.trade?s.trade+'/':'';(s.ax||[]).forEach(function(r){rvDraws(r).forEach(function(f){put('건축 도면',f)})});revsOf(s).forEach(function(r){revFiles(r).forEach(function(f){put(h+'도면검토 '+rvName(s,r),f)})});docsOf(s).forEach(function(d){var c=conStep(stepOfDoc(d));put(h+(c?c.s.t.replace(/[\\\/:*?"<>|]/g,'·'):'기타'),d)})});return L}
 function flBtn(b,nm,L){var t=b.innerHTML;busyBtn(b,flZip(nm,L,function(s){b.textContent=s})).finally(function(){b.innerHTML=t})}
+/* 도면을 연 뒤 윗줄('홈' ↔ '전기 1차'·사업에 넣기)을 다시 */
+function rvBar(){S._dr=null;if(S.file&&tabGroup(S.tab)[0]==='rev')renderTabs()}
+var _openPdfRv=openPdf;openPdf=async function(){var r=await _openPdfRv.apply(this,arguments);rvBar();return r};
+var _openCadRv=openCad;openCad=async function(){var r=await _openCadRv.apply(this,arguments);rvBar();return r};

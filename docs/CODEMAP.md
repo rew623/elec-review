@@ -113,7 +113,7 @@
 | `js/608-convert.js` | 파일 바꾸기 fc*: 할 일 표 `FC_OP`, 하는 함수 `FC_DO`, 창 `fcSheet(files,할 일,{p,d})`, 표 칸 나누기 `fcTabs`, PDF → DXF `fcPdf2Dxf`, 압축 풀기 `fcUnzip`, 한글·워드 보기 `rdView`, 끌어 놓는 칸 `fcDrag` |
 | `js/609-page-edit.js` | PDF 쪽 고치기·합치기 `pgSheet`(`pgBuild`), 가리기·자르기 `hdSheet`(번호 찾기 HD_RE) |
 | `js/610-flow-pj.js` | 서류 읽기·사업 흐름(ST)·사업 화면(PJ2) |
-| `js/613-upload.js` | 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |
+| `js/613-upload.js` | (열어 본 도면을 사업에 넣기 `rvPutOpen`) 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |
 | `js/612-doc-out.js` | 앱이 만든 문서 창(`openPrint`: 인쇄·PDF·한글·보내기), 한글 파일 만들기 `hxMake`·`hxHtml` |
 | `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
 | `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |
