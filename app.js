@@ -7302,7 +7302,7 @@ function bindTray(box){
   box.querySelectorAll('[data-tnone]').forEach(function(b){b.addEventListener('click',function(){S.set.trays[+b.dataset.tnone].rows={};save()})});
 }
 
-$('pageSel').addEventListener('change',function(){var v=parseInt(this.value,10);if(v){S.userPicked=true;loadPage(v)}});
+$('pageSel').addEventListener('change',function(){var v=parseInt(this.value,10);if(v){S.userPicked=true;loadPage(v)}else if(v===0&&S.cad&&S.pageNum)pgAll()/* '전체 배치 보기' */});
 $('pgPrev').addEventListener('click',function(){if(S.pdf&&S.pageNum>1)loadPage(S.pageNum-1)});
 $('pgNext').addEventListener('click',function(){if(S.pdf&&S.pageNum<S.pdf.numPages)loadPage(S.pageNum+1)});
 
@@ -8004,7 +8004,7 @@ function copyAllPanels(){
 function fillPageSelect(){
   var sel=$('pageSel');if(!sel||!S.idx)return;var h='';
   cellsOf().forEach(function(c){var rows=S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)===c.k});if(!rows.length)return;
-    h+='<optgroup label="'+esc(c.name)+'">'+rows.map(function(r){return '<option value="'+r.page+'">'+(r.no?shNo(r.no)+' ':'')+esc(r.title||(r.page+'쪽'))+'</option>'}).join('')+'</optgroup>'});
+    h+='<optgroup label="'+esc(String(c.name).replace(/\s*\(\dxx\)$/,''))/* 번호대는 도면마다 다르다 */+'">'+rows.map(function(r){return '<option value="'+r.page+'">'+(r.no?shNo(r.no)+' ':'')+esc(r.title||(r.page+'쪽'))+'</option>'}).join('')+'</optgroup>'});
   if(S.pageNum&&!S.idx.some(function(r){return r.page===S.pageNum}))h+='<option value="'+S.pageNum+'">'+esc(S.pageName||'')+' '+S.pageNum+'쪽 (목록 읽는 중)</option>';
   sel.innerHTML=h;if(S.pageNum)sel.value=S.pageNum;
 }
@@ -8522,7 +8522,7 @@ function dsNm(s){return String(s).replace(/^\(?\d\)?\s+(?=\d\s*층)/,'').replace
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.38.0';
+var APP_VERSION='12.38.1';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */

@@ -28,5 +28,6 @@ try{await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunc
   await pan('크게');await ev('stBig(true);1');await W(500);await pan('작게');await ev('stBig(false,true);1');await W(500);await ev("loadPage(6).then(function(){return 1})");await still();
   await p.locator('#tb2 [data-tb=all]').tap();await still();ok('전체',await pg()===0&&/한 장/.test(await p.locator('#tb2 [data-tb=all]').innerText()),await pg()+' '+await p.locator('#tb2 [data-tb=all]').innerText()+' '+await ev('S.pageLoading+" "+VW.q'));await p.locator('#tb2 [data-tb=all]').tap();await still();ok('다시 누르면 보던 한 장',await pg()===6&&/전체/.test(await p.locator('#tb2 [data-tb=all]').innerText()));
   await p.locator('#pgNav button').first().tap();await still();ok('◀ 단추',await pg()===5,await pg());await ev('stBig(true);1');await W(500);ok('작게 하면 옆 칸이 이 도면으로',await ev("!vBig()&&/E-105/.test($('cadPanel').innerText)"));
+  /* 목록에서 고르기(작게 볼 때) */await p.selectOption('#pageSel','0');await still();ok("목록의 '전체 배치 보기'로 간다",await pg()===0&&await ev("$('pageSel').value")==='0',await pg());await p.selectOption('#pageSel','3');await still();ok('목록에서 다시 도면으로',await pg()===3,await pg());
   ok('오류 없음',!er.length,er.join(' | '))}catch(e){ok('끝까지',false,e.message)}
 await b.close();srv.close();console.log(bad?'틀림 '+bad:'모두 맞음');process.exit(bad?1:0)})();

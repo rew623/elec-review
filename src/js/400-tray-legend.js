@@ -42,7 +42,7 @@ function bindTray(box){
   box.querySelectorAll('[data-tnone]').forEach(function(b){b.addEventListener('click',function(){S.set.trays[+b.dataset.tnone].rows={};save()})});
 }
 
-$('pageSel').addEventListener('change',function(){var v=parseInt(this.value,10);if(v){S.userPicked=true;loadPage(v)}});
+$('pageSel').addEventListener('change',function(){var v=parseInt(this.value,10);if(v){S.userPicked=true;loadPage(v)}else if(v===0&&S.cad&&S.pageNum)pgAll()/* '전체 배치 보기' */});
 $('pgPrev').addEventListener('click',function(){if(S.pdf&&S.pageNum>1)loadPage(S.pageNum-1)});
 $('pgNext').addEventListener('click',function(){if(S.pdf&&S.pageNum<S.pdf.numPages)loadPage(S.pageNum+1)});
 
