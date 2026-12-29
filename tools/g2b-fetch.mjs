@@ -84,7 +84,7 @@ export async function run(fetchImpl = fetch, now = new Date()) {
       let r;
       try { r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}${kw && ENDP ? 'PPSSrch' : ''}`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), bidNtceNm: ENDP ? kw : undefined, pageNo: page, numOfRows: ROWS }, fetchImpl); }
       catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`건너뜀(${kind[1]} ${kw || ''}): ${e.message}`); break; }
-      r.items.filter(hit).forEach((b) => { const x = toBid(b, kind[1]), o = found.get(x.no); if (!o || x.ord >= o.ord) { if (o && o.ord === x.ord && o.top) { x.top = o.top; x.nBid = o.nBid; } found.set(x.no, x); } });
+      r.items.filter(hit).forEach((b) => { const x = toBid(b, kind[1]), o = found.get(x.no); if (!o || x.ord >= o.ord) { if (o && o.ord === x.ord && o.top) { x.top = o.top; x.nBid = o.nBid; } if (o && o.ct) x.ct = o.ct; if (o && o.ctq) x.ctq = o.ctq; found.set(x.no, x); } });
       if (page * ROWS >= r.total) break;
       await sleep(250);
     }
@@ -95,7 +95,7 @@ export async function run(fetchImpl = fetch, now = new Date()) {
   if (ENDP) for (const nm of own) for (const kind of [['Servc', '용역'], ['Cnstwk', '공사']]) for (let w = 0; w * WIN < days; w++) {
     const end = new Date(now - w * WIN * 864e5), bgn = new Date(end - WIN * 864e5 + 60000);
     try { const r = await api(`/ad/BidPublicInfoService/getBidPblancListInfo${kind[0]}PPSSrch`, { inqryDiv: 1, inqryBgnDt: ymdhm(bgn), inqryEndDt: ymdhm(end), ntceInsttNm: nm, pageNo: 1, numOfRows: 100 }, fetchImpl);
-      r.items.forEach((b) => { const x = toBid(b, kind[1]), o = found.get(x.no); if (!o || x.ord >= o.ord) { if (o && o.ord === x.ord && o.top) { x.top = o.top; x.nBid = o.nBid; } found.set(x.no, x); } });
+      r.items.forEach((b) => { const x = toBid(b, kind[1]), o = found.get(x.no); if (!o || x.ord >= o.ord) { if (o && o.ord === x.ord && o.top) { x.top = o.top; x.nBid = o.nBid; } if (o && o.ct) x.ct = o.ct; if (o && o.ctq) x.ctq = o.ctq; found.set(x.no, x); } });
     } catch (e) { if (/SERVICE|인증|등록되지|LIMITED|DENIED/i.test(e.message)) throw e; console.log(`기관 조회 건너뜀(${kind[1]} ${w}): ${e.message}`); }
     await sleep(200);
   }
@@ -132,15 +132,6 @@ export async function run(fetchImpl = fetch, now = new Date()) {
   let ctBack = prev.ctBack ? new Date(prev.ctBack) : null, ctN = 0, ctErr = '';
   const day8 = (d) => ymdhm(d).slice(0, 8), CT = '/ao/CntrctInfoService/getCntrctInfoList', stop = (e) => /SERVICE|인증|등록되지|LIMITED|DENIED|한도/i.test(e.message);
   const ctCap = NCALL + 220, room = () => NCALL < Math.min(ctCap, 895) && !ctErr;
-  const win = async (end) => { const bgn = new Date(end - 6 * 864e5);
-    for (const nm of own) for (const kind of [['Cnstwk', '공사'], ['Servc', '용역']]) { if (!room()) return false;
-      try { const r = await api(`${CT}${kind[0]}PPSSrch`, { inqryDiv: 1, inqryBgnDate: day8(bgn), inqryEndDate: day8(end), insttNm: nm, pageNo: 1, numOfRows: 100 }, fetchImpl); r.items.map((x) => toCt(x, kind[1])).filter((c) => c.no).forEach((c) => { cts.set(c.no, c); ctN++; }); }
-      catch (e) { if (stop(e)) { ctErr = e.message; return false; } console.log(`계약 건너뜀(${kind[1]} ${day8(bgn)}): ${e.message}`); }
-      await sleep(120); }
-    return true; };
-  await win(new Date(now)); await win(new Date(now - 7 * 864e5)); /* 늦게 올라오는 것까지 */
-  let back2 = ctBack && ctBack > oldest ? ctBack : ctBack ? null : new Date(now - 14 * 864e5);
-  while (back2 && back2 > oldest && room()) { if (!(await win(back2))) break; back2 = new Date(back2 - 7 * 864e5); ctBack = back2; }
   const wait = (b) => { const o = t(b.opengDt); return o && now - o > 2 * 864e5 && !(b.ct && b.ct.length) && !(b.ctq && now - new Date(b.ctq) < 2 * 864e5) && now - o < 100 * 864e5; };
   for (const b of [...found.values()].filter((b) => b.top && b.top.length && wait(b)).sort((a, c) => (c.opengDt || '').localeCompare(a.opengDt || ''))) {
     const mine = [...cts.values()].filter((c) => sameNt(c.nt, b.no)); if (mine.length) { b.ct = mine; continue; }
@@ -149,6 +140,18 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     catch (e) { if (stop(e)) { ctErr = e.message; break; } console.log(`계약 조회 건너뜀(${b.no}): ${e.message}`); }
     await sleep(120);
   }
+  /* 계약기관 이름은 줄여 쓰면 0건이다: 이미 붙은 계약에 적힌 우리 기관의 온 이름('○○도교육청 ○○교육지원청')을 배워 같이 찾는다 */
+  const ctNm = new Set(own), hitNm = {}; for (const b of found.values()) for (const c of b.ct || []) if (own.some((o) => String(c.inst || '').trim().endsWith(o))) ctNm.add(c.inst.trim());
+  const win = async (end) => { const bgn = new Date(end - 6 * 864e5);
+    for (const nm of ctNm) if (hitNm[nm] !== 0) for (const kind of [['Cnstwk', '공사'], ['Servc', '용역']]) { if (!room()) return false;
+      try { const r = await api(`${CT}${kind[0]}PPSSrch`, { inqryDiv: 1, inqryBgnDate: day8(bgn), inqryEndDate: day8(end), insttNm: nm, pageNo: 1, numOfRows: 100 }, fetchImpl); r.items.map((x) => toCt(x, kind[1])).filter((c) => c.no).forEach((c) => { cts.set(c.no, c); ctN++; hitNm[nm] = 1; }); }
+      catch (e) { if (stop(e)) { ctErr = e.message; return false; } console.log(`계약 건너뜀(${kind[1]} ${day8(bgn)}): ${e.message}`); }
+      await sleep(120); }
+    return true; };
+  await win(new Date(now)); await win(new Date(now - 7 * 864e5)); /* 늦게 올라오는 것까지 */ await win(new Date(now - 14 * 864e5));
+  if (Object.keys(hitNm).length) for (const nm of ctNm) if (!hitNm[nm]) hitNm[nm] = 0; console.log('계약기관 이름 ' + ctNm.size + '가지 가운데 ' + Object.keys(hitNm).filter((k) => hitNm[k]).length + '가지에서 받음');
+  let back2 = !cts.size ? new Date(now - 21 * 864e5) : ctBack && ctBack > oldest ? ctBack : ctBack ? null : new Date(now - 21 * 864e5);
+  while (back2 && back2 > oldest && room()) { if (!(await win(back2))) break; back2 = new Date(back2 - 7 * 864e5); ctBack = back2; }
   console.log(ctErr ? `계약정보를 받지 못함: ${ctErr} — 공공데이터포털에서 '조달청_나라장터 계약정보서비스' 활용신청을 확인하세요` : `계약 ${ctN}건 받음 · 우리 기관 계약 ${cts.size}건 · 계약이 붙은 공고 ${[...found.values()].filter((b) => b.ct && b.ct.length).length}건`);
   for (const b of found.values()) b.status = status(b, now);
   const out = { updated: now.toISOString(), back: back.toISOString(), watch: { insts, keywords: kws, days }, cts: [...cts.values()].sort((a, c) => (c.date || '').localeCompare(a.date || '')), ctBack: ctBack ? ctBack.toISOString() : undefined, ctErr: ctErr || undefined, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };

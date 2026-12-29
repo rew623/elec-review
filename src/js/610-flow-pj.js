@@ -45,7 +45,7 @@ function stGov(x){var sp=x.sup||{},n=((sp.gov||{}).items||[]).length,dl=(sp.dlv|
 function stCh(x){return ((((x.sup||{}).chg||{}).rounds)||[])}
 /* 지금 계약금액은 여기서만 정한다: 정산 > 나중에 넣은 변경계약서 > 변경계약 품의 > 확정한 설계변경(품의·변경계약서가 아직 없을 때) > 계약 */
 function ctChg(x){var K=((x.plan||{}).contracts||[]).filter(function(c){return c.kind!=='용역'&&(c.contractor||c.amount)}),c=K[K.length-1],E=(x.edu||[]).filter(function(e){return e.form==='change'}).slice(-1)[0],n=E?budNum((E.v||{}).newAmount):0;return !c||!n||K.length>1&&(c.ts||0)>(E.ts||0)?0:n-budNum(c.amount)}
-function stCtAmt(x){var c=ctOf(x,'공사'),a=c?budNum(c.amount):0,s=(x.sup||{}).stl,d,q;if(s&&s.done&&+s.con)return {a:+s.con,b:a,k:'정산'};d=ctChg(x);if(d)return {a:a+d,b:a,k:'변경'};
+function stCtAmt(x){var c=ctOf(x,'공사'),a=c?budNum(c.amount):0,s=(x.sup||{}).stl,d,q;if(s&&s.done&&+s.con)return {a:+s.con,b:a,k:'정산'};d=ctChg(x);if(d)return {a:a+d,b:a,k:'변경'};if(c&&c.chg){/* 나라장터에서 온 변경계약 */q=((x.plan||{}).contracts||[]).filter(function(z){return z.kind!=='용역'&&!z.chg&&z.amount}).slice(-1)[0];if(q)return {a:a,b:budNum(q.amount),k:'변경'}}
   if(a&&!eduLast(x,'change')&&((x.plan||{}).contracts||[]).filter(function(z){return z.kind!=='용역'&&z.amount}).length===1&&(q=chgLast(x))&&q.b&&q.b!==a)return {a:q.b,b:a,k:'변경'};return {a:a,b:a,k:''}}
 function pjModel(p,x){x=x||p;var sib=bizSibs(p);if(!sib.length)sib=[p];var L=bizLead(p),lp=L.plan||{},M=[],pl=x.plan||{};
   var ofX=(x.sup||{}).stepOff||{},ofL=(L.sup||{}).stepOff||{},it=function(k,t,done,sum,body,o){var of=(k.charAt(0)==='d'?ofL:ofX)[k];/* 손으로 취소한 단계(613 pjUndo) */if(of)done=false;return Object.assign({k:k,t:t,off:!!of,done:!!done,sum:String(sum||'').replace(/^[\s·.]+|[\s·.]+$/g,'').replace(/·\s*·/g,'·'),body:body||''},o||{})};

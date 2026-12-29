@@ -46,7 +46,7 @@
   // sup.stepOff: {c1:때,…} 손으로 취소한 단계(610 pjModel의 k) — 서류·계약이 남아 있어도 안 끝난 것으로
   revs: [{ id, label, date, memo, pdf:{fid,name,size,type}, more:[{나머지 도면 — 여러 DWG면 495가 한 벌로 이어 엶}], vw:{폰용 PDF — fid,…,of:원본 fid,mk:도면 저장 이름,tt:[[번호,이름]]}, xlsx:[{fid,…}], steps }],   // 도면검토 차수
   plan: { school, year, cat, budget, fee, designStart, designEnd, buildStart, buildEnd, stage('auto'|LIFE id),
-          orderDate, designer, builder, contracts:[{kind,name,contractor,amount,start,end,date}], g2b:[], g2bNo:[], g2bSnap:{} },
+          orderDate, designer, builder, contracts:[{kind,name,contractor,amount,start,end,date,g2b?,chg? 변경계약}], g2b:[], g2bNo:[], g2bSnap:{} },
   sup:  { info:{title,vendor,start,end}, chk:{'SUP단계:번호':ts}, logs:[{id,stage,kind,date,no,title,memo,st,ts}],
           docs:[{id,cat,step,name,size,type,fid,ts,synced,from,gid}], stepDone:{CON절차id:ts},
           chg:{ base:{fid,name,sheet,items,groups,cost(원가계산서 줄),cls(공종 분류)}, ilwi, lib, rounds:[{no,title,date,reason,items:{id:변경수량},add:[신규 품목],rate,st,cost{a,b 도급예정액},trip(복명서 날짜)}] } },   // 설계변경(v4.8·v5.2)

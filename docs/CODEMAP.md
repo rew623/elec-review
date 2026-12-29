@@ -63,8 +63,8 @@
 | `js/480-qx.js` | 내역 자동 검산(QX) |
 | `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
 | `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 · 범례 `cxLegend`(빗금 블록 `cxTkB`·입상 `cxUdN`) |
-| `js/491-cx-shape.js` | 등기구 알아보기 cs*: 모양 `csGeo`·`csDiff`, 견본 `csSamp`, 이름 붙이기 `csName`, 글로 타입 `csTyT`, 주기 속 심벌 `csNote` · 되풀이되는 방 `cxRep` · 스위치 구수 `cxGangT`·`cxSwMg` · 콘센트 종류 `csCo`·`cxCoG` · 표의 ‘심벌’ 칸 그림 빼기 `csHead`(점검 `tools/note-check.js`) · 범례 한 칸 두 그림 `csTwo` · 작은 범례 ↔ 전체 범례 `csFix`(검토 `csFixRv`) · 중계기 (입/출) `cxRly` · 1식·1 EA 묶음 `cxInSet`·`cxOne1`. 시험 `tools/lamp-test.js`·`tools/ts-test.js` |
-| `js/493-cx-floor.js` | 층·회로별 대조 cf*: 산출서 줄 → 회로 덩어리 `cfBlk`, 층별 도면 수 `cfSec`, 층 차례로 가르기 `cfDp`·`cfFit`(새 쪽에서 시작하는 자리가 근거), 도면에서 이어진 회로 `cfCir`, 짝 `cfPair`, 방 이름 `cfRoom`, 한 번에 `cfRun`(결과 S.cf, 검토 640·내역 맞추기 창 490이 부름), 품목 설명 `cfTx`, 산출서 오타 `cfOdd`(480 검산 목록 'odd'). 시험 `tools/ts-test.js` |
+| `js/491-cx-shape.js` | 등기구 알아보기 cs*: 모양 `csGeo`·`csDiff`, 견본 `csSamp`, 이름 붙이기 `csName`, 글로 타입 `csTyT`, 주기 속 심벌 `csNote` · 되풀이되는 방 `cxRep` · 스위치 구수 `cxGangT`·`cxSwMg` · 콘센트 종류 `csCo`·`cxCoG` · 표의 ‘심벌’ 칸 그림 빼기 `csHead`(점검 `tools/note-check.js`) · 선으로만 그린 심벌 `csLoose`(492 cxLoose가 부름) · 범례의 같은 이름 두 줄 `csDupRv` · 범례 한 칸 두 그림 `csTwo` · 작은 범례 ↔ 전체 범례 `csFix`(검토 `csFixRv`) · 중계기 (입/출) `cxRly` · 1식·1 EA 묶음 `cxInSet`·`cxOne1`. 시험 `tools/lamp-test.js`·`tools/ts-test.js` |
+| `js/493-cx-floor.js` | 층·회로별 대조 cf*: 산출서 줄 → 회로 덩어리 `cfBlk`, 층별 도면 수 `cfSec`, 층 차례로 가르기 `cfDp`·`cfFit`(새 쪽에서 시작하는 자리가 근거), 도면에서 이어진 회로 `cfCir`, 짝 `cfPair`, 방 이름 `cfRoom`, 한 번에 `cfRun`(결과 S.cf, 검토 640·내역 맞추기 창 490이 부름), 품목 설명 `cfTx`, 층 이름을 적는 산출서 `cfNm`·`cfNmT`(짝이 되는 줄 `cfRows`), 산출서 오타 `cfOdd`(480 검산 목록 'odd'). 시험 `tools/ts-test.js` |
 | `js/495-cad-set.js` | 나뉜 도면 한 벌: 차수의 DWG 여러 개를 이어 하나처럼 `revDoc`·`cxsJoin`(파일마다 축척은 `fr.sf`), 여러 개 골라 열기 `cxsOpen`, 도면 합치기 `cxsPick`(저장은 608 `FC_DO.join`), 외부참조 끼우기 `cxr*`(판독기가 묻는 이름의 파일을 찾아 줌) |
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
@@ -82,7 +82,7 @@
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
 | `js/481-san-view.js` | 산출 근거 보기 sv*: 산출서 줄 모으기 `svAll`, 창 `svSheet(찾을 말)`(`data-svq` 단추로 부름). 시험 `tools/fix-test.js` |
 | `js/471-bc-crop.js` | 명함만 자르기 bq*: 찾기 `bqFind`, 펴기 `bqWarp`, 손으로 `bqSheet`, 전화번호 줄표 `telFmt` |
-| `js/695-practice.js` | 연습용 사업 ts*(`p.test`): 모으는 함수를 `tsWrap`으로 감쌈 — 사업을 훑어 모으는 화면을 새로 만들면 여기에 한 줄 |
+| `js/695-practice.js` | 연습용 사업 ts*(`p.test`): 고르기 줄 `tsBar`, 한 사업만 `tsPut`, 모으는 함수를 `tsWrap`으로 감쌈 — 사업을 훑어 모으는 화면을 새로 만들면 여기에 한 줄 |
 | `js/700-fixbox.js` | 고칠 점 모음 fx*: 화면 찍기 `fxShot`, 적기 `fxForm`, 모음 `fxSheet`, 보내기 `fxSend` |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
 | `js/535-tf-chk.js` | 통신·소방 점검: 계통도↔평면도 `tfSys`, 배관 충전율·수신기 회로·감지기 종류 `tfChk` |
@@ -127,7 +127,7 @@
 | `js/650-setup.js` | 처음 설정(ST 설정) |
 | `js/660-memo.js` | 떠다니는 메모·메모 모음 |
 | `js/670-bid-corp.js` | 나라장터 조회·업체 명부. 공종 칸 `GB.tr`(비트: 1 전기·2 통신·4 소방·7 셋 다·0 전체), 지원청이 낸 것 `gbOff` |
-| `js/672-g2b-ct.js` | 나라장터 계약 → 사업의 계약 칸 g2c*: 저절로 `g2cAuto`, 다른 칸 `g2cDiff`, 묻기 `g2cPick`, 그 자리에서 받기 `g2cLive`. 받는 쪽 `tools/g2b-fetch.mjs`. 시험 `tools/ct-test.js`·`tools/g2b-test.mjs` |
+| `js/672-g2b-ct.js` | 나라장터 계약 → 사업의 계약 칸 g2c*: 처음 계약 + 변경계약 `g2cChain`, 저절로 `g2cAuto`, 다른 칸 `g2cDiff`, 묻기 `g2cPick`, 그 자리에서 받기 `g2cLive`. 받는 쪽 `tools/g2b-fetch.mjs`. 시험 `tools/ct-test.js`·`tools/g2b-test.mjs` |
 | `js/680-gmail.js` | 구글 메일 |
 | `js/690-more-set.js` | **더보기(MORE)·설정(SET_G)·테마(TM·AC)** — 도구·설정을 더할 때 한 줄 |
 | `js/980-start.js` | 앱 켜기 — 모든 조각 뒤에 한 번만 그림 |

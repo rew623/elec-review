@@ -2,7 +2,7 @@
    실제 소방(소화설비) 도면에서 배운 것: ① 평면도와 '확대평면도'에 같은 기구가 또 그려져 두 배로 세어짐 ② 스프링클러 헤드처럼 블록이 풀려 낱개 원으로 남은 것은 아예 안 세어짐 */
 /* ② 기구 이름이 붙은 레이어(SP헤드·감지기·유도등 …)에 블록이 아닌 닫힌 도형이 같은 크기로 3개 이상 되풀이되면 심벌로 본다. C.ins에 vs:1로 더하고(기기에 기억할 때는 빼고 다시 만듦) 나머지는 블록과 똑같이 다룬다 */
 function cxLoose(C){
-  if(C._ls||!C.fr||!C.nseg||!C.segs)return;C._ls=1;if(C.ins.some(function(o){return o.vs}))C.ins=C.ins.filter(function(o){return !o.vs});
+  if(C._ls||!C.fr||!C.nseg||!C.segs)return;C._ls=1;if(C.ins.some(function(o){return o.vs}))C.ins=C.ins.filter(function(o){return !o.vs});try{csLoose(C)}catch(e){console.warn('LS',e)}
   var F=C.fr,K=[],any=0,i,n=C.nseg;C.L.forEach(function(l,i){var k=CX_ARC.test(l.n)||/배관|배선|전선|케이블|cable|wire|pipe|글자|문자|note|범례|표$|table|상세|계통/i.test(l.n)?'':cxKind(l.n);if(CX_FG.test(k)||CX_TG.test(k)){K[i]=1;any=1}});if(!any||!F.length)return;
   if(!C.segs.off)C.segs.at(0);var P=C.pts,LE=C.lens,LA=C.lay,OF=C.segs.off,used=new Uint8Array(n),W=F.map(function(f){return f.x1-f.x0}).sort(function(a,b){return a-b})[F.length>>1],lo=W*.0012,hi=W*.03,by={};
   C.ins.forEach(function(o){if(o.sn)used.fill(1,o.s0,o.s0+o.sn)});
