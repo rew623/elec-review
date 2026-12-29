@@ -126,6 +126,7 @@
 | `js/650-setup.js` | 처음 설정(ST 설정) |
 | `js/660-memo.js` | 떠다니는 메모·메모 모음 |
 | `js/670-bid-corp.js` | 나라장터 조회·업체 명부. 공종 칸 `GB.tr`(비트: 1 전기·2 통신·4 소방·7 셋 다·0 전체), 지원청이 낸 것 `gbOff` |
+| `js/672-g2b-ct.js` | 나라장터 계약 → 사업의 계약 칸 g2c*: 저절로 `g2cAuto`, 다른 칸 `g2cDiff`, 묻기 `g2cPick`, 그 자리에서 받기 `g2cLive`. 받는 쪽 `tools/g2b-fetch.mjs`. 시험 `tools/ct-test.js`·`tools/g2b-test.mjs` |
 | `js/680-gmail.js` | 구글 메일 |
 | `js/690-more-set.js` | **더보기(MORE)·설정(SET_G)·테마(TM·AC)** — 도구·설정을 더할 때 한 줄 |
 | `js/980-start.js` | 앱 켜기 — 모든 조각 뒤에 한 번만 그림 |
