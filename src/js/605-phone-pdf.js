@@ -12,7 +12,7 @@ var _mkId124=mkId;mkId=function(){return S.file&&S.file.mkAs||_mkId124.apply(thi
 var _rngKey124=rngKey;rngKey=function(){return S.file&&S.file.mkAs?'ed-rng-'+S.file.mkAs:_rngKey124.apply(this,arguments)};
 var _rv2RevOf124=rv2RevOf;rv2RevOf=function(){var r=curRev();return r&&vwOk(r)&&S.file&&S.file.mkAs===r.vw.mk?r:_rv2RevOf124.apply(this,arguments)};
 /* 폰에서 차수를 열 때: 폰용 PDF가 있으면 그것을(DWG가 꼭 필요하면 '⋯ › DWG로 열기') */
-var _revOpen124=revOpen;revOpen=function(p,r,dwg){var v=!dwg&&vwPhone()&&vwOk(r);if(!v)return _revOpen124.apply(this,arguments);return PDB.get(v.fid).then(function(b){return _revOpen124(p,b?Object.assign({},r,{pdf:v,more:null}):r)})};
+var _revOpen124=revOpen;revOpen=function(p,r,dwg){var v=!dwg&&vwPhone()&&!fxUse(r)&&vwOk(r);if(!v)return _revOpen124.apply(this,arguments);return PDB.get(v.fid).then(function(b){return _revOpen124(p,b?Object.assign({},r,{pdf:v,more:null}):r)})};
 /* 만들기: 지금 열어 둔 도면이면 그 결과로, 아니면 읽어서 */
 async function vwMake(p,r,say){var f=await revDoc(r);if(!f)throw new Error('이 기기에 없는 도면이에요. 동기화된 뒤에 다시 해 주세요.');
   var C=S.cad&&S.file&&S.file.name===r.pdf.name&&S.file.size===r.pdf.size&&(S.cad.src?S.cad.src.length:1)===(f._set?f._set.length:1)?S.cad:null,own=!!C;

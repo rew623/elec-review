@@ -64,7 +64,7 @@ async function openPdf(file){
       S.pdf=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
     }catch(e2){S.loading=false;$('hint').textContent='PDF를 열 수 없습니다.';setStatus('PDF를 열 수 없습니다: '+(e2&&e2.message||e2),true);toast('PDF를 열 수 없습니다.',6000);return}
   }
-  S.file=file;docNew();S.fileFp=await fileFp(file);await dsLoad();PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
+  S.file=file;docNew();pfOpen(file,S.pdf);S.fileFp=await fileFp(file);await dsLoad();PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
   $('pageTotal').textContent='/ '+S.pdf.numPages;$('pageNo').max=S.pdf.numPages;
   /* (앱을 켤 때마다 뜨던 '총 n쪽' 안내는 뺌 — 목차·쪽 선택은 자동으로 채워진다) */
   $('hint').textContent='쪽 번호를 입력하고 ‘열기’를 누르세요.';
@@ -94,23 +94,17 @@ async function loadPage(n){
   await new Promise(function(r){setTimeout(r,30)});
   var page=await S.pdf.getPage(n);
   var vp=page.getViewport({scale:1});
-  if(seq!==S.pgSeq)return;var hit=PGC.get(S.pdf,n);if(hit){pageApply(n,vp,hit.segs,hit.fills,hit.texts,hit);pgAhead(n);return}
-  var pdf0=S.pdf,PR=await pageParse(page,vp,false,function(){return seq!==S.pgSeq});if(!PR)return;var segs=PR.segs,fills=PR.fills,texts=PR.texts;
+  if(seq!==S.pgSeq)return;var hit=PGC.get(S.pdf,n);if(hit){pageApply(n,vp,hit.segs,hit.fills,hit.texts,hit);if(hit.scan)pdfBg(page,vp,n,S.pdf);pgAhead(n);return}
+  /* 그림뿐인 쪽(스캔)은 선을 뽑지 않는다 */var im0=pfOn()&&await pfScan(n);if(seq!==S.pgSeq)return;
+  var pdf0=S.pdf,PR=im0&&!(S.pdf.scan&&S.pdf.scan.vec)?{segs:[],fills:[],texts:await pageTexts(page,vp)}:await pageParse(page,vp,false,function(){return seq!==S.pgSeq});if(!PR)return;var segs=PR.segs,fills=PR.fills,texts=PR.texts;
   /* 글자 정보(ToUnicode)가 없는 PDF는 읽은 글자가 깨져 도면 위 글자가 안 보인다 → pdf.js가 그린 글자 그림을 바탕으로 깔아 준다 */
   S.bg=null;var scan=!segs.length||S.pdf.scan&&!S.pdf.scan.vec;
   if(PR.odd||scan){
-    (async function(){
-      try{
-        var sc=Math.min(4,Math.sqrt(1.2e7/(vp.width*vp.height))),vp2=page.getViewport({scale:sc});
-        var c=document.createElement('canvas');c.width=Math.round(vp2.width);c.height=Math.round(vp2.height);
-        await page.render({canvasContext:c.getContext('2d'),viewport:vp2}).promise;
-        if(S.pageNum===n&&S.pdf===pdf0){S.bg=c;draw()}
-      }catch(e){}
-    })();
+    pdfBg(page,vp,n,pdf0);
   }
   if(seq!==S.pgSeq)return;/* 그림 쪽도 표시·고치기가 되게 보이지 않는 선 하나 */if(!segs.length)segs=[{p:[0,0,.01,.01],lw:.01,dk:false}];
   pageApply(n,vp,segs,fills,texts,null);
-  if(scan)return;/* 그림 쪽은 열 때마다 그림을 새로 그린다 */
+  if(scan){/* 그림은 따로 기억(PDFM.L) */PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles,w:vp.width,h:vp.height,scan:1});return}
   PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles,w:vp.width,h:vp.height});pgAhead(n);
 }
 /* 다음 쪽 미리 읽기: 한가할 때 다음(PC는 앞쪽도) 쪽을 조금씩 읽어 두면 넘길 때 바로 뜬다 */
@@ -205,20 +199,13 @@ async function pageParse(page,vp,slow,stop){
   /* 색깔로 찍은 도면: 검은 선이 거의 없고 색 선이 대부분이면 색 선을 '진한 선'으로 본다(전에는 색 선을 건축 바탕처럼 여겨 하나도 못 셌음) */
   var nb=0,ncl=0;segs.forEach(function(s){if(s.dk)nb++;else if(s.c>9&&s.c<250&&s.c%10<6||s.c<7)ncl++});if(ncl>200&&ncl>nb*3)segs.forEach(function(s){if(!s.dk&&(s.c>9&&s.c<250&&s.c%10<6||s.c<7))s.dk=true}),pf.forEach(function(f){if(f.lt&&(f.c<7||f.c>9&&f.c<250&&f.c%10<6))delete f.lt});segs.nc=ncl;
   /* 글자 */
-  var texts=[];
-  try{
-    var tc=await page.getTextContent();
-    tc.items.forEach(function(it){
-      if(!it.str||!it.str.trim())return;
-      var m=mul(V,it.transform),size=Math.hypot(m[0],m[1]);
-      if(size<0.5)return;
-      texts.push({s:it.str,x:m[4],y:m[5],r:Math.atan2(m[1],m[0]),z:size,w:(it.width||0)});
-    });
-  }catch(e){}
+  var texts=await pageTexts(page,vp,V);
   fills=fills.concat(pf);
   var odd=texts.filter(function(t){return /[^\u0020-\u007e\uac00-\ud7af\u3131-\u318e\u3200-\u33ff\u00b2\u00b3\u00b0-\u00bf\u2460-\u24ff]/.test(t.s)}).length;
   return {segs:segs,fills:fills,texts:texts,odd:texts.length>20&&odd/texts.length>.25};
 }
+/* 쪽의 글자만(그림뿐인 쪽은 선을 뽑지 않고 이것만) */
+async function pageTexts(page,vp,V){V=V||vp.transform;var texts=[];try{var tc=await page.getTextContent();tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var m=mul(V,it.transform),size=Math.hypot(m[0],m[1]);if(size<0.5)return;texts.push({s:it.str,x:m[4],y:m[5],r:Math.atan2(m[1],m[0]),z:size,w:(it.width||0)})})}catch(e){}return texts}
 /* 최근에 연 쪽 6개(폰 3개)는 읽은 선·글자를 기억해 두고 다시 열 때 PDF를 다시 해석하지 않는다 */
 var PGC={L:[],max:MOB?3:6,
   has:function(pdf,n){return this.L.some(function(e){return e.pdf===pdf&&e.n===n})},
@@ -394,6 +381,12 @@ async function cidOpen(d,L){var u=await d.getData();if(u.length>16e7)return null
 function cidCmap(b){var v=new DataView(b.buffer,b.byteOffset,b.byteLength),n=v.getUint16(4),p=0,i;for(i=0;i<n;i++)if(v.getUint32(12+i*16)===0x636D6170)p=v.getUint32(20+i*16);if(!p)return null;var k=v.getUint16(p+2),o=0,sc=0;for(i=0;i<k;i++){var a=v.getUint16(p+4+i*8),e=v.getUint16(p+6+i*8),f=v.getUint32(p+8+i*8),w=a===3&&e===10?3:a===3&&e===1?2:a===0?1:0,ty=v.getUint16(p+f);if(w>sc&&(ty===4||ty===12)){sc=w;o=p+f}}if(!o)return null;var M=new Map(),put=function(g,c){if(g&&!M.has(g))M.set(g,c)};
   if(v.getUint16(o)===12){var ng=v.getUint32(o+12);for(i=0;i<ng&&i<60000;i++){var s0=v.getUint32(o+16+i*12),e0=v.getUint32(o+20+i*12),g0=v.getUint32(o+24+i*12);for(var c0=s0;c0<=e0&&c0-s0<70000;c0++)put(g0+c0-s0,c0)}return M}
   var sg=v.getUint16(o+6)>>1,E=o+14,B=E+sg*2+2,D=B+sg*2,R=D+sg*2;for(i=0;i<sg;i++){var en=v.getUint16(E+i*2),st=v.getUint16(B+i*2),dl=v.getUint16(D+i*2),ro=v.getUint16(R+i*2);if(st===65535)continue;for(var c=st;c<=en;c++){var g;if(!ro)g=c+dl&65535;else{var q=R+i*2+ro+(c-st)*2;if(q+2>b.length)break;g=v.getUint16(q);if(g)g=g+dl&65535}put(g,c)}}return M}
+/* ▶ src/js/103-libget.js */
+/* 바깥 도구 받기(libGet): jsdelivr에서 받아 지문(sha256)이 같을 때만 쓴다. 서비스워커가 기기에 둔다(libs-v1) → 다음부터는 인터넷 없이. f=[주소, 지문], say(받은 비율 0~1, 받은 바이트) */
+var LIBCDN='https://cdn.jsdelivr.net/npm/';
+async function libGet(f,say){var r=await fetch(LIBCDN+f[0]);if(!r.ok)throw new Error('도구를 받지 못했어요('+r.status+')');var b,n=+r.headers.get('content-length')||0;if(say&&r.body&&r.body.getReader){var rd=r.body.getReader(),A=[],g=0,s;while(!(s=await rd.read()).done){A.push(s.value);g+=s.value.length;say(n>g?g/n:0,g)}b=await new Blob(A).arrayBuffer()}else b=await r.arrayBuffer();
+  var h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),function(x){return x.toString(16).padStart(2,'0')}).join('');if(h!==f[1]){try{var c=await caches.open('libs-v1');await c.delete(LIBCDN+f[0])}catch(e){}throw new Error('받은 도구 파일이 이상해서 쓰지 않았어요')}return b}
+function libUrl(b){return URL.createObjectURL(new Blob([b],{type:'text/javascript'}))}
 /* ▶ src/js/105-txpool.js */
 /* ===================== v12.3 쪽 글자 나눠 읽기 — 170쪽 도면도 빨리 =====================
    전체 분석은 쪽마다 글자를 읽는 시간이 거의 전부(172쪽·87MB에 72초)라, PDF 읽는 일꾼(pdf.js 워커)을 더 띄워 나눠 읽는다. 파일은 조각으로만 읽어 메모리는 거의 늘지 않고,
@@ -537,7 +530,7 @@ function paintCore(lite){S.vdm=null;
   if(!S.cad||S.cadS){ctx.strokeStyle=RC.seg2;ctx.lineWidth=1/k;ctx.strokeRect(0,0,S.pw,S.ph)}
   var x0=v.x,y0=v.y,x1=v.x+W/k,y1=v.y+H/k;
   if(!lite){paintOv();paintZones(k)}
-  if(S.bg){if(S.rv)ctx.filter='invert(1) hue-rotate(180deg)';ctx.drawImage(S.bg,0,0,S.pw,S.ph);ctx.filter='none'}else if(!lite&&S.pdf&&!S.cad){/* 스캔 쪽 그림이 아직이면 미리 그려 둔 것으로 */var pv=vGet(S.pageNum);if(pv&&pv.im)ctx.drawImage(pv.c,pv.x,pv.y,stage.clientWidth/pv.z,stage.clientHeight/pv.z)}
+  if(S.bg){if(S.rv)ctx.filter='invert(1) hue-rotate(180deg)';ctx.drawImage(S.bg,0,0,S.pw,S.ph);if(S.hd&&S.hd.pg===S.pageNum&&!lite){var hd=S.hd;ctx.drawImage(hd.c,hd.x0,hd.y0,hd.x1-hd.x0,hd.y1-hd.y0)}ctx.filter='none'}else if(!lite&&S.pdf&&!S.cad){/* 스캔 쪽 그림이 아직이면 미리 그려 둔 것으로 */var pv=vGet(S.pageNum);if(pv&&pv.im)ctx.drawImage(pv.c,pv.x,pv.y,stage.clientWidth/pv.z,stage.clientHeight/pv.z)}
   if(S.cad&&S.cad.im)cxImDraw(ctx,S.cad,S.cadS,S.cadHid,k);
   /* 선: 그래픽카드(GLX) */
   GLX.paint(k,x0,y0,x1,y1);
@@ -623,7 +616,7 @@ function vMake(n){var C=S.cad,q=null;if(!n)return false;if(C){if(n>(C.fr||[]).le
   VW.key=vKey();var K=['cadS','segs','fills','texts','pw','ph','bg','view','pageNum','vdm'],o={},v0=cv,x0=ctx,d0=dpr,dd=vDd(),c=vCan(dd),f=fitFor(q.pw,q.ph);K.forEach(function(k){o[k]=S[k]});
   try{Object.assign(S,q,{bg:null,view:f,pageNum:n});cv=c;ctx=c.getContext('2d');dpr=dd;paintCore(true)}finally{cv=v0;ctx=x0;dpr=d0;Object.assign(S,o)}vPut(n,c,f);return true}
 /* 그림으로 된 쪽(스캔 PDF)은 pdf.js로 */
-async function vMakeImg(n){var pdf=S.pdf,k0=VW.key=vKey();try{var pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),dd=vDd(),c=vCan(dd),g=c.getContext('2d'),f=fitFor(v1.width,v1.height),k=f.z*dd,rc=rvColors();g.fillStyle='#fff';g.fillRect(-f.x*k,-f.y*k,v1.width*k,v1.height*k);await pg.render({canvasContext:g,viewport:pg.getViewport({scale:k,offsetX:-f.x*k,offsetY:-f.y*k})}).promise;if(S.pdf!==pdf||vKey()!==k0)return;var o=vCan(dd),h=o.getContext('2d');h.fillStyle=rc.cv;h.fillRect(0,0,o.width,o.height);if(S.rv)h.filter='invert(1) hue-rotate(180deg)';h.drawImage(c,0,0);c.width=0;f.bg=f.im=1;VW.key=k0;vPut(n,o,f)}catch(e){}}
+async function vMakeImg(n){var pdf=S.pdf,k0=VW.key=vKey();try{var pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),dd=vDd(),c=vCan(dd),g=c.getContext('2d'),f=fitFor(v1.width,v1.height),k=f.z*dd,rc=rvColors();g.fillStyle='#fff';g.fillRect(-f.x*k,-f.y*k,v1.width*k,v1.height*k);var pi=pfOn()&&await pfScan(n)&&await pfPage(n).catch(function(){return null});if(pi)g.drawImage(pi,-f.x*k,-f.y*k,v1.width*k,v1.height*k);else await pg.render({canvasContext:g,viewport:pg.getViewport({scale:k,offsetX:-f.x*k,offsetY:-f.y*k})}).promise;if(S.pdf!==pdf||vKey()!==k0)return;var o=vCan(dd),h=o.getContext('2d');h.fillStyle=rc.cv;h.fillRect(0,0,o.width,o.height);if(S.rv)h.filter='invert(1) hue-rotate(180deg)';h.drawImage(c,0,0);c.width=0;f.bg=f.im=1;VW.key=k0;vPut(n,o,f)}catch(e){}}
 /* 지금 쪽은 다 보이게 그려진 그림을 그대로 떠 둔다 */
 function vGrab(){VW.key=vKey();var r=VW.r,v=S.view,n=S.pageNum||0;var e0=vGet(n);if(!S.segs.length||!r||e0&&e0.bg===(S.bg?1:0)||!S.cad&&!S.bg&&S.segs.length<2)return;if(r.pg===S.pageNum&&r.s===S.segs&&r.z===v.z&&r.x===v.x&&r.y===v.y&&Math.abs(v.z/S.fitZ-1)<.012&&cv.width>9){var c=vCan(vDd());c.getContext('2d').drawImage(cv,0,0,c.width,c.height);vPut(n,c,{x:v.x,y:v.y,z:v.z})}else if(n)vMake(n)}
 function vSoon(){clearTimeout(VW.gt);VW.gt=setTimeout(function(){if(S.tab!=='qty'||document.hidden)return;if(vBusy()||VW.hold){vSoon();return}vGrab();pgPre()},vBig()?150:600)}
@@ -632,7 +625,7 @@ function pgPre(){clearTimeout(VW.pt);if(!S.pdf||!S.pageNum||S.tab!=='qty'||S.win
   VW.pt=setTimeout(function(){if(document.hidden||S.pageNum!==n)return;if(vBusy()||S.pageLoading||VW.hold){pgPre();return}VW.key=vKey();for(var i=0;i<L.length;i++)if(!vGet(L[i])){if(vMake(L[i])){pgPre();return}if(!S.cad&&S.bg){var q=L[i];vMakeImg(q).then(function(){if(vGet(q))pgPre()});return}}},vBig()?70:500)}
 /* ---------- 옮기고 키우기 ---------- */
 /* 다 그리고 나면: 옮겨 두었던 그림을 제자리로 */
-function vDone(){var v=S.view;VW.r={x:v.x,y:v.y,z:v.z,pg:S.pageNum,s:S.segs,w:cv.width,h:cv.height};VW.at=performance.now();clearTimeout(VW.tm);if(VW.tr)vRest();vSoon()}
+function vDone(){var v=S.view;VW.r={x:v.x,y:v.y,z:v.z,pg:S.pageNum,s:S.segs,w:cv.width,h:cv.height};VW.at=performance.now();clearTimeout(VW.tm);if(VW.tr)vRest();vSoon();pfSharp()}
 function vRest(){VW.tr=0;cv.style.transition=cv.style.transform=cv.style.opacity='';var d=$('drCv');if(d)d.style.transform='';if(VW.U){VW.U.hidden=true;VW.U.textContent=''}VW.o=null;stage.classList.remove('pg-mv')}
 function vSame(){var r=VW.r;return !!r&&r.pg===S.pageNum&&r.s===S.segs&&r.w===cv.width&&r.h===cv.height}
 /* 보는 자리만 바뀌었을 때(글·표시가 바뀌면 draw) */
@@ -684,8 +677,39 @@ async function pgTurn(d){var N=S.pdf?S.pdf.numPages:0;if(!N)return false;if(VW.t
 function pgTip(n){if(!vBig()||!matchMedia('(max-width:979px) and (orientation:landscape)').matches)return;var t=$('pgTip');if(t)t.remove();t=document.createElement('div');t.id='pgTip';t.textContent=pgNm(n)+'  '+n+' / '+S.pdf.numPages;t.addEventListener('animationend',function(){t.remove()});stage.appendChild(t)}
 /* 전체 ↔ 한 장 */
 function pgAll(){if(!S.cad)return;if(S.pageNum){VW.back=S.pageNum;loadPage(0).then(function(){fillPageSelect()});return}var n=S.view.z>S.fitZ*1.4&&pgAt()||VW.back||1;loadPage(Math.min(n,S.pdf.numPages))}
+/* 폰: 도면부터 보이고, 손이 멈추면 아래 칸(수량)을 센다 */
+function sideSoon(){S.sideD=1;clearTimeout(VW.sd);VW.sd=setTimeout(function go(){if(!S.sideD||vBig()||!S.cad)return;if(vBusy()||S.pageLoading||VW.hold){VW.sd=setTimeout(go,350);return}S.sideD=0;renderCadPanel()},420)}
 /* 크게 보는 동안 미뤄 둔 옆 칸 */
 function sideNow(){if(!S.sideD)return;S.sideD=0;setTimeout(function(){if(S.idx)fillPageSelect();if(S.cad)renderCadPanel();renderAutoPanel();renderGroups();lnKick()},60)}
+/* ▶ src/js/112-pdfium.js */
+/* ===================== v12.51 PDFium(pf*) — 크롬이 쓰는 PDF 엔진으로 스캔·그림 도면을 빨리, 뒤에서 =====================
+   스캔 PDF 도면은 쪽을 열 때마다 pdf.js가 큰 그림을 화면 쪽에서 새로 그려 넘기기에 1~2초씩 걸리고, 확대하면 흐렸다.
+   ① 일꾼(워커)에서 PDFium이 그린다(실제 도면에서 1.3~3.4배 빠르고, 그리는 동안 화면이 안 멈춤) ② 앞뒤 쪽은 미리 그려 둔다(PDFM.L) ③ 확대하면 보이는 자리만 화면 점 크기로 다시 그려 얹는다(S.hd)
+   ④ 그림뿐인 쪽은 선 뽑기(pageParse)를 건너뛴다. 못 받거나 안 되면(PDFM.st -1) 전처럼 pdf.js. @embedpdf/pdfium 2.15.1(MIT, PDFium은 BSD·Apache), 처음 한 번 5MB */
+var PDFM={w:null,st:0,n:0,q:{},pdf:null,L:[],max:MOB?3:5,ld:null,tl:0,F:{js:['@embedpdf/pdfium@2.15.1/dist/index.browser.js','2b8b6db33451f2599385697fe5bf634abdfbb093fec497febd7fb60b5aeea8ca'],wasm:['@embedpdf/pdfium@2.15.1/dist/pdfium.wasm','5e4cd023c3dad4a895b3571ca573d3fc51bac6de48360d95283134385b954eaa']}};
+/* 일꾼 속: 문서 하나를 들고 쪽 정보·그림을 돌려준다 */
+function pfCode(){return 'let P,M,D=0,ptr=0;onmessage=async e=>{const m=e.data;try{let r=null,t=[];if(m.op==="init"){const X=await import(m.js);P=await X.init({wasmBinary:m.wasm});P.PDFiumExt_Init();M=P.pdfium;r=1}else if(m.op==="open"){if(D)P.FPDF_CloseDocument(D);if(ptr)M.wasmExports.free(ptr);D=0;const u=new Uint8Array(m.buf);ptr=M.wasmExports.malloc(u.length);if(!ptr)throw new Error("MEM");M.HEAPU8.set(u,ptr);D=P.FPDF_LoadMemDocument(ptr,u.length,"");if(!D)throw new Error("OPEN "+P.FPDF_GetLastError());r=P.FPDF_GetPageCount(D)}else if(m.op==="info"){const g=P.FPDF_LoadPage(D,m.n-1);if(!g)throw new Error("PAGE");const k=P.FPDFPage_CountObjects(g);let im=0;if(k<60)for(let i=0;i<k;i++)if(P.FPDFPageObj_GetType(P.FPDFPage_GetObject(g,i))===3)im++;r={w:P.FPDF_GetPageWidthF(g),h:P.FPDF_GetPageHeightF(g),k,im};P.FPDF_ClosePage(g)}else if(m.op==="draw"){const g=P.FPDF_LoadPage(D,m.n-1);if(!g)throw new Error("PAGE");let W=P.FPDF_GetPageWidthF(g),H=P.FPDF_GetPageHeightF(g);if(m.rot&1)[W,H]=[H,W];const z=m.z||Math.min(4,Math.sqrt(m.px/(W*H))),fw=Math.round(W*z),fh=Math.round(H*z),w=m.w||fw,h=m.h||fh,bm=P.FPDFBitmap_Create(w,h,1);if(!bm){P.FPDF_ClosePage(g);throw new Error("MEM")}P.FPDFBitmap_FillRect(bm,0,0,w,h,0xffffffff);P.FPDF_RenderPageBitmap(bm,g,-(m.x||0),-(m.y||0),fw,fh,m.rot||0,0x11);const s=P.FPDFBitmap_GetStride(bm),b=P.FPDFBitmap_GetBuffer(bm),d=new Uint8ClampedArray(w*h*4);if(s===w*4)d.set(M.HEAPU8.subarray(b,b+s*h));else for(let y=0;y<h;y++)d.set(M.HEAPU8.subarray(b+y*s,b+y*s+w*4),y*w*4);P.FPDFBitmap_Destroy(bm);P.FPDF_ClosePage(g);const c=await createImageBitmap(new ImageData(d,w,h));r=c;t=[c]}postMessage({id:m.id,r},t)}catch(x){postMessage({id:m.id,err:String(x&&x.message||x)})}}'}
+function pfAsk(m,tr){return new Promise(function(ok,no){if(!PDFM.w){no(new Error('PDFium 없음'));return}m.id=++PDFM.n;PDFM.q[m.id]=[ok,no];PDFM.w.postMessage(m,tr||[])})}
+function pfLoad(){if(PDFM.ld)return PDFM.ld;PDFM.ld=(async function(){var B=await Promise.all([libGet(PDFM.F.js),libGet(PDFM.F.wasm)]),u=libUrl(pfCode());PDFM.w=new Worker(u,{type:'module'});PDFM.w.onmessage=function(e){var d=e.data,q=PDFM.q[d.id];delete PDFM.q[d.id];if(q)d.err?q[1](new Error(d.err)):q[0](d.r);else if(d.r&&d.r.close)d.r.close()};PDFM.w.onerror=function(){pfOff()};await pfAsk({op:'init',js:libUrl(new TextDecoder().decode(B[0]).replace(/import\.meta\.url/g,JSON.stringify(LIBCDN))/* blob 주소에서는 상대 주소를 못 만든다. wasm은 우리가 직접 준다 */),wasm:B[1]},[B[1]]);PDFM.st=1})();PDFM.ld.catch(function(e){console.warn('PDFium',e);pfOff()});return PDFM.ld}
+function pfOff(){PDFM.st=-1;PDFM.pdf=null;var Q=PDFM.q;PDFM.q={};Object.keys(Q).forEach(function(k){Q[k][1](new Error('PDFium 멈춤'))});if(PDFM.w){PDFM.w.terminate();PDFM.w=null}}
+function pfClear(){if(PDFM.L.some(function(e){return e.c===S.bg}))S.bg=null;PDFM.L.forEach(function(e){e.c.close()});PDFM.L=[];if(S.hd&&S.hd.c)S.hd.c.close();S.hd=null}
+/* 문서 열기(openPdf가 부름). 끝나기 전에는 pdf.js가 그린다 */
+function pfOpen(file,pdf){PDFM.pdf=null;pfClear();if(PDFM.st<0||!window.Worker||!window.createImageBitmap||file.size>(MOB?9e7:3e8))return;var n=PDFM.op=(PDFM.op||0)+1;PDFM.wt=pfLoad().then(function(){return file.arrayBuffer()}).then(function(b){return pfAsk({op:'open',buf:b},[b])}).then(function(k){if(PDFM.op===n&&S.pdf===pdf&&k===pdf.numPages)PDFM.pdf=pdf}).catch(function(e){console.warn('PDFium 열기',e)})}
+function pfOn(){return PDFM.st===1&&PDFM.pdf&&PDFM.pdf===S.pdf&&!S.cad}
+function pfRot(){return ((S.pdf&&S.pdf.scan&&S.pdf.scan.rot||0)/90&3)}
+function pfGet(n){for(var i=0;i<PDFM.L.length;i++){var e=PDFM.L[i];if(e.pdf===S.pdf&&e.n===n&&e.r===pfRot()){PDFM.L.splice(i,1);PDFM.L.unshift(e);return e.c}}return null}
+/* 쪽 그림(기억에 있으면 그것) */
+async function pfPage(n){var c=pfGet(n);if(c)return c;var pdf=S.pdf,r=pfRot();c=await pfAsk({op:'draw',n:n,rot:r,px:MOB?5.5e6:1.1e7});if(S.pdf!==pdf){c.close();return null}PDFM.L.unshift({pdf:pdf,n:n,r:r,c:c});/* 넘치면 지금 보는 쪽에서 가장 먼 것부터(보이는 것은 두고) */var at=S.pageNum||n;PDFM.L.slice().sort(function(a,b){return Math.abs(b.n-at)-Math.abs(a.n-at)}).slice(0,Math.max(0,PDFM.L.length-PDFM.max)).forEach(function(o){if(o.c===S.bg||o.c===c)return;PDFM.L.splice(PDFM.L.indexOf(o),1);o.c.close()});return c}
+/* 그림뿐인 쪽인가(스캔). 글자가 든 쪽은 PDFium에 맡기지 않는다: 글꼴이 안 든 PDF면 한글이 빠질 수 있다 */
+async function pfScan(n){var m=PDFM.S||(PDFM.S=new Map());if(m.p!==S.pdf){m.clear();m.p=S.pdf}if(m.has(n))return m.get(n);try{var i=await pfAsk({op:'info',n:n}),v=i.k>0&&i.im===i.k&&i.k<60;if(m.p===S.pdf)m.set(n,v);return v}catch(e){return false}}
+/* 앞뒤 쪽 미리 */
+function pfAhead(n){clearTimeout(PDFM.at);PDFM.at=setTimeout(async function(){for(var p of MOB?[n+1,n-1]:[n+1,n-1,n+2]){if(!pfOn()||S.pageNum!==n||document.hidden)return;if(p<1||p>S.pdf.numPages||pfGet(p))continue;try{if(await pfScan(p))await pfPage(p)}catch(e){return}}},160)}
+/* 확대: 보이는 자리만 화면 점 크기로. 움직임이 멈춘 뒤 한 번 */
+function pfSharp(){clearTimeout(PDFM.tt);if(!S.bg||!pfOn()||!(S.bg instanceof ImageBitmap)/* pdf.js가 그린 쪽은 그대로 */)return;PDFM.tt=setTimeout(async function(){if(!S.bg||!pfOn()||vBusy()){if(S.bg&&pfOn())pfSharp();return}var n=S.pageNum,v=S.view,k=v.z*dpr;if(k<=S.bg.width/S.pw*1.12)return;k=Math.min(k,40);var x0=Math.max(0,v.x),y0=Math.max(0,v.y),x1=Math.min(S.pw,v.x+cv.width/(v.z*dpr)),y1=Math.min(S.ph,v.y+cv.height/(v.z*dpr));if(x1-x0<1||y1-y0<1)return;var q=Math.sqrt(Math.min(1,6e6/((x1-x0)*(y1-y0)*k*k)));k*=q;var h=S.hd;if(h&&h.pg===n&&h.k>=k*.98&&h.x0<=x0+.5&&h.y0<=y0+.5&&h.x1>=x1-.5&&h.y1>=y1-.5)return;
+    var X=Math.floor(x0*k),Y=Math.floor(y0*k),W=Math.ceil(x1*k)-X,H=Math.ceil(y1*k)-Y,id=++PDFM.tl;try{var c=await pfAsk({op:'draw',n:n,rot:pfRot(),z:k,x:X,y:Y,w:W,h:H});if(id!==PDFM.tl||S.pageNum!==n||!S.bg){c.close();return}if(S.hd&&S.hd.c)S.hd.c.close();S.hd={pg:n,k:k,c:c,x0:X/k,y0:Y/k,x1:(X+W)/k,y1:(Y+H)/k};draw()}catch(e){}},130)}
+/* 쪽 그림을 바탕(S.bg)으로: PDFium이 되면 그것, 아니면 pdf.js */
+async function pdfBg(page,vp,n,pdf){if(S.hd&&S.hd.pg!==n)S.hd=null;var c=null;if(pfOn()&&await pfScan(n))try{c=await pfPage(n)}catch(e){}if(!c)try{var sc=Math.min(4,Math.sqrt(1.2e7/(vp.width*vp.height))),v2=page.getViewport({scale:sc});c=document.createElement('canvas');c.width=Math.round(v2.width);c.height=Math.round(v2.height);await page.render({canvasContext:c.getContext('2d'),viewport:v2}).promise}catch(e){return}
+  if(S.pageNum===n&&S.pdf===pdf){S.bg=c;draw();pfSharp();if(pfOn())pfAhead(n)}}
 /* ▶ src/js/120-qa.js */
 /* ===================== 내역 검토 엔진: 산출서·집계표·내역서·일위대가·단가대비표(xlsx)를 서로 맞춰 본다 ===================== */
 /* 도면 인식과 달리 숫자끼리의 대조라 틀릴 일이 거의 없는 검토 — 산식 재계산, 산출→집계→내역 수량 흐름, 금액 산술, 할증률, 부속 짝, 단가 선택 */
@@ -879,7 +903,7 @@ async function cadRead(file){
       if(m.type==='step'){cadProg(m.step,m.pct);return}if(m.type==='need'){cxrGive(file,m.names,xr).then(function(A){if(CADW===w)w.postMessage({refs:A},A.map(function(a){return a.buf}))});return}if(m.type==='warm')return;
       CADW=null;cadProgEnd();if(m.type!=='err'&&mb<40&&!CADIDLE){w.onmessage=null;w.onerror=null;CADIDLE=w}else w.terminate();
       if(m.type==='err'){no(new Error(m.msg==='EMPTY'?'이 파일에는 그려 보여 줄 것이 없어요(빈 도면이거나 3차원 입체만 들어 있어요).':m.msg==='XREF'?'이 파일은 다른 DWG(외부참조)를 불러오는 껍데기라 보여 줄 것이 없어요. 불러오는 DWG도 같이 골라 열어 주세요.':m.msg==='READ'?'이 CAD 파일을 읽지 못했어요. AutoCAD에서 2018 이하 형식 DWG나 DXF로 다시 저장해 보세요.':m.msg==='MEM'?'파일이 너무 커서 메모리가 모자라요. CAD에서 필요한 시트만 따로 저장(WBLOCK)해 열어 주세요.':'CAD 파일을 여는 중 문제가 생겼어요: '+m.msg));return}
-      if(m.C.xb)m.C.xr=xr;m.C.fp=fp;m.C.pv=CADPV+(m.C.so?.5:0);if(kp){m.C.ofr=kp.ofr;m.C.opg=kp.opg;kp=null}if(old){m.C.ofr=old.ofr||cxFr(old);m.C.opg=cxPgMap(old,m.C);try{cxErMig(old,m.C,fp,xf)}catch(e){try{console.warn('cxErMig',e)}catch(x){}}old=null}ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&(e.message==='SIZE'||/transaction|clone|too large|DataError/i.test(e.name+e.message))?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
+      if(m.C.xb)m.C.xr=xr;m.C.fp=fp;m.C.pv=CADPV+(m.C.so?.5:0);if(kp){m.C.ofr=kp.ofr;m.C.opg=kp.opg;kp=null}if(old){m.C.ofr=old.ofr||cxFr(old);m.C.opg=cxPgMap(old,m.C);try{cxErMig(old,m.C,fp,xf)}catch(e){try{console.warn('cxErMig',e)}catch(x){}}old=null}ok(m.C);if(fp)setTimeout(function(){CADSAVE.put(fp,m.C,file).then(function(){fxKick();if(S.cad===m.C)setStatus('CAD 열기 완료 · '+file.name+' · 이 기기에 기억해 뒀어요. 다음부터는 바로 열려요')}).catch(function(e){try{console.warn('CADSAVE',e)}catch(x){}toast(e&&(e.message==='SIZE'||/transaction|clone|too large|DataError/i.test(e.name+e.message))?'도면이 아주 커서 이 기기에 기억하지 못했어요. 다음에도 처음처럼 읽어요.':'저장 공간이 모자라 이 도면을 기억하지 못했어요. 다음에도 처음처럼 읽어요(디스크 여유를 확인해 주세요).',7000)})},300)};
     w.postMessage({ask:1,cap:cadCap(mobile),buf:buf,name:file.name,isDxf:/\.dxf$/i.test(file.name)},[buf])})}
 async function openCad(file){var C;try{C=await cadRead(file)}catch(e){if(e.message)toast(e.message,8000);return}cadShow(C,file,C.fp)}
 
@@ -1347,7 +1371,7 @@ var PDFSAVE={
 $('pdfFile').addEventListener('click',function(){if(ls('ed-cad-used'))cadWarm()});
 $('pdfFile').addEventListener('change',function(e){var fl=[].slice.call(e.target.files||[]);if(fl.length>1){e.target.value='';cxsOpen(fl);return}var f=fl[0];if(f&&/\.(dwg|dxf)$/i.test(f.name)){openCad(f);return}if(f){openPdf(f);PDFSAVE.put(f).catch(function(){toast('도면을 이 기기에 저장하지 못했습니다(저장 공간 부족일 수 있음). 다시 켜면 다시 열어야 합니다.',5000)})}});
 setTimeout(function(){
-  try{if(/[?&]win=2/.test(location.search))throw 0;PDFSAVE.get().then(function(r){if(r&&!S.pdf&&!S.loading){var m=r.meta;openPdf(vwTag(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}),m.vw))}}).catch(function(){})}catch(e){}
+  try{if(/[?&]win=2/.test(location.search))throw 0;PDFSAVE.get().then(function(r){if(r&&!S.pdf&&!S.loading){var m=r.meta;if(m.fx){fxLast(m.fx).then(function(f){if(f&&!S.pdf&&!S.loading)openPdf(f)});return}openPdf(vwTag(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}),m.vw))}}).catch(function(){})}catch(e){}
 },800);
 $('goPage').addEventListener('click',function(){loadPage(parseInt($('pageNo').value,10)||1)});
 $('pageNo').addEventListener('keydown',function(e){if(e.key==='Enter')loadPage(parseInt($('pageNo').value,10)||1)});
@@ -2784,7 +2808,7 @@ async function revOpen(p,r){
   if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length)await qaAddFiles(fs)}
   renderHome();
 }
-async function fileRec(f){var id=pid();await PDB.put(id,f);return {fid:id,name:f.name,size:f.size,type:f.type,mod:f.lastModified}}
+async function fileRec(f){if(f._real)f=await f._real()||f;var id=pid();await PDB.put(id,f);return {fid:id,name:f.name,size:f.size,type:f.type,mod:f.lastModified}}
 function revForm(p,useCur){
   closeSheet();var n=p.revs.length,h='<div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>'+esc(p.name)+' · 새 차수</b><div class="mini">도면 PDF와 내역 엑셀을 차수별로 이 기기에 보관해요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
   h+='<div class="es-sec"><h4>차수 이름</h4><input type="text" id="rvL" value="'+esc(revLabel(n))+'"></div>';
@@ -4451,7 +4475,7 @@ async function winSheet(){var p=curProj(),R=p?(p.revs||[]).filter(function(r){re
 async function winBoot(){var q=new URLSearchParams(location.search);if(q.get('win')!=='2')return;S.win2=true;document.body.classList.add('win2');document.title='공감 · 비교 창';S.winFollow=q.get('f')==='1';winCh();
   for(var i=0;i<60&&!S.projs;i++)await new Promise(function(r){setTimeout(r,100)});
   var p=(S.projs||[]).filter(function(x){return x.id===q.get('p')})[0],r=p&&(p.revs||[]).filter(function(x){return x.id===q.get('r')})[0],f=null;
-  if(r&&r.pdf){f=await revDoc(r);S.cur={p:p.id,r:r.id}}else{var L=await PDFSAVE.get().catch(function(){return null});if(L)f=vwTag(new File([L.blob],L.meta.name||'도면.pdf',{type:'application/pdf',lastModified:L.meta.mod||0}),L.meta.vw)}
+  if(r&&r.pdf){f=await revDoc(r);S.cur={p:p.id,r:r.id}}else{var L=await PDFSAVE.get().catch(function(){return null});if(L&&L.meta.fx)f=await fxLast(L.meta.fx);else if(L)f=vwTag(new File([L.blob],L.meta.name||'도면.pdf',{type:'application/pdf',lastModified:L.meta.mod||0}),L.meta.vw)}
   if(!f){toast('열 도면을 찾지 못했어요.');return}setTab('qty');await openPdf(f);
   var no=q.get('no')!==''&&q.get('no')!=null?+q.get('no'):null,pg=+q.get('pg')||1;for(var k=0;k<200;k++){if(S.idx&&S.idx.length&&(no==null||S.idx.some(function(x){return x.no===no})||!/읽는 중/.test($('status').textContent)))break;await new Promise(function(r){setTimeout(r,150)})}
   var row=no!=null&&S.idx?S.idx.filter(function(x){return x.no===no})[0]:null;S.winQuiet=true;loadPage(row?row.page:pg);
@@ -8243,6 +8267,44 @@ function sfMul(O){var J=O.filter(function(s){return s.zn})[0];if(!J)return;O.for
 function sfSheet(sh){if(sh.san||!sh.rows||sh.rows.length<3)return null;return sfWide(sh)||sfList(sh)}
 /* 산출서에 적힌 회로 줄 모두(파일을 넘어) */
 function sfAll(){var o=[];(S.qaFiles||[]).forEach(function(f){(f.all||[]).forEach(function(sh){(sh.san||[]).forEach(function(x){o.push(x)})})});return o}
+/* ▶ src/js/414-ocr.js */
+/* ===================== v12.51 글자 읽기 엔진(ko*) — PaddleOCR 한국어(PP-OCRv5)를 기기 안에서 =====================
+   스캔 내역서 칸(415 scCells)·스캔 도면(416)·명함(470)이 모두 여기를 쓴다. 그림은 밖으로 나가지 않는다(모델만 처음 한 번 받아 기기에 둠, 약 36MB).
+   · 같은 내역서 낱말로 재면 틀린 글자가 예전 엔진(Tesseract) 4.2% → 0.3%(보통 스캔), 특히 'LP-1A'·'LED 평판등'처럼 한글·영문이 섞인 말. 못 받으면 예전 엔진으로(KO.off)
+   · 모델: @deepailab/ocr-recognizer-ko·ocr-detector 3.10.0(PaddleOCR, Apache-2.0), 돌리는 것: onnxruntime-web 1.24.3(MIT). 받은 파일은 지문(sha256)이 같을 때만 쓴다 */
+var KO={ld:null,off:0,q:Promise.resolve(),
+ F:{ort:['onnxruntime-web@1.24.3/dist/ort.wasm.min.js','4043d2deda6a2e2fc783afc2b06d984068808181b88d451862c1230c433fce7a'],mjs:['onnxruntime-web@1.24.3/dist/ort-wasm-simd-threaded.mjs','5687566b1bc1c8cf628d76c2ddb16b2a3b81a7997273d4666564880495088e57'],wasm:['onnxruntime-web@1.24.3/dist/ort-wasm-simd-threaded.wasm','be0e129949062ad50290ef94683fac8be5bb6156f709e030b7a5f1661a2f6c17'],rec:['@deepailab/ocr-recognizer-ko@3.10.0/korean_PP-OCRv5_rec_mobile.onnx','cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b'],det:['@deepailab/ocr-detector@3.10.0/PP-OCRv6_det_small.onnx','090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f']}};
+/* 모델 끝에 적힌 글자표(metadata 'character') */
+function koDict(b){var u=new Uint8Array(b),k=[99,104,97,114,97,99,116,101,114,18],i=u.length-k.length;for(;i>=0;i--){for(var j=0;j<k.length&&u[i+j]===k[j];j++);if(j===k.length)break}if(i<0)throw new Error('글자표가 없어요');i+=k.length;var n=0,s=0,c;do{c=u[i++];n+=(c&127)*Math.pow(2,s);s+=7}while(c>127);return new TextDecoder().decode(u.subarray(i,i+n)).split('\n')}
+function koLoad(say){if(KO.off)return Promise.reject(new Error('예전 엔진으로'));if(KO.ld)return KO.ld;var tot=0,step=function(){if(say)say(tot)},g=function(k){var l=0;return libGet(KO.F[k],function(_,n){tot+=n-l;l=n;step()})};
+  KO.ld=(async function(){var B=await Promise.all(['ort','mjs','wasm','rec','det'].map(g));if(!window.ort)await new Promise(function(ok,no){var s=document.createElement('script');s.src=libUrl(B[0]);s.onload=ok;s.onerror=function(){no(new Error('글자 읽기 도구를 켜지 못했어요'))};document.head.appendChild(s)});
+    var E=ort.env.wasm;E.numThreads=1;E.wasmBinary=B[2];E.wasmPaths={mjs:libUrl(B[1])};E.proxy=true;/* 일꾼(워커)에서 돌려 화면이 멈추지 않게 */var o={executionProviders:['wasm']};KO.D=koDict(B[3]);KO.rec=await ort.InferenceSession.create(new Uint8Array(B[3]),o);KO.det=await ort.InferenceSession.create(new Uint8Array(B[4]),o);KO.num=koSet('0123456789,.-%');return KO})();
+  KO.ld.catch(function(){KO.off=1;KO.ld=null});return KO.ld}
+function koSet(s){var m={0:1};KO.D.forEach(function(c,i){if(c&&s.indexOf(c)>=0)m[i+1]=1});return Object.keys(m).map(Number)}
+/* 엔진을 쓸 수 있나(처음이면 받는다). 안 되면 false → 부르는 쪽이 예전 엔진으로 */
+async function koOk(say){if(KO.off||!window.WebAssembly||MOB&&navigator.deviceMemory&&navigator.deviceMemory<3||ls('ed-ocr')==='old')return false;try{await koLoad(KO.D||!say?null:function(b){say('처음 한 번 글자 읽기 도구 받는 중 '+(b/1048576).toFixed(0)+' / 36MB')});return true}catch(e){console.warn('글자 엔진',e);return false}}
+/* 한 번에 하나씩(모델은 하나) */
+function koQ(f){var p=KO.q.then(f,f);KO.q=p.catch(function(){});return p}
+/* 줄 그림 여러 개 [{c 그림, x,y,w,h}] → [{t,c 자신도 0~100}]. 폭이 비슷한 것끼리 묶어 읽는다. num=1이면 숫자만 */
+async function koLines(L,num){var H=48,O=L.map(function(){return {t:'',c:0}}),I=L.map(function(q,i){return {i:i,w:Math.max(16,Math.min(2400,Math.round(q.w*H/q.h)))}}).filter(function(q){return L[q.i].w>2&&L[q.i].h>2}).sort(function(a,b){return a.w-b.w}),k=document.createElement('canvas'),g=k.getContext('2d',{willReadFrequently:true});
+  while(I.length){var n=1,W=Math.max(48,I[0].w);while(n<I.length&&n<12&&I[n].w<=Math.max(I[0].w*1.25,I[0].w+24))n++;var P=I.splice(0,n);W=Math.max(W,P[n-1].w);var x=new Float32Array(n*3*H*W);x.fill(1);
+    P.forEach(function(q,b){var s=L[q.i];k.width=q.w;k.height=H;g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,q.w,H);g.drawImage(s.c,s.x,s.y,s.w,s.h,0,0,q.w,H);var d=g.getImageData(0,0,q.w,H).data;for(var c=0;c<3;c++){var o=(b*3+c)*H*W;for(var y=0;y<H;y++)for(var z=0,j=y*q.w*4+2-c;z<q.w;z++,j+=4)x[o+y*W+z]=d[j]/127.5-1}});
+    var r=await koQ(function(){var f={};f[KO.rec.inputNames[0]]=new ort.Tensor('float32',x,[n,3,H,W]);return KO.rec.run(f)}),y=r[KO.rec.outputNames[0]],T=y.dims[1],M=y.dims[2],V=y.data;
+    P.forEach(function(q,b){var s='',l=0,cf=0,cn=0,N=num?KO.num:null;for(var t=0;t<T;t++){var o=(b*T+t)*M,m=0,v=-1,e;if(N)for(e=0;e<N.length;e++){if(V[o+N[e]]>v){v=V[o+N[e]];m=N[e]}}else for(e=0;e<M;e++)if(V[o+e]>v){v=V[o+e];m=e}if(m&&m!==l){s+=m<=KO.D.length&&KO.D[m-1]||' ';cf+=v;cn++}l=m}O[q.i]={t:s.trim().replace(/(\d),\s+(?=\d{3}(?!\d))/g,'$1,')/* '41, 808' */,c:cn?cf/cn*100:0}})}
+  return O}
+/* 칸 하나를 줄로: 잉크가 있는 가로 띠. 점·받침이 떨어진 얇은 띠는 가까운 줄에 */
+function koBands(c,x,y,w,h){var k=document.createElement('canvas');k.width=Math.max(1,Math.round(w));k.height=Math.max(1,Math.round(h));var g=k.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,k.width,k.height);g.drawImage(c,x,y,w,h,0,0,k.width,k.height);var d=g.getImageData(0,0,k.width,k.height).data,B=[],on=-1,Wd=k.width,Hd=k.height,x0=Wd,x1=0,I=new Uint8Array(Wd*Hd);for(var p0=0;p0<I.length;p0++)if(d[p0*4]+d[p0*4+1]+d[p0*4+2]<480)I[p0]=1;/* 혼자 떨어진 점(스캔 얼룩)은 글자가 아니다 */var nb=function(o){return (I[o-1]||0)+(I[o+1]||0)+(I[o-Wd]||0)+(I[o+Wd]||0)+(I[o-Wd-1]||0)+(I[o-Wd+1]||0)+(I[o+Wd-1]||0)+(I[o+Wd+1]||0)>2};
+  for(var j=0;j<=Hd;j++){var n=0;if(j<Hd)for(var i=0,q=j*Wd;i<Wd;i++,q++)if(I[q]&&nb(q)){n++;if(i<x0)x0=i;if(i>x1)x1=i}if(n){if(on<0)on=j}else if(on>=0){B.push([on,j]);on=-1}}
+  if(!B.length)return [];var m=Math.max.apply(null,B.map(function(b){return b[1]-b[0]})),R=[];B.forEach(function(b){var p=R[R.length-1];if(p&&(b[0]-p[1]<Math.max(2,m*.18)||b[1]-b[0]<m*.45&&b[0]-p[1]<m*.4||p[1]-p[0]<m*.45&&b[0]-p[1]<m*.4)&&b[1]-p[0]<m*1.6)p[1]=b[1];else R.push(b.slice())});
+  R=R.filter(function(b){return b[1]-b[0]>=Math.max(3,m*.2)});var sx=w/Wd,sy=h/Hd;return R.map(function(b){var hh=b[1]-b[0],pd=Math.max(2,hh*.18),a=Math.max(0,b[0]-pd),z=Math.min(Hd,b[1]+pd),l=Math.max(0,x0-hh*.3),r=Math.min(Wd,x1+hh*.3);return {c:c,x:x+l*sx,y:y+a*sy,w:(r-l)*sx,h:(z-a)*sy}})}
+/* 칸 여러 개 → [{t,c}] (칸 안의 두 줄은 띄어 잇는다) */
+async function koCells(R,num){var L=[],W=[];R.forEach(function(q,i){(q.L||koBands(q.c,q.x,q.y,q.w,q.h)).forEach(function(l){L.push(l);W.push(i)})});var T=await koLines(L,num),O=R.map(function(){return {t:'',c:100}});T.forEach(function(t,k){if(!t.t)return;var o=O[W[k]];o.t+=(o.t&&!num?' ':'')+t.t;o.c=Math.min(o.c,t.c)});return O}
+/* 그림 한 장에서 글줄 찾아 읽기 → [{t,c,x0,y0,x1,y1}] 위→아래. mx: 찾을 때 줄이는 긴 변 */
+async function koPage(cv,mx){var z=Math.min(1,(mx||1280)/Math.max(cv.width,cv.height)),W=Math.max(32,Math.round(cv.width*z/32)*32),H=Math.max(32,Math.round(cv.height*z/32)*32),k=document.createElement('canvas');k.width=W;k.height=H;var g=k.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(cv,0,0,W,H);var d=g.getImageData(0,0,W,H).data,n=W*H,x=new Float32Array(3*n),i;for(i=0;i<n;i++){x[i]=(d[i*4+2]/255-.485)/.229;x[i+n]=(d[i*4+1]/255-.456)/.224;x[i+2*n]=(d[i*4]/255-.406)/.225}
+  var r=await koQ(function(){var f={};f[KO.det.inputNames[0]]=new ort.Tensor('float32',x,[1,3,H,W]);return KO.det.run(f)}),P=r[KO.det.outputNames[0]].data,S0=new Uint8Array(n),st=new Int32Array(n),B=[],sx=cv.width/W,sy=cv.height/H;
+  for(i=0;i<n;i++){if(S0[i]||P[i]<.3)continue;var a=0,b=1,x0=W,x1=0,y0=H,y1=0,s=0;st[0]=i;S0[i]=1;while(a<b){var p=st[a++],px=p%W,py=(p-px)/W;s+=P[p];if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;if(px&&!S0[p-1]&&P[p-1]>=.3){S0[p-1]=1;st[b++]=p-1}if(px<W-1&&!S0[p+1]&&P[p+1]>=.3){S0[p+1]=1;st[b++]=p+1}if(py&&!S0[p-W]&&P[p-W]>=.3){S0[p-W]=1;st[b++]=p-W}if(py<H-1&&!S0[p+W]&&P[p+W]>=.3){S0[p+W]=1;st[b++]=p+W}}
+    var w=x1-x0+1,h=y1-y0+1;if(b<12||s/b<.55||h<3)continue;var e=w*h*1.5/(2*(w+h))+1;B.push({x0:Math.max(0,(x0-e)*sx),x1:Math.min(cv.width,(x1+1+e)*sx),y0:Math.max(0,(y0-e)*sy),y1:Math.min(cv.height,(y1+1+e)*sy)})}
+  B=B.filter(function(b){return b.x1-b.x0>(b.y1-b.y0)*.45});var T=await koLines(B.map(function(b){return {c:cv,x:b.x0,y:b.y0,w:b.x1-b.x0,h:b.y1-b.y0}}));B.forEach(function(b,i){b.t=T[i].t;b.c=T[i].c});return B.filter(function(b){return b.t&&b.c>45}).sort(function(a,b){return Math.abs((a.y0+a.y1)-(b.y0+b.y1))<(a.y1-a.y0)*.8?a.x0-b.x0:a.y0-b.y0})}
 /* ▶ src/js/415-scan.js */
 /* ===================== v12.4 스캔 내역서 읽기 — 그림으로 된 PDF 내역서도 엑셀처럼 =====================
    쪽 그림 → 방향·기울기 바로잡기 → 표 선으로 칸 나누기 → 칸마다 글자 읽기(Tesseract, 기기 안) → 수량×단가=금액, 재+노+경=합계, 공종 계로 스스로 검산해 바로잡기 → readXlsx와 같은 모양의 시트로.
@@ -8278,8 +8340,12 @@ function scGrid(I){var grp=function(L,f){var o=[];L.forEach(function(r){var len=
 function scInk(I,x0,y0,x1,y1){var n=0,b=I.b,w=I.w;for(var y=y0;y<y1;y+=2){var o=y*w;for(var x=x0;x<x1;x+=2)n+=b[o+x]}return n}
 /* 여러 칸을 한 장에 세로로 이어 붙여 한 번에 읽고, 자리(y)로 나눈다. C=[{x0,y0,x1,y1}] → 글자 배열 */
 async function scCells(cv,C,num,wi,z){z=z||1;var pad=14,W=0,H=pad,P=[];C.forEach(function(c){var w=(c.x1-c.x0)*z,h=(c.y1-c.y0)*z;P.push([H,h]);W=Math.max(W,w);H+=h+pad});if(!C.length)return [];var k=scCanvas(W+pad*2,H),g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k.width,k.height);g.imageSmoothingQuality='high';C.forEach(function(c,i){if(c.sq){/* '재   료   비'처럼 벌려 쓴 글자는 사이를 좁혀야 읽힌다 */var gp=scGaps(c.I,c),x=pad;gp.forEach(function(q){g.drawImage(cv,q[0],c.y0,q[1]-q[0],c.y1-c.y0,x,P[i][0],(q[1]-q[0])*z,P[i][1]);x+=(q[1]-q[0])*z+8})}else g.drawImage(cv,c.x0,c.y0,c.x1-c.x0,c.y1-c.y0,pad,P[i][0],(c.x1-c.x0)*z,P[i][1]);/* 칸을 가로지르는 선은 지우고(합친 칸은 선이 없음) */(c.cut||[]).forEach(function(y){g.fillRect(0,P[i][0]+(y-c.y0-5)*z,k.width,10*z)})});
+  /* 글자는 새 엔진(ko), 숫자는 빠른 예전 엔진이 읽고 흐린 칸만 새 엔진이 다시(실제 스캔에서 숫자는 둘이 비슷하고 예전 쪽이 두 배 빠름) */
+  var ko=!KO.sk&&await koOk(SC.log),kc=function(L,n){return koCells(L.map(function(i){return {c:k,x:0,y:P[i][0],w:k.width,h:P[i][1]}}),n).then(function(T){T.forEach(function(t){t.t=t.t.replace(/\s*\S?[←→↑↓]+\S?\s*/g,' ').trim()});return T})},al=C.map(function(_,i){return i}),nm=num===1||num===true;
+  if(ko&&!nm){var K0=await kc(al,0);if(num!==3)return K0;/* 단위(한 글자)는 새 엔진이 놓치기 쉽다: 못 읽은 칸만 예전 엔진도 */var un=al.filter(function(i){return !scTxt(K0[i].t,'u')});if(!un.length)return K0;KO.sk=1;try{(await scCells(cv,un.map(function(i){return C[i]}),0,wi,z)).forEach(function(t,x){if(scTxt(t.t,'u'))K0[un[x]]=t})}finally{KO.sk=0}return K0}
+  if(num===3)num=0;
   SC.dbg=k;var w=await scWorker(num,wi||0),r=await w.recognize(k,{},{blocks:true,text:true}),O=C.map(function(){return {t:'',c:100}}),L=(r.data.lines||[]);if(!L.length&&r.data.blocks)r.data.blocks.forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){L.push(l)})})});
-  L.forEach(function(l){var y=(l.bbox.y0+l.bbox.y1)/2;for(var i=0;i<P.length;i++)if(y>=P[i][0]-pad/2&&y<P[i][0]+P[i][1]+pad/2){var t=String(l.text||'').trim();if(t){O[i].t+=(O[i].t?' ':'')+t;O[i].c=Math.min(O[i].c,l.confidence)}break}});return O}
+  L.forEach(function(l){var y=(l.bbox.y0+l.bbox.y1)/2;for(var i=0;i<P.length;i++)if(y>=P[i][0]-pad/2&&y<P[i][0]+P[i][1]+pad/2){var t=String(l.text||'').trim();if(t){O[i].t+=(O[i].t?' ':'')+t;O[i].c=Math.min(O[i].c,l.confidence)}break}});if(ko&&nm){var lw=al.filter(function(i){return !O[i].t||O[i].c<72});if(lw.length)(await kc(lw,1)).forEach(function(t,x){if(t.t&&(t.c>85||!O[lw[x]].t))O[lw[x]]=t})}return O}
 /* 잉크가 있는 가로 구간들(빈틈 10px 넘으면 나눔) */
 function scGaps(I,c){var o=[],st=-1,last=-1,b=I.b,w=I.w,y0=Math.round(c.y0),y1=Math.round(c.y1),cut=c.cut||[];for(var x=Math.round(c.x0);x<c.x1;x++){var n=0;for(var y=y0;y<y1;y++)if(b[y*w+x]&&!cut.some(function(q){return Math.abs(q-y)<6}))n++;if(n){if(st<0)st=x;last=x}else if(st>=0&&x-last>10){o.push([st-2,last+3]);st=-1}}if(st>=0)o.push([st-2,last+3]);return o.length?o:[[c.x0,c.x1]]}
 /* 줄 간격이 고른 쪽이 '줄' 방향: 세로선 쪽이 더 고르면 옆으로 누운 쪽 */
@@ -8287,7 +8353,7 @@ function scEven(A){if(A.length<6)return 9;var d=[];for(var i=1;i<A.length;i++)d.
 /* 쪽 그림 → {cv 바로 선 그림, I 흑백, G 칸}. deg0: 앞 쪽에서 알아낸 방향(먼저 써 보고 이상하면 다시) */
 async function scSetup(src,deg0,wi){var I=scBin(src),fl=scFlat(src,scSkew2(I));if(fl){src=fl;I=scBin(src)}var G0=scGrid(I),D,best=null;if(G0){var side=scEven(G0.xs)<scEven(G0.ys)-.15;D=side?[270,90,0,180]:[0,180,270,90];if(deg0!=null){D.splice(D.indexOf(deg0),1);D.unshift(deg0)}}else return {cv:src,I:I,G:null,deg:deg0||0,cf:0};
   for(var i=0;i<D.length;i++){var c=D[i]?scRot(src,D[i],0):src,I1=D[i]?scBin(c):I,G=scGrid(I1),o={cv:c,I:I1,G:G,deg:D[i],cf:0};if(!G){best=best||o;continue}o.cv=c=scClean(I1);
-    /* 가장 넓은 칸의 글자 몇 개를 읽어 자신도가 높은 방향 */var j=0;for(var k=0;k+1<G.xs.length;k++)if(G.xs[k+1]-G.xs[k]>G.xs[j+1]-G.xs[j])j=k;var C=scCol(o,j,1).slice(0,7).map(function(q){return q.c}),T=C.length?await scCells(c,C,0,wi):[];o.cf=T.length?T.reduce(function(s,t){return s+(t.t?t.c:0)},0)/T.length:0;if(!best||o.cf>best.cf)best=o;if(o.cf>62)break}
+    /* 가장 넓은 칸의 글자 몇 개를 읽어 자신도가 높은 방향 */var j=0;for(var k=0;k+1<G.xs.length;k++)if(G.xs[k+1]-G.xs[k]>G.xs[j+1]-G.xs[j])j=k;var C=scCol(o,j,1).slice(0,7).map(function(q){return q.c}),T=C.length?await scCells(c,C,0,wi):[];o.cf=T.length?T.reduce(function(s,t){return s+(t.t?t.c*(!KO.D||/[가-힣]{2}|[A-Z]{2}/.test(t.t)?1:.3)/* 새 엔진은 누운 글자도 자신 있게 헛읽는다 → 낱말이 읽히는 쪽 */:0)},0)/T.length:0;if(!best||o.cf>best.cf)best=o;if(o.cf>(KO.D?72:62))break}
   if(best&&best.G){var ys=best.G.ys,h=ys[3]-ys[2]||80;/* 맨 위 테두리가 빠졌으면 채움 */if(ys[0]>h*1.2&&ys[1]-ys[0]>h*.8&&ys[1]-ys[0]<h*1.2){var w=best.I.w,yy=Math.round(ys[0]-h),n=0,m=0,b=best.I.b;for(var x=Math.round(best.G.xs[0]);x<best.G.xs[best.G.xs.length-1];x+=9){m++;for(var d=-16;d<=16;d++)if(yy+d>=0&&b[(yy+d)*w+x]){n++;break}}if(n>m*.7)ys.unshift(yy)}best.hd=await scHead(best,wi)}return best}
 /* j번째 칸의 글자 있는 줄들 [{i 줄, c 자리}] */
 function scCol(o,j,from,mn){var G=o.G,xs=G.xs,ys=G.ys,L=[];for(var i=from||0;i+1<ys.length;i++){if(ys[i+1]-ys[i]<22)continue;var q={x0:Math.round(xs[j])+5,x1:Math.round(xs[j+1])-5,y0:Math.round(ys[i])+4,y1:Math.round(ys[i+1])-4};if(q.x1-q.x0>8&&scInk(o.I,q.x0,q.y0,q.x1,q.y1)>(mn||22))L.push({i:i,c:q})}return L}
@@ -8304,12 +8370,12 @@ function scFit(q,p,a,tol){var ok=function(q,p,a){return Math.abs(q*p-a)<=Math.ma
   if(p!=null)return [q,p,Math.floor(q*p+1e-6),2];return [q,q?Math.round(a/q*100)/100:null,a,2]}
 /* 글 바로잡기: 규격에 흔한 혼동(28C→280, 7C→70, ㎟·㎜) */
 function scTxt(t,k){t=String(t||'').replace(/ㄴ\s?[6E]?\s?[0ㅁOD](?=[가-힣\s\dA-Z]|$)/g,'LED').replace(/[|「」『』~`]+/g,' ').replace(/\s+/g,' ').trim().replace(/^[.,\-_'"= ]+|[,\-_'"= ]+$/g,'').trim();if(k==='u'){var u=t.replace(/\s+/g,'');if(/개소/.test(u))return '개소';if(/식|석|^Al|^AI|^A[\\|!l]|^시/.test(u))return '식';u=u.replace(/(.)\1$/,'$1');if(/^(m|M|M1|ㅇ?ㅣ?m)$/.test(u))return 'M';if(/^(ul|rn|n|\[l|Ml|IM)$/i.test(u))return 'm';if(/^(개|7H|7}|기|게|가|JH|J|7ㅐ|7\|)$/.test(u))return '개';if(/^(인|ol|이|01|21|\?!|Q1)$/.test(u))return '인';if(/^(6|E4|EA|FA|E&|Ea|8)$/i.test(u))return 'EA';if(/^(561|SE[TI1]|5E7|51)$/.test(u))return 'SET';if(/^K[ago9]$/i.test(u))return 'kg';return /^(m2|M2|M3|m3|㎡|㎥|면|대|조|본|매|장|실|등|회선|구간|시간|L|공|회|km|ton|통|포|주|일|점|틀|단|쌍|Port|BOX|개월|호|롤)$/i.test(u)?u:''}
-  if(k==='s'){t=t.replace(/\b(16|22|28|36|42|54|70|82|92|104)0\b(?!\s*[*x×]|\d|\s*[도°])/g,'$1C').replace(/\b(\d{1,2})0(?=\s+[\d.]+\s*(sq|SQ|㎟|mm))/g,'$1C').replace(/\b(\d{1,2})[0O](?=\s*[xX×]\s*[\d.]+\s*(sq|㎟|mm))/g,'$1C').replace(/(\d)\s*(mm['’°]|m㎡|mm2|mm\?|mm”|㎜2)/g,'$1㎟').replace(/\b0C\s*24\s*[V\\]/g,'DC24V').replace(/(\d)[8$]?[qg]\b(?=\s|$)/g,function(a,d){return d+'sq'})}
+  if(k==='s'){/* 예전 엔진의 버릇(C를 0으로). 새 엔진은 바로 읽으므로 손대지 않는다 */if(!KO.D)t=t.replace(/\b(16|22|28|36|42|54|70|82|92|104)0\b(?!\s*[*x×]|\d|\s*[도°])/g,'$1C').replace(/\b(\d{1,2})0(?=\s+[\d.]+\s*(sq|SQ|㎟|mm))/g,'$1C').replace(/\b(\d{1,2})[0O](?=\s*[xX×]\s*[\d.]+\s*(sq|㎟|mm))/g,'$1C');t=t.replace(/(\d)\s*(mm['’°]|m㎡|mm2|mm\?|mm”|㎜2)/g,'$1㎟').replace(/\b0C\s*24\s*[V\\]/g,'DC24V').replace(/(\d)[8$]?[qg]\b(?=\s|$)/g,function(a,d){return d+'sq'})}
   return t}
 /* 낱말 바로잡기: 내역서에 흔한 낱말과 한 글자만 다르면 그 낱말로 */
 var SC_W='전선관 경질비닐PVC전선관 경질비닐전선관 합성수지제 가요전선관 금속제가요전선관 금속제 콘넥타 콘넥터 커넥터 노말밴드 저독성난연케이블 저독성난연가교폴리올레핀절연전선 저독성 난연 전력케이블 케이블 접지용 접지선 접지형 절연전선 비닐절연전선 내화전선 콘센트 방우형 방적형 방수형 노출형 매입형 둥근형 스위치 와이드스위치 텀블러스위치 단로 삼로 조명기구 매입등 직부등 평판등 다운라이트 센서등 펜던트 간접조명 등기구 분전반 관급자재 속판 도어교체 분전반교체 배관용 홈파기 몰딩 설치 철거 신설 재사용 재설치 이설 아웃렛박스 스위치박스 풀박스 박스커버 평커버 감지기 차동식 연기식 정온식 광전식 스포트형 발신기 수동발신기 경종 표시등 시각경보기 수신기 중계기 유도등 피난구 통로유도등 계단통로유도등 거실통로유도등 소형 중형 대형 단면 양면 벽관통공사 접속단자함 단자함 내선전공 통신내선공 통신케이블공 통신설비공 저압케이블전공 배전전공 보통인부 특별인부 배관공 인건비 잡자재비 잡재료비 잡재료 공구손료 소계의 인건비의 재료비의 노무비의 전선관의 전선의 배관배선의 조달수수료 소계 합계 케이블트레이 스피커 천장형 벽부형 앰프 마이크 모듈러 인출구 무선 허브 스위칭허브 패치판넬 광케이블 광점퍼코드 카메라 모니터 전화 단자대 소화기 완강기 비상조명등 배선용차단기 누전차단기 콘크리트 자동제어 안정기 형광등 보호망 행거 지지대 부속품 부속자재 철거후 전선 배선 배관 전원 이상 내장'.split(' ');
 function scFixW(t){return String(t||'').replace(/[가-힣]{3,}/g,function(w){if(SC_W.indexOf(w)>=0)return w;var b=null,n=0;SC_W.forEach(function(q){if(q.length!==w.length||q.length<3)return;var d=0;for(var i=0;i<q.length;i++)if(q[i]!==w[i])d++;if(d===1&&(q.length>3||q[0]===w[0]||q[2]===w[2])){if(!b)b=q;n++}});return b&&(n===1||w.length>3)?b:w})}
-function scName(t){t=scTxt(t,'n').replace(/^[@®©■□●◆◎※*#&\s]+(?=[가-힣A-Za-z0-9])/,'').replace(/^81\s*박스/,'ST 박스').replace(/비닐\S{2,5}(?=전선관)/,function(a){return /PVC/.test(a)||/[가-힣]{2}/.test(a.slice(2))?a:'비닐PVC'}).replace(/^(?:7\/|Vv|[VvW1I]\\?|1V|IV)(?=\s+(?:철거|거치대|재|설치)|$)/,'TV').replace(/(^|\s)[1I7]\s?\\\/?(?=\s?수구)/,'$1TV').replace(/\bHOM[IOE01]+\b/,'HDMI').replace(/(내열|내화|난연|전력)\s+\S{1,4}(?:\s\S{1,3})?\s*\((F-?FR-?\d|F-?CV|FR-?\d)/,function(a,p,q){return /케이블/.test(a)?a:p+' 케이블('+q}).replace(/내열 케이블\(\s*-?-?\s*3\)/,'내열 케이블(F-FR-3)').replace(/단자항/,'단자함').replace(/스피커 케이블/,'스피커케이블').replace(/^LADDER\s+[^\s(]{2,5}\s*\(/,'LADDER TRAY(').replace(/["“”'‘’]\s*([A-Z]\d?)\s*["“”'‘’]?\s*TYPE/i,'"$1"TYPE').replace(/^(?:OI|0I|Ol|QI)\s*H+I\s*i?$/,'인건비');t=t.replace(/올레\s*핀\s*절연전선\s*\([^)]*\)?/,'올레핀절연전선(HFIX)').replace(/올레\s*핀/g,'올레핀').replace(/(전력\s*케이블)\s*\((?:5|F|£|S)\s*-\s*[0COG][^)]*\)?/,'$1(F-CV)').replace(/(접지용[^(]*)\((?:5|F)\s*-?\s*[6G][^)]*\)?/,'$1(F-GV)').replace(/(^|비닐|\s)[0OP][\/\\]?[0OV]?[\/\\]?[0OC]?\s*(?=전선관|박스)/,function(a,p){return p+'PVC'}).replace(/(\S)\s+개$/,'$1');return scFixW(t).trim()}
+function scName(t){t=scTxt(t,'n').replace(/[콘코][녁넷넥녘][터더타]/g,function(a){return /타$/.test(a)?'콘넥타':'콘넥터'}).replace(/^[@®©■□●◆◎※*#&\s]+(?=[가-힣A-Za-z0-9])/,'').replace(/^81\s*박스/,'ST 박스').replace(/비닐\S{2,5}(?=전선관)/,function(a){return /PVC/.test(a)||/[가-힣]{2}/.test(a.slice(2))?a:'비닐PVC'}).replace(/^(?:7\/|Vv|[VvW1I]\\?|1V|IV)(?=\s+(?:철거|거치대|재|설치)|$)/,'TV').replace(/(^|\s)[1I7]\s?\\\/?(?=\s?수구)/,'$1TV').replace(/\bHOM[IOE01]+\b/,'HDMI').replace(/(내열|내화|난연|전력)\s+\S{1,4}(?:\s\S{1,3})?\s*\((F-?FR-?\d|F-?CV|FR-?\d)/,function(a,p,q){return /케이블/.test(a)?a:p+' 케이블('+q}).replace(/내열 케이블\(\s*-?-?\s*3\)/,'내열 케이블(F-FR-3)').replace(/단자항/,'단자함').replace(/스피커 케이블/,'스피커케이블').replace(/^LADDER\s+[^\s(]{2,5}\s*\(/,'LADDER TRAY(').replace(/["“”'‘’]\s*([A-Z]\d?)\s*["“”'‘’]?\s*TYPE/i,'"$1"TYPE').replace(/^(?:OI|0I|Ol|QI)\s*H+I\s*i?$/,'인건비');t=t.replace(/올레\s*핀\s*절연전선\s*\([^)]*\)?/,'올레핀절연전선(HFIX)').replace(/올레\s*핀/g,'올레핀').replace(/(전력\s*케이블)\s*\((?:5|F|£|S)\s*-\s*[0COG][^)]*\)?/,'$1(F-CV)').replace(/(접지용[^(]*)\((?:5|F)\s*-?\s*[6G][^)]*\)?/,'$1(F-GV)').replace(/(^|비닐|\s)[0OP][\/\\]?[0OV]?[\/\\]?[0OC]?\s*(?=전선관|박스)/,function(a,p){return p+'PVC'}).replace(/(\S)\s+개$/,'$1');return scFixW(t).trim()}
 /* 표 제목: 흐려도 가장 비슷한 이름으로 */
 var SC_TL=['공종별집계표','공사집계표','총괄표','공사설계내역서','공종별내역서','내역서','일위대가목록표','일위대가목록','일위대가표','일위대가내역서','단가대비표','단가조사표','산출근거','수량산출서','원가계산서','공량산출서','중기경비목록'];
 function scLcs(a,b){var P=new Array(b.length+1).fill(0);for(var i=0;i<a.length;i++){var d=0;for(var j=1;j<=b.length;j++){var t=P[j];P[j]=a[i]===b[j-1]?d+1:Math.max(P[j],P[j-1]);d=t}}return P[b.length]}
@@ -8322,18 +8388,23 @@ function scCols(hd,nc,tl){var isP=function(h){return /^\W*p\s*[aeo]\s*[gq9]\s*e/
 var SC_P=[['mp','ma'],['lp','la'],['ep','ea']];
 /* 한 줄 검산·바로잡기: 수량×단가=금액, 재+노+경=합계 */
 function scRow(r,il){var tol=il||Math.abs((r.q||0)%1)>0?1.6:1.01,fit=function(q){var c=0,m=0;SC_P.forEach(function(p){if(r[p[0]]!=null&&r[p[1]]!=null){m++;if(Math.abs(q*r[p[0]]-r[p[1]])<=Math.max(tol,r[p[1]]*.0002))c++}});return m?c/m:-1},q0=r.q;r.fx=r.bad=0;
-  if(q0==null||fit(q0)<1){var C=[];SC_P.concat([['tp','ta']]).forEach(function(p){if(r[p[0]]&&r[p[1]]!=null){var v=r[p[1]]/r[p[0]];C.push(Math.abs(v-Math.round(v))<.006?Math.round(v):Math.round(v*1000)/1000)}});if(q0!=null)C=C.concat(scAlt(q0));var bs=q0!=null?fit(q0):-1,bq=q0;C.forEach(function(v){if(v>0&&fit(v)>bs+.01){bs=fit(v);bq=v}});if(bq!==q0&&bq!=null){r.q=bq;r.fx=1}}
+  if(q0==null||fit(q0)<1){var C=[];SC_P.concat([['tp','ta']]).forEach(function(p){if(r[p[0]]&&r[p[1]]!=null){var v=r[p[1]]/r[p[0]];C.push(Math.abs(v-Math.round(v))<.006?Math.round(v):Math.round(v*1000)/1000)}});if(q0!=null)C=C.concat(scAlt(q0));/* 읽은 수량으로 금액이 모두 나누어떨어지면 틀린 것은 단가 쪽(377→37)이다: 수량을 소수로 바꾸지 않는다 */if(q0>0&&q0%1===0&&SC_P.every(function(p){var a=r[p[1]];return a==null||r[p[0]]==null||Math.abs(a/q0-Math.round(a/q0))<.005}))C=C.filter(function(v){return v%1===0});var bs=q0!=null?fit(q0):-1,bq=q0;C.forEach(function(v){if(v>0&&fit(v)>bs+.01){bs=fit(v);bq=v}});if(bq!==q0&&bq!=null){r.q=bq;r.fx=1}}
   if(r.q==null){if(!['ma','la','ea','ta'].some(function(k){return r[k]>0})){r.q=0;return r}r.bad=1;return r}var S=1;SC_P.forEach(function(p){if(r[p[0]]==null&&r[p[1]]==null)return;var f=scFit(r.q,r[p[0]],r[p[1]],tol);if(f[3]===2&&(r[p[0]]!==f[1]||r[p[1]]!==f[2]))r.fx=1;if(!f[3])S=0;r[p[0]]=f[1];r[p[1]]=f[2]});
   var t=(r.ma||0)+(r.la||0)+(r.ea||0);if(r.ta==null||Math.abs(r.ta-t)>Math.max(2.1,t*.0002)){if(S){if(r.ta!=null)r.fx=1;r.ta=t}else if(r.ta==null)r.ta=t}
   var u=(r.mp||0)+(r.lp||0)+(r.ep||0);if(r.tp==null||Math.abs(r.tp-u)>1.1&&S)r.tp=u;if(!S)r.bad=1;return r}
 function scNo(t){var m=String(t||'').match(/(?:호\s*[표프]|제|일위|[A-Z]{1,3}|[가-힣]{1,3})\s*[^\d]{0,2}(\d{1,3})\s*(?:호|\)|$)/);return m?+m[1]:null}
 /* 줄 i에서 j번 세로선이 있나(합친 칸이면 없음) */
 function scBar(o,i,j){var x=Math.round(o.G.xs[j]),y0=Math.round(o.G.ys[i])+6,y1=Math.round(o.G.ys[i+1])-6,b=o.I.b,w=o.I.w,n=0,m=0;for(var y=y0;y<y1;y+=2){m++;for(var d=-4;d<=4;d++)if(b[y*w+x+d]){n++;break}}return m&&n>m*.6}
+/* 수량×단가=금액이 안 맞거나 고쳐야 맞는 줄은 숫자를 새 엔진으로 다시 읽어, 손대지 않고도 맞으면 그 값으로 */
+async function scKoNum(o,R,il){var N=['q','mp','ma','lp','la','ep','ea','tp','ta'],tr=function(w){var r={};N.forEach(function(k){r[k]=scNum(w[k],k==='q'?0:1)});if(r.q==null&&!['ma','la','ea'].some(function(k){return r[k]!=null}))return 0;scRow(r,il);return r.bad?2:r.fx?1:0},B=[],L=[];
+  Object.keys(R).forEach(function(i){var r=R[i],v=r.cl&&!r.mg?tr(r.raw):0;if(v)Object.keys(r.cl).forEach(function(k){L.push([r,k]);if(B.indexOf(r)<0){r.v0=v;B.push(r)}})});if(!L.length)return;
+  var T=await koCells(L.map(function(q){var c=q[0].cl[q[1]];return {c:o.cv,x:c.x0,y:c.y0,w:c.x1-c.x0,h:c.y1-c.y0}}),1);B.forEach(function(r){var w=Object.assign({},r.raw);L.forEach(function(q,x){if(q[0]===r&&T[x].t)w[q[1]]=T[x].t});if(tr(w)<r.v0)r.raw=w;delete r.v0})}
 async function scTable(o,wi){var G=o.G,hd=o.hd||[],nc=G.xs.length-1,tl=scTitle(o.tl);/* 수량 칸이 둘 넘거나 당초·변경·준공이 적힌 표는 표준 서식이 아니다 → 그대로 옮기기 */if(hd.filter(function(h){return /수량|물량/.test(h)}).length>1||hd.some(function(h){return /당초|변경|증감|준공|정산|전회|금회|누계|잔여/.test(h)}))return null;var Z=scCols(hd,nc,tl);if(!Z)return null;var K=Z.K,R={},ys=G.ys,j,jn=K.indexOf('n'),MG={};
   /* 줄 전체를 합친 칸(일위대가 제목 '○○ ( 호표 1 )')은 한 번에 */var ML=[];if(!Z.dan)for(j=0;j+1<ys.length;j++){if(ys[j]<o.top-10||ys[j+1]-ys[j]<22||scBar(o,j,jn+1)||scBar(o,j,jn+2))continue;var q0={x0:Math.round(G.xs[jn])+5,x1:Math.round(G.xs[nc])-5,y0:Math.round(ys[j])+4,y1:Math.round(ys[j+1])-4};if(scInk(o.I,q0.x0,q0.y0,q0.x1,q0.y1)>22){MG[j]=1;ML.push({i:j,c:q0})}}
   if(ML.length){var MT=await scCells(o.cv,ML.map(function(q){return q.c}),0,wi,0);ML.forEach(function(q,x){R[q.i]={i:q.i,y:ys[q.i],h:ys[q.i+1]-ys[q.i],raw:{n:MT[x].t},cf:{n:MT[x].c},mg:1}})}
-  for(j=0;j<nc;j++){var k=K[j];if(!k)continue;var L=scCol(o,j,0).filter(function(q){return q.c.y0>o.top-10&&!MG[q.i]}),num=!/^(n|s|u|b|no)$/.test(k);if(!L.length)continue;var T=await scCells(o.cv,L.map(function(q){return q.c}),num,wi,0);if(k==='n'||k==='s'){/* 흐리거나 말이 안 되는 칸은 조금 키워 한 번 더 읽고 나은 쪽 */var W=[];T.forEach(function(t,x){if(scQ(t)<78)W.push(x)});if(W.length){var LC=W.map(function(x){return L[x].c}),T2=await scCells(o.cv,LC,0,wi,1.25),T3=k==='n'?await scCells(o.cv,LC,2,wi,1.1):null;W.forEach(function(x,y){if(scQ(T2[y])>scQ(T[x])+3)T[x]=T2[y];if(T3&&/[가-힣]{2}/.test(T3[y].t)&&scQ(T3[y])>scQ(T[x])+6)T[x]=T3[y]})}}
-    L.forEach(function(q,x){var r=R[q.i]||(R[q.i]={i:q.i,y:ys[q.i],h:ys[q.i+1]-ys[q.i],raw:{},cf:{}});r.raw[k]=T[x].t;r.cf[k]=/^[ns]$/.test(k)?scQ(T[x]):T[x].c})}
+  for(j=0;j<nc;j++){var k=K[j];if(!k)continue;var L=scCol(o,j,0).filter(function(q){return q.c.y0>o.top-10&&!MG[q.i]}),num=!/^(n|s|u|b|no)$/.test(k);if(!L.length)continue;var T=await scCells(o.cv,L.map(function(q){return q.c}),k==='u'?3:num,wi,0);if(k==='n'||k==='s'){/* 흐리거나 말이 안 되는 칸은 조금 키워 한 번 더 읽고 나은 쪽 */var W=[];T.forEach(function(t,x){if(scQ(t)<78)W.push(x)});if(W.length){var LC=W.map(function(x){return L[x].c}),T2=await scCells(o.cv,LC,0,wi,1.25),T3=k==='n'&&!KO.D?await scCells(o.cv,LC,2,wi,1.1):null;W.forEach(function(x,y){if(scQ(T2[y])>scQ(T[x])+3)T[x]=T2[y];if(T3&&/[가-힣]{2}/.test(T3[y].t)&&scQ(T3[y])>scQ(T[x])+6)T[x]=T3[y]})}}
+    L.forEach(function(q,x){var r=R[q.i]||(R[q.i]={i:q.i,y:ys[q.i],h:ys[q.i+1]-ys[q.i],raw:{},cf:{}});r.raw[k]=T[x].t;r.cf[k]=/^[ns]$/.test(k)?scQ(T[x]):T[x].c;if(num)(r.cl||(r.cl={}))[k]=q.c})}
+  if(KO.D&&!Z.dan&&!Z.list)await scKoNum(o,R,/일위/.test(tl)&&!/목록/.test(tl));
   var A=Object.keys(R).map(function(i){return R[i]}).sort(function(a,b){return a.i-b.i}),st={n:0,ok:0,fix:0,bad:0},il=/일위/.test(tl)&&!/목록/.test(tl);if(Z.dan)return {role:'dan',tl:tl,hd:hd,K:K,ap:Z.ap,st:st,R:A.map(function(r){var v=[];K.forEach(function(k,x){if(/^p/.test(k||''))v.push([x,scNum(r.raw[k],1)])});return {n:scName(r.raw.n),s:scSpec(scTxt(r.raw.s,'s'),r.raw.n||''),u:scTxt(r.raw.u,'u'),v:v,cf:r.cf}})};
   A.forEach(function(r){var w=r.raw;r.n=scName(w.n);r.s=scSpec(scTxt(w.s,'s'),r.n);r.u=scTxt(w.u,'u');r.b=scTxt(w.b,'n');r.no=scNo(w.no||w.b||'');var m=(r.n+' '+r.s).match(/\(?\s*호\s*[표프]\s*(\d{1,3})\s*\)?/);if(m){r.no=+m[1];r.hd=1;r.n=r.n.replace(/\(?\s*호\s*[표프].*$/,'').trim()}
     r.q=scNum(w.q,0);['mp','ma','lp','la','ep','ea','tp','ta'].forEach(function(k){r[k]=scNum(w[k],1)});var a0=r.n.replace(/[\s\[\]()|]/g,'');r.sum=/^(합계|소계|계|총계|합|총합계)$/.test(a0)||r.q==null&&/합계$/.test(a0)||/* 글자는 흐려도: 단위·수량·단가 없이 금액만 있는 짧은 줄은 합계 줄 */r.q==null&&!r.no&&r.ta!=null&&r.mp==null&&r.lp==null&&!r.s&&a0.length<4;if(r.q==null&&r.ta!=null&&/단수\s*정리|단수조정/.test(r.n))r.sum=2;
@@ -8354,7 +8425,7 @@ async function scPage(pdf,n,wi,m){var pg=await pdf.getPage(n),v1=pg.getViewport(
   if(tx){var I=scBin(c);o={cv:c,I:I,G:scGrid(I),tx:tx};if(!o.G)return null;t=await scRaw(o,wi)}else{o=await scSetup(c,m.deg,wi);if(o.G&&o.cf>60)m.deg=o.deg;if(!o.G)return null;t=await scTable(o,wi)||await scRaw(o,wi)}
   if(!t)return null;t.pg=n;if(t.role==='raw')return t;
   /* 못 맞춘 줄은 그 줄 그림을 남겨 사람이 바로 보고 고치게 */t.R.forEach(function(r){if(!r.bad||r.sum||t.role==='list')return;var X=o.G.xs,x0=Math.round(X[0]),w=Math.round(X[X.length-1]-x0),k=scCanvas(w*.55,(r.h+8)*.55),g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k.width,k.height);g.drawImage(o.cv,x0,r.y-4,w,r.h+8,0,0,k.width,k.height);try{r.im=k.toDataURL('image/jpeg',.7)}catch(e){}});
-  t.R.forEach(function(r){delete r.raw});return t}
+  t.R.forEach(function(r){delete r.raw;delete r.cl});return t}
 /* ---------- v12.11 표 그대로 옮기기: 선이 없는 자리는 한 칸(합친 칸)으로 보고 왼쪽 위 칸에 적는다 ----------
    글자가 든 PDF는 글자를 고치지 않고 그대로, 스캔은 머리줄부터 읽어 수 칸은 숫자로만 읽고 수량×단가=금액으로 바로잡는다 */
 function scOwn(o){var G=o.G,ys=G.ys,xs=G.xs,I=o.I,nr=ys.length-1,nc=xs.length-1,W=[],hb=function(i,j){var y=Math.round(ys[i]),n=0,m=0;for(var x=Math.round(xs[j])+6;x<xs[j+1]-6;x+=3){m++;for(var d=-4;d<=4;d++)if(I.b[(y+d)*I.w+x]){n++;break}}return !m||n>m*.6};
@@ -8371,7 +8442,7 @@ async function scRaw(o,wi){var G=o.G,xs=G.xs,ys=G.ys,O=scOwn(o),R=[],i,j,W=O.W,p
     var H=bfHead(R.slice(0,O.d).concat([['','','']])),L0=Array.from({length:O.nc},function(_,c){return bfLab(R[O.d-1][c])||bfLab(R[0][c])});if(!H&&!(R[0].some(function(v){return /^(비목|구분|항목)$/.test(v)})&&L0.some(function(l){return l&&(l.f==='a'||l.st!=null)})))return null;var C2=H?H.C:L0;head=[o.tl||''];
     /* 줄 전체를 합친 칸(공종 제목) */var MG={},ML=[];for(i=O.d;i<O.nr;i++){if(ys[i+1]-ys[i]<22)continue;var m=0;for(j=1;j<O.nc;j++)if(!scBar(o,i,j))m++;if(m>=O.nc*.6){MG[i]=1;var q={x0:Math.round(xs[0])+5,x1:Math.round(xs[O.nc])-5,y0:Math.round(ys[i])+4,y1:Math.round(ys[i+1])-4};if(scInk(o.I,q.x0,q.y0,q.x1,q.y1)>22)ML.push({i:i,c:q})}}
     if(ML.length)(await scCells(o.cv,ML.map(function(q){return q.c}),0,wi,0)).forEach(function(t,x){put(ML[x].i,0,scTxt(t.t,'n'))});
-    for(j=0;j<O.nc;j++){var c=C2[j],num=!!(c&&(c.k||/^(q|p|a|x|rt|pq|cnt)$/.test(c.f||'')||c.st!=null&&!c.f)),L=scCol(o,j,O.d,num?7:16).filter(function(q){return !MG[q.i]});if(!L.length)continue;var T=await scCells(o.cv,L.map(function(q){return q.c}),num,wi,0);L.forEach(function(q,x){var t=T[x].t,f=c&&c.f;put(q.i,j,num?scNum(t,f!=='q'):f==='u'?scTxt(t,'u'):f==='s'?scSpec(scTxt(t,'s'),''):scName(t))})}
+    for(j=0;j<O.nc;j++){var c=C2[j],num=!!(c&&(c.k||/^(q|p|a|x|rt|pq|cnt)$/.test(c.f||'')||c.st!=null&&!c.f)),L=scCol(o,j,O.d,num?7:16).filter(function(q){return !MG[q.i]});if(!L.length)continue;var T=await scCells(o.cv,L.map(function(q){return q.c}),c&&c.f==='u'?3:num,wi,0);L.forEach(function(q,x){var t=T[x].t,f=c&&c.f;put(q.i,j,num?scNum(t,f!=='q'):f==='u'?scTxt(t,'u'):f==='s'?scSpec(scTxt(t,'s'),''):scName(t))})}
     /* 혼자 있는 글(공종 제목)의 번호 '1.'은 흐리게 읽히기 쉽다 */for(i=O.d;i<O.nr;i++){var f1=R[i].filter(function(v){return v!=null&&v!==''});if(f1.length===1&&typeof f1[0]==='string')R[i]=R[i].map(function(v){return typeof v==='string'?v.replace(/^[ㅣ|lI!]\s*[.,]?\s+(?=[가-힣])/,'1. ').replace(/^(\d{1,2})\s*[.,]?\s+(?=[가-힣])/,'$1. '):v})}
     scRawFix(R)}
   tl=(head.filter(function(t){return /내역|집계|일위|목록|원가|산출|대비|총괄|정산|기성/.test(t.replace(/\s+/g,''))})[0]||'').replace(/\s*\d+\s*(쪽|페이지)|(page|p\.)\s*\d+/gi,'').replace(/[\[\]*?:\/\\]/g,' ').replace(/\s+/g,' ').trim();
@@ -8454,9 +8525,10 @@ async function dsLoad(){if(!S.fileFp||S.cad||!S.pdf)return;try{var D=await SCANS
 /* 한 쪽: 바로 세운 그림 → 글자 줄 + 표 */
 async function dsPage(pdf,n,i){var pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),z=3510/Math.max(v1.width,v1.height),vp=pg.getViewport({scale:z}),c=scCanvas(vp.width,vp.height);await pg.render({canvasContext:c.getContext('2d',{willReadFrequently:true}),viewport:vp}).promise;pg.cleanup();
   var I=scBin(c),k=scSkew2(I),f=scFlat(c,k),W=c.width,H=c.height;if(f)I=scBin(f);else k=[0,0];var cv=scClean(I),a=k[0]||k[1],b=k[1]||k[0];if(Math.abs(a-b)>.02)b=a;/* 편 그림의 자리 → 원래 쪽 자리(pt) */var back=function(x,y){x-=W/2;y-=H/2;return [(W/2+x*Math.cos(a)-y*Math.sin(b))/z,(H/2+x*Math.sin(a)+y*Math.cos(b))/z]};
-  var w=await scWorker(0,i);await w.setParameters({tessedit_pageseg_mode:'11'});var r;try{r=await w.recognize(cv,{},{blocks:true,text:true})}finally{await w.setParameters({tessedit_pageseg_mode:'6'})}
+  var ko=await koOk(SC.log),r=null;if(!ko){var w=await scWorker(0,i);await w.setParameters({tessedit_pageseg_mode:'11'});try{r=await w.recognize(cv,{},{blocks:true,text:true})}finally{await w.setParameters({tessedit_pageseg_mode:'6'})}}
   var T=[],TB=await dsTabs(cv,I,i),inT=function(x,y){return TB.some(function(t){return x>t.x0&&x<t.x1&&y>t.y0&&y<t.y1})},add=function(s,x,y,h,wd){s=s.replace(/\s+/g,' ').trim();if(!s)return;var p=back(x,y);T.push([s,+p[0].toFixed(1),+p[1].toFixed(1),+(h/z).toFixed(2),+(wd/z).toFixed(1)])};
-  (r.data.blocks||[]).forEach(function(B){(B.paragraphs||[]).forEach(function(P){(P.lines||[]).forEach(function(L){var q=[],hh=L.bbox.y1-L.bbox.y0;var end=function(){if(!q.length)return;var x0=q[0].bbox.x0,x1=q[q.length-1].bbox.x1,cf=q.reduce(function(s,o){return s+o.confidence},0)/q.length,s=q.reduce(function(t,o,j){return t+(j&&o.bbox.x0-q[j-1].bbox.x1>hh*.3?' ':'')+o.text},'');if(cf>45&&/[가-힣A-Za-z0-9]/.test(s)&&hh<170&&(s.replace(/\s/g,'').length>1||cf>85)&&!inT((x0+x1)/2,(L.bbox.y0+L.bbox.y1)/2))add(dsTxt(s),x0,L.bbox.y1-hh*.12,hh*1.05,x1-x0);q=[]};(L.words||[]).forEach(function(o){var p=q[q.length-1];if(p&&o.bbox.x0-p.bbox.x1>Math.max(18,hh*1.6))end();q.push(o)});end()})})});
+  if(ko)(await koPage(cv,2600)).forEach(function(q){var hh=(q.y1-q.y0)*.78;if(q.c>60&&/[가-힣A-Za-z0-9]/.test(q.t)&&hh<170&&!inT((q.x0+q.x1)/2,(q.y0+q.y1)/2))add(dsTxt(q.t),q.x0,q.y1-(q.y1-q.y0)*.2,hh,q.x1-q.x0)});
+  else (r.data.blocks||[]).forEach(function(B){(B.paragraphs||[]).forEach(function(P){(P.lines||[]).forEach(function(L){var q=[],hh=L.bbox.y1-L.bbox.y0;var end=function(){if(!q.length)return;var x0=q[0].bbox.x0,x1=q[q.length-1].bbox.x1,cf=q.reduce(function(s,o){return s+o.confidence},0)/q.length,s=q.reduce(function(t,o,j){return t+(j&&o.bbox.x0-q[j-1].bbox.x1>hh*.3?' ':'')+o.text},'');if(cf>45&&/[가-힣A-Za-z0-9]/.test(s)&&hh<170&&(s.replace(/\s/g,'').length>1||cf>85)&&!inT((x0+x1)/2,(L.bbox.y0+L.bbox.y1)/2))add(dsTxt(s),x0,L.bbox.y1-hh*.12,hh*1.05,x1-x0);q=[]};(L.words||[]).forEach(function(o){var p=q[q.length-1];if(p&&o.bbox.x0-p.bbox.x1>Math.max(18,hh*1.6))end();q.push(o)});end()})})});
   TB.forEach(function(t){t.c.forEach(function(R,ri){R.forEach(function(s,ci){if(s)add(s,t.xs[ci]+6,t.ys[ri+1]-(t.ys[ri+1]-t.ys[ri])*.3,Math.min(30,(t.ys[ri+1]-t.ys[ri])*.42),Math.min(s.length*16,t.xs[ci+1]-t.xs[ci]-8))})})});
   return {t:T,tb:TB.map(function(t){var p=back(t.x0,t.y0),q=back(t.x1,t.y1);return {b:[p[0],p[1],q[0],q[1]].map(function(v){return +v.toFixed(1)}),c:t.c,q:t.q}}),w:v1.width,h:v1.height}}
 /* 도면 이름에 자주 나오는 말 바로잡기 */
@@ -8473,7 +8545,7 @@ async function dsTabs(cv,I,wi){var hr=[],R=scRuns(I,0,150);R.forEach(function(r)
       O.push({x0:xs[0],x1:xs[xs.length-1],y0:y0,y1:y1,xs:xs,ys:run,c:c,q:iq})}}
   return O}
 /* 방향 알아내기: 가로로 긴 도면이 세로 쪽에 누워 있으면 270·90, 아니면 0·180 순으로 조금 읽어 보고 글자가 가장 잘 읽히는 쪽 */
-async function dsRot(pdf){var L=[2,3,1,4].filter(function(n){return n<=pdf.numPages}),B={},w=await scWorker(0,0);await w.setParameters({tessedit_pageseg_mode:'11'});try{for(var i=0;i<L.length;i++){var pg=await pdf.getPage(L[i]),v1=pg.getViewport({scale:1}),R=v1.height>v1.width?[270,90,0,180]:[0,180,270,90];for(var j=0;j<R.length;j++){var z=2100/Math.max(v1.width,v1.height),vp=pg.getViewport({scale:z,rotation:((pg.rotate||0)+R[j])%360}),c=scCanvas(vp.width,vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;var r=await w.recognize(c,{},{blocks:true,text:true}),s=0;(r.data.blocks||[]).forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){(l.words||[]).forEach(function(o){if(o.confidence>75&&/[가-힣]{2}|[A-Z]{3}/.test(o.text))s+=o.text.length})})})});B[R[j]]=(B[R[j]]||0)+s;if(s>60)return R[j]}var k=Object.keys(B).sort(function(a,b){return B[b]-B[a]});if(B[k[0]]>20)return +k[0]}}finally{await w.setParameters({tessedit_pageseg_mode:'6'})}return 0}
+async function dsRot(pdf){var L=[2,3,1,4].filter(function(n){return n<=pdf.numPages}),B={},ko=await koOk(SC.log),w=ko?null:await scWorker(0,0);if(w)await w.setParameters({tessedit_pageseg_mode:'11'});try{for(var i=0;i<L.length;i++){var pg=await pdf.getPage(L[i]),v1=pg.getViewport({scale:1}),R=v1.height>v1.width?[270,90,0,180]:[0,180,270,90];for(var j=0;j<R.length;j++){var z=2100/Math.max(v1.width,v1.height),vp=pg.getViewport({scale:z,rotation:((pg.rotate||0)+R[j])%360}),c=scCanvas(vp.width,vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;var s=0,r;if(ko)(await koPage(c,1500)).forEach(function(q){if(q.c>88&&q.x1-q.x0>(q.y1-q.y0)*1.4&&/[가-힣]{2}|[A-Z]{3}/.test(q.t))s+=q.t.replace(/\s/g,'').length});else r=await w.recognize(c,{},{blocks:true,text:true});((r||{data:{}}).data.blocks||[]).forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){(l.words||[]).forEach(function(o){if(o.confidence>75&&/[가-힣]{2}|[A-Z]{3}/.test(o.text))s+=o.text.length})})})});B[R[j]]=(B[R[j]]||0)+s;if(s>60)return R[j]}var k=Object.keys(B).sort(function(a,b){return B[b]-B[a]});if(B[k[0]]>20)return +k[0]}}finally{if(w)await w.setParameters({tessedit_pageseg_mode:'6'})}return 0}
 /* 열린 PDF가 그림 도면이면: PC는 바로, 폰은 물어보고 */
 async function dsStart(go){var pdf=S.pdf,mob=MOB,hc=navigator.hardwareConcurrency||4;if(!pdf||pdf.cad||DS.on||pdf.scan&&pdf.scan.done||S.win2)return;if(!(await dsIs(pdf))||S.pdf!==pdf)return;var n=pdf.numPages,K=Math.min(n,mob?(hc>=8&&(navigator.deviceMemory||4)>=6?2:1):Math.max(1,Math.min(3,hc>>1)));
   if(mob&&!go){dsBar('<b>그림으로 된 도면이에요</b><span>글자를 읽으면 도면 이름·수량표를 찾아요(약 '+Math.max(1,Math.round(n*14/K/60))+'분, 이 기기 안에서).</span>',[['읽기',function(){dsStart(1)}],['닫기',function(){dsBar()}]]);return}
@@ -8526,7 +8598,7 @@ function dsNm(s){return String(s).replace(/^\(?\d\)?\s+(?=\d\s*층)/,'').replace
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.50.0';
+var APP_VERSION='12.51.0';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -9491,7 +9563,8 @@ function bcLoad(){if(window.Tesseract)return Promise.resolve();if(BC.ld)return B
 async function bcWorker(){if(BC.w)return BC.w;await bcLoad();
   BC.w=await Tesseract.createWorker('kor+eng',1,{logger:function(m){if(BC.log&&m&&m.status){var t=/recogniz/.test(m.status)?'읽는 중':/load|init|download/.test(m.status)?'처음 한 번 글자 읽기 도구 준비 중(약 3MB)':'';if(t)BC.log(t+(m.progress?' '+Math.round(m.progress*100)+'%':''))}}});return BC.w}
 /* 사진 → 글자 줄 [{t,h}] (h = 글자 높이, 큰 글자가 이름·상호) */
-async function bcOcr(bl){var j=await clJpeg(bl,2000)||bl,w=await bcWorker(),r=await w.recognize(j),L=[];
+async function bcOcr(bl){if(await koOk(BC.log))try{var bm=await createImageBitmap(bl),z=Math.min(1,1800/Math.max(bm.width,bm.height)),cv0=document.createElement('canvas');cv0.width=Math.round(bm.width*z);cv0.height=Math.round(bm.height*z);cv0.getContext('2d').drawImage(bm,0,0,cv0.width,cv0.height);bm.close();if(BC.log)BC.log('읽는 중');var K=await koPage(cv0,1280);if(K.length)return K.map(function(q){return {t:q.t,h:q.y1-q.y0}})}catch(e){console.warn('명함 글자',e)}
+  var j=await clJpeg(bl,2000)||bl,w=await bcWorker(),r=await w.recognize(j),L=[];
   ((r.data&&r.data.lines)||[]).forEach(function(l){var t=String(l.text||'').trim();if(t)L.push({t:t,h:l.bbox?l.bbox.y1-l.bbox.y0:0})});
   if(!L.length)String((r.data&&r.data.text)||'').split(/\n/).forEach(function(t){t=t.trim();if(t)L.push({t:t,h:0})});return L}
 var BC_ROLE=/(현장\s*대리인|현장\s*소장|대표\s*이사|부\s*사장|사장|대표|전무|상무|이사|본부장|부장|차장|과장|대리|팀장|소장|실장|주임|사원|기사|공무|안전\s*관리자|책임|선임|수석|연구원|감리원)/g;
@@ -10500,7 +10573,7 @@ async function cxPage(n){var C=S.cad;if(!C)return;var N=(C.fr||[]).length;n=Math
   if(!n){S.cadS=null;cxFitTx(C);if(N)cxEdgeAll(C);pageApply(0,{width:C.pw,height:C.ph},C.segs,[],C.texts,none);
     $('pageInfo').textContent='전체 배치 · 도면 '+N+'장 · 선 '+C.nseg.toLocaleString()+'개';S.pageName='전체 배치'}
   else{var s=S.cadS=cxSub(C,n),f=C.fr[n-1];if(!s.D){s.D=[];s.grid={};s.cell=.5;s.circles=[]}pageApply(n,{width:s.pw,height:s.ph},s.segs,[],s.texts,s);S.pageName=(f.no?f.no+' ':'')+(f.t||n+'번 도면');$('pageInfo').textContent=S.pageName+' · 선 '+s.nseg.toLocaleString()+'개'}
-  S.cxCt=null;S.elF=null;cxKsNext();if(vBig())S.sideD=1;else renderCadPanel();cxPop();draw()}
+  S.cxCt=null;S.elF=null;cxKsNext();if(vBig())S.sideD=1;else if(MOB)sideSoon();else renderCadPanel();cxPop();draw()}
 var _loadPage111=loadPage;loadPage=async function(n){if(S.cad){S.pageLoading=true;try{return await cxPage(n==null?1:n)}finally{S.pageLoading=false}}return _loadPage111.apply(this,arguments)};
 /* 자동 집계(전등표 모양 맞추기)는 PDF용. DWG는 블록으로 세므로 분전반·간선 쪽만 */
 var _autoPage111=autoPage;autoPage=async function(){if(!S.cad)return _autoPage111.apply(this,arguments);autoReset();try{var E0=elGet(),i0=S.pageNum-1;if(E0&&(E0.panels.some(function(q){return q.s===i0})||E0.feeds.some(function(q){return q.s===i0}))){renderAutoPanel();return}var b=pageBreakers();if(b.length>=4&&S.texts.some(function(t){return /설치위치|FROM\s*TO/.test(t.s)})){S.auto={mode:'panel',brk:b,sel:null};renderAutoPanel();draw();return}var c=pageCables();if(c&&c.tags.length>=3){S.auto=c;renderAutoPanel();draw();return}}catch(e){}renderAutoPanel()};
@@ -10758,15 +10831,16 @@ var _exMk111=exportMarkedPdf;exportMarkedPdf=async function(ret){if(!S.cad)retur
 async function docOf(f){if(/\.(dwg|dxf)$/i.test(f.name)){var C=await cadRead(f);if(!C.fr)C.fr=cxFrames(C);if(!C.fr.length)C.fr=[cxWhole(C)];if(!C.segs)C.segs=new SegL(C);return cxPdf(C)}return lib().getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}
 function cxWhole(C){return {x0:0,y0:0,x1:C.pw,y1:C.ph,t:'',no:'',fl:'',num:null,w:2,pre:'',tx:C.texts.map(function(_,i){return i})}}
 /* ---------- CAD 열기 ---------- */
+function glIdle(C){setTimeout(function go(){if(S.cad!==C||C._glx)return;if(vBusy()||S.pageLoading||VW.hold||document.hidden){setTimeout(go,700);return}try{C._glx=GLX.build(C);C._glx.C=C}catch(e){}},4500)}
 var cadShow=function(C,file,fp){
   if(S.cad)(S.cad._sub||[]).forEach(function(s){GLX.free(s._glx)}),GLX.free(S.cad._glx),S.cad._glx=null;
   Object.keys(C).forEach(function(k){if(k.charAt(0)==='_')delete C[k]});C.segs=new SegL(C);C.fr=cxFrames(C);PGC.clear();
   S.cad=C;S.cadS=null;S.cxP=[];S.cxAu='';S.cxKs={};S.cxKn={};S.cxAo=null;S.elF=null;S.cadFp=fp||null;S.fileFp=fp||'';S.cadHid={};(C.L||[]).forEach(function(l,i){if(l.hid||/^defpoints$/i.test(l.n)/* 캐드가 출력하지 않는 레이어 */)S.cadHid[i]=1});S.cadSolo=null;S.cadCol=ls('ed-cadcol')||'color';S.cadAk=ls('ed-cadak')||(ls('ed-caddim')==='0'?'org':'mid');S.cadDim=S.cadAk!=='org';S.rv=ls('ed-cadbg')!=='0';S.cadPick=null;S.cxShp=null;S.cxCt=null;S.cxAll=false;S.cxTab='sym';S.cadQ='';
-  S.file=file;if(C.opg)cxPgMig(C.opg,fp,'ed-pgm-'+fp);cxFrMig(C,fp);docNew();S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=vwW(F);
+  PDFM.pdf=null;pfClear();S.bg=null;S.file=file;if(C.opg)cxPgMig(C.opg,fp,'ed-pgm-'+fp);cxFrMig(C,fp);docNew();S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=vwW(F);
   cvNm(F,'t');S.pdf=F.length?cxPdf(C):null;S.idx=F.length?F.map(function(f,i){return {page:i+1,no:f.num||null,title:f.t||''}}):null;S.loading=false;S.auto={mode:null};S.groups=[];
   $('pageTotal').textContent='/ '+(F.length||1);$('pageNo').max=F.length||1;setTab('qty');if(typeof setInsp==='function')setInsp('qty');setMode('pan');var bb=document.querySelector('#tb2 [data-tb=bg]');if(bb)bb.setAttribute('aria-pressed',S.rv?'true':'false');
   var lp=0;try{lp=parseInt(ls(lastPageKey())||'0',10)||0}catch(e){}
-  cxPage(lp>F.length?0:lp).then(function(){fillPageSelect()});setStatus('CAD 열기 완료 · '+file.name+(F.length?' · 도면 '+F.length+'장':''));
+  /* 폰은 처음 여는 도면이면 첫 장부터(선 백만 개짜리 전체 배치를 먼저 올리면 몇 초 걸린다). 전체는 한가할 때 만들어 둔다 */if(!lp&&MOB&&ls(lastPageKey())==null&&F.length>1)lp=1;cxPage(lp>F.length?0:lp).then(function(){fillPageSelect()});if(MOB&&lp)glIdle(C);setStatus('CAD 열기 완료 · '+file.name+(F.length?' · 도면 '+F.length+'장':''));
   if(C.over)toast('도형이 '+Math.round((C.cap||3e6)/1e4)+'만 개를 넘어 뒤쪽 일부는 선이 안 보여요. CAD에서 필요한 도면만 따로 저장(WBLOCK)해 열면 다 보여요.',9000);
   cxMissSay(C);
   if(F.length)setTimeout(function(){if(S.cad===C)cxScan().catch(function(e){try{console.error(e)}catch(x){}})},400)};
@@ -10960,13 +11034,13 @@ function cxZoom(C){
   if(C._zo)return C._zo;var F=C.fr||[],SO=cxSheetOf(C),Y=cxSyms(C),LG=cxLegend(C).leg,n=C.ins.length,z=new Int16Array(n),M=[],R=C._zo={z:z,m:M},E=[],B=[],by={},i;
   F.forEach(function(f,i){var t=f.t.replace(/\s+/g,'');if(!/평면|확대도/.test(t)||cxSkip(f))return;(/확대/.test(t)?E:B).push(i)});if(!E.length||!B.length)return R;
   for(i=0;i<n;i++)if(Y.sym[i]&&!Y.dup[i]&&SO[i]>=0&&!LG[i])(by[SO[i]]||(by[SO[i]]=[])).push(i);
-  var ctr=function(i){var b=C.ins[i].bb;return [(b[0]+b[2])/2,(b[1]+b[3])/2]},ip=function(i){return [C.ins[i].x,C.ins[i].y]},siz=function(i){var b=C.ins[i].bb;return Math.max(b[2]-b[0],b[3]-b[1])},nms=function(L){var o={};L.forEach(function(i){var k=C.ins[i].n;(o[k]||(o[k]=[])).push(i)});return o},TY=F.map(function(f){return cxTypes(f.t)}),ext={};
+  var ctr=function(i){var b=C.ins[i].bb;return [(b[0]+b[2])/2,(b[1]+b[3])/2]},ip=function(i){return [C.ins[i].x,C.ins[i].y]},/* 짝마다 배열을 새로 만들지 않게 자리표로(심벌 수천 × 수천) */CT=new Float64Array(n*2),IP=new Float64Array(n*2),siz=function(i){var b=C.ins[i].bb;return Math.max(b[2]-b[0],b[3]-b[1])},nms=function(L){var o={};L.forEach(function(i){var k=C.ins[i].n;(o[k]||(o[k]=[])).push(i)});return o},TY=F.map(function(f){return cxTypes(f.t)}),ext={};for(i=0;i<n;i++){var o0=C.ins[i],b0=o0.bb;IP[i*2]=o0.x;IP[i*2+1]=o0.y;if(b0){CT[i*2]=(b0[0]+b0[2])/2;CT[i*2+1]=(b0[1]+b0[3])/2}}
   E.forEach(function(e){var A=by[e];if(!A||A.length<4)return;var Na=nms(A),best=null;
     B.forEach(function(b){var D=by[b];if(!D||F[e].fl&&F[b].fl&&F[e].fl!==F[b].fl)return;if((TY[e][0]==='demo')!==(TY[b][0]==='demo')||TY[e].length&&TY[b].length&&!TY[e].some(function(t){return TY[b].indexOf(t)>=0}))return;
       var Nb=nms(D),K=Object.keys(Na).filter(function(k){return Nb[k]}).sort(function(p,q){return Na[p].length*Nb[p].length-Na[q].length*Nb[q].length});if(!K.length)return;var rs=[];K.forEach(function(k){rs.push(siz(Na[k][0])/(siz(Nb[k][0])||1))});rs.sort(function(p,q){return p-q});var kr=rs[rs.length>>1],wr=(F[e].x1-F[e].x0)/(F[b].x1-F[b].x0),t=(F[b].x1-F[b].x0)*.002,KK=[1,kr,2,1.5,2.5,3,4,5].filter(function(v,i,q){return v>.09&&!q.some(function(w,j){return j<i&&Math.abs(w-v)<.04})}),got=false;
       /* 배율: 실제 크기(1)·심벌 크기 비 먼저, 안 되면 흔한 확대 배율 */KK.forEach(function(k0,ki){if(got&&ki>1)return;
-      var mid=Math.abs(kr-k0)<.04?ctr:ip,V={},pr=0,top=null,fx=F[b].x0-F[e].x0/k0,fy=F[b].y0-F[e].y0/k0,ff=Math.abs(k0-wr)<.03*wr;/* 도면틀끼리 겹치는 이동값(로고·표제란)은 빼고 찾는다 */for(var q=0;q<K.length&&pr<40000;q++){var a1=Na[K[q]],b1=Nb[K[q]];if(a1.length*b1.length>12000)continue;pr+=a1.length*b1.length;a1.forEach(function(x){var m=mid(x);b1.forEach(function(y){var w=mid(y),dx=w[0]-m[0]/k0,dy=w[1]-m[1]/k0;if(ff&&Math.abs(dx-fx)<t*3&&Math.abs(dy-fy)<t*3)return;var k=Math.round(dx/t)+','+Math.round(dy/t),v=V[k]||(V[k]=[0,0,0]);v[0]++;v[1]+=dx;v[2]+=dy;if(!top||v[0]>top[0])top=v})})}
-      if(!top||top[0]<4)return;var dx=top[1]/top[0],dy=top[2]/top[0],hit={},c=0,own=0;K.forEach(function(k){Na[k].forEach(function(x){var P2=[ctr,ip].map(function(f){var m=f(x);return [f,m[0]/k0+dx,m[1]/k0+dy]});if(Nb[k].some(function(y){if(hit['b'+y])return false;if(P2.some(function(p){var w=p[0](y);return Math.abs(w[0]-p[1])<t*1.6&&Math.abs(w[1]-p[2])<t*1.6})){hit['b'+y]=x+1;hit[x]=y+1;return true}return false})){c++;if(!CX_ARC.test(C.ins[x].l))own++}})});
+      var MD=Math.abs(kr-k0)<.04?CT:IP,V=new Map(),pr=0,top=null,fx=F[b].x0-F[e].x0/k0,fy=F[b].y0-F[e].y0/k0,ff=Math.abs(k0-wr)<.03*wr;/* 도면틀끼리 겹치는 이동값(로고·표제란)은 빼고 찾는다 */for(var q=0;q<K.length&&pr<40000;q++){var a1=Na[K[q]],b1=Nb[K[q]];if(a1.length*b1.length>12000)continue;pr+=a1.length*b1.length;for(var ai=0;ai<a1.length;ai++){var mx=MD[a1[ai]*2]/k0,my=MD[a1[ai]*2+1]/k0;for(var bi=0;bi<b1.length;bi++){var dx=MD[b1[bi]*2]-mx,dy=MD[b1[bi]*2+1]-my;if(ff&&Math.abs(dx-fx)<t*3&&Math.abs(dy-fy)<t*3)continue;var k=Math.round(dx/t)*4194304+Math.round(dy/t),v=V.get(k);if(!v)V.set(k,v=[0,0,0]);v[0]++;v[1]+=dx;v[2]+=dy;if(!top||v[0]>top[0])top=v}}}
+      if(!top||top[0]<4)return;dx=top[1]/top[0];dy=top[2]/top[0];var hit={},c=0,own=0;K.forEach(function(k){Na[k].forEach(function(x){var c1=CT[x*2]/k0+dx,c2=CT[x*2+1]/k0+dy,i1=IP[x*2]/k0+dx,i2=IP[x*2+1]/k0+dy,t6=t*1.6;if(Nb[k].some(function(y){if(!(Math.abs(CT[y*2]-c1)<t6&&Math.abs(CT[y*2+1]-c2)<t6||Math.abs(IP[y*2]-i1)<t6&&Math.abs(IP[y*2+1]-i2)<t6)||hit['b'+y])return false;hit['b'+y]=x+1;hit[x]=y+1;return true})){c++;if(!CX_ARC.test(C.ins[x].l))own++}})});
       if(c<4||c<A.length*.3)return;/* 표·범례처럼 한 줄에 몰린 것은 평면이 겹친 게 아님 */var ex=[1e9,1e9,-1e9,-1e9];A.forEach(function(x){if(!hit[x])return;var m=ctr(x);ex[0]=Math.min(ex[0],m[0]);ex[1]=Math.min(ex[1],m[1]);ex[2]=Math.max(ex[2],m[0]);ex[3]=Math.max(ex[3],m[1])});if(ex[2]-ex[0]<(F[e].x1-F[e].x0)*.1||ex[3]-ex[1]<(F[e].y1-F[e].y0)*.1)return;got=true;var sc=c+own*3+cxDice(F[e].t,F[b].t)*8;if(!best||sc>best.sc)best={sc:sc,b:b,dx:dx,dy:dy,k:k0,hit:hit,c:c,t:t}})});
     if(!best)return;var b=best.b,H=best.hit,bx=[1e9,1e9,-1e9,-1e9],only=[],miss=[];A.forEach(function(x){if(H[x]){z[x]=b+1;var w=ctr(H[x]-1);bx[0]=Math.min(bx[0],w[0]);bx[1]=Math.min(bx[1],w[1]);bx[2]=Math.max(bx[2],w[0]);bx[3]=Math.max(bx[3],w[1])}});
     /* 확대도에만 있는 것: 다른 확대도(맞닿은 구역)에서 이미 센 자리면 겹친 것 */A.forEach(function(x){if(H[x])return;var m=ctr(x),X=m[0]/best.k+best.dx,YY=m[1]/best.k+best.dy,k=C.ins[x].n+'|'+b,L=ext[k]||(ext[k]=[]),o=L.filter(function(p){return Math.abs(p[0]-X)<best.t*1.6&&Math.abs(p[1]-YY)<best.t*1.6&&p[2]!==e})[0];if(o){z[x]=o[2]+1;return}L.push([X,YY,e]);only.push(x)});
@@ -15978,11 +16052,11 @@ var _docBind119=docBind;docBind=function(box,p){_docBind119.apply(this,arguments
 
 /* ---------- 도면 차수 ---------- */
 /* 도면검토 차수 + 대표 건축 도면(ax) */function revAll(p){return (p&&p.revs||[]).concat(p&&p.ax||[])}
-function revFiles(r){return [].concat(r.pdf||[],r.more||[],r.vw||[],r.xlsx||[])}
+function revFiles(r){return [].concat(r.pdf||[],r.more||[],r.vw||[],r.fx||[],r.xlsx||[])}
 function revFrom(p,r){var w=fpKey(revPath(p,r));revFiles(r).forEach(function(f){if(f.gid&&!f.gp)f.gp=w})}
 var revDel=function(p,r){var F=revFiles(r),ax=(p.ax||[]).indexOf(r)>=0;return edRm(p,ax?'ax':'revs',r,r.label+' 도면',{t:'도면 차수',ic:'sheet',fid:F.map(function(f){return f.fid}),g:F.map(function(f){return f.gid}),fn:function(){if(S.cur&&S.cur.r===r.id){S.cur.r=null;v7save()}}})};
 function revSheet(p,r){var ov=budSheet('<div class="es-head"><span class="es-ic">'+ico('sheet')+'</span><div><b>도면 차수</b><div class="mini">'+esc(r.label)+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div class="pv-a ed-a"><button type="button" data-rc="op">'+ico('eye')+'열기</button><button type="button" data-rc="fin">'+ico('review')+(r.final?'최종 표시 빼기':'최종본으로')+'</button>'+(r.pdf?'<button type="button" data-rc="pr">'+tlI('plot')+'인쇄·PDF</button>':'')+(rvPrev(p,r)?'<button type="button" data-rc="jn">'+ico('layers')+'앞 차수에 합치기</button>':'')+'<button type="button" data-rc="rm">'+ico('trash')+'지우기</button></div>'+
-    '<div class="g3"><div class="es-sec"><h4>이름</h4><input type="text" id="reL" value="'+esc(r.label)+'"></div><div class="es-sec"><h4>받은 날</h4><input type="date" id="reD" value="'+esc(r.date||'')+'"></div></div>'+edPjBtn(p,'reP')+'<div class="es-sec"><h4>메모</h4><input type="text" id="reM" value="'+esc(r.memo||'')+'"></div><div class="es-sec"><h4>파일</h4><div class="ed-l">'+(revFiles(r).map(function(f){return '<div class="ed-r"><span class="ed-m">'+ico(rvDraws(r).indexOf(f)>=0?'sheet':r.vw===f?'phone':'table')+'<span><b>'+esc(f.name)+'</b>'+(r.vw===f?'<small>폰에서는 이걸로 열려요'+(r.pdf&&f.of!==r.pdf.fid?' — 도면이 바뀌어 다시 만들어야 해요':'')+'</small>':'')+'</span></span><button type="button" class="ed-x" data-rg="'+esc(f.fid)+'" aria-label="내려받기">'+ico('down')+'</button><button type="button" class="ed-x" data-rx="'+esc(f.fid)+'" aria-label="파일 빼기">'+ico('trash')+'</button></div>'}).join('')||'<div class="ed-no">파일이 없어요.</div>')+'</div><label class="v7-btn s ed-in">파일 더 넣기<input type="file" id="reF" accept=".pdf,.dwg,.dxf,.xlsx,.xlsm,.xls" multiple hidden></label>'+(revFiles(r).length>1?'<button type="button" class="v7-btn s ed-in" id="reZ">'+ico('down')+'모두 내려받기</button>':'')+'</div>'),re=function(){revSheet(p,r)};ov.querySelectorAll('[data-rg]').forEach(function(b){b.addEventListener('click',function(){busyBtn(b,flSave(revFiles(r).filter(function(x){return x.fid===b.dataset.rg})[0]))})});if($('reZ'))$('reZ').addEventListener('click',function(){flBtn(this,[p.bizName||p.name,p.trade,rvName(p,r)].filter(Boolean).join(' '),revFiles(r).map(function(f){return ['',f]}))});
+    '<div class="g3"><div class="es-sec"><h4>이름</h4><input type="text" id="reL" value="'+esc(r.label)+'"></div><div class="es-sec"><h4>받은 날</h4><input type="date" id="reD" value="'+esc(r.date||'')+'"></div></div>'+edPjBtn(p,'reP')+'<div class="es-sec"><h4>메모</h4><input type="text" id="reM" value="'+esc(r.memo||'')+'"></div><div class="es-sec"><h4>파일</h4><div class="ed-l">'+(revFiles(r).map(function(f){return '<div class="ed-r"><span class="ed-m">'+ico(rvDraws(r).indexOf(f)>=0?'sheet':r.vw===f?'phone':'table')+'<span><b>'+esc(f.name)+'</b>'+(r.vw===f?'<small>폰에서는 이걸로 열려요'+(r.pdf&&f.of!==r.pdf.fid?' — 도면이 바뀌어 다시 만들어야 해요':'')+'</small>':r.fx===f?'<small>폰·다른 PC에서 바로 열리게 앱이 만든 것 · '+szMb(f.size)+'</small>':'')+'</span></span><button type="button" class="ed-x" data-rg="'+esc(f.fid)+'" aria-label="내려받기">'+ico('down')+'</button><button type="button" class="ed-x" data-rx="'+esc(f.fid)+'" aria-label="파일 빼기">'+ico('trash')+'</button></div>'}).join('')||'<div class="ed-no">파일이 없어요.</div>')+'</div><label class="v7-btn s ed-in">파일 더 넣기<input type="file" id="reF" accept=".pdf,.dwg,.dxf,.xlsx,.xlsm,.xls" multiple hidden></label>'+(revFiles(r).length>1?'<button type="button" class="v7-btn s ed-in" id="reZ">'+ico('down')+'모두 내려받기</button>':'')+'</div>'),re=function(){revSheet(p,r)};ov.querySelectorAll('[data-rg]').forEach(function(b){b.addEventListener('click',function(){busyBtn(b,flSave(revFiles(r).filter(function(x){return x.fid===b.dataset.rg})[0]))})});if($('reZ'))$('reZ').addEventListener('click',function(){flBtn(this,[p.bizName||p.name,p.trade,rvName(p,r)].filter(Boolean).join(' '),revFiles(r).map(function(f){return ['',f]}))});
   [['reL','label'],['reD','date'],['reM','memo']].forEach(function(x){$(x[0]).addEventListener('change',function(){var v=this.value.trim();if(x[1]==='label'&&!v){this.value=r.label;return}edDo('고쳤어요',[p],function(){revFrom(p,r);r[x[1]]=v})})});
   $('reP').addEventListener('click',function(){pjPick({t:'이 도면은 어느 현장?',sub:r.label,ic:'sheet',cur:p.id},function(q){if(q!==p)edDo('도면을 ‘'+edN(q.name,18)+'’에 옮겼어요',[p,q],function(){revFrom(p,r);p.revs.splice(p.revs.indexOf(r),1);(q.revs=q.revs||[]).push(r);if(S.cur&&S.cur.r===r.id){S.cur={p:q.id,r:r.id};v7save()}})})});
   ov.querySelectorAll('[data-rx]').forEach(function(b){b.addEventListener('click',function(){var f=revFiles(r).filter(function(x){return x.fid===b.dataset.rx})[0];rfDel(p,r,f).then(re)})});
@@ -16043,12 +16117,12 @@ function mailRec(p,m){var ov=budSheet('<div class="es-head"><span class="es-ic">
 /* 이 현장(모든 공종)에 올린 파일을 한 줄씩: {p 공종 사업, f 파일, g 묶음, o 차례, sz, ts, op 열기, rm 지우기}. 도면·내역·서류·명함·건축 도면. 사진은 묶어서 한 줄(mgPh) */
 function mgFiles(p){var O={},n=0,L=[],put=function(x){var k=x.f.fid;if(!k||L.some(function(y){return y.f.fid===k&&y.p===x.p}))return;x.sz=+x.f.size||0;L.push(x)};CON.forEach(function(g){g.steps.forEach(function(s){O[s.id]=n+=10})});
   bizSibsOf(p).forEach(function(s){(s.ax||[]).forEach(function(r){rvDraws(r).forEach(function(f){put({p:s,f:f,g:'건축 도면',o:1,ts:r.ts,op:function(){revSheet(s,r)},rm:function(){return rfDel(s,r,f)}})})});
-    revsOf(s).forEach(function(r,i){revFiles(r).forEach(function(f){var x=(r.xlsx||[]).indexOf(f)>=0;put({p:s,f:f,g:'도면검토 '+(i+1)+'차',o:(O.g_deliv||30)+1+i*.1+(x?.05:0),k:x?rvKind(f.name):r.vw===f?'폰에서 보는 도면':'도면',ts:r.ts||Date.parse(r.date),op:function(){revSheet(s,r)},rm:function(){return rfDel(s,r,f)}})})});
+    revsOf(s).forEach(function(r,i){revFiles(r).forEach(function(f){var x=(r.xlsx||[]).indexOf(f)>=0;put({p:s,f:f,g:'도면검토 '+(i+1)+'차',o:(O.g_deliv||30)+1+i*.1+(x?.05:0),k:x?rvKind(f.name):r.vw===f?'폰에서 보는 도면':r.fx===f?'빨리 여는 도면':'도면',ts:r.ts||Date.parse(r.date),op:function(){revSheet(s,r)},rm:function(){return rfDel(s,r,f)}})})});
     docsOf(s).forEach(function(d){var c=conStep(stepOfDoc(d)),cd=bcIs(d);put({p:s,f:d,g:cd?'명함':c?c.s.t:'기타',o:cd?990:c?O[c.s.id]:999,ts:d.ts,op:function(){docSheet(s,d)},rm:function(){return docDel(s,d)}})})});return L}
 /* 똑같은 파일(이름·크기가 같고 같은 공종·묶음): 나중 것만 두고 뺄 것 */
 function mgDup(L){var S0={},o=[];L.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}).forEach(function(x){if(!x.sz||!docsOf(x.p).some(function(d){return d===x.f}))return;var k=[x.p.id,x.g,x.f.name,x.sz].join('|');if(S0[k])o.push(x);else S0[k]=1});return o}
 /* 차수에 든 파일 하나 빼기(휴지통에 남음) */
-function rfDel(p,r,f){return edDo('‘'+edN(f.name,18)+'’ 파일을 뺐어요',[p],function(){if(r.pdf===f)r.pdf=(r.more||[]).shift()||null;else if((r.more||[]).indexOf(f)>=0)r.more=r.more.filter(function(x){return x!==f});else if(r.vw===f)r.vw=null;else r.xlsx=r.xlsx.filter(function(x){return x!==f});return trAdd({k:'arr',path:'sup.docs',p:p.id,n:f.name,s:'도면 차수 파일 · '+p.name,ic:'sheet',fid:[f.fid],g:[f.gid],d:{id:pid(),cat:'deliv',step:'o_design',name:f.name,size:f.size,type:f.type,fid:f.fid,ts:Date.now(),synced:false}})})}
+function rfDel(p,r,f){return edDo('‘'+edN(f.name,18)+'’ 파일을 뺐어요',[p],function(){if(r.pdf===f)r.pdf=(r.more||[]).shift()||null;else if((r.more||[]).indexOf(f)>=0)r.more=r.more.filter(function(x){return x!==f});else if(r.vw===f)r.vw=null;else if(r.fx===f)r.fx=null;else r.xlsx=r.xlsx.filter(function(x){return x!==f});return trAdd({k:'arr',path:'sup.docs',p:p.id,n:f.name,s:'도면 차수 파일 · '+p.name,ic:'sheet',fid:[f.fid],g:[f.gid],d:{id:pid(),cat:'deliv',step:'o_design',name:f.name,size:f.size,type:f.type,fid:f.fid,ts:Date.now(),synced:false}})})}
 /* 사진 용량(원본까지). 한 번 잰 것은 기억 */
 async function mgPh(A){var t=0;for(var m of A){if(MG.z[m.id]==null){var n=0;try{n=((await PHDB.blob(m.id))||{}).size||0;n+=((await PHDB.blob(m.id+'_o'))||{}).size||0}catch(e){}MG.z[m.id]=n}t+=MG.z[m.id]}return t}
 /* 자료 정리: ① 올린 파일 — 모든 공종을 한 번에, 용량과 함께(단계별·큰 것부터) ② 계약·기록 — 앱에 적힌 것(공종마다) */
@@ -16364,6 +16438,44 @@ function fileTake(L,el){var D=L.filter(function(f){return /\.(dwg|dxf)$/i.test(f
   /* 사업 화면: '받은 도면·내역 넣기' 칸에 놓으면 그 공종 차수에, 화면 아무 데나 도면을 놓아도 보고 있는 공종에 넣는다(열어 보기만 하지 않게) */var dz=el&&el.closest&&el.closest('[data-rvm]'),q=dz&&dz.dataset.rvm.split('|'),pj=S.tab==='pj'&&D.length?projById(V7.tr)||curProj():null;if(q||pj)return rvMulti(q?projById(q[0]):pj,L,q?(q[1]==='n'?{nw:1}:{r:q[1]||''}):null);
   if(D.length+P.length===L.length&&L.length>1&&(D.length||S.tab==='qty'||S.tab==='cls'))return cxsOpen(L);if(L.length===1&&(D.length||P.length&&(S.tab==='qty'||S.tab==='cls'))){openPdf(L[0]);if(P.length)PDFSAVE.put(L[0]).catch(function(){});return}
   if(D.length){if(D.length>1)cxsOpen(D);else openPdf(D[0]);if(L.length>D.length)toast('도면만 넣었어요. 서류는 따로 놓아 주세요.',3500);return}inboxRun(L,'drop')}
+/* ▶ src/js/604-fast.js */
+/* ===================== v12.51 빠른 도면(fx*) — DWG는 한 기기에서 한 번만 해석하고, 그 결과를 작은 파일(.gdz)로 묶어 차수에 같이 둔다 =====================
+   r.fx = {fid,name,size,type,mod, of:[그 결과를 만든 CAD 파일 fid들], n:선 개수, pv:[CADVER,CADPV]}. revFiles에 들어 있어 드라이브로 저절로 올라가고 내려온다.
+   여는 쪽(fxDoc): 원본 DWG(수십 MB)를 받지도 해석하지도 않고 .gdz(4MB쯤)만 받아 푼다 → 원본과 한 비트도 다르지 않은 자료라 세기·검토 결과도 같다(시험 tools/fast-test.js). 묶고 푸는 일은 작업자 cad-fast.js가 뒤에서.
+   만드는 때: 도면을 열어 해석한 뒤(fxKick), PC에서는 한가할 때 아직 없는 차수도(fxIdle). 도면이 바뀌면(of가 다르면) 다시 만든다 */
+var FX={w:null,n:0,q:{},on:null,busy:0};
+function fxAsk(m,tr){if(!FX.w){FX.w=new Worker('cad-fast.js');FX.w.onmessage=function(e){var d=e.data,q=FX.q[d.id];delete FX.q[d.id];if(q)d.err?q[1](new Error(d.err)):q[0](d.r)};FX.w.onerror=function(){var Q=FX.q;FX.q={};FX.w=null;Object.keys(Q).forEach(function(k){Q[k][1](new Error('빠른 도면 작업자를 켜지 못했어요'))})}}return new Promise(function(ok,no){m.id=++FX.n;FX.q[m.id]=[ok,no];FX.w.postMessage(m,tr||[])})}
+function fxCads(r){return rvDraws(r).filter(function(f){return rvCadN(f.name)})}
+function fxKey(r){return fxCads(r).map(function(f){return f.fid}).join()}
+function fxOk(r){var x=r&&r.fx;return !!(x&&x.fid&&vwCad(r)&&(x.of||[]).join()===fxKey(r)&&x.pv&&x.pv[0]===CADVER&&x.pv[1]>=CADPV)}
+/* 이 기기에서 이것으로 열까: 폰은 견딜 만한 크기일 때 */
+function fxUse(r){return fxOk(r)&&(!MOB||(r.fx.n||0)<=cadCap(true))}
+/* 원본이 이 기기에 없으면 이름·크기만 있는 껍데기 파일(저장 이름이 원본과 같아야 메모·고친 것이 이어진다). 속이 필요하면 그때 받는다(_real) */
+function fxShell(f){var o=new File([],f.name,{type:f.type||'',lastModified:f.mod||0});Object.defineProperty(o,'size',{value:f.size});o._real=function(){return fileOf(f)};o.arrayBuffer=async function(){var b=await PDB.get(f.fid);if(!b)throw new Error('원본 도면이 아직 이 기기에 없어요.');return b.arrayBuffer()};return o}
+async function fxDoc(r){var b=await PDB.get(r.fx.fid);if(!b)return null;var buf=await b.arrayBuffer(),D=await fxAsk({op:'un',buf:buf},[buf]),L=fxMain(r),F=[];if(!L.length||!D[0])return null;
+  for(var i=0;i<L.length;i++){var f=L[i],lb=await PDB.get0(f.fid);F.push(lb?new File([lb],f.name,{type:f.type||'',lastModified:f.mod||0}):fxShell(f))}
+  if(F.length>1)F[0]._set=F;F[0]._fx=fxMem(r.fx.fid,D[0]);return F[0]}
+/* 차수의 진짜 도면(바탕 x- 빼고, 495 revDoc0과 같은 약속) */
+function fxMain(r){var L=fxCads(r),X=L.filter(function(f){return !cxsX(f.name)});return X.length?X:L}
+/* 처음에는 풀어 둔 것을, 또 부르면 다시 푼다(메모리에 두 벌 두지 않게) */
+function fxMem(fid,d){var K=d.K;return {fp:d.fp,get:async function(){if(K){var k=K;K=null;return k}var b=await PDB.get(fid),buf=await b.arrayBuffer();return (await fxAsk({op:'un',buf:buf},[buf]))[0].K}}}
+var _revDocFx=revDoc0;revDoc0=async function(r,fid){if(!fid&&fxUse(r)&&!FX.raw)try{var f=await fxDoc(r);if(f)return f}catch(e){console.warn('빠른 도면',e)}return _revDocFx.apply(this,arguments)};
+var _fileFpFx=fileFp;fileFp=async function(f){return f&&f._fx?f._fx.fp:_fileFpFx.apply(this,arguments)};
+/* 읽기: 빠른 도면이면 해석 없이. 뒤에서 만들던 일은 사람이 도면을 열면 물러난다 */
+var _cadReadFx=cadRead;cadRead=async function(f,bg){if(FX.on&&!bg)FX.on();if(f&&f._fx){var K=await f._fx.get();K.name=f.name;K.fp=f._fx.fp;return K}return _cadReadFx.call(this,f)};
+/* 만들기 */
+/* 여러 DWG를 이은 도면은 이은 결과를 통째로(여는 쪽에서 다시 잇지 않게) */
+async function fxMake(p,r,quiet){if(!vwCad(r)||fxOk(r)||FX.busy)return null;FX.busy=1;try{var key=fxKey(r),d=S.cad&&!S.cad.thin&&docRev(),C=d&&d.r===r&&S.cad.pv>=CADPV?S.cad:null;if(!C){if(!quiet)return null;for(var f of fxMain(r))if(!await PDB.get0(f.fid))return null;FX.raw=1;var o;try{o=await revDoc(r)}finally{FX.raw=0}if(!o)return null;C=await fxRead(o);if(!C||!(C.pv>=CADPV))return null}
+    var q={},n=C.nseg,fp=C.fp,pv=Math.floor(C.pv);Object.keys(C).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='segs'&&k!=='fr')q[k]=C[k]});C=null;var g=await fxAsk({op:'pack',L:[{fp:fp,name:r.pdf.name,size:r.pdf.size,mod:r.pdf.mod||0,K:q}]});q=null;if(fxKey(r)!==key)return null;var id=pid(),nf=fxMain(r).length;await PDB.put(id,g);var old=r.fx;r.fx={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+(nf>1?' 외 '+(nf-1):'')+'_빠른도면.gdz',size:g.size,type:'application/octet-stream',mod:Date.now(),of:key.split(','),n:n,pv:[CADVER,pv]};
+    await PDB.save(S.projs);try{syncKick()}catch(e){}if(old&&old.fid!==id){PDB.del(old.fid).catch(function(){});if(old.gid&&syncOn())trG(old.gid,true).catch(function(){})}return r.fx}finally{FX.busy=0}}
+/* 뒤에서 조용히 해석(진행 창 없이). 사람이 도면을 열면 멈춘다 */
+function fxRead(o){return new Promise(function(ok){var end=function(v){if(!FX.on)return;FX.on=null;PR.now=null;clearTimeout(t);ok(v)},t=setTimeout(function(){end(null)},240000);FX.on=function(){end(null)};PR.now=function(){};cadRead(o,1).then(function(C){end(C)},function(){end(null)})})}
+function fxKick(){setTimeout(function(){var d=S.cad&&docRev();if(d&&d.p&&d.r&&!fxOk(d.r))fxMake(d.p,d.r).catch(function(e){console.warn('빠른 도면',e)})},MOB?6000:2500)}
+async function fxIdle(){if(MOB||document.hidden||S.loading||CADW||FX.busy||PR.now||S.win2||document.querySelector('.esheet,.cadprog'))return;for(var p of (S.projs||[]).slice().sort(function(a,b){return (b.mt||b.ts||0)-(a.mt||a.ts||0)})){if(p.test)continue;var R=(p.revs||[]).slice(-1).concat(p.ax||[]);for(var r of R){if(!vwCad(r)||fxOk(r)||(FX.skip||(FX.skip={}))[fxKey(r)])continue;if(fxCads(r).some(function(f){return f.size>13e7}))continue;FX.skip[fxKey(r)]=1;if(await fxMake(p,r,1).catch(function(e){console.warn('빠른 도면',e);return null})){setTimeout(fxIdle,8000);return}}}}
+setTimeout(function(){fxIdle();setInterval(fxIdle,90000)},25000);
+/* 앱을 다시 켤 때: 껍데기 파일은 저장하지 않고 어느 차수였는지만 */
+var _pdfPutFx=PDFSAVE.put;PDFSAVE.put=function(f){var d=f&&f._fx&&docRev();if(!f||!f._fx&&!f._real)return _pdfPutFx.apply(this,arguments);var q=S.cur||{};return PDFSAVE.db().then(function(db){return new Promise(function(res,rej){var t=db.transaction('f','readwrite');t.objectStore('f').put(new Blob([]),'last');t.objectStore('f').put({name:f.name,fx:{p:d&&d.p?d.p.id:q.p,r:d&&d.r?d.r.id:q.r}},'meta');t.oncomplete=res;t.onerror=rej})})};
+async function fxLast(m){var p=projById(m.p),r=p&&revAll(p).filter(function(x){return x.id===m.r})[0];return r?revDoc(r):null}
 /* ▶ src/js/605-phone-pdf.js */
 /* ===== v12.4 폰용 PDF: PC에서 DWG를 도면마다 한 쪽인 PDF로 바꿔 차수에 같이 보관(r.vw) → 폰은 무거운 DWG 대신 이 PDF를 연다 =====
    r.vw = {fid,name,size,type,mod, of: 어느 도면 파일(r.pdf.fid)에서 만들었나, mk: 그 도면의 저장 이름, tt: [[도면번호,이름]…], ps: 번호 머리들, w: 번호 자릿수}
@@ -16379,7 +16491,7 @@ var _mkId124=mkId;mkId=function(){return S.file&&S.file.mkAs||_mkId124.apply(thi
 var _rngKey124=rngKey;rngKey=function(){return S.file&&S.file.mkAs?'ed-rng-'+S.file.mkAs:_rngKey124.apply(this,arguments)};
 var _rv2RevOf124=rv2RevOf;rv2RevOf=function(){var r=curRev();return r&&vwOk(r)&&S.file&&S.file.mkAs===r.vw.mk?r:_rv2RevOf124.apply(this,arguments)};
 /* 폰에서 차수를 열 때: 폰용 PDF가 있으면 그것을(DWG가 꼭 필요하면 '⋯ › DWG로 열기') */
-var _revOpen124=revOpen;revOpen=function(p,r,dwg){var v=!dwg&&vwPhone()&&vwOk(r);if(!v)return _revOpen124.apply(this,arguments);return PDB.get(v.fid).then(function(b){return _revOpen124(p,b?Object.assign({},r,{pdf:v,more:null}):r)})};
+var _revOpen124=revOpen;revOpen=function(p,r,dwg){var v=!dwg&&vwPhone()&&!fxUse(r)&&vwOk(r);if(!v)return _revOpen124.apply(this,arguments);return PDB.get(v.fid).then(function(b){return _revOpen124(p,b?Object.assign({},r,{pdf:v,more:null}):r)})};
 /* 만들기: 지금 열어 둔 도면이면 그 결과로, 아니면 읽어서 */
 async function vwMake(p,r,say){var f=await revDoc(r);if(!f)throw new Error('이 기기에 없는 도면이에요. 동기화된 뒤에 다시 해 주세요.');
   var C=S.cad&&S.file&&S.file.name===r.pdf.name&&S.file.size===r.pdf.size&&(S.cad.src?S.cad.src.length:1)===(f._set?f._set.length:1)?S.cad:null,own=!!C;

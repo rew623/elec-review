@@ -257,7 +257,7 @@ async function cxPage(n){var C=S.cad;if(!C)return;var N=(C.fr||[]).length;n=Math
   if(!n){S.cadS=null;cxFitTx(C);if(N)cxEdgeAll(C);pageApply(0,{width:C.pw,height:C.ph},C.segs,[],C.texts,none);
     $('pageInfo').textContent='전체 배치 · 도면 '+N+'장 · 선 '+C.nseg.toLocaleString()+'개';S.pageName='전체 배치'}
   else{var s=S.cadS=cxSub(C,n),f=C.fr[n-1];if(!s.D){s.D=[];s.grid={};s.cell=.5;s.circles=[]}pageApply(n,{width:s.pw,height:s.ph},s.segs,[],s.texts,s);S.pageName=(f.no?f.no+' ':'')+(f.t||n+'번 도면');$('pageInfo').textContent=S.pageName+' · 선 '+s.nseg.toLocaleString()+'개'}
-  S.cxCt=null;S.elF=null;cxKsNext();if(vBig())S.sideD=1;else renderCadPanel();cxPop();draw()}
+  S.cxCt=null;S.elF=null;cxKsNext();if(vBig())S.sideD=1;else if(MOB)sideSoon();else renderCadPanel();cxPop();draw()}
 var _loadPage111=loadPage;loadPage=async function(n){if(S.cad){S.pageLoading=true;try{return await cxPage(n==null?1:n)}finally{S.pageLoading=false}}return _loadPage111.apply(this,arguments)};
 /* 자동 집계(전등표 모양 맞추기)는 PDF용. DWG는 블록으로 세므로 분전반·간선 쪽만 */
 var _autoPage111=autoPage;autoPage=async function(){if(!S.cad)return _autoPage111.apply(this,arguments);autoReset();try{var E0=elGet(),i0=S.pageNum-1;if(E0&&(E0.panels.some(function(q){return q.s===i0})||E0.feeds.some(function(q){return q.s===i0}))){renderAutoPanel();return}var b=pageBreakers();if(b.length>=4&&S.texts.some(function(t){return /설치위치|FROM\s*TO/.test(t.s)})){S.auto={mode:'panel',brk:b,sel:null};renderAutoPanel();draw();return}var c=pageCables();if(c&&c.tags.length>=3){S.auto=c;renderAutoPanel();draw();return}}catch(e){}renderAutoPanel()};
@@ -515,15 +515,16 @@ var _exMk111=exportMarkedPdf;exportMarkedPdf=async function(ret){if(!S.cad)retur
 async function docOf(f){if(/\.(dwg|dxf)$/i.test(f.name)){var C=await cadRead(f);if(!C.fr)C.fr=cxFrames(C);if(!C.fr.length)C.fr=[cxWhole(C)];if(!C.segs)C.segs=new SegL(C);return cxPdf(C)}return lib().getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}
 function cxWhole(C){return {x0:0,y0:0,x1:C.pw,y1:C.ph,t:'',no:'',fl:'',num:null,w:2,pre:'',tx:C.texts.map(function(_,i){return i})}}
 /* ---------- CAD 열기 ---------- */
+function glIdle(C){setTimeout(function go(){if(S.cad!==C||C._glx)return;if(vBusy()||S.pageLoading||VW.hold||document.hidden){setTimeout(go,700);return}try{C._glx=GLX.build(C);C._glx.C=C}catch(e){}},4500)}
 var cadShow=function(C,file,fp){
   if(S.cad)(S.cad._sub||[]).forEach(function(s){GLX.free(s._glx)}),GLX.free(S.cad._glx),S.cad._glx=null;
   Object.keys(C).forEach(function(k){if(k.charAt(0)==='_')delete C[k]});C.segs=new SegL(C);C.fr=cxFrames(C);PGC.clear();
   S.cad=C;S.cadS=null;S.cxP=[];S.cxAu='';S.cxKs={};S.cxKn={};S.cxAo=null;S.elF=null;S.cadFp=fp||null;S.fileFp=fp||'';S.cadHid={};(C.L||[]).forEach(function(l,i){if(l.hid||/^defpoints$/i.test(l.n)/* 캐드가 출력하지 않는 레이어 */)S.cadHid[i]=1});S.cadSolo=null;S.cadCol=ls('ed-cadcol')||'color';S.cadAk=ls('ed-cadak')||(ls('ed-caddim')==='0'?'org':'mid');S.cadDim=S.cadAk!=='org';S.rv=ls('ed-cadbg')!=='0';S.cadPick=null;S.cxShp=null;S.cxCt=null;S.cxAll=false;S.cxTab='sym';S.cadQ='';
-  S.file=file;if(C.opg)cxPgMig(C.opg,fp,'ed-pgm-'+fp);cxFrMig(C,fp);docNew();S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=vwW(F);
+  PDFM.pdf=null;pfClear();S.bg=null;S.file=file;if(C.opg)cxPgMig(C.opg,fp,'ed-pgm-'+fp);cxFrMig(C,fp);docNew();S.rev=null;S.mk=null;S.mkFor=null;S._at=null;document.body.classList.add('cad-on');var F=C.fr;S.noPs=C.frPs&&C.frPs.length>1?C.frPs:null;S.noP=(C.frPs||[])[0]||'';S.noW=vwW(F);
   cvNm(F,'t');S.pdf=F.length?cxPdf(C):null;S.idx=F.length?F.map(function(f,i){return {page:i+1,no:f.num||null,title:f.t||''}}):null;S.loading=false;S.auto={mode:null};S.groups=[];
   $('pageTotal').textContent='/ '+(F.length||1);$('pageNo').max=F.length||1;setTab('qty');if(typeof setInsp==='function')setInsp('qty');setMode('pan');var bb=document.querySelector('#tb2 [data-tb=bg]');if(bb)bb.setAttribute('aria-pressed',S.rv?'true':'false');
   var lp=0;try{lp=parseInt(ls(lastPageKey())||'0',10)||0}catch(e){}
-  cxPage(lp>F.length?0:lp).then(function(){fillPageSelect()});setStatus('CAD 열기 완료 · '+file.name+(F.length?' · 도면 '+F.length+'장':''));
+  /* 폰은 처음 여는 도면이면 첫 장부터(선 백만 개짜리 전체 배치를 먼저 올리면 몇 초 걸린다). 전체는 한가할 때 만들어 둔다 */if(!lp&&MOB&&ls(lastPageKey())==null&&F.length>1)lp=1;cxPage(lp>F.length?0:lp).then(function(){fillPageSelect()});if(MOB&&lp)glIdle(C);setStatus('CAD 열기 완료 · '+file.name+(F.length?' · 도면 '+F.length+'장':''));
   if(C.over)toast('도형이 '+Math.round((C.cap||3e6)/1e4)+'만 개를 넘어 뒤쪽 일부는 선이 안 보여요. CAD에서 필요한 도면만 따로 저장(WBLOCK)해 열면 다 보여요.',9000);
   cxMissSay(C);
   if(F.length)setTimeout(function(){if(S.cad===C)cxScan().catch(function(e){try{console.error(e)}catch(x){}})},400)};

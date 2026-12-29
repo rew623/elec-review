@@ -125,7 +125,7 @@ function paintCore(lite){S.vdm=null;
   if(!S.cad||S.cadS){ctx.strokeStyle=RC.seg2;ctx.lineWidth=1/k;ctx.strokeRect(0,0,S.pw,S.ph)}
   var x0=v.x,y0=v.y,x1=v.x+W/k,y1=v.y+H/k;
   if(!lite){paintOv();paintZones(k)}
-  if(S.bg){if(S.rv)ctx.filter='invert(1) hue-rotate(180deg)';ctx.drawImage(S.bg,0,0,S.pw,S.ph);ctx.filter='none'}else if(!lite&&S.pdf&&!S.cad){/* 스캔 쪽 그림이 아직이면 미리 그려 둔 것으로 */var pv=vGet(S.pageNum);if(pv&&pv.im)ctx.drawImage(pv.c,pv.x,pv.y,stage.clientWidth/pv.z,stage.clientHeight/pv.z)}
+  if(S.bg){if(S.rv)ctx.filter='invert(1) hue-rotate(180deg)';ctx.drawImage(S.bg,0,0,S.pw,S.ph);if(S.hd&&S.hd.pg===S.pageNum&&!lite){var hd=S.hd;ctx.drawImage(hd.c,hd.x0,hd.y0,hd.x1-hd.x0,hd.y1-hd.y0)}ctx.filter='none'}else if(!lite&&S.pdf&&!S.cad){/* 스캔 쪽 그림이 아직이면 미리 그려 둔 것으로 */var pv=vGet(S.pageNum);if(pv&&pv.im)ctx.drawImage(pv.c,pv.x,pv.y,stage.clientWidth/pv.z,stage.clientHeight/pv.z)}
   if(S.cad&&S.cad.im)cxImDraw(ctx,S.cad,S.cadS,S.cadHid,k);
   /* 선: 그래픽카드(GLX) */
   GLX.paint(k,x0,y0,x1,y1);

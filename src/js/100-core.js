@@ -30,7 +30,7 @@ async function openPdf(file){
       S.pdf=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
     }catch(e2){S.loading=false;$('hint').textContent='PDF를 열 수 없습니다.';setStatus('PDF를 열 수 없습니다: '+(e2&&e2.message||e2),true);toast('PDF를 열 수 없습니다.',6000);return}
   }
-  S.file=file;docNew();S.fileFp=await fileFp(file);await dsLoad();PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
+  S.file=file;docNew();pfOpen(file,S.pdf);S.fileFp=await fileFp(file);await dsLoad();PGC.clear();S.loading=false;setStatus('열었습니다: '+file.name+' · 총 '+S.pdf.numPages+'쪽');
   $('pageTotal').textContent='/ '+S.pdf.numPages;$('pageNo').max=S.pdf.numPages;
   /* (앱을 켤 때마다 뜨던 '총 n쪽' 안내는 뺌 — 목차·쪽 선택은 자동으로 채워진다) */
   $('hint').textContent='쪽 번호를 입력하고 ‘열기’를 누르세요.';
@@ -60,23 +60,17 @@ async function loadPage(n){
   await new Promise(function(r){setTimeout(r,30)});
   var page=await S.pdf.getPage(n);
   var vp=page.getViewport({scale:1});
-  if(seq!==S.pgSeq)return;var hit=PGC.get(S.pdf,n);if(hit){pageApply(n,vp,hit.segs,hit.fills,hit.texts,hit);pgAhead(n);return}
-  var pdf0=S.pdf,PR=await pageParse(page,vp,false,function(){return seq!==S.pgSeq});if(!PR)return;var segs=PR.segs,fills=PR.fills,texts=PR.texts;
+  if(seq!==S.pgSeq)return;var hit=PGC.get(S.pdf,n);if(hit){pageApply(n,vp,hit.segs,hit.fills,hit.texts,hit);if(hit.scan)pdfBg(page,vp,n,S.pdf);pgAhead(n);return}
+  /* 그림뿐인 쪽(스캔)은 선을 뽑지 않는다 */var im0=pfOn()&&await pfScan(n);if(seq!==S.pgSeq)return;
+  var pdf0=S.pdf,PR=im0&&!(S.pdf.scan&&S.pdf.scan.vec)?{segs:[],fills:[],texts:await pageTexts(page,vp)}:await pageParse(page,vp,false,function(){return seq!==S.pgSeq});if(!PR)return;var segs=PR.segs,fills=PR.fills,texts=PR.texts;
   /* 글자 정보(ToUnicode)가 없는 PDF는 읽은 글자가 깨져 도면 위 글자가 안 보인다 → pdf.js가 그린 글자 그림을 바탕으로 깔아 준다 */
   S.bg=null;var scan=!segs.length||S.pdf.scan&&!S.pdf.scan.vec;
   if(PR.odd||scan){
-    (async function(){
-      try{
-        var sc=Math.min(4,Math.sqrt(1.2e7/(vp.width*vp.height))),vp2=page.getViewport({scale:sc});
-        var c=document.createElement('canvas');c.width=Math.round(vp2.width);c.height=Math.round(vp2.height);
-        await page.render({canvasContext:c.getContext('2d'),viewport:vp2}).promise;
-        if(S.pageNum===n&&S.pdf===pdf0){S.bg=c;draw()}
-      }catch(e){}
-    })();
+    pdfBg(page,vp,n,pdf0);
   }
   if(seq!==S.pgSeq)return;/* 그림 쪽도 표시·고치기가 되게 보이지 않는 선 하나 */if(!segs.length)segs=[{p:[0,0,.01,.01],lw:.01,dk:false}];
   pageApply(n,vp,segs,fills,texts,null);
-  if(scan)return;/* 그림 쪽은 열 때마다 그림을 새로 그린다 */
+  if(scan){/* 그림은 따로 기억(PDFM.L) */PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles,w:vp.width,h:vp.height,scan:1});return}
   PGC.put(S.pdf,n,{segs:segs,fills:fills,texts:texts,D:S.D,grid:S.grid,cell:S.cell,circles:S.circles,w:vp.width,h:vp.height});pgAhead(n);
 }
 /* 다음 쪽 미리 읽기: 한가할 때 다음(PC는 앞쪽도) 쪽을 조금씩 읽어 두면 넘길 때 바로 뜬다 */
@@ -171,20 +165,13 @@ async function pageParse(page,vp,slow,stop){
   /* 색깔로 찍은 도면: 검은 선이 거의 없고 색 선이 대부분이면 색 선을 '진한 선'으로 본다(전에는 색 선을 건축 바탕처럼 여겨 하나도 못 셌음) */
   var nb=0,ncl=0;segs.forEach(function(s){if(s.dk)nb++;else if(s.c>9&&s.c<250&&s.c%10<6||s.c<7)ncl++});if(ncl>200&&ncl>nb*3)segs.forEach(function(s){if(!s.dk&&(s.c>9&&s.c<250&&s.c%10<6||s.c<7))s.dk=true}),pf.forEach(function(f){if(f.lt&&(f.c<7||f.c>9&&f.c<250&&f.c%10<6))delete f.lt});segs.nc=ncl;
   /* 글자 */
-  var texts=[];
-  try{
-    var tc=await page.getTextContent();
-    tc.items.forEach(function(it){
-      if(!it.str||!it.str.trim())return;
-      var m=mul(V,it.transform),size=Math.hypot(m[0],m[1]);
-      if(size<0.5)return;
-      texts.push({s:it.str,x:m[4],y:m[5],r:Math.atan2(m[1],m[0]),z:size,w:(it.width||0)});
-    });
-  }catch(e){}
+  var texts=await pageTexts(page,vp,V);
   fills=fills.concat(pf);
   var odd=texts.filter(function(t){return /[^\u0020-\u007e\uac00-\ud7af\u3131-\u318e\u3200-\u33ff\u00b2\u00b3\u00b0-\u00bf\u2460-\u24ff]/.test(t.s)}).length;
   return {segs:segs,fills:fills,texts:texts,odd:texts.length>20&&odd/texts.length>.25};
 }
+/* 쪽의 글자만(그림뿐인 쪽은 선을 뽑지 않고 이것만) */
+async function pageTexts(page,vp,V){V=V||vp.transform;var texts=[];try{var tc=await page.getTextContent();tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var m=mul(V,it.transform),size=Math.hypot(m[0],m[1]);if(size<0.5)return;texts.push({s:it.str,x:m[4],y:m[5],r:Math.atan2(m[1],m[0]),z:size,w:(it.width||0)})})}catch(e){}return texts}
 /* 최근에 연 쪽 6개(폰 3개)는 읽은 선·글자를 기억해 두고 다시 열 때 PDF를 다시 해석하지 않는다 */
 var PGC={L:[],max:MOB?3:6,
   has:function(pdf,n){return this.L.some(function(e){return e.pdf===pdf&&e.n===n})},

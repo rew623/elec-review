@@ -8,10 +8,12 @@
 |---|---|
 | `js/099-ime.js` | 한글 입력 지키기 im*: innerHTML로 다시 그려도 치고 있는 글 칸은 그대로(`imKeep`). 시험 `tools/ime-test.js` |
 | `js/100-core.js` | 뼈대: $·S·toast, PDF 열기, 쪽 선·글자 추출, 심벌 찾기, 직접 지정 |
+| `js/103-libget.js` | 바깥 도구 받기 `libGet`(jsdelivr, 지문 확인) |
 | `js/102-cid-text.js` | 글자 정보(ToUnicode)가 없는 PDF의 한글 되살리기 `cidLib`(lib()이 감쌈)·`cidOpen`(글자표 끼운 사본) |
 | `js/105-txpool.js` | PDF 읽는 일꾼 여럿(txDocs·txPool)·쪽 글자 모양 txPos |
 | `js/110-draw.js` | 도면 그리기: GLX(WebGL2)·옛 캔버스 |
 | `js/111-view.js` | 도면 보기(VW): 보는 자리만 바뀔 때 `vdraw`(cv를 옮기고 키움 → 멈추면 `vPaint`), 밑그림 `vGrab`·`vMake`·`pgPre`, 부드럽게 `vTo`·`vGlide`, 넘기기 `pgDrag`·`pgGo`·`pgTurn`, 전체↔한 장 `pgAll` |
+| `js/112-pdfium.js` | 스캔 PDF 쪽을 PDFium 워커로(PDFM): 열기 `pfOpen`·쪽 그림 `pfPage`·미리 `pfAhead`·확대 조각 `pfSharp`(S.hd)·바탕 깔기 `pdfBg`(안 되면 pdf.js) |
 | `js/120-qa.js` | 내역 검토 엔진 1: 산출서·집계표·내역서 읽기·맞추기 |
 | `js/130-cad-ies.js` | CAD 열기 1 · 옛 기억 파일 다시 읽기 `cxStl` |
 | `js/140-model.js` | 검토 모델링: 축척·장비 이격·조도·트레이·3D 보기 |
@@ -51,6 +53,7 @@
 | `js/411-xls.js` | 옛 엑셀 `readXls`(BIFF)·웹 표·엑셀 XML·CSV를 `readXlsx`가 앞 바이트로 가려 읽음, 엑셀 이름 `isXl` |
 | `js/412-boq-form.js` | 내역서 서식 맞추기: 낱말 뜻 `bfLab`·머리줄 `bfHead`·줄 읽기 `bfRows`(당초/변경 두 줄 포함)·위에 적은 합계 `bfTop`·시트 `bfSheet`→`bfNorm`, 내역으로 읽을 때는 `boqSheets`. 당초·변경은 `sh.chg`, 기성은 `sh.gis`, 셈 확인 `bfChk`, 요약 `bfCard`, 설계변경 1회 만들기 `bfRound`. 시험 `tools/boq-test.js` |
 | `js/413-san-form.js` | 산출서 서식 sf*: 가로표 `sfWide`, 목록별산출서·산출집계 `sfList`, 단위교실 곱 `sfMul`, 회로 줄 모두 `sfAll`(관 굵기 지적 507 `lnSpRv`가 씀). 시험 `tools/boq-test.js` |
+| `js/414-ocr.js` | 글자 읽기 엔진(KO, PaddleOCR 한국어): 준비 `koOk`·줄 `koLines`·칸 `koCells`·한 장 `koPage`. 못 받으면 415·470의 예전 엔진 |
 | `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, 표 그대로 옮기기 `scRaw`(글자 PDF·표준 아닌 스캔), `boqFiles`(파일 목록에서 PDF만 xlsx로) |
 | `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 도면 목록표로 이름 채우기 `dsList`·`dsNames`, 읽은 글자를 PDF 글자처럼 `dsApply` |
 | `js/420-boot.js` | 종료·버전·서비스워커·설치 |
@@ -113,6 +116,7 @@
 | `js/590-edit-trash.js` | 고치기·지우기·휴지통·자료 정리 |
 | `js/595-drive.js` | 드라이브 큰 폴더 `gRoot`(표 gg=root), 자리로 폴더 찾기 `gDir`, 저절로 정리 `gdAuto`(옛 모양 나누기 `gdSplit`·겹친 폴더 `gdMerge`·자리 바뀐 것 `gpSettle`), 창 `gdSheet` |
 | `js/600-print.js` | 한 번에 인쇄 |
+| `js/604-fast.js` | 빠른 도면(차수 r.fx, .gdz): 쓸 수 있나 `fxOk`·열기 `fxDoc`·만들기 `fxMake`·한가할 때 `fxIdle`. 묶고 푸는 일은 워커 `cad-fast.js` |
 | `js/605-phone-pdf.js` | 폰용 PDF(차수 r.vw): 만들기 `vwMake`, 폰에서 열기, DWG와 같은 저장 이름 `vwTag` |
 | `js/606-shrink.js` | 사진·PDF 용량 줄이기 `szFile`·`szPdf`·`szSheet`, 문서에 넣을 사진 `photoUrls` |
 | `js/607-read-doc.js` | 문서 읽기 rd*: hwp·hwpx·docx·xlsx·csv·html → 덩이 [{t}\|{h}\|{tab}\|{im}] → 글자 `rdText`·화면 `rdHtmlOf`·엑셀 `rdSheets`. HTML → PDF 파일 `htPdf`(펼치는 틀 `htFrame`), 그림 쪽 PDF `imPdf` |

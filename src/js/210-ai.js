@@ -88,7 +88,7 @@ async function revOpen(p,r){
   if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length)await qaAddFiles(fs)}
   renderHome();
 }
-async function fileRec(f){var id=pid();await PDB.put(id,f);return {fid:id,name:f.name,size:f.size,type:f.type,mod:f.lastModified}}
+async function fileRec(f){if(f._real)f=await f._real()||f;var id=pid();await PDB.put(id,f);return {fid:id,name:f.name,size:f.size,type:f.type,mod:f.lastModified}}
 function revForm(p,useCur){
   closeSheet();var n=p.revs.length,h='<div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>'+esc(p.name)+' · 새 차수</b><div class="mini">도면 PDF와 내역 엑셀을 차수별로 이 기기에 보관해요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
   h+='<div class="es-sec"><h4>차수 이름</h4><input type="text" id="rvL" value="'+esc(revLabel(n))+'"></div>';

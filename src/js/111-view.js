@@ -16,7 +16,7 @@ function vMake(n){var C=S.cad,q=null;if(!n)return false;if(C){if(n>(C.fr||[]).le
   VW.key=vKey();var K=['cadS','segs','fills','texts','pw','ph','bg','view','pageNum','vdm'],o={},v0=cv,x0=ctx,d0=dpr,dd=vDd(),c=vCan(dd),f=fitFor(q.pw,q.ph);K.forEach(function(k){o[k]=S[k]});
   try{Object.assign(S,q,{bg:null,view:f,pageNum:n});cv=c;ctx=c.getContext('2d');dpr=dd;paintCore(true)}finally{cv=v0;ctx=x0;dpr=d0;Object.assign(S,o)}vPut(n,c,f);return true}
 /* 그림으로 된 쪽(스캔 PDF)은 pdf.js로 */
-async function vMakeImg(n){var pdf=S.pdf,k0=VW.key=vKey();try{var pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),dd=vDd(),c=vCan(dd),g=c.getContext('2d'),f=fitFor(v1.width,v1.height),k=f.z*dd,rc=rvColors();g.fillStyle='#fff';g.fillRect(-f.x*k,-f.y*k,v1.width*k,v1.height*k);await pg.render({canvasContext:g,viewport:pg.getViewport({scale:k,offsetX:-f.x*k,offsetY:-f.y*k})}).promise;if(S.pdf!==pdf||vKey()!==k0)return;var o=vCan(dd),h=o.getContext('2d');h.fillStyle=rc.cv;h.fillRect(0,0,o.width,o.height);if(S.rv)h.filter='invert(1) hue-rotate(180deg)';h.drawImage(c,0,0);c.width=0;f.bg=f.im=1;VW.key=k0;vPut(n,o,f)}catch(e){}}
+async function vMakeImg(n){var pdf=S.pdf,k0=VW.key=vKey();try{var pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),dd=vDd(),c=vCan(dd),g=c.getContext('2d'),f=fitFor(v1.width,v1.height),k=f.z*dd,rc=rvColors();g.fillStyle='#fff';g.fillRect(-f.x*k,-f.y*k,v1.width*k,v1.height*k);var pi=pfOn()&&await pfScan(n)&&await pfPage(n).catch(function(){return null});if(pi)g.drawImage(pi,-f.x*k,-f.y*k,v1.width*k,v1.height*k);else await pg.render({canvasContext:g,viewport:pg.getViewport({scale:k,offsetX:-f.x*k,offsetY:-f.y*k})}).promise;if(S.pdf!==pdf||vKey()!==k0)return;var o=vCan(dd),h=o.getContext('2d');h.fillStyle=rc.cv;h.fillRect(0,0,o.width,o.height);if(S.rv)h.filter='invert(1) hue-rotate(180deg)';h.drawImage(c,0,0);c.width=0;f.bg=f.im=1;VW.key=k0;vPut(n,o,f)}catch(e){}}
 /* 지금 쪽은 다 보이게 그려진 그림을 그대로 떠 둔다 */
 function vGrab(){VW.key=vKey();var r=VW.r,v=S.view,n=S.pageNum||0;var e0=vGet(n);if(!S.segs.length||!r||e0&&e0.bg===(S.bg?1:0)||!S.cad&&!S.bg&&S.segs.length<2)return;if(r.pg===S.pageNum&&r.s===S.segs&&r.z===v.z&&r.x===v.x&&r.y===v.y&&Math.abs(v.z/S.fitZ-1)<.012&&cv.width>9){var c=vCan(vDd());c.getContext('2d').drawImage(cv,0,0,c.width,c.height);vPut(n,c,{x:v.x,y:v.y,z:v.z})}else if(n)vMake(n)}
 function vSoon(){clearTimeout(VW.gt);VW.gt=setTimeout(function(){if(S.tab!=='qty'||document.hidden)return;if(vBusy()||VW.hold){vSoon();return}vGrab();pgPre()},vBig()?150:600)}
@@ -25,7 +25,7 @@ function pgPre(){clearTimeout(VW.pt);if(!S.pdf||!S.pageNum||S.tab!=='qty'||S.win
   VW.pt=setTimeout(function(){if(document.hidden||S.pageNum!==n)return;if(vBusy()||S.pageLoading||VW.hold){pgPre();return}VW.key=vKey();for(var i=0;i<L.length;i++)if(!vGet(L[i])){if(vMake(L[i])){pgPre();return}if(!S.cad&&S.bg){var q=L[i];vMakeImg(q).then(function(){if(vGet(q))pgPre()});return}}},vBig()?70:500)}
 /* ---------- 옮기고 키우기 ---------- */
 /* 다 그리고 나면: 옮겨 두었던 그림을 제자리로 */
-function vDone(){var v=S.view;VW.r={x:v.x,y:v.y,z:v.z,pg:S.pageNum,s:S.segs,w:cv.width,h:cv.height};VW.at=performance.now();clearTimeout(VW.tm);if(VW.tr)vRest();vSoon()}
+function vDone(){var v=S.view;VW.r={x:v.x,y:v.y,z:v.z,pg:S.pageNum,s:S.segs,w:cv.width,h:cv.height};VW.at=performance.now();clearTimeout(VW.tm);if(VW.tr)vRest();vSoon();pfSharp()}
 function vRest(){VW.tr=0;cv.style.transition=cv.style.transform=cv.style.opacity='';var d=$('drCv');if(d)d.style.transform='';if(VW.U){VW.U.hidden=true;VW.U.textContent=''}VW.o=null;stage.classList.remove('pg-mv')}
 function vSame(){var r=VW.r;return !!r&&r.pg===S.pageNum&&r.s===S.segs&&r.w===cv.width&&r.h===cv.height}
 /* 보는 자리만 바뀌었을 때(글·표시가 바뀌면 draw) */
@@ -77,5 +77,7 @@ async function pgTurn(d){var N=S.pdf?S.pdf.numPages:0;if(!N)return false;if(VW.t
 function pgTip(n){if(!vBig()||!matchMedia('(max-width:979px) and (orientation:landscape)').matches)return;var t=$('pgTip');if(t)t.remove();t=document.createElement('div');t.id='pgTip';t.textContent=pgNm(n)+'  '+n+' / '+S.pdf.numPages;t.addEventListener('animationend',function(){t.remove()});stage.appendChild(t)}
 /* 전체 ↔ 한 장 */
 function pgAll(){if(!S.cad)return;if(S.pageNum){VW.back=S.pageNum;loadPage(0).then(function(){fillPageSelect()});return}var n=S.view.z>S.fitZ*1.4&&pgAt()||VW.back||1;loadPage(Math.min(n,S.pdf.numPages))}
+/* 폰: 도면부터 보이고, 손이 멈추면 아래 칸(수량)을 센다 */
+function sideSoon(){S.sideD=1;clearTimeout(VW.sd);VW.sd=setTimeout(function go(){if(!S.sideD||vBig()||!S.cad)return;if(vBusy()||S.pageLoading||VW.hold){VW.sd=setTimeout(go,350);return}S.sideD=0;renderCadPanel()},420)}
 /* 크게 보는 동안 미뤄 둔 옆 칸 */
 function sideNow(){if(!S.sideD)return;S.sideD=0;setTimeout(function(){if(S.idx)fillPageSelect();if(S.cad)renderCadPanel();renderAutoPanel();renderGroups();lnKick()},60)}

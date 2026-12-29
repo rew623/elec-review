@@ -13,7 +13,8 @@ function bcLoad(){if(window.Tesseract)return Promise.resolve();if(BC.ld)return B
 async function bcWorker(){if(BC.w)return BC.w;await bcLoad();
   BC.w=await Tesseract.createWorker('kor+eng',1,{logger:function(m){if(BC.log&&m&&m.status){var t=/recogniz/.test(m.status)?'읽는 중':/load|init|download/.test(m.status)?'처음 한 번 글자 읽기 도구 준비 중(약 3MB)':'';if(t)BC.log(t+(m.progress?' '+Math.round(m.progress*100)+'%':''))}}});return BC.w}
 /* 사진 → 글자 줄 [{t,h}] (h = 글자 높이, 큰 글자가 이름·상호) */
-async function bcOcr(bl){var j=await clJpeg(bl,2000)||bl,w=await bcWorker(),r=await w.recognize(j),L=[];
+async function bcOcr(bl){if(await koOk(BC.log))try{var bm=await createImageBitmap(bl),z=Math.min(1,1800/Math.max(bm.width,bm.height)),cv0=document.createElement('canvas');cv0.width=Math.round(bm.width*z);cv0.height=Math.round(bm.height*z);cv0.getContext('2d').drawImage(bm,0,0,cv0.width,cv0.height);bm.close();if(BC.log)BC.log('읽는 중');var K=await koPage(cv0,1280);if(K.length)return K.map(function(q){return {t:q.t,h:q.y1-q.y0}})}catch(e){console.warn('명함 글자',e)}
+  var j=await clJpeg(bl,2000)||bl,w=await bcWorker(),r=await w.recognize(j),L=[];
   ((r.data&&r.data.lines)||[]).forEach(function(l){var t=String(l.text||'').trim();if(t)L.push({t:t,h:l.bbox?l.bbox.y1-l.bbox.y0:0})});
   if(!L.length)String((r.data&&r.data.text)||'').split(/\n/).forEach(function(t){t=t.trim();if(t)L.push({t:t,h:0})});return L}
 var BC_ROLE=/(현장\s*대리인|현장\s*소장|대표\s*이사|부\s*사장|사장|대표|전무|상무|이사|본부장|부장|차장|과장|대리|팀장|소장|실장|주임|사원|기사|공무|안전\s*관리자|책임|선임|수석|연구원|감리원)/g;
