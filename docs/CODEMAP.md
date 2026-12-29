@@ -56,7 +56,7 @@
 | `js/414-ocr.js` | 글자 읽기 엔진(KO, PaddleOCR 한국어): 준비 `koOk`·줄 `koLines`·칸 `koCells`·한 장 `koPage`. 못 받으면 415·470의 예전 엔진 |
 | `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, 표 그대로 옮기기 `scRaw`(글자 PDF·표준 아닌 스캔), `boqFiles`(파일 목록에서 PDF만 xlsx로) |
 | `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 도면 목록표로 이름 채우기 `dsList`·`dsNames`, 읽은 글자를 PDF 글자처럼 `dsApply` |
-| `js/417-scan-count.js` | 스캔 도면에서 기호 세기(rs*): 한 쪽 `rsPage`(워커 `rsWork`)·본 `rsCell`·찾기 `rsFindH`·덧붙은 글자 `rsTag`·표시할 자리 `rsHits`, 쪽을 보면 저절로 `rsKick` |
+| `js/417-scan-count.js` | 스캔 도면에서 기호 세기(rs*): 한 쪽 `rsPage`(워커 `rsWork`)·본 `rsCell`·찾기 `rsFindH`·덧붙은 글자 `rsTag`·표시할 자리 `rsHits`, 쪽을 보면 저절로 `rsKick`. 누르거나 두른 기호와 같은 것 찾기 `rsTapFind`(`rsTapAt`·`rsBox`), 이름 배우기 `rsLearn`(파일마다 `pdf.scan.lt`), 애매한 곳 `rsMore`, 이름 권하기는 모양이 비슷할 때만 `rsLook` |
 | `js/420-boot.js` | 종료·버전·서비스워커·설치 |
 | `js/430-map-full.js` | 현장 지도 전체 화면·학교 자료(SN)·동기화 아끼기·통합정보망 SHP |
 | `js/440-neis.js` | 나이스 복무·인증서 바로 로그인 |
@@ -122,6 +122,7 @@
 | `js/606-shrink.js` | 사진·PDF 용량 줄이기 `szFile`·`szPdf`·`szSheet`, 문서에 넣을 사진 `photoUrls` |
 | `js/607-read-doc.js` | 문서 읽기 rd*: hwp·hwpx·docx·xlsx·csv·html → 덩이 [{t}\|{h}\|{tab}\|{im}] → 글자 `rdText`·화면 `rdHtmlOf`·엑셀 `rdSheets`. HTML → PDF 파일 `htPdf`(펼치는 틀 `htFrame`), 그림 쪽 PDF `imPdf` |
 | `js/608-convert.js` | 파일 바꾸기 fc*: 할 일 표 `FC_OP`, 하는 함수 `FC_DO`, 창 `fcSheet(files,할 일,{p,d})`, 표 칸 나누기 `fcTabs`, PDF → DXF `fcPdf2Dxf`, 압축 풀기 `fcUnzip`, 한글·워드 보기 `rdView`, 끌어 놓는 칸 `fcDrag` |
+| `js/609-hwp.js` | 한글 문서 hw*(rhwp 0.8.7): 받기 `hwLoad`, 쪽 모양 보기 `hwInto`, PDF `hwPdf`, 내 서식 채우기 `hwFill`(찾기 `hwScan`·이름표 `HW_K`·빈칸 `hwBlank`·넣기 `hwPut`·저장 확인 `hwOut`) |
 | `js/609-page-edit.js` | PDF 쪽 고치기·합치기 `pgSheet`(`pgBuild`), 가리기·자르기 `hdSheet`(번호 찾기 HD_RE) |
 | `js/610-flow-pj.js` | 서류 읽기·사업 흐름(ST)·사업 화면(PJ2) |
 | `js/613-upload.js` | (열어 본 도면을 사업에 넣기 `rvPutOpen`) 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |

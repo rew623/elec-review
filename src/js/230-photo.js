@@ -47,7 +47,7 @@ function drawBoard(g,W,H,b,date,base){
   rows.forEach(function(r,i){var yy=y+i*rh;g.strokeRect(x,yy,c1,rh);g.strokeRect(x+c1,yy,c2,rh);g.fillStyle='#111';g.font='600 '+fs+'px Pretendard,sans-serif';g.textAlign='center';g.fillText(r[0],x+c1/2,yy+rh/2);g.textAlign='left';g.font=fs+'px Pretendard,sans-serif';var t=String(r[1]||'');while(t&&g.measureText(t).width>c2-fs*0.8)t=t.slice(0,-1);g.fillText(t,x+c1+fs*0.4,yy+rh/2)});
   g.textAlign='start';g.textBaseline='alphabetic';
 }
-function boardEditor(b,done){
+function boardEditor(b,done){if($('bdX'))return;/* 빨리 두 번 누르면 두 겹으로 열려 뒤 것이 안 닫혔다 */
   var ov=document.createElement('div');ov.className='esheet';ov.style.zIndex=80;
   function paint(){var my=myBoards(),h='<div class="es-head"><div><b>보드판</b><div class="mini">칸을 눌러 내용을 넣으세요. 일자는 찍는 날로 자동이에요.</div></div><button type="button" id="bdX">완료</button></div>';
     h+='<label class="exp"><input type="checkbox" id="bdOn"'+(b.on?' checked':'')+'> 사진에 보드판 넣기</label>';

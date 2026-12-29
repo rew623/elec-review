@@ -33,3 +33,6 @@
 /* 나라장터 계약(672) */
 .gc-b{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid #16a34a;border-radius:12px;background:var(--panel);display:grid;gap:6px}.gc-b>p{margin:0;font-weight:700}.gc-b small{font-size:13px;color:var(--muted);line-height:1.5}.gc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gc-h b{flex:1;min-width:120px}.gc-b .v7-btn{justify-self:start}
 .gc-d{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:13px}.gc-d .linkbtn{justify-self:start}
+/* 한글: 쪽 모양 보기·빈칸 채우기 */
+.hf-w{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:12px;min-height:0}.hf-l{display:grid;align-content:start;gap:7px;max-height:min(62vh,760px);overflow:auto}.hf-r{display:grid;grid-template-columns:22px 78px minmax(0,1fr);gap:4px 8px;align-items:center;padding:5px 8px;border-radius:12px;background:var(--bg)}.hf-r span{font-size:13px;font-weight:700;overflow-wrap:anywhere}.hf-r input[type=text]{min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;min-width:0;width:100%;box-sizing:border-box}.hf-r.off input[type=text]{opacity:.5}
+@media(max-width:700px){.hf-w{grid-template-columns:minmax(0,1fr)}.hf-l{max-height:30vh}.hf-w .rv-w{min-height:38vh}}
