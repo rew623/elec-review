@@ -63,7 +63,7 @@
 | `js/480-qx.js` | 내역 자동 검산(QX) |
 | `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
 | `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 · 범례 `cxLegend`(빗금 블록 `cxTkB`·입상 `cxUdN`) |
-| `js/491-cx-shape.js` | 등기구 알아보기 cs*: 모양 `csGeo`·`csDiff`, 견본 `csSamp`, 이름 붙이기 `csName`, 글로 타입 `csTyT`, 주기 속 심벌 `csNote` · 되풀이되는 방 `cxRep` · 스위치 구수 `cxGangT`·`cxSwMg` · 콘센트 종류 `csCo`·`cxCoG`. 시험 `tools/lamp-test.js` |
+| `js/491-cx-shape.js` | 등기구 알아보기 cs*: 모양 `csGeo`·`csDiff`, 견본 `csSamp`, 이름 붙이기 `csName`, 글로 타입 `csTyT`, 주기 속 심벌 `csNote` · 되풀이되는 방 `cxRep` · 스위치 구수 `cxGangT`·`cxSwMg` · 콘센트 종류 `csCo`·`cxCoG` · 범례 한 칸 두 그림 `csTwo` · 작은 범례 ↔ 전체 범례 `csFix`(검토 `csFixRv`) · 중계기 (입/출) `cxRly` · 1식·1 EA 묶음 `cxInSet`·`cxOne1`. 시험 `tools/lamp-test.js`·`tools/ts-test.js` |
 | `js/495-cad-set.js` | 나뉜 도면 한 벌: 차수의 DWG 여러 개를 이어 하나처럼 `revDoc`·`cxsJoin`(파일마다 축척은 `fr.sf`), 여러 개 골라 열기 `cxsOpen`, 도면 합치기 `cxsPick`(저장은 608 `FC_DO.join`), 외부참조 끼우기 `cxr*`(판독기가 묻는 이름의 파일을 찾아 줌) |
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
