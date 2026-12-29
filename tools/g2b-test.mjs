@@ -1,0 +1,21 @@
+// 나라장터 계약정보 받기 시험(가짜 응답, 인터넷·인증키 없이):  node tools/g2b-test.mjs
+// 명세: 조달청_나라장터 계약정보서비스(data.go.kr 15129427) — 조회구분 1 계약체결일자 · 4 공고번호, 한 번에 7일
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+process.env.DATA_GO_KR_KEY = 'TEST'; process.env.TZ = 'Asia/Seoul';
+const here = path.dirname(new URL(import.meta.url).pathname), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'g2b-')); fs.mkdirSync(path.join(tmp, 'data'));
+fs.writeFileSync(path.join(tmp, 'data/g2b-watch.json'), JSON.stringify({ insts: ['가상교육지원청'], keywords: ['전기'], days: 30, bids: [] })); process.chdir(tmp);
+const M = await import(path.join(here, 'g2b-fetch.mjs')); let bad = 0; const ok = (t, c, v) => { if (!c) bad++; console.log((c ? '✓ ' : '✗ ') + t + (c || v === undefined ? '' : '  → ' + JSON.stringify(v))); };
+const CT = { untyCntrctNo: '2026120000001', cnstwkNm: '가상초 전기공사', cntrctCnclsDate: '2026-12-20', cntrctPrd: '착공후 60 일', totCntrctAmt: '98000000', thtmCntrctAmt: '98000000', ntceNo: 'R26BK00000001000', cntrctInsttNm: '가상교육지원청', cntrctInsttOfclNm: '비밀이름', cntrctInsttOfclTelNo: '000-0000', dminsttList: '[1^1^가상초등학교^교육^행정실^비밀이름^000-0000]', corpList: '[1^주계약업체^공동^가상전기(주)^대표비밀^대한민국^60^채권^담당비밀^1234567890],[2^구성원^공동^둘째전기^대표비밀^대한민국^40^채권^담당비밀^2222222222]', cntrctCnclsMthdNm: '제한경쟁', dfrcmpnstRt: '0.05', cbgnDate: '2026-12-27', ttalCcmpltDate: '2027-02-24', cntrctDtlInfoUrl: 'https://www.g2b.go.kr/x' };
+const c = M.toCt(CT, '공사'); ok('계약일·착공·준공·금액·지체상금율', c.date === '2026-12-20' && c.start === '2026-12-27' && c.end === '2027-02-24' && c.amt === 98000000 && c.tot === 0 && c.ld === 0.05, c); ok('공동도급 업체 둘과 지분', c.corps.length === 2 && c.corps[0].n === '가상전기(주)' && c.corps[0].sh === 60 && c.corps[0].m === 1, c.corps); ok('대표자·담당자 이름과 전화는 남기지 않음', !/비밀|000-0000/.test(JSON.stringify(c)), c); ok('수요기관', c.dinst === '가상초등학교', c.dinst);
+ok('공고번호: 차수가 붙어도 같은 공고, 다른 번호는 아님', M.sameNt('R26BK00000001000', 'R26BK00000001') && M.sameNt('2016063372100', '20160633721') && !M.sameNt('R26BK00000012', 'R26BK00000001') && !M.sameNt('', 'R26BK00000001'));
+const calls = [], now = new Date('2026-12-29T09:00:00+09:00'), J = (items) => ({ text: async () => JSON.stringify({ response: { header: { resultCode: '00' }, body: { items, totalCount: items.length } } }) });
+const mk = (deny) => async (url) => { const u = new URL(url), q = Object.fromEntries(u.searchParams), op = u.pathname.split('/').pop(); calls.push([op, q]);
+  if (/CntrctInfo/.test(op)) { if (deny) return { text: async () => '<OpenAPI_ServiceResponse><cmmMsgHeader><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>' }; if (q.inqryDiv === '4') return J(q.ntceNo === 'R26BK00000001' ? [CT] : []); return J(q.inqryBgnDate <= '20261225' && q.inqryEndDate >= '20261225' && /Cnstwk/.test(op) ? [{ ...CT, untyCntrctNo: '2026120000009', cnstwkNm: '가상중 수의 전기공사', cntrctCnclsDate: '2026-12-25', ntceNo: '', corpList: '[1^대표^단독^수의전기^^^100^^^3333333333]' }] : []); }
+  if (/OpengCompt/.test(op)) return J([{ opengRank: '1', prcbdrNm: '가상전기(주)', prcbdrBizno: '1234567890', bidprcAmt: '98000000', bidprcrt: '88' }]);
+  return J(/Cnstwk/.test(op) ? [{ bidNtceNo: 'R26BK00000001', bidNtceOrd: '000', bidNtceNm: '가상초 전기공사', ntceInsttNm: '가상교육지원청', bidNtceDt: '2026-12-10 10:00:00', opengDt: '2026-12-17 11:00:00' }] : []); };
+const so = console.log; console.log = () => {}; let o = await M.run(mk(false), now); console.log = so;
+const b = o.bids[0]; ok('공고에 계약이 붙음', b && b.ct && b.ct[0].no === '2026120000001', b); ok('공고 없는 수의계약도 우리 기관 계약에', o.cts.some((x) => x.no === '2026120000009'), o.cts);
+const W = calls.filter((x) => /CntrctInfo/.test(x[0]) && x[1].inqryDiv === '1'); ok('날짜 조회는 한 번에 7일까지', W.length > 0 && W.every((x) => { const d = (s) => new Date(s.replace(/(....)(..)(..)/, '$1-$2-$3')); return (d(x[1].inqryEndDate) - d(x[1].inqryBgnDate)) / 864e5 <= 6; }), W[0]);
+ok('키가 아닌 개인정보가 저장 파일에 없음', !/비밀|000-0000/.test(fs.readFileSync('data/g2b.json', 'utf8')));
+fs.rmSync('data/g2b.json'); console.log = () => {}; o = await M.run(mk(true), now); console.log = so; ok('계약 서비스만 신청 전이면 공고·개찰은 그대로 저장하고 까닭을 남김', o.bids.length === 1 && o.bids[0].top && !o.bids[0].ct && /NOT_REGISTERED/.test(o.ctErr), o.ctErr);
+process.chdir(os.tmpdir()); fs.rmSync(tmp, { recursive: true }); console.log(bad ? '틀림 ' + bad : '모두 맞음'); process.exit(bad ? 1 : 0);

@@ -1,6 +1,6 @@
 // 나라장터(조달청 공공데이터) 발주·개찰 정보를 모아 data/g2b.json으로 저장한다.
 // GitHub Actions(.github/workflows/g2b.yml)가 매일 실행. 서비스키는 저장소 비밀값 DATA_GO_KR_KEY(공공데이터포털 '일반 인증키(Decoding)').
-// 필요한 활용신청: 조달청_나라장터 입찰공고정보서비스, 조달청_나라장터 낙찰정보서비스.
+// 필요한 활용신청: 조달청_나라장터 입찰공고정보서비스, 조달청_나라장터 낙찰정보서비스, 조달청_나라장터 계약정보서비스.
 // 지켜볼 대상은 data/g2b-watch.json: 전국 교육청·학교의 전기 관련 공고를 넓게 모으고, 어느 기관 것을 볼지는 앱(우리 기관 설정)에서 고른다.
 // { "insts": ["교육청","학교"], "keywords": ["전기","LED"], "days": 90, "bids": ["R26BK0000000"] }
 import fs from 'node:fs';
@@ -45,6 +45,17 @@ export function toBid(b, kind) {
     ntceDt: b.bidNtceDt || '', clseDt: b.bidClseDt || '', opengDt: b.opengDt || '', presmpt: +b.presmptPrce || 0, budget: +b.asignBdgtAmt || 0,
     method: b.cntrctCnclsMthdNm || b.bidMethdNm || '', state: b.bidNtceSttusNm || b.ntceKindNm || '', url: b.bidNtceDtlUrl || '' };
 }
+// 계약정보(조달청_나라장터 계약정보서비스, 2026-11 명세). 대표자·담당자 이름과 전화는 받아도 버린다(공개 저장소).
+// 업체목록 [순번^업체구분^공동도급방식^업체명^대표자명^국적^지분율^채권자명^담당자명^사업자번호],…
+export function toCt(x, kind) {
+  const d = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : /^\d{8}$/.test(String(v || '')) ? String(v).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : '');
+  const corps = (String(x.corpList || '').match(/\[[^\]]*\]/g) || []).map((c) => c.slice(1, -1).split('^')).filter((c) => c[3]).map((c) => ({ n: c[3].trim(), biz: (c[9] || '').replace(/\D/g, ''), sh: +c[6] || 0, m: /주계약|대표/.test(c[1] || '') ? 1 : 0 }));
+  const tot = +x.totCntrctAmt || 0, now = +x.thtmCntrctAmt || 0;
+  return { no: String(x.untyCntrctNo || ''), kind, name: x.cnstwkNm || x.cntrctNm || '', nt: String(x.ntceNo || '').trim(), date: d(x.cntrctCnclsDate) || d(x.cntrctDate), start: d(x.cbgnDate), end: d(x.ttalCcmpltDate) || d(x.ttalScmpltDate) || d(x.thtmCcmpltDate) || d(x.thtmScmpltDate), prd: x.cntrctPrd || '',
+    amt: now || tot, tot: tot > now ? tot : 0, corps, mth: x.cntrctCnclsMthdNm || '', ld: +x.dfrcmpnstRt || 0, inst: x.cntrctInsttNm || '', dinst: ((String(x.dminsttList || '').match(/\[[^\]]*\]/) || [''])[0].slice(1, -1).split('^')[2] || '').trim(), url: x.cntrctDtlInfoUrl || '', chg: String(x.chgDt || '').slice(0, 10) };
+}
+// 공고번호: 옛 자료는 번호(11)+차수(2), 새 나라장터는 R26BK…(13). 계약의 공고번호가 이 공고의 것인지
+export const sameNt = (nt, no) => { const a = String(nt || '').replace(/[^0-9A-Z]/gi, ''), b = String(no || '').replace(/[^0-9A-Z]/gi, ''); return !!a && !!b && (a === b || (a.startsWith(b) && a.length - b.length <= 3)); };
 export function status(b, now = new Date()) {
   const t = (s) => (s ? new Date(String(s).replace(' ', 'T')) : null), clse = t(b.clseDt), op = t(b.opengDt);
   if (b.top && b.top.length) return '개찰 완료';
@@ -116,8 +127,31 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     await sleep(200);
   }
   console.log(`개찰결과 ${got}건 새로 받음 · 남은 대기 ${need.length - got}건`);
+  // 4) 계약 — 개찰이 끝난 공고는 공고번호로, 우리 기관이 맺은 계약은 날짜로(공고 없는 수의계약까지). 계약 조회만 안 되면 공고·개찰은 그대로 저장한다
+  const cts = new Map((prev.cts || []).filter((c) => c.date && new Date(c.date) >= new Date(oldest - 60 * 864e5)).map((c) => [c.no, c]));
+  let ctBack = prev.ctBack ? new Date(prev.ctBack) : null, ctN = 0, ctErr = '';
+  const day8 = (d) => ymdhm(d).slice(0, 8), CT = '/ao/CntrctInfoService/getCntrctInfoList', stop = (e) => /SERVICE|인증|등록되지|LIMITED|DENIED|한도/i.test(e.message);
+  const ctCap = NCALL + 220, room = () => NCALL < Math.min(ctCap, 895) && !ctErr;
+  const win = async (end) => { const bgn = new Date(end - 6 * 864e5);
+    for (const nm of own) for (const kind of [['Cnstwk', '공사'], ['Servc', '용역']]) { if (!room()) return false;
+      try { const r = await api(`${CT}${kind[0]}PPSSrch`, { inqryDiv: 1, inqryBgnDate: day8(bgn), inqryEndDate: day8(end), insttNm: nm, pageNo: 1, numOfRows: 100 }, fetchImpl); r.items.map((x) => toCt(x, kind[1])).filter((c) => c.no).forEach((c) => { cts.set(c.no, c); ctN++; }); }
+      catch (e) { if (stop(e)) { ctErr = e.message; return false; } console.log(`계약 건너뜀(${kind[1]} ${day8(bgn)}): ${e.message}`); }
+      await sleep(120); }
+    return true; };
+  await win(new Date(now)); await win(new Date(now - 7 * 864e5)); /* 늦게 올라오는 것까지 */
+  let back2 = ctBack && ctBack > oldest ? ctBack : ctBack ? null : new Date(now - 14 * 864e5);
+  while (back2 && back2 > oldest && room()) { if (!(await win(back2))) break; back2 = new Date(back2 - 7 * 864e5); ctBack = back2; }
+  const wait = (b) => { const o = t(b.opengDt); return o && now - o > 2 * 864e5 && !(b.ct && b.ct.length) && !(b.ctq && now - new Date(b.ctq) < 2 * 864e5) && now - o < 100 * 864e5; };
+  for (const b of [...found.values()].filter((b) => b.top && b.top.length && wait(b)).sort((a, c) => (c.opengDt || '').localeCompare(a.opengDt || ''))) {
+    const mine = [...cts.values()].filter((c) => sameNt(c.nt, b.no)); if (mine.length) { b.ct = mine; continue; }
+    if (!room()) break;
+    try { const k = b.kind === '용역' ? ['Servc', '용역'] : ['Cnstwk', '공사'], r = await api(`${CT}${k[0]}PPSSrch`, { inqryDiv: 4, ntceNo: b.no, pageNo: 1, numOfRows: 20 }, fetchImpl), L = r.items.map((x) => toCt(x, k[1])).filter((c) => c.no && sameNt(c.nt, b.no)); if (L.length) { b.ct = L; ctN += L.length; delete b.ctq; } else b.ctq = now.toISOString().slice(0, 10); }
+    catch (e) { if (stop(e)) { ctErr = e.message; break; } console.log(`계약 조회 건너뜀(${b.no}): ${e.message}`); }
+    await sleep(120);
+  }
+  console.log(ctErr ? `계약정보를 받지 못함: ${ctErr} — 공공데이터포털에서 '조달청_나라장터 계약정보서비스' 활용신청을 확인하세요` : `계약 ${ctN}건 받음 · 우리 기관 계약 ${cts.size}건 · 계약이 붙은 공고 ${[...found.values()].filter((b) => b.ct && b.ct.length).length}건`);
   for (const b of found.values()) b.status = status(b, now);
-  const out = { updated: now.toISOString(), back: back.toISOString(), watch: { insts, keywords: kws, days }, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
+  const out = { updated: now.toISOString(), back: back.toISOString(), watch: { insts, keywords: kws, days }, cts: [...cts.values()].sort((a, c) => (c.date || '').localeCompare(a.date || '')), ctBack: ctBack ? ctBack.toISOString() : undefined, ctErr: ctErr || undefined, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
   fs.writeFileSync(OUT, JSON.stringify(out, (k, v) => (v === '' || (v === 0 && k !== 'rank') ? undefined : v)));
   console.log('나라장터 ' + out.bids.length + '건 저장 · API 호출 ' + NCALL + '회');
   return out;
