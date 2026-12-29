@@ -21,7 +21,7 @@ export async function api(path, params, fetchImpl = fetch) {
     try {
       const res = await fetchImpl(url);
       const txt = await res.text();
-      if (txt.trim().startsWith('<')) { const m = txt.match(/<returnAuthMsg>([^<]*)/) || txt.match(/<resultMsg>([^<]*)/); throw new Error('API 오류: ' + (m ? m[1] : txt.slice(0, 120))); }
+      if (txt.trim().startsWith('<')) { const m = txt.match(/<returnAuthMsg>([^<]*)/) || txt.match(/<resultMsg>([^<]*)/); const h = !m && /<html/i.test(txt) ? '조달청이 안내 화면을 보냄(' + (res.status || '') + ') ' + txt.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) : ''; throw new Error('API 오류: ' + (m ? m[1] : h || txt.slice(0, 120))); }
       let j; try { j = JSON.parse(txt); } catch { throw new Error('응답을 읽지 못함: ' + txt.slice(0, 200)); }
       if (!j.response) { const k0 = Object.keys(j)[0], e0 = j[k0] || {}, h0 = e0.header || e0; throw new Error('API 오류 ' + (h0.resultCode || '') + ' ' + (h0.resultMsg || JSON.stringify(j).slice(0, 200))); }
       const h = j.response.header;
