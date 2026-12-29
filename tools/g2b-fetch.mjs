@@ -129,7 +129,7 @@ export async function run(fetchImpl = fetch, now = new Date()) {
   console.log(`개찰결과 ${got}건 새로 받음 · 남은 대기 ${need.length - got}건`);
   // 4) 계약 — 개찰이 끝난 공고는 공고번호로, 우리 기관이 맺은 계약은 날짜로(공고 없는 수의계약까지). 계약 조회만 안 되면 공고·개찰은 그대로 저장한다
   const cts = new Map((prev.cts || []).filter((c) => c.date && new Date(c.date) >= new Date(oldest - 60 * 864e5)).map((c) => [c.no, c]));
-  let ctBack = prev.ctBack ? new Date(prev.ctBack) : null, ctN = 0, ctErr = '';
+  let ctBack = prev.ctBack && prev.ctV === 2 ? new Date(prev.ctBack) : null /* ctV 2: 기관의 온 이름으로 다시 거슬러 받기 */, ctN = 0, ctErr = '';
   const day8 = (d) => ymdhm(d).slice(0, 8), CT = '/ao/CntrctInfoService/getCntrctInfoList', stop = (e) => /SERVICE|인증|등록되지|LIMITED|DENIED|한도/i.test(e.message);
   const ctCap = NCALL + 220, room = () => NCALL < Math.min(ctCap, 895) && !ctErr;
   const wait = (b) => { const o = t(b.opengDt); return o && now - o > 2 * 864e5 && !(b.ct && b.ct.length) && !(b.ctq && now - new Date(b.ctq) < 2 * 864e5) && now - o < 100 * 864e5; };
@@ -150,11 +150,11 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     return true; };
   await win(new Date(now)); await win(new Date(now - 7 * 864e5)); /* 늦게 올라오는 것까지 */ await win(new Date(now - 14 * 864e5));
   if (Object.keys(hitNm).length) for (const nm of ctNm) if (!hitNm[nm]) hitNm[nm] = 0; console.log('계약기관 이름 ' + ctNm.size + '가지 가운데 ' + Object.keys(hitNm).filter((k) => hitNm[k]).length + '가지에서 받음');
-  let back2 = !cts.size ? new Date(now - 21 * 864e5) : ctBack && ctBack > oldest ? ctBack : ctBack ? null : new Date(now - 21 * 864e5);
+  let back2 = ctBack && ctBack > oldest ? ctBack : ctBack ? null : new Date(now - 21 * 864e5);
   while (back2 && back2 > oldest && room()) { if (!(await win(back2))) break; back2 = new Date(back2 - 7 * 864e5); ctBack = back2; }
   console.log(ctErr ? `계약정보를 받지 못함: ${ctErr} — 공공데이터포털에서 '조달청_나라장터 계약정보서비스' 활용신청을 확인하세요` : `계약 ${ctN}건 받음 · 우리 기관 계약 ${cts.size}건 · 계약이 붙은 공고 ${[...found.values()].filter((b) => b.ct && b.ct.length).length}건`);
   for (const b of found.values()) b.status = status(b, now);
-  const out = { updated: now.toISOString(), back: back.toISOString(), watch: { insts, keywords: kws, days }, cts: [...cts.values()].sort((a, c) => (c.date || '').localeCompare(a.date || '')), ctBack: ctBack ? ctBack.toISOString() : undefined, ctErr: ctErr || undefined, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
+  const out = { updated: now.toISOString(), back: back.toISOString(), watch: { insts, keywords: kws, days }, cts: [...cts.values()].sort((a, c) => (c.date || '').localeCompare(a.date || '')), ctBack: ctBack ? ctBack.toISOString() : undefined, ctV: 2, ctErr: ctErr || undefined, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };
   fs.writeFileSync(OUT, JSON.stringify(out, (k, v) => (v === '' || (v === 0 && k !== 'rank') ? undefined : v)));
   console.log('나라장터 ' + out.bids.length + '건 저장 · API 호출 ' + NCALL + '회');
   return out;
