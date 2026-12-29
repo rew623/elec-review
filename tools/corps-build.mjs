@@ -9,12 +9,12 @@ const get = async (f) => { if (SRC) return JSON.parse(fs.readFileSync(`${SRC}/${
 const mask = (L) => LIC.reduce((a, k, i) => a | ((L || []).includes(k) ? 1 << i : 0), 0);
 const shortOrg = (s) => { const t = String(s || '').trim().split(/\s+/), l = t[t.length - 1] || ''; const u = l.replace(/^강원특별자치도(?=.)/, ''); return t.length > 1 && /^(학교|본부|사업소|센터|교육청|사무소|.{0,3}캠퍼스)$/.test(u) ? t.slice(-2).join(' ') : u || l; };
 export function build(idx, scs, now = new Date()) {
-  const lic = (a) => (a || []).map((i) => idx.lics[i]), C = [], inC = new Map();
+  const lic = (a) => (a || []).map((i) => idx.lics[i]), C = [], G = [], inC = new Map(); // C 원주, G 강원 다른 시군(끝 칸에 시군 이름)
   for (const x of idx.items) {
-    if (x.length < 14 || idx.homes[x[12]] !== HOME) continue;
+    const hm = x.length < 14 ? '' : String(idx.homes[x[12]] || ''); if (!hm.startsWith('강원|')) continue;
     const m = mask(lic(x[13])); if (!m) continue;
-    inC.set(x[0], C.length);
-    C.push([x[0], x[1], x[9] || '', x[10] || '', x[11] || '', m, x[2] || 0, x[3] || '', x[5] || 0, x[6] || 0]);
+    inC.set(x[0], 1);
+    const r = [x[0], x[1], x[9] || '', x[10] || '', x[11] || '', m, x[2] || 0, x[3] || '', x[5] || 0, x[6] || 0]; if (hm === HOME) C.push(r); else G.push(r.concat(hm.split('|')[1]));
   }
   const N = [], nI = new Map(), W = [];
   for (const b of scs.items) {
@@ -25,13 +25,13 @@ export function build(idx, scs, now = new Date()) {
     W.push([b.date, b.nm, shortOrg(b.dmd || b.org), b.amt || 0, b.base || 0, b.rate || 0, b.cnt || 0, i, m, b.no + '-' + (b.ord || '000'), here ? 1 : 0]);
   }
   W.sort((a, b) => (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0));
-  C.sort((a, b) => (a[7] < b[7] ? 1 : a[7] > b[7] ? -1 : b[6] - a[6]));
-  return { v: 1, at: idx.updated_at || now.toISOString(), city: CITY, lics: ['전기', '통신', '소방'], C, N, W };
+  for (const L of [C, G]) L.sort((a, b) => (a[7] < b[7] ? 1 : a[7] > b[7] ? -1 : b[6] - a[6]));
+  return { v: 1, at: idx.updated_at || now.toISOString(), city: CITY, lics: ['전기', '통신', '소방'], C, G, N, W };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [idx, scs] = [await get('corps.json'), await get('scsbid/강원.json')], o = build(idx, scs);
   if (o.C.length < 100 || o.W.length < 500) throw new Error(`자료가 너무 적어 저장하지 않음(업체 ${o.C.length}, 낙찰 ${o.W.length})`);
-  const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null, same = old && JSON.stringify([old.C, old.N, old.W]) === JSON.stringify([o.C, o.N, o.W]);
+  const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null, same = old && JSON.stringify([old.C, old.G, old.N, old.W]) === JSON.stringify([o.C, o.G, o.N, o.W]);
   if (!same) fs.writeFileSync(OUT, JSON.stringify(o).replace(/\],\[/g, '],\n['));
-  console.log(`업체 ${o.C.length}곳(전기 ${o.C.filter((c) => c[5] & 1).length}·통신 ${o.C.filter((c) => c[5] & 2).length}·소방 ${o.C.filter((c) => c[5] & 4).length}) · 낙찰 공사 ${o.W.length}건 · ${same ? '바뀐 것 없음' : (fs.statSync(OUT).size >> 10) + 'KB 저장'}`);
+  console.log(`강원 다른 시군 ${o.G.length}곳 · 원주 업체 ${o.C.length}곳(전기 ${o.C.filter((c) => c[5] & 1).length}·통신 ${o.C.filter((c) => c[5] & 2).length}·소방 ${o.C.filter((c) => c[5] & 4).length}) · 낙찰 공사 ${o.W.length}건 · ${same ? '바뀐 것 없음' : (fs.statSync(OUT).size >> 10) + 'KB 저장'}`);
 }
