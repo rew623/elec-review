@@ -40,7 +40,7 @@ var GLX={cv:null,gl:null,off:false,D:null,
       D.L.push({n:m,st:cnt,F:F,U:U,buf:buf});X=M=null}
     if(C.tri&&C.tri.length){var tn=C.triL.length,tb=new ArrayBuffer(tn*36),tf=new Float32Array(tb),tu=new Uint32Array(tb);for(i=0;i<tn;i++)for(var y=0;y<3;y++){var w3=i*9+y*3;tf[w3]=C.tri[i*6+y*2];tf[w3+1]=C.tri[i*6+y*2+1];tu[w3+2]=C.triL[i]|C.triC[i]<<16|1<<24}D.tri={n:tn,buf:tb,F:tf,U:tu}}
     return D},
-  drop:function(){var g=this.gl,D=this.D;if(D&&D.up&&g){D.L.forEach(function(l){l.b&&g.deleteBuffer(l.b)});D.tri&&D.tri.b&&g.deleteBuffer(D.tri.b)}this.D=null},
+  drop:function(){var g=this.gl,D=this.D;if(D&&D.up&&g){D.L.forEach(function(l){l.b&&g.deleteBuffer(l.b)});D.tri&&D.tri.b&&g.deleteBuffer(D.tri.b);D.up=false}this.D=null},
   /* 지금 화면에 걸린 칸들을 [시작,개수] 줄로. 이웃한 칸은 이어 붙임 */
   runs:function(L,x0,y0,x1,y1){var D=this.D,cs=D.cs,a=Math.max(0,Math.floor((x0-cs*.5)/cs)+1),b=Math.min(D.nx-1,Math.floor((x1+cs*.5)/cs)+1),c=Math.max(0,Math.floor((y0-cs*.5)/cs)+1),d=Math.min(D.ny-1,Math.floor((y1+cs*.5)/cs)+1),R=[],n=0;if(x0<=0)a=0;if(y0<=0)c=0;if(x1>=(D.nx-2)*cs)b=D.nx-1;if(y1>=(D.ny-2)*cs)d=D.ny-1;
     if(a===0&&b===D.nx-1&&c===0&&d===D.ny-1)return {R:L.n?[[0,L.n]]:[],n:L.n};
@@ -62,9 +62,9 @@ var GLX={cv:null,gl:null,off:false,D:null,
   paint:function(k,x0,y0,x1,y1){var D=this.use();if(!D)return;var px=1/k,li=px>1.05?2:px>.26?1:0;if(D.big&&!li){if(this.sheets(k,x0,y0,x1,y1))return;D=this.use();li=1}var L=D.L[li],r=this.runs(L,x0,y0,x1,y1);this.last={lod:li,n:r.n,all:D.L[0].n};
     /* 적으면(가까이 보면) 캔버스로 진짜 곡선 */
     if(li===0&&r.n<(this.off?1e9:this.sw?20000:2500)){this.vec(D,r,k,x0,y0,x1,y1);return}
-    if(!this.init()||this.sw&&r.n<60000){this.soft(D,L,r,k,x0,y0,x1,y1);return}
+    if(!this.init()||D.bad===this.gl||this.sw&&r.n<60000){this.soft(D,L,r,k,x0,y0,x1,y1);return}
     var g=this.gl,c=this.cv,W=cv.width,H=cv.height;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-    if(!D.up){D.L.forEach(function(l){l.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,l.b);g.bufferData(g.ARRAY_BUFFER,l.buf,g.STATIC_DRAW)});if(D.tri){D.tri.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,D.tri.b);g.bufferData(g.ARRAY_BUFFER,D.tri.buf,g.STATIC_DRAW)}D.up=true}
+    /* 화면을 껐다 켜거나 메모리가 모자라면 그래픽카드가 자료를 비우고 새로 시작한다(gl이 바뀜). 전에 올려 둔 다른 장도 다시 올린다 — 안 그러면 앞서 그린 장의 선으로 칠이 그려져 도면이 부채꼴로 깨진다 */if(D.up&&D.g!==g)D.up=false;if(!D.up){while(g.getError()){}D.g=g;D.L.forEach(function(l){l.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,l.b);g.bufferData(g.ARRAY_BUFFER,l.buf,g.STATIC_DRAW)});if(D.tri){D.tri.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,D.tri.b);g.bufferData(g.ARRAY_BUFFER,D.tri.buf,g.STATIC_DRAW)}D.up=true;if(g.isContextLost()||g.getError()){/* 그래픽카드 메모리가 모자람 → 이번에는 캔버스로 */D.up=false;D.bad=g;this.soft(D,L,r,k,x0,y0,x1,y1);return}}
     var PA=this.pal(),LA=this.lay(),tx=function(u,t,w,h,A){g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t);if(A){g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,A);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST)}};
     tx(0,this.tp,256,1,this.ptx?null:PA);this.ptx=true;tx(1,this.tl,1024,1,this.ltx?null:LA);this.ltx=true;
     g.viewport(0,0,W,H);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);

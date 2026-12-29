@@ -51,12 +51,12 @@ function renderSpec(){
 /* ---------- 규격 대조: 도면에 적힌 전선·케이블·전선관 규격 ↔ 내역 ---------- */
 var SPK=[['HFIX',/HFIX/i],['F-CV',/F-?CV(?!V)|가교폴리에틸렌/i],['TFR-CV',/TFR-?CV/i],['GV',/(^|[^A-Z])F?-?GV(?![A-Z])|접지용\s*비닐/i],['FR-8',/FR-?8/i],['CD관',/(^|[^A-Z])CD(?![A-Z])/i],['HI-PVC관',/HI-?PVC|경질비닐/i],['강제전선관',/강제|후강|박강|ST(?:EEL)?\s*전선관/i],['ELP관',/ELP|파형/i],['가요전선관',/(^|[^A-Z])F?L?C?\s*가요|PLICA|플렉시블/i]];
 function spKind(s){for(var i=0;i<SPK.length;i++)if(SPK[i][1].test(s))return SPK[i][0];return null}
-function spSizes(kind,s){var o=[],m,re=/관$/.test(kind)?/(\d{2,3})\s*(?:C|㎜|mm)(?![A-Za-z])/g:/(\d{1,3}(?:\.\d)?)\s*(?:㎟|mm2|mm²|SQ|sq)/g;while((m=re.exec(s)))o.push(kind+' '+m[1]+(/관$/.test(kind)?'C':'㎟'));return o}
+function spSizes(kind,s){var o=[],m,re=/관$/.test(kind)?/(\d{2,3})\s*(?:C|㎜|mm)(?![A-Za-z])/g:/(\d{1,3}(?:\.\d)?)\s*(?:㎟|mm2|mm²|SQ|sq)/g;while((m=re.exec(s)))o.push(kind+' '+m[1].replace(/\.0$/,'')+(/관$/.test(kind)?'C':'㎟'));return o}
 async function specCross(){
   var P=await allText(),D={},B={};
   P.forEach(function(pg){lines(pg.items).forEach(function(l){var re=/(HFIX|F-?CV|TFR-?CV|F-?GV|GV|FR-?8)\s*(\d{1,3}(?:\.\d)?)\s*(?:㎟|mm2|mm²|SQ|sq)|(CD|HI-?PVC|ELP|ST|E)\s*(\d{2,3})\s*C/gi,m;
-    while((m=re.exec(l.s))){var k=m[1]?(spKind(m[1])||m[1].toUpperCase())+' '+m[2]+'㎟':(m[3].toUpperCase()==='CD'?'CD관':/PVC/i.test(m[3])?'HI-PVC관':/ELP/i.test(m[3])?'ELP관':'강제전선관')+' '+m[4]+'C';(D[k]||(D[k]={})).p=1;D[k][pg.page]=1}})});
-  (S.qaFiles||[]).forEach(function(F){F.parts.forEach(function(p){if(p.role!=='nae')return;var R=p.rows;for(var i=Math.max(0,p.h+1);i<R.length;i++){var r=R[i]||[],nm=qS(r,0),sp=qS(r,1),q=qNum(r[3]);if(!nm||q==null)continue;var k=spKind(nm);if(!k)continue;spSizes(k,sp+' ').forEach(function(x){B[x]=(B[x]||0)+q})}})});
+    while((m=re.exec(l.s))){var k=m[1]?(spKind(m[1])||m[1].toUpperCase())+' '+m[2].replace(/\.0$/,'')+'㎟':(m[3].toUpperCase()==='CD'?'CD관':/PVC/i.test(m[3])?'HI-PVC관':/ELP/i.test(m[3])?'ELP관':'강제전선관')+' '+m[4]+'C';(D[k]||(D[k]={})).p=1;D[k][pg.page]=1}})});
+  (S.qaFiles||[]).forEach(function(F){F.parts.forEach(function(p){if(p.role!=='nae')return;var R=p.rows;for(var i=Math.max(0,p.h+1);i<R.length;i++){var r=R[i]||[],nm=qS(r,0),sp=qS(r,1),q=qNum(r[3]);if(!nm||q==null)continue;var k=/커넥터|콘넥터|노말밴드|부품|행가|행거|지지|압착|단자|박스|관로구|접속/.test(nm+sp)?'':/관급/.test(qS(r,12))?'':spKind(sp)||spKind(nm);if(!k)continue;spSizes(k,sp+' ').forEach(function(x){B[x]=(B[x]||0)+q})}})});
   var keys=Object.keys(D).concat(Object.keys(B).filter(function(k){return !D[k]})).sort();
   return keys.map(function(k){return {k:k,pages:D[k]?Object.keys(D[k]).filter(function(x){return x!=='p'}).map(Number):[],q:B[k]||0,inD:!!D[k],inB:B[k]!=null}});
 }

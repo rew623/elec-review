@@ -78,6 +78,10 @@
 | `js/513-equip.js` | 장비 배치도 표 eq2*: SYMBOL·SPEC·Q'TY 읽기 `eq2Tab`, 도면 기호 수·내역과 비교 `eq2Chk`, 검토 목록 `eq2Rv` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진, DXF 쓰기 `plDxf`(블록은 한 번만)·여러 파일을 하나로 `dxJob`→`plDxf(쪽,J)`→`dxEnd` |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
+| `js/481-san-view.js` | 산출 근거 보기 sv*: 산출서 줄 모으기 `svAll`, 창 `svSheet(찾을 말)`(`data-svq` 단추로 부름). 시험 `tools/fix-test.js` |
+| `js/471-bc-crop.js` | 명함만 자르기 bq*: 찾기 `bqFind`, 펴기 `bqWarp`, 손으로 `bqSheet`, 전화번호 줄표 `telFmt` |
+| `js/695-practice.js` | 연습용 사업 ts*(`p.test`): 모으는 함수를 `tsWrap`으로 감쌈 — 사업을 훑어 모으는 화면을 새로 만들면 여기에 한 줄 |
+| `js/700-fixbox.js` | 고칠 점 모음 fx*: 화면 찍기 `fxShot`, 적기 `fxForm`, 모음 `fxSheet`, 보내기 `fxSend` |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
 | `js/535-tf-chk.js` | 통신·소방 점검: 계통도↔평면도 `tfSys`, 배관 충전율·수신기 회로·감지기 종류 `tfChk` |
 | `js/536-myfix.js` | 내가 고친 것 mf*: 모으기 `mfGet`(배선 `mfWire`·간선 `mfFeed`·심벌 `mfSym`·규격/기준 `mfOpt`), 앱 값 `mfBare`, 목록 `mfSheet`, 되돌리기 `mfUndo`, Claude에게 보내기 `mfSend`(그림 `mfPic`, 자료 `mfJson`·`mfFrag`, 글 `mfText`). 받은 자료 시험 `tools/fb-test.js` |
