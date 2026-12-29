@@ -26,8 +26,8 @@ h1{font-size:18px;margin:0;font-weight:600;letter-spacing:-.01em;flex:1 1 auto}
 button,.btn{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:hover,.btn:hover{border-color:var(--muted)}
 button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary,.btn.primary{background:var(--abg);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--abg);color:var(--accent-ink);border-color:var(--accent)}
 .filebtn{position:relative;overflow:hidden}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0 2px 0 0;accent-color:var(--accent);flex:none;vertical-align:-3px}
 .filebtn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}

@@ -56,6 +56,7 @@
 | `js/414-ocr.js` | 글자 읽기 엔진(KO, PaddleOCR 한국어): 준비 `koOk`·줄 `koLines`·칸 `koCells`·한 장 `koPage`. 못 받으면 415·470의 예전 엔진 |
 | `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, 표 그대로 옮기기 `scRaw`(글자 PDF·표준 아닌 스캔), `boqFiles`(파일 목록에서 PDF만 xlsx로) |
 | `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 도면 목록표로 이름 채우기 `dsList`·`dsNames`, 읽은 글자를 PDF 글자처럼 `dsApply` |
+| `js/417-scan-count.js` | 스캔 도면에서 기호 세기(rs*): 한 쪽 `rsPage`(워커 `rsWork`)·본 `rsCell`·찾기 `rsFindH`·덧붙은 글자 `rsTag`·표시할 자리 `rsHits`, 쪽을 보면 저절로 `rsKick` |
 | `js/420-boot.js` | 종료·버전·서비스워커·설치 |
 | `js/430-map-full.js` | 현장 지도 전체 화면·학교 자료(SN)·동기화 아끼기·통합정보망 SHP |
 | `js/440-neis.js` | 나이스 복무·인증서 바로 로그인 |

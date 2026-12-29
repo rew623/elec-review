@@ -91,11 +91,11 @@ async function revOpen(p,r){
 async function fileRec(f){if(f._real)f=await f._real()||f;var id=pid();await PDB.put(id,f);return {fid:id,name:f.name,size:f.size,type:f.type,mod:f.lastModified}}
 function revForm(p,useCur){
   closeSheet();var n=p.revs.length,h='<div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>'+esc(p.name)+' · 새 차수</b><div class="mini">도면 PDF와 내역 엑셀을 차수별로 이 기기에 보관해요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';
-  h+='<div class="es-sec"><h4>차수 이름</h4><input type="text" id="rvL" value="'+esc(revLabel(n))+'"></div>';
-  h+='<div class="es-sec"><h4>받은 날짜</h4><input type="text" id="rvD" value="'+new Date().toISOString().slice(0,10)+'"></div>';
+  h+='<div class="es-sec"><h4>차수 이름</h4><input aria-label="차수 이름" type="text" id="rvL" value="'+esc(revLabel(n))+'"></div>';
+  h+='<div class="es-sec"><h4>받은 날짜</h4><input aria-label="받은 날짜" type="text" id="rvD" value="'+new Date().toISOString().slice(0,10)+'"></div>';
   h+='<div class="es-sec"><h4>도면 (PDF·DWG)</h4>'+(useCur&&S.file?'<div class="mini">지금 연 도면: '+esc(S.file.name)+'</div>':'')+'<input type="file" id="rvP" accept="application/pdf,.pdf,.dwg,.dxf"></div>';
   h+='<div class="es-sec"><h4>내역서(엑셀·PDF, 여러 개)</h4>'+(useCur&&S.qaRaw&&S.qaRaw.length?'<div class="mini">지금 넣은 내역: '+S.qaRaw.map(function(f){return esc(f.name)}).join(', ')+'</div>':'')+'<input type="file" id="rvX" accept=".xlsx,.xlsm,.xls,.pdf" multiple></div>';
-  h+='<div class="es-sec"><h4>메모</h4><input type="text" id="rvM" placeholder="예: 1차 검토의견 반영본, 조명 타입 변경"></div>';
+  h+='<div class="es-sec"><h4>메모</h4><input aria-label="메모" type="text" id="rvM" placeholder="예: 1차 검토의견 반영본, 조명 타입 변경"></div>';
   h+='<div class="g3 mk-act"><button type="button" class="primary" id="rvOk">보관하고 열기</button></div>';
   var ov=document.createElement('div');ov.className='esheet';ov.innerHTML='<div class="es-box" role="dialog" aria-label="새 차수">'+h+'</div>';document.body.appendChild(ov);ov.addEventListener('click',function(ev){if(ev.target===ov)closeSheet()});S.m3dClose=closeSheet;
   $('esX').addEventListener('click',closeSheet);
@@ -111,7 +111,7 @@ function revForm(p,useCur){
   });
 }
 
-function ctSummary(p){var C=(p.plan&&p.plan.contracts)||[];if(!C.length)return '';return '<div class="card"><div class="ph"><h2>'+ico('folder')+'계약</h2><button type="button" class="linkbtn" id="ctGo">사업 폴더</button></div>'+C.map(function(c){return '<div class="g2b-r"><div class="g2b-h"><span class="g2b-st" style="background:'+(c.kind==='공사'?'var(--ink)':'var(--accent)')+'">'+esc(c.kind)+(c.sui?' · 수의':'')+'</span><b>'+esc(c.name||'')+'</b></div><div class="g2b-tl"><span><em>계약 상대자</em>'+esc(c.contractor||'-')+'</span><span><em>금액</em>'+(c.amount?won(c.amount)+'원':'-')+'</span><span><em>기간</em>'+esc(dStr(c.start)+'~'+dStr(c.end))+'</span></div></div>'}).join('')+'</div>'}
+function ctSummary(p){var C=(p.plan&&p.plan.contracts)||[];if(!C.length)return '';return '<div class="card"><div class="ph"><h2>'+ico('folder')+'계약</h2><button type="button" class="linkbtn" id="ctGo">사업 폴더</button></div>'+C.map(function(c){return '<div class="g2b-r"><div class="g2b-h"><span class="g2b-st" style="background:'+(c.kind==='공사'?'color-mix(in srgb,var(--accent) 30%,#26303f)':'var(--abg)')+'">'+esc(c.kind)+(c.sui?' · 수의':'')+'</span><b>'+esc(c.name||'')+'</b></div><div class="g2b-tl"><span><em>계약 상대자</em>'+esc(c.contractor||'-')+'</span><span><em>금액</em>'+(c.amount?won(c.amount)+'원':'-')+'</span><span><em>기간</em>'+esc(dStr(c.start)+'~'+dStr(c.end))+'</span></div></div>'}).join('')+'</div>'}
 var _qaAdd0=qaAddFiles;qaAddFiles=async function(list){var a=[].slice.call(list);S.qaRaw=(S.qaRaw||[]).filter(function(f){return !a.some(function(x){return x.name===f.name})}).concat(a.filter(function(f){return isXl(f.name)}));return _qaAdd0(list)};
 
 /* ---------- 차수 비교 ---------- */
