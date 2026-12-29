@@ -11,7 +11,7 @@ function pxGk(g){return g.pxo?pxEk(g.pxo):'U:'+pxKey(g.name)}
 function pxEdE(p,k,mk){var o=pxEd(),P=o.p[p];if(!P){if(!mk)return null;P=o.p[p]={}}return P[k]||(mk?P[k]={}:null)}
 /* 쪽을 열 때 고친 것 다시 입히기 */
 function pxEdApply(g){var e=pxEdE(S.pageNum,pxGk(g));g.qo=e&&e.q!=null?e.q:null;if(!e)return;(e.x||[]).forEach(function(q){var b=null,bd=Math.max(1.5,.35*g.tw);g.hits.forEach(function(h){var d=Math.hypot(h.x-q[0],h.y-q[1]);if(d<bd){bd=d;b=h}});if(b)b.off=true});g.manual=(e.a||[]).map(function(q){return {x:q[0],y:q[1]}})}
-function pxEdPut(g){var r=function(h){return [+h.x.toFixed(1),+h.y.toFixed(1)]},e=pxEdE(S.pageNum,pxGk(g),1);e.a=g.manual.map(r);e.x=g.hits.filter(function(h){return h.off}).map(r);if(!e.a.length)delete e.a;if(!e.x.length)delete e.x;if(g.qo!=null)e.q=g.qo;else delete e.q;pxEdSave()}
+function pxEdPut(g){if(g.pxo&&g.pxo.sc&&g.qo==null){rsKeep(g);return}var r=function(h){return [+h.x.toFixed(1),+h.y.toFixed(1)]},e=pxEdE(S.pageNum,pxGk(g),1);e.a=g.manual.map(r);e.x=g.hits.filter(function(h){return h.off}).map(r);if(!e.a.length)delete e.a;if(!e.x.length)delete e.x;if(g.qo!=null)e.q=g.qo;else delete e.q;pxEdSave()}
 /* 고친 뒤의 수: 직접 쓴 수 → 센 수 − 뺀 것 + 더한 것 */
 function pxCnt(g){return pxShN(g)}
 /* 화면에 보일 수: 직접 쓴 수 → (고쳤으면) 고친 수 → 확대도·그림 도면은 표 수량 → 센 수 */

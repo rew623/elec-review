@@ -148,12 +148,12 @@ function paint(){
   paintMdl(k);
   paintCad(k);
   /* 표시 */
-  if(!PV.on)S.groups.forEach(function(g){
+  if(!PV.on)(S.pxNew&&S.pxNew.rsT?S.groups.concat(S.pxNew):S.groups).forEach(function(g){
     if(!g.show)return;
     var R=Math.max(g.tw,g.th)*0.5+1.4,act=g.id===S.active;
     g.hits.forEach(function(h){
       ctx.beginPath();ctx.arc(h.x,h.y,R,0,6.2832);
-      if(h.off){ctx.setLineDash([2/k*3,2/k*3]);ctx.strokeStyle=css('--muted');ctx.lineWidth=Math.max(0.5,1.5/k)}
+      if(h.off){ctx.setLineDash([2/k*3,2/k*3]);ctx.strokeStyle=h.may?css('--warn'):css('--muted');ctx.lineWidth=h.may?2.4*dpr/k:Math.max(0.5,1.5/k)}
       else{ctx.setLineDash([]);ctx.strokeStyle=g.color;ctx.lineWidth=Math.max(act?1.0:0.7,(act?2.4:1.8)/k)}
       ctx.stroke();ctx.setLineDash([]);
     });
