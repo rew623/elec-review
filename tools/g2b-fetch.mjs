@@ -128,7 +128,9 @@ export async function run(fetchImpl = fetch, now = new Date()) {
   }
   console.log(`개찰결과 ${got}건 새로 받음 · 남은 대기 ${need.length - got}건`);
   // 4) 계약 — 개찰이 끝난 공고는 공고번호로, 우리 기관이 맺은 계약은 날짜로(공고 없는 수의계약까지). 계약 조회만 안 되면 공고·개찰은 그대로 저장한다
-  const cts = new Map((prev.cts || []).filter((c) => c.date && new Date(c.date) >= new Date(oldest - 60 * 864e5)).map((c) => [c.no, c]));
+  // 우리 기관 계약은 공고보다 오래(1년 남짓) 둔다: 여름에 계약한 공사도 앱이 저절로 찾게. 넉 달 지난 것은 우리 공종만(파일이 커지지 않게)
+  const ctOld = new Date(now - Math.max(days, 400) * 864e5), CT_RE = /전기|통신|소방|조명|LED|방송|CCTV|네트워크|태양광|수변전|승강기|화재|감지|냉난방|증축|개축|신축|리모델링/i;
+  const cts = new Map((prev.cts || []).filter((c) => c.date && new Date(c.date) >= ctOld && (new Date(c.date) >= new Date(oldest - 60 * 864e5) || CT_RE.test(c.name || ''))).map((c) => [c.no, c]));
   let ctBack = prev.ctBack && prev.ctV === 2 ? new Date(prev.ctBack) : null /* ctV 2: 기관의 온 이름으로 다시 거슬러 받기 */, ctN = 0, ctErr = '';
   const day8 = (d) => ymdhm(d).slice(0, 8), CT = '/ao/CntrctInfoService/getCntrctInfoList', stop = (e) => /SERVICE|인증|등록되지|LIMITED|DENIED|한도/i.test(e.message);
   const ctCap = NCALL + 220, room = () => NCALL < Math.min(ctCap, 895) && !ctErr;
@@ -150,8 +152,8 @@ export async function run(fetchImpl = fetch, now = new Date()) {
     return true; };
   await win(new Date(now)); await win(new Date(now - 7 * 864e5)); /* 늦게 올라오는 것까지 */ await win(new Date(now - 14 * 864e5));
   if (Object.keys(hitNm).length) for (const nm of ctNm) if (!hitNm[nm]) hitNm[nm] = 0; console.log('계약기관 이름 ' + ctNm.size + '가지 가운데 ' + Object.keys(hitNm).filter((k) => hitNm[k]).length + '가지에서 받음');
-  let back2 = ctBack && ctBack > oldest ? ctBack : ctBack ? null : new Date(now - 21 * 864e5);
-  while (back2 && back2 > oldest && room()) { if (!(await win(back2))) break; back2 = new Date(back2 - 7 * 864e5); ctBack = back2; }
+  let back2 = ctBack && ctBack > ctOld ? ctBack : ctBack ? null : new Date(now - 21 * 864e5);
+  while (back2 && back2 > ctOld && room()) { if (!(await win(back2))) break; back2 = new Date(back2 - 7 * 864e5); ctBack = back2; }
   console.log(ctErr ? `계약정보를 받지 못함: ${ctErr} — 공공데이터포털에서 '조달청_나라장터 계약정보서비스' 활용신청을 확인하세요` : `계약 ${ctN}건 받음 · 우리 기관 계약 ${cts.size}건 · 계약이 붙은 공고 ${[...found.values()].filter((b) => b.ct && b.ct.length).length}건`);
   for (const b of found.values()) b.status = status(b, now);
   const out = { updated: now.toISOString(), back: back.toISOString(), watch: { insts, keywords: kws, days }, cts: [...cts.values()].sort((a, c) => (c.date || '').localeCompare(a.date || '')), ctBack: ctBack ? ctBack.toISOString() : undefined, ctV: 2, ctErr: ctErr || undefined, bids: [...found.values()].sort((a, c) => (c.ntceDt || '').localeCompare(a.ntceDt || '')) };

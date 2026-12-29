@@ -120,7 +120,7 @@ function wxWarnNow(){var W=wxWarn(),reg=wxReg();if(!W||Date.now()-W.at>6*36e5||!
 var _wxRdT=null;function ckWxRedraw(){clearTimeout(_wxRdT);_wxRdT=setTimeout(function(){try{if(S.tab==='cal')renderCal();else if(S.tab==='home'&&$('v-home'))ckHome($('v-home'))}catch(e){}},120)}
 
 /* ---- 달력 칸 ---- */
-var CK_E={submit:'📤',meet:'🤝',trip:'🚗',site:'🦺',conf:'👥',leave:'🌴',sick:'🤒',child:'👶',anniv:'🎂',etc:'📌'},CK_PE={date:'✍️',start:'🚧',end:'🏁',due:'📮',log:'📝'},CK_DOW=['일','월','화','수','목','금','토'];
+var CK_E={submit:'📤',meet:'🤝',trip:'🚗',site:'🦺',conf:'👥',leave:'🌴',sick:'🤒',child:'👶',anniv:'🎂',etc:'📌'},CK_PE={date:'✍️',chg:'🔁',start:'🚧',end:'🏁',due:'📮',log:'📝'},CK_DOW=['일','월','화','수','목','금','토'];
 function ckBizS(e){var b=String(e.biz||'').split(' · ')[0].trim(),w=b.split(/\s+/)[0]||b;return w.replace(/(초등학교|중학교|고등학교)$/,function(m){return m[0]})}
 function ckList(day){var td=ymd(),M=cmOn(day).map(function(x){var t=cmType(x);return {x:x,id:x.id,em:CK_E[t]||'📌',c:CM_T[t][1],t:x.title||CM_T[t][0],tm:x.time&&day===x.due?x.time:'',done:x.status==='done',late:t==='submit'&&x.status!=='done'&&day<td,pos:!x.rep&&cmEnd(x)!==x.due?(day===x.due?'m1':day===cmEnd(x)?'m3':'m2'):''}}),
   P=cmVolt(day).map(function(e){return {e:e,em:CK_PE[e.k]||'🏗️',c:e.k==='log'?'#64748b':e.p?trC(e.p):'#4f46e5',t:ckBizS(e)+' '+String(e.t||'').replace(/ 공사/,''),pe:1}});
@@ -139,6 +139,7 @@ function ckWeekHtml(w0){var td=ymd(),h='<div class="ck-wk">';for(var i=0;i<7;i++
 /* 다가오는 일정(지난 제출 먼저, 3주 안) */
 function ckUpcoming(n){var td=ymd(),R=[],seen={};cmLoad().items.forEach(function(x){if(!x.rep&&cmType(x)==='submit'&&x.status!=='done'&&x.due&&x.due<td){seen[x.id]=1;R.push({d:x.due,x:x,late:1})}});
   for(var i=0;i<21;i++){var day=dayAdd(i);cmOn(day).forEach(function(x){if(x.status==='done'||seen[x.id]&&!x.rep)return;if(!x.rep&&cmEnd(x)!==x.due&&day!==x.due&&i)return;seen[x.id]=1;R.push({d:day,x:x})});cmVolt(day).forEach(function(e){if(e.k==='log')return;R.push({d:day,e:e})})}
+  /* 3주 안에 두 건이 안 되면 그 뒤의 가장 가까운 것(준공 등)도 */if(R.length<2){var far=dayAdd(20),E=[];try{E=calEvents().filter(function(e){return e.k!=='log'&&e.d>far&&e.d<=dayAdd(200)})}catch(e){}E.sort(function(a,b){return a.d.localeCompare(b.d)}).slice(0,2-R.length).forEach(function(e){R.push({d:e.d,e:e})})}
   return R.slice(0,n)}
 function ckDd(d){var td=ymd();if(d<td)return ['지남','late'];if(d===td)return ['오늘','td'];if(d===dayAdd(1))return ['내일',''];var n=Math.round((new Date(d+'T00:00:00')-new Date(td+'T00:00:00'))/864e5);return ['D-'+n,'']}
 function ckUpHtml(R,empty,show){var h=ckUpHtml0(R,empty);if(!show||R.length<=show)return h;var i=0;h=h.replace(/<button type="button" class="ck-ui"/g,function(m){i++;return i>show?'<button type="button" class="ck-ui" hidden':m});return h+'<button type="button" class="ck-more2" data-ckmore>더 보기 <b>'+(R.length-show)+'</b> ⌄</button>'}

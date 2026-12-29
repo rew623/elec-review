@@ -171,15 +171,15 @@ var renderPj=function(){var box=$('v-pj');if(!box)return;var p=curProj();if(!p){
   dk.addEventListener('scroll',function(){clearTimeout(to);to=setTimeout(function(){if(wide())return;var i=Math.round(dk.scrollLeft/sw());if(i!==V7.stage){V7.stage=i;mark()}},80)});
   var all=function(q,f){box.querySelectorAll(q).forEach(function(b){b.addEventListener('click',function(e){f(b,b.dataset,e)})})};
   all('[data-st]',function(b,d){V7.stage=+d.st;mark();if(!wide())dk.scrollTo({left:V7.stage*sw(),behavior:'smooth'})});
-  all('[data-tk]',function(b,d){var isC=cur&&d.tk===cur.s.k+':'+cur.t.k;V7.sel=isC?null:d.tk;V7.selD=undefined;renderPjKeep();var n=$('pjNow');if(n){var r=n.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)window.scrollTo({top:Math.max(0,window.scrollY+r.top-(innerWidth>700?20:70)),behavior:'smooth'})}});
+  all('[data-tk]',function(b,d){var isC=cur&&d.tk===cur.s.k+':'+cur.t.k;V7.sel=isC?null:d.tk;V7.selD=undefined;renderPjKeep();pjShow()});
   all('[data-tr]',function(b,d){V7.tr=d.tr;V7.sel=null;V7.stage=null;var s=projById(d.tr);if(s&&S.cur){S.cur={p:s.id,r:S.cur.p===s.id?S.cur.r:null};v7save()}renderPj();try{v9SideFill()}catch(e){}});
-  $('v7Back').addEventListener('click',pjUp1);$('v7Info').addEventListener('click',function(){projForm(p)});if($('pjCur'))$('pjCur').addEventListener('click',function(){V7.sel=null;renderPjKeep()});
+  $('v7Back').addEventListener('click',pjUp1);$('v7Info').addEventListener('click',function(){projForm(p)});if($('pjCur'))$('pjCur').addEventListener('click',function(){V7.sel=null;renderPjKeep();pjShow()});
   var L=m.L,P=function(w){return w==='L'?L:x};
   all('[data-a]',function(b,d){var a=d.a.split(':');if(a[0]==='up'){var st=a[2];pjUp(P(a[1]),st,/ct$/.test(st)?'.pdf,application/pdf,.hwp,.hwpx,image/*':'')}else if(a[0]==='edu')openEdu(P(a[1]),a[2]);else if(a[0]==='form')formMake(x,a[1]);else if(a[0]==='chg')openChg(x);else if(a[0]==='gis')gisForm(x);else if(a[0]==='trip')tripForm(x);else if(a[0]==='gov')govForm(x);
     else if(a[0]==='dlv')pickFile('.xlsx,.xls,.pdf,.hwpx,image/*',function(fs){busyBtn(b,(async function(){for(var f of fs){var txt='';try{txt=await docPeek(f)}catch(e){}dlvForm(x,dlvParse(txt),f,null);if(fs.length>1)await new Promise(function(ok){var t=setInterval(function(){if(!document.querySelector('.esheet')){clearInterval(t);ok()}},250)})}})())},{many:1})});
   all('[data-mk]',function(b,d){var a=d.mk.split(':');pjMark(P(a[0]),a[1])});
   all('[data-pjt]',function(b,d){S.cur={p:x.id,r:S.cur&&S.cur.p===x.id?S.cur.r:null};v7save();setTab(d.pjt)});all('[data-pjdf]',function(){dfSheet()});all('[data-pjar]',function(){ahSheet(x)});
-  all('[data-al]',function(b,d){var q=al[+d.al];if(q.fn)q.fn();else if(q.go==='iss')issueList(x);else if(/준공검사/.test(q.t)){V7.sel='done:e1';V7.selD=undefined;renderPjKeep()}else if(q.go==='trip')tripMode();else{V7.sel=null;renderPjKeep()}});
+  all('[data-al]',function(b,d){var q=al[+d.al];if(q.fn)q.fn();else if(q.go==='iss')issueList(x);else if(/준공검사/.test(q.t)){V7.sel='done:e1';V7.selD=undefined;renderPjKeep();pjShow()}else if(q.go==='trip')tripMode();else{V7.sel=null;renderPjKeep()}});
   all('[data-ro]',function(b,d){var q=d.ro.split('|'),s=projById(q[0]),r=s&&s.revs.filter(function(z){return z.id===q[1]})[0];if(!s||!r)return;busyBtn(b,rvGo(s,r))});
   all('[data-rvm]',function(b,d){var q=d.rvm.split('|');rvPick(projById(q[0]),q[1]==='n'?{nw:1}:{r:q[1]||''})});all('[data-fl]',function(b,d){flGo(b,d.fl)});all('[data-spl]',function(b,d){rvSplGo(x,+d.spl)});all('[data-unf]',function(b,d){pjUnfin(projById(d.unf))});all('[data-undo]',function(){pjUndo(m,at.t)});all('[data-mis]',function(){rvMisGo(p)});all('[data-ax]',function(b,d){axDo(x,d.ax,b)});
   all('[data-rvs]',function(b,d){var q=d.rvs.split('|'),s=projById(q[0]),r=s&&s.revs.filter(function(z){return z.id===q[1]})[0];if(r)edDo(r.rep&&r.rep.sent?'보냄 표시를 풀었어요':'의견서 보냄으로 표시했어요 — 이제 수정본을 기다려요',[s],function(){r.rep=r.rep||{};r.rep.sent=r.rep.sent?'':ymd()})});
@@ -188,6 +188,8 @@ var renderPj=function(){var box=$('v-pj');if(!box)return;var p=curProj();if(!p){
   all('[data-stl]',function(){stlForm(x)});
   var fo=$('v7FeeOk');if(fo)fo.addEventListener('click',function(){var v=mnV($('v7Fee').value)||0,pc=parseFloat($('v7Pct').value),t2=bizTotal(L);if(!v&&pc&&t2)v=Math.floor(t2*pc/100/1000)*1000;if(!v){toast('설계용역비나 %를 넣어 주세요.');return}planOf(L).fee=v;var sp=supOf(L);sp.stepDone=sp.stepDone||{};if(!sp.stepDone.g_fee)sp.stepDone.g_fee=ymd();PDB.save(S.projs).then(function(){toast('설계용역비 '+wonS(v)+'원 — 품의서에 자동으로 들어가요.');renderPj()})});
   try{if(box.querySelector('#g2bInst'))bindG2b(box,x)}catch(e){}};
+/* 누른 할 일이 열린 위 칸으로: 다시 그리기가 자리를 되돌린 다음에 움직여야 한다(전에는 그 자리 지키기가 이동을 지웠다) */
+function pjShow(){requestAnimationFrame(function(){requestAnimationFrame(function(){var n=$('pjNow');if(!n)return;var r=n.getBoundingClientRect(),hd=innerWidth>700?20:70;if(r.top<hd-10||r.top>innerHeight*.35)window.scrollTo({top:Math.max(0,window.scrollY+r.top-hd),behavior:uiCfg().calm?'auto':'smooth'});n.classList.add('hit');setTimeout(function(){n.classList.remove('hit')},1500)})})}
 var renderPjKeep=function(){var y=window.scrollY,dk=$('v7Dk'),sl=dk?dk.scrollLeft:0;renderPj();var d2=$('v7Dk');if(d2)requestAnimationFrame(function(){d2.scrollLeft=sl;window.scrollTo(0,y)})};
 function pjFinal(s,rid){if(s.sup&&s.sup.stepOff)delete s.sup.stepOff.rf;var r=s.revs.filter(function(z){return z.id===rid})[0];if(!r)return;(s.revs||[]).forEach(function(q){q.final=q===r?Date.now():0});var D=docsOf(s),src=r,note='';
   /* 최종 차수에 내역서가 없으면 앞 차수의 가장 최근 내역서를 같이 넘김 */

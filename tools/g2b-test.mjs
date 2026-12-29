@@ -15,7 +15,8 @@ const mk = (deny) => async (url) => { const u = new URL(url), q = Object.fromEnt
   return J(/Cnstwk/.test(op) ? [{ bidNtceNo: 'R26BK00000001', bidNtceOrd: '000', bidNtceNm: '가상초 전기공사', ntceInsttNm: '가상교육지원청', bidNtceDt: '2026-12-10 10:00:00', opengDt: '2026-12-17 11:00:00' }] : []); };
 const so = console.log; console.log = () => {}; let o = await M.run(mk(false), now); console.log = so;
 const b = o.bids[0]; ok('공고에 계약이 붙음', b && b.ct && b.ct[0].no === '2026120000001', b); ok('공고 없는 수의계약도 우리 기관 계약에', o.cts.some((x) => x.no === '2026120000009'), o.cts);
-const W = calls.filter((x) => /CntrctInfo/.test(x[0]) && x[1].inqryDiv === '1'); ok('날짜 조회는 한 번에 7일까지', W.length > 0 && W.every((x) => { const d = (s) => new Date(s.replace(/(....)(..)(..)/, '$1-$2-$3')); return (d(x[1].inqryEndDate) - d(x[1].inqryBgnDate)) / 864e5 <= 6; }), W[0]);
+const W = calls.filter((x) => /CntrctInfo/.test(x[0]) && x[1].inqryDiv === '1'); ok('우리 기관 계약은 1년 남짓 거슬러 받음',calls.some(([op,q])=>/CntrctInfo/.test(op)&&q.inqryDiv==='1'&&q.inqryBgnDate<'20260101'),calls.length);
+ok('날짜 조회는 한 번에 7일까지', W.length > 0 && W.every((x) => { const d = (s) => new Date(s.replace(/(....)(..)(..)/, '$1-$2-$3')); return (d(x[1].inqryEndDate) - d(x[1].inqryBgnDate)) / 864e5 <= 6; }), W[0]);
 ok('키가 아닌 개인정보가 저장 파일에 없음', !/비밀|000-0000/.test(fs.readFileSync('data/g2b.json', 'utf8')));
 fs.rmSync('data/g2b.json'); console.log = () => {}; o = await M.run(mk(true), now); console.log = so; ok('계약 서비스만 신청 전이면 공고·개찰은 그대로 저장하고 까닭을 남김', o.bids.length === 1 && o.bids[0].top && !o.bids[0].ct && /NOT_REGISTERED/.test(o.ctErr), o.ctErr);
 process.chdir(os.tmpdir()); fs.rmSync(tmp, { recursive: true }); console.log(bad ? '틀림 ' + bad : '모두 맞음'); process.exit(bad ? 1 : 0);
