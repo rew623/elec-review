@@ -1513,17 +1513,22 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
 .wjs-sn{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .wjs-sn b{font-size:14px}.wjs-sn small{font-size:12px;color:var(--ink2);line-height:1.45}.wjs-sn .v7-btn{margin-top:6px;align-self:flex-start}
 /* 건물 카드 */
-.wjf-bc{position:absolute;left:12px;right:12px;bottom:50%;z-index:8;max-height:min(46vh,420px);overflow:auto;background:color-mix(in srgb,var(--panel) 97%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 16px 40px -12px #0f172a73,0 0 0 1px #0f172a12;padding:14px 16px;animation:snIn .2s var(--ease,ease)}
-.wjb-h{display:flex;align-items:center;gap:8px}.wjb-h b{flex:1;font-size:17px;font-weight:800}
-.wjb-s{font-size:13px;color:var(--ink2);margin:2px 0 8px}
-.wjb-age{font-weight:800;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,var(--panel));color:var(--c)}
-.wjb-con{color:#dc2626}
+/* 건물 보기: 학교 창이 얇은 카드로 바뀐다 */
+.wjs.bm>.wjs-hd,.wjs.bm>.wjs-c{display:none}.wjb{flex:1;min-height:0;display:flex;flex-direction:column;touch-action:none;overflow:hidden}.wjb[hidden]{display:none}
+.wjb-hd{flex:none;padding:8px 16px 12px;user-select:none;-webkit-user-select:none;animation:wjbIn .18s ease-out}@keyframes wjbIn{from{opacity:.3}to{opacity:1}}
+.wjb-h{display:flex;align-items:center;gap:8px}.wjb-ti{flex:1;min-width:0;display:flex;flex-direction:column}.wjb-ti b{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wjb-ti b small{font-size:14px;color:var(--ink2)}.wjb-ti>small{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wjb-st{flex:none;display:flex;align-items:center;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.wjb-st span{font-size:13px;font-weight:700;color:var(--ink2);min-width:30px;text-align:center}.wjb-st button{width:36px;height:38px;min-height:0!important;padding:0 0 3px!important;border:0!important;background:none!important;color:var(--ink)!important;font-size:22px;line-height:1;justify-content:center}
+.wjb-g{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.wjb-g:empty{display:none}.wjb-g>span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.wjb-age{background:color-mix(in srgb,var(--c) 16%,var(--panel));color:color-mix(in srgb,var(--c) 62%,var(--ink))}.wjb-con{background:#dc2626;color:#fff}
+.wjb-f{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:10px}.wjb-f>div{min-width:0;display:flex;flex-direction:column;gap:1px}.wjb-f i{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}.wjb-f b{font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.wjb-f em{font-style:normal;font-size:12px;color:var(--ink2)}
+.wjb-p{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px;touch-action:pan-x;position:relative}.wjb-p::-webkit-scrollbar{display:none}.wjb-p button{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;min-height:0!important;padding:0 12px!important;border:1px solid var(--line)!important;border-radius:99px!important;background:var(--panel)!important;color:var(--ink)!important;font-size:13px;font-weight:600;max-width:190px;overflow:hidden;white-space:nowrap}.wjb-p button[aria-pressed=true]{background:var(--ink)!important;color:var(--panel)!important;border-color:var(--ink)!important}.wjb-p u{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);text-decoration:none}.wjb-p em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#dc2626;border-radius:6px;padding:1px 5px}.wjb-p small{font-size:12px;font-weight:600}
+.wjb-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 16px calc(14px + var(--nv,0px));border-top:1px solid var(--line)}
 .wjb-t{width:100%;border-collapse:collapse;font-size:13.5px}
 .wjb-t th{width:74px;text-align:left;font-weight:600;color:var(--muted);padding:7px 0;vertical-align:top;border-bottom:1px dashed var(--line);white-space:nowrap}
 .wjb-t td{padding:7px 0;border-bottom:1px dashed var(--line)}.wjb-t td small{color:var(--muted);font-size:12px}
 .wjb-a{display:flex;align-items:center;gap:8px;margin-top:10px}.wjb-a .mini{margin-left:auto}
 /* 태블릿: 시트를 가운데 좁게 */
-@media(min-width:701px) and (max-width:1099px){.wjs{left:50%;right:auto;width:min(620px,100%);transform:translateX(-50%)}.wjf-bc{left:50%;right:auto;width:min(420px,calc(100% - 24px));transform:translateX(-50%)}}
+@media(min-width:701px) and (max-width:1099px){.wjs{left:50%;right:auto;width:min(620px,100%);transform:translateX(-50%)}}
 /* PC: 왼쪽 지도 + 오른쪽 판 */
 @media(min-width:1100px){
   #v-map{--mr:calc(var(--mw,clamp(300px,24vw,428px)) + 24px)}body.sp-m0 #v-map{--mr:12px}body.sp-m0 .wjs{display:none}
@@ -1534,7 +1539,6 @@ body.wjfs #tmBar,body.wjfs .ui-fab{display:none!important}
   .wjf-note{left:24px;right:calc(var(--mr) + 12px);top:122px}
   .wjs{left:auto!important;right:12px;top:12px;bottom:12px;width:calc(var(--mr) - 24px);height:auto!important;border-radius:20px;box-shadow:0 0 0 1px var(--line),0 12px 32px -16px #0f172a40;transform:none}
   .wjs-hd{cursor:default;padding-top:16px}.wjs-grip{display:none}
-  .wjf-bc{left:24px;right:auto;bottom:auto;top:132px;width:340px;max-height:calc(100% - 156px)}
 }
 :root[data-theme=dark] .wjs-kd[data-k=전기],:root[data-theme=dark] .wjb-eq.no{background:#7f1d1d;color:#fecaca}
 :root[data-theme=dark] .wjs-kd[data-k=통신],:root[data-theme=dark] .wjb-eq.fix{background:#1e3a8a;color:#bfdbfe}
@@ -1617,7 +1621,7 @@ details.wjs-nosn{display:block;padding:0;margin:14px 0 0;background:color-mix(in
 .pf-top{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.pf-top button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:16px;background:var(--panel);box-shadow:var(--sh1);color:var(--ink);font-size:12.5px;font-weight:700;padding:10px 2px;min-height:0}.pf-top .ico{color:var(--c,var(--accent))}.pf-top button:nth-child(1){--c:#0c9668}.pf-top button:nth-child(2){--c:#2468f2}.pf-top button:nth-child(3){--c:#d6336c}.pf-top button:nth-child(4){--c:#8250df}.pf-top button.on{background:var(--abg);color:#fff}.pf-top button.on .ico{color:#fff}.pf-top b{color:#db2777}.pf-sy{padding:8px 6px}
 .pv-a{display:flex;align-items:center;gap:6px;margin:10px 0 2px;overflow-x:auto;scrollbar-width:none}.pv-a button{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;min-height:0;border:0;border-radius:99px;padding:0 13px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-size:13.5px;font-weight:700}.pv-a svg{width:16px;height:16px}.pv-a span{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
 #smTop>b{flex:1 1 auto}#smTop .sm-wx{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-@media(prefers-reduced-motion:reduce){.wjs,.wjf-fab,.wjf-lay{transition:none!important}.mp-ping{animation-iteration-count:1}}
+@media(prefers-reduced-motion:reduce){.wjb-hd{animation:none}.wjs,.wjf-fab,.wjf-lay{transition:none!important}.mp-ping{animation-iteration-count:1}}
 /* v12.2 겹친 내 현장 묶음 · PC에서는 단추를 줄바꿈 */
 @media(min-width:1100px){.mp-as{flex-wrap:wrap;overflow:visible}}
 /* v12.22 지도 표시(572-map-marks.js): 배지·이름. 지도 그림은 늘 밝으므로 테마와 상관없이 같은 색 */
@@ -1644,6 +1648,10 @@ details.wjs-nosn{display:block;padding:0;margin:14px 0 0;background:color-mix(in
 .wj-mk.gone{display:none}.wj-mk button.wj-cl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:36px!important;height:36px!important;min-width:0;min-height:0!important;border-radius:50%;padding:0;border:3px solid #fff;background:var(--st,#2563eb);color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 3px color-mix(in srgb,var(--st,#2563eb) 45%,transparent),0 3px 8px #0f172a55;display:grid;place-items:center}
 /* 강원의 다른 학교·기관: 원주보다 옅게. 멀리서는 시군마다 한 덩어리 */
 .wj-mk.gw:not(.ms) button.wj-sbg{opacity:.78}.wj-mk button.gw-c{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;min-height:0!important;height:28px;padding:0 10px;border-radius:99px;border:1.5px solid #fff;background:#334155;color:#fff;font-size:12px;font-weight:600;box-shadow:0 2px 8px #0f172a55}.gw-c b{font-weight:800}
+/* 고른 학교의 건물이 보일 만큼 가까우면 동그라미·이름표가 건물을 덮지 않게(이름은 아래 창에 있다) */
+.wjf-map.bld.znear .wj-mk.ms,.wjf-map.bld.znear .wj-mk.ms *{opacity:0!important;pointer-events:none!important}
+/* 폰: 고칠 점 손잡이가 아래 창 글자를 가리지 않게 지도 위쪽으로 */
+@media(max-width:1099px){body.wjfs #fxB{top:118px!important}body.wjfs:has(#v-map[data-st=full]) #fxB{display:none}}
 /* v11.8 고치기·지우기·옮기기·되돌리기 */
 .ed-l{display:grid}.ed-r{display:flex;align-items:center;gap:6px;min-height:54px;padding:3px 0}.ed-r+.ed-r{border-top:1px solid var(--line)}
 .ed-m{flex:1;min-width:0;display:flex;align-items:center;gap:11px;border:0!important;background:none!important;box-shadow:none!important;text-align:left;padding:7px 0;min-height:48px;color:var(--ink);font-weight:400}.ed-m>span{min-width:0;flex:1}.ed-m .ico{width:20px;height:20px;flex:none;color:var(--muted)}.ed-m img{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:none}
