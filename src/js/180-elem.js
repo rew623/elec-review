@@ -104,6 +104,9 @@ function openElem(id,ctx){
   if(!KEC&&!S.elKL){S.elKL=1;loadKEC().then(function(){}).catch(function(){})}
   S.m3dClose=closeSheet;
 }
+/* 창 바깥을 눌러 닫기: 바깥에서 눌러 바깥에서 뗀 것만. 창 안에서 글자를 끌거나 스크롤 막대를 잡고 바깥에서 놓으면 브라우저가 '바깥을 눌렀다'고 알려 줘서 창이 꺼지던 것을 막는다. 창 가장자리 24px 안을 빗맞힌 것도 닫지 않는다(모든 창에 똑같이) */
+(function(){var dn=null,x=0,y=0,hit=function(t){return t&&t.matches&&t.matches(BK_OV)};document.addEventListener('pointerdown',function(e){dn=e.target;x=e.clientX;y=e.clientY},true);
+  document.addEventListener('click',function(e){var t=e.target;if(!hit(t)||!e.isTrusted||!e.detail)return;var b=t.firstElementChild,r=b&&b.getBoundingClientRect(),far=!r||e.clientX<r.left-24||e.clientX>r.right+24||e.clientY<r.top-24||e.clientY>r.bottom+24;if(dn!==t||Math.hypot(e.clientX-x,e.clientY-y)>12||!far){e.stopPropagation();e.preventDefault()}},true)})();
 function closeSheet(){var o=document.querySelector('.esheet');if(o)o.remove();if(S.m3dClose===closeSheet)S.m3dClose=null}
 /* ---------- 도면 옆 '이 도면' 패널 ---------- */
 function renderPagePanel(){

@@ -187,7 +187,7 @@ function fitZof(){return fitNow().z}
 function fitView(){S.view=fitNow();S.fitZ=S.view.z}
 function centerOn(x,y){var r=stage.getBoundingClientRect();S.view.x=x-r.width/2/S.view.z;S.view.y=y-r.height/2/S.view.z;draw()}
 function zoomAt(f,sx,sy){
-  var v=S.view,nz=Math.max(S.fitZ*0.8,Math.min(S.cad?3000:60,v.z*f));
+  var v=S.view,nz=Math.max(S.fitZ*(VW.ms?.4:.8),Math.min(S.cad?3000:60,v.z*f));
   var px=v.x+sx/v.z,py=v.y+sy/v.z;
   v.z=nz;v.x=px-sx/nz;v.y=py-sy/nz;vdraw();
 }

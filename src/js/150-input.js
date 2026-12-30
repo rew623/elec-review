@@ -22,7 +22,7 @@ var ptrs={},pinch=null,drag=null;
 function pos(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left-stage.clientLeft,y:e.clientY-r.top-stage.clientTop}}/* 그림(cv)은 움직이는 동안 옮겨지므로 도면 칸 기준으로 */
 function toPage(p){return {x:S.view.x+p.x/S.view.z,y:S.view.y+p.y/S.view.z}}
 function cvDown(e){
-  if(VW.turn)vFin(true);S.clamp=(S.clamp||0)+1;/* 미끄러지던 것 멈춤 */
+  VW.ms=e.pointerType==='mouse';if(VW.turn)vFin(true);S.clamp=(S.clamp||0)+1;/* 미끄러지던 것 멈춤 */
   try{cv.setPointerCapture(e.pointerId)}catch(x){}ptrs[e.pointerId]=pos(e);
   if(e.button===1){/* 휠을 누르고 끌면 어떤 상태에서든 이동(CAD처럼) */e.preventDefault();var w=pos(e);drag={sx:w.x,sy:w.y,vx:S.view.x,vy:S.view.y,moved:false,mid:true,start:toPage(w)};S.sel=null;return}
   var ids=Object.keys(ptrs);
@@ -75,11 +75,12 @@ function endPtr(e){
   }
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
-var whT=0;cv.addEventListener('wheel',function(e){e.preventDefault();var p=pos(e),dy=Math.max(-140,Math.min(140,e.deltaY*(e.deltaMode?33:1)));zoomAt(Math.exp(-dy*.0021),p.x,p.y);clearTimeout(whT);whT=setTimeout(viewClamp,260)},{passive:false});
+var whT=0;cv.addEventListener('wheel',function(e){e.preventDefault();VW.ms=1;var p=pos(e),dy=Math.max(-140,Math.min(140,e.deltaY*(e.deltaMode?33:1)));zoomAt(Math.exp(-dy*.0021),p.x,p.y);clearTimeout(whT);whT=setTimeout(viewClamp,260)},{passive:false});
 cv.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault()});
-/* 손을 떼었을 때: 도면이 화면보다 작으면 가운데로, 크면 가장자리가 화면 안쪽으로 너무 들어오지 않게 되돌린다(살짝 미끄러지듯) */
-function vBound(v){var R=fitBox(),r=stage.getBoundingClientRect(),tp=fitTop()/v.z,bt=fitBot()/v.z,lt=fitLt()/v.z,W=(r.width-fitRt())/v.z-lt,H=r.height/v.z-tp-bt,m=Math.min(W,H)*.18,ax=function(p,s,q){return p<=s?(p-s)/2:Math.max(-m,Math.min(p-s+m,q))};return {z:v.z,x:R.x+ax(R.w,W,v.x-R.x+lt)-lt,y:R.y+ax(R.h,H,v.y-R.y+tp)-tp}}
-function viewClamp(){if(!S.pw||!S.ph||!S.segs.length||pinch||drag)return;var v=S.view;if(v.z<S.fitZ*.985){vTo(fitNow(),190);return}var b=vBound(v);if(Math.abs(b.x-v.x)+Math.abs(b.y-v.y)<.5/v.z)return;vTo(b,170)}
+/* 손을 떼었을 때: 도면이 화면 밖으로 거의 다 나갔을 때만 되돌린다. 마우스는 캐드처럼 도면의 15%만 보이면 그대로 두고, 손가락은 65%(그쪽 끝에서 더 밀면 다음 장이라 너무 멀리 가지 않게).
+   전에는 화면의 18%만 비어도 끌려와 표제란·가장자리를 가운데에 놓고 볼 수 없었다(사용자가 답답해함) */
+function vBound(v){var R=fitBox(),r=stage.getBoundingClientRect(),tp=fitTop()/v.z,bt=fitBot()/v.z,lt=fitLt()/v.z,W=(r.width-fitRt())/v.z-lt,H=r.height/v.z-tp-bt,k=VW.ms?.15:.65,ax=function(p,s,q){if(!VW.ms&&p<=s)return (p-s)/2;var m=Math.min(p,s)*k;return Math.max(m-s,Math.min(p-m,q))};return {z:v.z,x:R.x+ax(R.w,W,v.x-R.x+lt)-lt,y:R.y+ax(R.h,H,v.y-R.y+tp)-tp}}
+function viewClamp(){if(!S.pw||!S.ph||!S.segs.length||pinch||drag)return;var v=S.view;if(v.z<S.fitZ*(VW.ms?.4:.985)){vTo(fitNow(),190);return}var b=vBound(v);if(Math.abs(b.x-v.x)+Math.abs(b.y-v.y)<.5/v.z)return;vTo(b,170)}
 
 /* 마지막으로 연 도면은 이 기기 브라우저(IndexedDB)에 저장해 두고, 앱을 다시 켜면 자동으로 연다(서버로는 보내지 않음) */
 var PDFSAVE={

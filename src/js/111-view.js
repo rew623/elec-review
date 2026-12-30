@@ -2,7 +2,7 @@
    ① 손가락으로 옮기고 키우는 동안에는 이미 그린 그림(cv)을 통째로 옮기고 키우기만 한다(그래픽카드가 하는 일이라 선이 백만 개여도 끊기지 않음). 멈추면 0.1초 안에 선명하게 다시 그림
    ② 그림이 비키는 자리에는 한 장 전체를 미리 떠 둔 밑그림(VW.P)을 깔아 빈 곳이 안 보이게 ③ 앞뒤 도면도 한가할 때 미리 그려 두고, 옆으로 밀면 손가락을 따라 들어옴
    r 지금 cv에 그려져 있는 자리 · cost 한 번 그리는 데 걸리는 ms(재서 고침) · P 밑그림들 · turn 넘기는 중 · hold 넘기는 동안 다시 그리기 멈춤 */
-var VW={r:null,tr:0,cost:MOB?24:6,at:0,last:0,raf:0,tm:0,gt:0,pt:0,hold:0,turn:null,q:0,P:[],U:null,o:null,back:0};
+var VW={/* 마우스로 만지는 중(더 자유롭게 옮김) */ms:!MOB,r:null,tr:0,cost:MOB?24:6,at:0,last:0,raf:0,tm:0,gt:0,pt:0,hold:0,turn:null,q:0,P:[],U:null,o:null,back:0};
 function vBig(){return document.body.classList.contains('stbig')}
 function vBusy(){return !!(pinch||drag||VW.turn||performance.now()-VW.last<160)}
 /* ---------- 밑그림 ---------- 도면 칸 크기 그대로, 한 장이 다 보이게 맞춘 그림 */
