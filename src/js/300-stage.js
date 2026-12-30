@@ -167,7 +167,7 @@ function g2bKeyAsk(){var v=prompt('공공데이터포털 일반 인증키(Decodi
 /* 물품식별번호 하나 조회 → 품목에 채움(단가·단위·규격·업체·사진). 찾기는 474-shop */
 async function govFill(it){if(!localStorage.getItem('ed-g2b-key')&&!g2bKeyAsk())throw new Error('인증키가 필요해요');return shopPut(it,await shopNo(it.no))}
 function govOf(x){var sp=supOf(x);if(!sp.gov)sp.gov={rate:0.54,items:[]};return sp.gov}
-async function govXlsx(x){var G=govOf(x),It=G.items,H={b:true,fill:'EEF0F3',bd:true,al:'center',wrap:true},T={bd:true,wrap:true},C={bd:true,al:'center'},N={bd:true,nf:'#,##0'},SB={b:true,bd:true,fill:'FFF8E6',nf:'#,##0'},SL={b:true,bd:true,fill:'FFF8E6',al:'center'},TT={b:true,sz:16,al:'center'};
+async function govXlsx(x){var G=govOf(x),It=G.items;/* 도우미가 나중에 붙었으면 지금 사진을 받음 */if(VEXT.ready)for(var z of It)if(!z.img&&z.g2b&&z.g2b.pic)await shopImg(z,z.g2b.pic);var H={b:true,fill:'EEF0F3',bd:true,al:'center',wrap:true},T={bd:true,wrap:true},C={bd:true,al:'center'},N={bd:true,nf:'#,##0'},SB={b:true,bd:true,fill:'FFF8E6',nf:'#,##0'},SL={b:true,bd:true,fill:'FFF8E6',al:'center'},TT={b:true,sz:16,al:'center'};
   /* 내역서 */
   var R=[[{v:'관 급 자 재 구 매 내 역 서',s:TT}],[{v:'공사명: '+cnName(x),s:{}}],['번호','물품식별번호','품명','규격','단위','수량','단가','금액','비고'].map(function(v){return {v:v,s:H}})],s0=4,a=0;
   It.forEach(function(it,i){var n=R.length+1,am=Math.floor((+it.q||0)*(+it.p||0));a+=am;R.push([{v:i+1,s:C},{v:it.no||'',s:C},{v:it.n||'',s:T},{v:it.s||'',s:T},{v:it.u||'',s:C},{v:+it.q||0,s:N},{v:+it.p||0,s:N},{v:am,f:'ROUNDDOWN(F'+n+'*G'+n+',0)',s:N},{v:it.cls==='gcon'?'도급자설치':it.cls==='gown'?'관급자설치':'',s:C}])});
@@ -184,7 +184,7 @@ async function govXlsx(x){var G=govOf(x),It=G.items,H={b:true,fill:'EEF0F3',bd:t
     LB={bd:true,fill:'F3F5F8',al:'center',color:'555555'},VV={bd:true,wrap:true},TI={b:true,sz:12,bd:true,color:'1F3A93',wrap:true},PR={b:true,sz:12,bd:true,color:'C0392B',nf:'#,##0"원"'},BX={bd:true,al:'center',color:'999999'};
   for(var i=0;i<It.length;i++){var it=It[i],g=it.g2b||{},r=P.length,am=Math.floor((+it.q||0)*(+it.p||0)),Rn=r+1;
     var ttl=(g.cls||it.n||'')+(g.clsNo?'('+g.clsNo+')':''),corp=[g.corp,g.ent].filter(Boolean).join('  ·  ');
-    P.push([{v:it.img?'':'사진 없음',s:BX},{v:(i+1)+'.  '+ttl,s:TI},{v:'',s:TI},{v:'',s:TI},{v:'',s:TI}]);
+    P.push([{v:it.img||g.pic?'':'사진 없음',s:BX},{v:(i+1)+'.  '+ttl,s:TI},{v:'',s:TI},{v:'',s:TI},{v:'',s:TI}]);
     P.push([{v:'',s:BX},{v:'업체',s:LB},{v:corp||'',s:VV},{v:'',s:VV},{v:'',s:VV}]);
     P.push([{v:'',s:BX},{v:'품명규격',s:LB},{v:g.spec||[it.n,it.s].filter(Boolean).join(', '),s:VV},{v:'',s:VV},{v:'',s:VV}]);
     P.push([{v:'',s:BX},{v:'식별번호',s:LB},{v:(it.no||'')+(g.smetpr?'  [중소기업자간경쟁제품]':''),s:VV},{v:'원산지',s:LB},{v:g.org||'',s:VV}]);
@@ -195,7 +195,7 @@ async function govXlsx(x){var G=govOf(x),It=G.items,H={b:true,fill:'EEF0F3',bd:t
     P.push([{v:'',s:BX},{v:'구매수량',s:LB},{v:+it.q||0,s:{bd:true,nf:'#,##0.##'}},{v:'금액',s:LB},{v:am,f:"'내역서'!H"+(4+i),s:{b:true,bd:true,nf:'#,##0"원"'}}]);
     var e1=r+9;M.push('A'+Rn+':A'+e1,'B'+Rn+':E'+Rn,'C'+(Rn+1)+':E'+(Rn+1),'C'+(Rn+2)+':E'+(Rn+2),'C'+(Rn+6)+':E'+(Rn+6));
     for(var k=0;k<9;k++)ht[Rn+k]=k===0?24:k===2?30:19;P.push([]);ht[e1+1]=10;
-    if(it.img){try{var bl=await PDB.get(it.img);if(bl){/* 칸(거의 정사각)에 비율 그대로 가운데 — 엑셀이 늘려 찌그러뜨리지 않게 흰 바탕에 맞춰 넣음 */var bm=await createImageBitmap(bl),Z=480,cv=document.createElement('canvas');cv.width=Z;cv.height=Z;var c2=cv.getContext('2d');c2.fillStyle='#fff';c2.fillRect(0,0,Z,Z);var sc=Math.min((Z-24)/bm.width,(Z-24)/bm.height),w=bm.width*sc,hh=bm.height*sc;c2.drawImage(bm,(Z-w)/2,(Z-hh)/2,w,hh);var jb=await new Promise(function(res){cv.toBlob(res,'image/jpeg',0.92)});imgs.push({c0:0,r0:r,c1:1,r1:r+9,data:new Uint8Array(await jb.arrayBuffer()),ext:'jpeg'})}}catch(er){}}}
+    if(it.img){try{var bl=await PDB.get(it.img);if(bl){/* 칸(거의 정사각)에 비율 그대로 가운데 — 엑셀이 늘려 찌그러뜨리지 않게 흰 바탕에 맞춰 넣음 */var bm=await createImageBitmap(bl),Z=480,cv=document.createElement('canvas');cv.width=Z;cv.height=Z;var c2=cv.getContext('2d');c2.fillStyle='#fff';c2.fillRect(0,0,Z,Z);var sc=Math.min((Z-24)/bm.width,(Z-24)/bm.height),w=bm.width*sc,hh=bm.height*sc;c2.drawImage(bm,(Z-w)/2,(Z-hh)/2,w,hh);var jb=await new Promise(function(res){cv.toBlob(res,'image/jpeg',0.92)});imgs.push({c0:0,r0:r,c1:1,r1:r+9,data:new Uint8Array(await jb.arrayBuffer()),ext:'jpeg'})}}catch(er){}}else if(g.pic)imgs.push({c0:0,r0:r,c1:1,r1:r+9,url:g.pic})/* 쇼핑몰 주소로 잇는 그림: 엑셀이 열 때 인터넷에서 가져옴 */}
   var sh3={name:'물품 사진',rows:P,merges:M,cols:[26,11,30,11,24],ht:ht,images:imgs};
   return xlsxBlob([sh1,sh2,sh3])}
 
