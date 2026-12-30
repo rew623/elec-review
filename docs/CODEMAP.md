@@ -52,7 +52,7 @@
 | `js/410-xlsx-read.js` | 엑셀 읽기·산출서/집계표 비교 |
 | `js/411-xls.js` | 옛 엑셀 `readXls`(BIFF)·웹 표·엑셀 XML·CSV를 `readXlsx`가 앞 바이트로 가려 읽음, 엑셀 이름 `isXl` |
 | `js/412-boq-form.js` | 내역서 서식 맞추기: 낱말 뜻 `bfLab`·머리줄 `bfHead`·줄 읽기 `bfRows`(당초/변경 두 줄 포함)·위에 적은 합계 `bfTop`·시트 `bfSheet`→`bfNorm`, 내역으로 읽을 때는 `boqSheets`. 당초·변경은 `sh.chg`, 기성은 `sh.gis`, 셈 확인 `bfChk`, 요약 `bfCard`, 설계변경 1회 만들기 `bfRound`. 시험 `tools/boq-test.js` |
-| `js/413-san-form.js` | 산출서 서식 sf*: 가로표 `sfWide`, 목록별산출서·산출집계 `sfList`, 단위교실 곱 `sfMul`, 회로 줄 모두 `sfAll`(관 굵기 지적 507 `lnSpRv`가 씀). 시험 `tools/boq-test.js` |
+| `js/413-san-form.js` | 산출 프로그램 양식 `sfProg` · 산출서 서식 sf*: 가로표 `sfWide`, 목록별산출서·산출집계 `sfList`, 단위교실 곱 `sfMul`, 회로 줄 모두 `sfAll`(관 굵기 지적 507 `lnSpRv`가 씀). 시험 `tools/boq-test.js` |
 | `js/414-ocr.js` | 글자 읽기 엔진(KO, PaddleOCR 한국어): 준비 `koOk`·줄 `koLines`·칸 `koCells`·한 장 `koPage`. 못 받으면 415·470의 예전 엔진 |
 | `js/415-scan.js` | PDF 내역서 읽기(스캔·글자 PDF): 칸 나누기 `scGrid`·칸마다 글자 읽기 `scCells`·검산 `scRow`·쪽 잇기 `scJoin` → 엑셀 모양 `scSheets`, 표 그대로 옮기기 `scRaw`(글자 PDF·표준 아닌 스캔), `boqFiles`(파일 목록에서 PDF만 xlsx로) |
 | `js/416-scan-draw.js` | 그림 도면(스캔): 방향·글자 `dsStart`·`dsPage`, 수량표 `dsTabs`·`dsQty`, 도면 목록표로 이름 채우기 `dsList`·`dsNames`, 읽은 글자를 PDF 글자처럼 `dsApply` |

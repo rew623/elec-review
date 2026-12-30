@@ -74,7 +74,7 @@ function bfNo(s){var m=String(s||'').match(/(?:호표|일위(?:대가)?|산근)\
 function bfRef(b){var m=/제?\s*(\d+)\s*호\s*표/.exec(b);return m&&!/호표\s*\d/.test(b)?b.replace(m[0],'호표 '+m[1]):b}
 function bfLine(o,x,b){return [o.n,o.s,o.u,x.q==null?null:x.q,x.mp,x.ma,x.lp,x.la,x.ep,x.ea,x.tp,x.ta,b==null?bfRef(o.b):b].map(function(v){return v===undefined?null:v})}
 /* 시트들을 앱이 쓰는 모양으로. 바꿀 것이 없는 시트는 받은 그대로 돌려준다 */
-function bfNorm(S){if(S._bf)return S;var O=S.map(function(sh){try{return sfSheet(sh)||bfSheet(sh)||bfSub(sh)}catch(e){try{console.warn('bfSheet',sh.name,e)}catch(x){}return sh}});bfPair(O);try{sfMul(O)}catch(e){console.warn('sfMul',e)}O._bf=1;return O}
+function bfNorm(S){if(S._bf)return S;var O=S.map(function(sh){try{sfProg(sh);var o=sfSheet(sh)||bfSheet(sh)||bfSub(sh);if(o&&o!==sh&&sh.san&&!o.san)o.san=sh.san;return o}catch(e){try{console.warn('bfSheet',sh.name,e)}catch(x){}return sh}});bfPair(O);try{sfMul(O)}catch(e){console.warn('sfMul',e)}O._bf=1;return O}
 /* 이미 앱 모양인 내역서의 '소 계' 줄: 수량 1 · 단가 0으로 적어 두어 품목처럼 보인다 → 수량을 비워 합계 줄로 */
 function bfSub(sh){var h=-1,R=sh.rows||[],ch=0;for(var i=0;i<Math.min(8,R.length);i++)if(qT(R[i],0)==='품명'&&/수량/.test(qT(R[i],3))){h=i;break}if(h<0||/일위|목록/.test(sh.name))return sh;var N=R.map(function(r,i){if(!r||i<=h||r[3]==null||!BF_SUM.test(qT(r,0))||qT(r,1)||qT(r,2))return r;var a=r.slice();a._r=qR(r,i);a[3]=null;ch=1;return a});return ch?Object.assign({},sh,{rows:N}):sh}
 /* 자재 합계표(합산자재)·단가표는 내역서가 아니다: 시트 이름이 '공종별내역서'여도 표 제목을 본다 */
