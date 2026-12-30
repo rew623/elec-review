@@ -30,5 +30,7 @@ try{await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunc
   ok('제어선 AWG 16과 두 줄째 관',near(a.T.cab['AWG 16'],12.5,3)&&a.T.pip['CD 22C']>24,J(a.T));
   const fx=a.G['기구 연결'];ok('접속함마다 가요관: 전원·리모컨이 온 여섯 곳은 두 줄, 전원만 온 두 곳은 한 줄(× 1.5 m)',fx&&fx[0]===8&&near(fx[2],21,.1),J(fx));
   ok("'7-HFIX 1.5㎟' = 7가닥, 'HFIX 2.5㎟-7' = 7가닥, 'HFIX 2-4㎟' = 2가닥",await ev("['7-HFIX 1.5㎟ (22C)','HFIX 2.5㎟-7 (28C)','HFIX 2-4㎟ (22C)'].map(function(s){var o=wrPs(s);return o.s+'x'+o.n}).join()+'|'+fdCab('10-HFIX 1.5sq')[0].n")==='1.5x7,2.5x7,4x2|10');
+  const sp=JSON.parse(await ev(`JSON.stringify(['T1TV','CC','T4F','APJ','AP','TVT4T2','T2X9','FS'].map(function(s){return wrLtS({T:[{s:s,x:100,y:50,z:4,w:s.length*3.4+3,r:0}]},{T1:1,T2:1,T4:1,TV:1,C:1,AP:1,F:1,S:1}).map(function(t){return t.s+'@'+Math.round(t.x+t.w/2)})}))`));
+  ok("붙어 읽힌 'T1TV'·'CC'·'T4F'는 줄마다 하나씩, 'APJ'·'FS'·모르는 글은 그대로",J(sp.map(q=>q.map(x=>x.split('@')[0]).join('+')))===J(['T1+TV','C+C','T4+F','APJ','AP','TV+T4+T2','T2X9','FS'])&&sp[0][0]==='T1@103'&&sp[0][1]==='TV@114',J(sp));
   ok('오류 없음',!er.length,er.join(' | '))}catch(e){ok('끝까지',false,e.message)}
 await b.close();srv.close();console.log(bad?'틀림 '+bad:'모두 맞음');process.exit(bad?1:0)})();
