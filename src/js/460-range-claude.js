@@ -30,7 +30,7 @@ async function rngChk(k){var P=await allText(),pg=rngPages(k),out=[],txt={};
   P.forEach(function(x){if(pg.indexOf(x.page)>=0)txt[x.page]=lines(x.items).map(function(l){return l.s}).join('\n')});
   var all=pg.map(function(p){return txt[p]||''}).join('\n'),noTxt=pg.filter(function(p){return (txt[p]||'').length<40});
   if(noTxt.length)out.push({sev:'warn',t:'글자를 거의 못 읽은 쪽: '+rngText(noTxt)+' (그림으로 저장된 PDF는 자동 검토가 안 돼요)'});
-  if(k==='trunk'){if(!/F-?CV|TFR-?CV|HF-?CO|CV\s*\d/i.test(all))out.push({sev:'warn',t:'간선 범위에서 케이블 규격(F-CV 등)을 찾지 못했어요 — 간선표가 있는 쪽인지 확인'});
+  if(k==='trunk'){if(!/F-?CV|TFR-?CV|HF-?CO|CV\s*\d|UTP|HFBT|F\/O|광\s*케이블|FR-?[38]/i.test(all))out.push({sev:'warn',t:'간선 범위에서 케이블 규격(F-CV 등)을 찾지 못했어요 — 간선표가 있는 쪽인지 확인'});
     var c=S.rev?(S.rev.cables||[]).filter(function(x){return !x.skip}).length:0;out.push(c?{sev:'ok',t:'간선표에서 케이블 '+c+'개를 읽었어요'+(S.rngUsed&&S.rngUsed.sched?' ('+S.rngUsed.sched+'쪽)':'')}:{sev:'warn',t:'간선표를 읽지 못했어요 — 간선표(케이블 규격·길이 표)가 있는 쪽을 간선 범위에 넣어 주세요'});
     if(!/\d+(\.\d+)?\s*m\b|길이|거리/i.test(all))out.push({sev:'info',t:'간선 길이 표기를 찾지 못했어요 — 전압강하는 설정의 길이 기본값으로 계산돼요 (KEC 232.3.9)'})}
   if(k==='panel'){var n=S.rev?(S.rev.panels||[]).length:0;out.push(n?{sev:'ok',t:'분전반 '+n+'면을 읽었어요'}:{sev:'warn',t:'분전반 결선도를 읽지 못했어요 — 결선도 쪽이 맞는지 확인'});
