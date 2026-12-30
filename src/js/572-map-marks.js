@@ -6,16 +6,16 @@
    · mpSpread — 초·중이 붙어 있어 표시가 겹치면 조금 벌린다 */
 var MH={ov:null,ob:null,gb:null,on:0,raf:0,pr:0,M:null,k:1,t:0,k0:1,re:0};
 var wjMarks=function(){var A=WJ.A;if(!A)return;if(MH.on){/* 확대가 끝난 뒤에 */MH.re=1;return}if(MP.A!==A){MP.A=A;MP.mm={};MP.cl=[];MP.clO=[];MP.clK='';MP.me=null}
-  var X=wjSites(),by={},md=wjMode(),fav=mpLS().fav,o=mpOpt(),old=MP.mm,nw={};X.sites.forEach(function(s){by[s.r.id]=s});MP.mk=[];
-  (WJ.rows||[]).forEach(function(r){var s=by[r.id],ss=s?wjSiteSt(s):null,k=wjKind(r),sel=WJ.sel===r.id;if(!sel){if(md==='df'){if(!(WJ.dfN||{})[r.id])return}else if(md==='fav'){if(!fav[r.id])return}else if(md!=='all'&&!s)return;if(md==='build'&&!wjActive(ss.k))return;if(WJ.kd&&k!==WJ.kd&&(!s||md==='all'))return}
-    var c=WJ_K[k]||WJ_K['기타'],st=siOf(r),big=s||sel||md==='df',z=sel?8:s?6:fav[r.id]?5:3,cls='wj-mk'+(sel?' ms':s?' mm':''),
+  var X=wjSites(),by={},md=wjMode(),fav=mpLS().fav,o=mpOpt(),old=MP.mm,nw={};X.sites.forEach(function(s){by[s.r.id]=s});MP.mk=[];var gv=gwView(md);GW.vk=gwKey(gv);
+  (WJ.rows||[]).concat(gv).forEach(function(r){var s=by[r.id],ss=s?wjSiteSt(s):null,k=wjKind(r),sel=WJ.sel===r.id;if(!sel){if(md==='df'){if(!(WJ.dfN||{})[r.id])return}else if(md==='fav'){if(!fav[r.id])return}else if(md!=='all'&&!s)return;if(md==='build'&&!wjActive(ss.k))return;if(WJ.kd&&k!==WJ.kd&&(!s||md==='all'))return}
+    var c=WJ_K[k]||WJ_K['기타'],st=siOf(r),big=s||sel||md==='df',z=sel?8:s?6:fav[r.id]?5:3,cls='wj-mk'+(sel?' ms':s?' mm':'')+(r.gw?' gw':''),
       h='<button type="button" class="wj-sbg'+(s?' mine':'')+(sel?' sel':'')+(fav[r.id]?' fv':'')+'"'+(ss?' style="--st:'+WJ_SS[ss.k][1]+'"':'')+' aria-label="'+esc(r.name)+'"><b>'+wjKindL(r)+'</b></button><span class="wj-lb'+(big?'':' o')+'">'+esc(wjShort(r.name))+(s&&ss&&ss.lab?' <em class="st" style="color:'+WJ_SS[ss.k][1]+'">'+esc(ss.lab)+'</em>':st&&o.stu?' <em>'+st.stu.toLocaleString()+'명</em>':'')+(ss&&ss.io?' <em class="is">지적 '+ss.io+'</em>':'')+(md==='df'?' <em class="is">하자검사 '+WJ.dfN[r.id]+'</em>':'')+'</span>',
       sig=[z,cls,r.lat,r.lng,h].join('|'),m=old[r.id];
     if(!m||m.sig!==sig){var n=document.createElement('div');n.className=cls;n.style.setProperty('--k',c);n.innerHTML=h;n.addEventListener('click',function(e){e.stopPropagation();if(!MP.ms)wjPanel(r.id)});m={sig:sig,r:r,n:n,lb:n.lastChild,h:A.dot(r.lat,r.lng,n,z),ox:0,oy:0}}
-    m.mine=!!s;m.sel=sel;m.big=!!big;m.c=ss?WJ_SS[ss.k][1]:'';m.p=sel?-9:ss?WJ_ORD.indexOf(ss.k):fav[r.id]?20:50+['고','중','초','기타'].indexOf(k)-Math.min(1,(st?st.stu:0)/1500);nw[r.id]=m;MP.mk.push(m)});
+    m.mine=!!s;m.sel=sel;m.big=!!big;m.c=ss?WJ_SS[ss.k][1]:'';m.p=sel?-9:ss?WJ_ORD.indexOf(ss.k):fav[r.id]?20:(r.gw?60:50)+['고','중','초','기타'].indexOf(k)-Math.min(1,(st?st.stu:0)/1500);nw[r.id]=m;MP.mk.push(m)});
   Object.keys(old).forEach(function(i){if(nw[i]!==old[i])old[i].h.rm()});MP.mm=nw;
   var me=WJ.me?WJ.me.lat+'|'+WJ.me.lng:'';if(MP.me&&MP.me.k!==me){MP.me.h.rm();MP.me=null}if(me&&!MP.me){var q=document.createElement('div');q.className='wj-mk me';q.innerHTML='<span class="wj-me"></span>';MP.me={k:me,h:A.dot(WJ.me.lat,WJ.me.lng,q,7)}}
-  try{wjCons();wjPhMarks()}catch(e){console.warn('MP',e)}mpTidy();requestAnimationFrame(mpTidy)};
+  gwBub();try{wjCons();wjPhMarks()}catch(e){console.warn('MP',e)}mpTidy();requestAnimationFrame(mpTidy)};
 /* 확대 정도에 따른 모양: 점 → 배지 → 이름에 흰 바탕(카카오가 그린 학교 이름을 덮게) → 학생 수·공사 동 이름까지 */
 function mpZc(z){var e=$('wjMap');if(!e)return;e.classList.toggle('zmid',z>=12.6);e.classList.toggle('zin',z>=14.6);e.classList.toggle('znear',z>=16.6)}
 /* 멀리서 볼 때 서로 겹치는 내 현장은 하나로(현장 수 + 이름). 누르면 그 학교들이 보이게 다가간다 */

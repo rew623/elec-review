@@ -6,9 +6,9 @@ var LEAF_CSS='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.c
 function wjLib(){if(WJ.Lf)return Promise.resolve(WJ.Lf);return new Promise(function(ok,no){if(!document.querySelector('link[data-leaf]')){var l=document.createElement('link');l.rel='stylesheet';l.href=LEAF_CSS;l.setAttribute('data-leaf','1');document.head.appendChild(l)}
   var old=window.L,s=document.createElement('script');s.src=LEAF_JS;s.onload=function(){WJ.Lf=window.L;window.L=old;ok(WJ.Lf)};s.onerror=function(){no(new Error('지도 라이브러리를 못 불러왔어요(인터넷 연결 확인).'))};document.head.appendChild(s)})}
 async function wjLoad(){if(WJ.rows)return WJ.rows;try{var r=await fetch('data/wonju-schools.json');var j=await r.json();WJ.rows=j.rows.map(function(a){return {id:a[0],name:a[1],kind:a[2],est:a[3],br:a[4],state:a[5],jibun:a[6],road:a[7],lat:a[8],lng:a[9],open:a[10]}})}catch(e){WJ.rows=[]}return WJ.rows}
-function wjShort(n){return String(n||'').replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고').replace(/학교$/,'')}
+function wjShort(n){return String(n||'').replace(/(초|중|고)등?학교(.+)분교장?$/,'$1 $2분교').replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고').replace(/학교$/,'')}
 function wjKind(r){return /초/.test(r.kind)?'초':/중/.test(r.kind)?'중':/고/.test(r.kind)?'고':'기타'}
-function wjFind(id){return (WJ.rows||[]).filter(function(r){return r.id===id})[0]||null}
+function wjFind(id){return (WJ.rows||[]).filter(function(r){return r.id===id})[0]||gwFind(id)}
 var WJ_CITY=/(춘천|강릉|동해|태백|속초|삼척|홍천|횡성|영월|평창|정선|철원|화천|양구|인제|고성|양양|서울|부산|대구|인천|광주|대전|울산|세종|경기|충북|충남|전북|전남|경북|경남|제주|충주|제천|여주|이천)(특별자치도|광역시|특별시|시|군|도)?(교육지원청|교육청)?$/;
 /* 띄어쓰기를 뺀 글자와 낱말이 시작하는 자리 */
 function wjWords(s){var t='',w=[],pv=' ';for(var c of String(s||'')){if(!/\s/.test(c)){w.push(!/[가-힣]/.test(pv));t+=c}pv=c}return {t:t,w:w}}
@@ -36,7 +36,7 @@ function wjSites(){var seen={},S2={},noM=[];(S.projs||[]).forEach(function(p){va
 /* 학교 위치를 사업에 배워 둠(출장 모드가 사진 위치로 학교를 알아보게) */
 function wjGeoFill(){var ch=0;wjSites().sites.forEach(function(x){x.B.forEach(function(p){var sib=p.biz?bizSibs(p):[p];if(!sib.length)sib=[p];if(!sib.some(function(s){return s.plan&&s.plan.geo})){sib.forEach(function(s){planOf(s).geo={lat:x.r.lat,lng:x.r.lng,n:1,src:'학교'}});ch++}})});if(ch)PDB.save(S.projs);return ch}
 /* 나라장터 원주 공고 중 그 학교 이름이 든 것 */
-function wjBids(r){var b=(G2B&&G2B.bids)||[],sh=wjShort(r.name).replace(/(초|중|고)$/,'');if(sh.length<2)return [];return b.filter(function(x){var n=String(x.name||'');return n.indexOf(wjShort(r.name))>=0||n.indexOf(r.name)>=0||(n.indexOf(sh)>=0&&/[초중고]|학교/.test(n.slice(n.indexOf(sh)+sh.length,n.indexOf(sh)+sh.length+3)))})}
+function wjBids(r){if(r.gw&&r.sgg!=='원주시')return [];/* 다른 시군의 같은 이름 학교 */var b=(G2B&&G2B.bids)||[],sh=wjShort(r.name).replace(/(초|중|고)$/,'');if(sh.length<2)return [];return b.filter(function(x){var n=String(x.name||'');return n.indexOf(wjShort(r.name))>=0||n.indexOf(r.name)>=0||(n.indexOf(sh)>=0&&/[초중고]|학교/.test(n.slice(n.indexOf(sh)+sh.length,n.indexOf(sh)+sh.length+3)))})}
 function wjKey(){return localStorage.getItem('ed-vwkey')||''}
 function wjDom(){return localStorage.getItem('ed-vwdomain')||location.hostname||'localhost'}
 function wjBase(){if(WJ.A)WJ.A.base(WJ.bm)}

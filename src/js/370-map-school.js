@@ -2,13 +2,13 @@
    학교 배지(초 초록·중 파랑·고 보라, 내 현장은 크게+상태색 테두리+이름표, 가까이 보면 모든 학교 이름) · 학교 찾기 · 학교 정보 창 wjPanel(주소·개교·건물 n동·연면적·가장 오래된 동·건물 목록,
    추진 중인 공사 — 공사명·업체·계약금액·기간·진행률·공사 동·내용·미조치 지적·최근 기록·한 줄 기록·현장 사진) · 학교를 열면 그 학교 건물 모양(내장 자료)을 바로 그림 */
 var WJ_K={'초':'#16a34a','중':'#2563eb','고':'#9333ea','기타':'#64748b'};
-function wjKindL(r){var k=wjKind(r);return k==='기타'?(/특수/.test(r.kind)?'특':'기'):k}
+function wjKindL(r){var k=wjKind(r);return k==='기타'?(/특수/.test(r.kind)?'특':/유치원/.test(r.kind)?'유':/대학/.test(r.kind)?'대':'기'):k}
 var _wjMapMake87=wjMapMake;wjMapMake=async function(el){var A=await _wjMapMake87.apply(this,arguments);try{
     if(A.kind==='kakao'){A.zoom=function(){return 20-A.map.getLevel()};A.onZoom=function(cb){kakao.maps.event.addListener(A.map,'zoom_changed',cb)};A.panBy=function(x,y){try{A.map.panBy(x,y)}catch(e){}}}
     else{A.zoom=function(){return A.map.getZoom()};A.onZoom=function(cb){A.map.on('zoomend',cb)};A.panBy=function(x,y){try{A.map.panBy([x,y])}catch(e){}}}}catch(e){}return A};
 var wjMode=function(){return WJ.flt.mode||'all'};
 var wjOpen=function(id){wjPanel(id)};
-function wjDong(r){var m=String(r.jibun||'').match(/원주시\s+(\S+?(?:동|읍|면))/);return m?m[1]:''}
+function wjDong(r){var m=String(r.jibun||'').match(/원주시\s+(\S+?(?:동|읍|면))/);if(m)return m[1];m=r.gw&&String(r.jibun||'').match(/^(\S+[시군])\s+(\S+)/);return m?m[1]+' '+m[2]:''}
 function wjAge(apr){var y=+String(apr||'').slice(0,4);return y?new Date().getFullYear()-y:null}
 function wjLogs(p){return ((supOf(p).logs)||[]).slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)||String(b.date).localeCompare(String(a.date))})}
 function wjProjHtml(u){var p=u.p,c=u.c,pl=p.plan||{},t=wjSiteTxt(p),I=issOpen(p).slice().sort(function(a,b){return String(a.due||'9').localeCompare(String(b.due||'9'))}),Lg=wjLogs(p).slice(0,3),td=ymd();
@@ -45,7 +45,7 @@ async function siFetch(key){var y0=new Date().getFullYear();for(var yr=y0;yr>=y0
     if(n)return {src:'학교알리미 공시(학급별 학생 수)',yr:yr,at:Date.now(),s:s}}throw new Error('학교알리미에서 받은 학교가 없어요(올해·작년)')}
 function siLoad(){if(SI.d)return Promise.resolve(SI.d);if(SI.p)return SI.p;SI.p=(async function(){try{var r=await fetch('data/wonju-stu.json',{cache:'no-cache'});if(r.ok){var j=await r.json();if(j&&j.s&&Object.keys(j.s).length)SI.d=j}}catch(e){}
     if(!SI.d){try{var l=JSON.parse(localStorage.getItem('ed-sistu')||'null');if(l&&l.s)SI.d=l}catch(e){}}SI.p=null;return SI.d})();return SI.p}
-function siOf(r){var d=SI.d;if(!d||!r)return null;return d.s[siNorm(r.name)]||null}
+function siOf(r){if(r&&r.gw)return r.stu?{stu:r.stu,tsx:1}:null;var d=SI.d;if(!d||!r)return null;return d.s[siNorm(r.name)]||null}
 async function siAsk(btn){var k=(localStorage.getItem('ed-sikey')||'').trim();if(!k){k=(prompt('학교알리미 OPEN API 인증키를 넣어 주세요.\n(이 기기에만 저장 — 백업·동기화에 안 들어가요)')||'').trim();if(!k)return;try{localStorage.setItem('ed-sikey',k)}catch(e){}}
   var t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='받는 중…'}
   try{var d=await siFetch(k);SI.d=d;try{localStorage.setItem('ed-sistu',JSON.stringify(d))}catch(e){}toast('학생 수를 받았어요 — '+Object.keys(d.s).length+'개 학교 ('+d.yr+'년 공시)');if(WJ.sel)wjPanel(WJ.sel)}

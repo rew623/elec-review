@@ -251,7 +251,7 @@ async function mgSheet(p,vw){if(!p)return;if(!S.photos)await phLoad();closeSheet
 /* ---------- 달력·검토 표시: 확인 창 대신 바로 지우고 되돌리기 ---------- */
 function cmRm(x,after){var c=jClone(x);cmDel(x.id);after&&after();snack(edQ(x.title||'일정','을','를')+' 지웠어요','되돌리기',function(){var o=cmLoad();delete o.del[c.id];c.mt=Date.now();if(!o.items.some(function(z){return z.id===c.id}))o.items.push(c);cmStore(o);try{syncKick()}catch(e){}gcKick();after&&after()})}
 /* 학교 자료(통합정보망) 지우기 — 드라이브 것도 같이(안 그러면 다시 받아 옴) */
-async function snClear(){var g=ls('ed-sn-gid');await PDB.tx('meta','readwrite',function(o){o.delete('sndata')});SN.d=null;WJ.snC={};ls('ed-sn-gid',null);ls('ed-sn-chk',null);if(g&&syncOn())trG(g,true).catch(function(){});toast('학교 자료를 지웠어요.');try{wjRefresh()}catch(e){}}
+async function snClear(){var g=ls('ed-sn-gid');await PDB.tx('meta','readwrite',function(o){o.delete('sndata');o.delete('gwdata')});SN.d=null;GW.d=null;GW.R=null;GW.vk='';GW.far=0;WJ.snC={};ls('ed-sn-gid',null);ls('ed-sn-chk',null);if(g&&syncOn())trG(g,true).catch(function(){});toast('학교 자료를 지웠어요.');try{wjRefresh()}catch(e){}}
 
 /* ---------- 사업 이름이 바뀌면 드라이브 폴더 이름과 사진의 현장 이름도(공종·절차가 바뀐 파일은 gp가 달라져 하나씩 옮겨진다) ---------- */
 var PNM=null;function pnmSet(){PNM={};(S.projs||[]).forEach(function(p){PNM[p.id]=fpBiz(p)})}
