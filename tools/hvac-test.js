@@ -1,0 +1,34 @@
+/* 냉난방·방송 배선 시험: 지어낸 냉난방 평면도로 글자로 나눈 배선(C = 리모컨 빈 배관, A = 두 줄짜리 제어선)을 바로 가르는지 본다.
+   node tools/hvac-test.js      (506-wire의 글자·지시선, 507-len의 기구 연결을 고쳤을 때. 10초)
+   나란한 두 줄에 붙여 적은 'CC', 둥근 모서리로 꺾인 토막, 리모컨에 가려 끊긴 줄, 지시선으로 적은 규격, 접속함마다 가요관(전원 + 리모컨 = 두 줄) */
+const {chromium}=(()=>{try{return require('playwright')}catch(e){return require('/opt/node22/lib/node_modules/playwright')}})(),http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),B=require('./build.js');
+const E=[],BL={},w=(...a)=>a.map(String).join('\n')+'\n',line=(x0,y0,x1,y1,l)=>w(0,'LINE',8,l,10,x0,20,y0,11,x1,21,y1),txt=(s,x,y,h=250,l='E-TEXT')=>w(0,'TEXT',8,l,10,x,20,y,40,h,1,s),box=(x0,y0,x1,y1,l)=>line(x0,y0,x1,y0,l)+line(x1,y0,x1,y1,l)+line(x1,y1,x0,y1,l)+line(x0,y1,x0,y0,l),put=s=>E.push(s),ins=(n,x,y,l='E-LIGHT')=>put(w(0,'INSERT',8,l,2,n,10,x,20,y));
+BL['JOINT BOX W/COVER']=w(0,'CIRCLE',8,'0',10,0,20,0,40,180)+line(-60,-60,60,60,'0');BL['실내기 유선리모컨']=box(-180,-180,180,180,'0')+line(-60,-60,60,60,'0');BL['분전반']=box(-400,-150,400,150,'0')+line(-400,-150,400,150,'0');
+{const o=0,Q=(a,b,c,d,l='E-WIRE')=>put(line(o+a,b,o+c,d,l)),T=(s,x,y,h=250,l)=>put(txt(s,o+x,y,h,l)),J=(x,y)=>ins('JOINT BOX W/COVER',o+x,y),RM=(x,y)=>ins('실내기 유선리모컨',o+x,y),ar=(x,y)=>{Q(x-100,y,x+100,y);Q(x+100,y,x,y+230);Q(x,y+230,x-100,y)};
+put(box(o,0,o+24000,12000,'A-WALL'));put(box(o-200,-200,o+24200,12200,'A-WALL'));
+/* 방 셋이 똑같다: 접속함 둘(실내기·환기), 전원 HFIX, 리모컨 둘에서 내려오는 C 두 줄(하나는 윗 접속함, 하나는 둥근 모서리를 돌아 아래 접속함) */
+[2000,9000,16000].forEach((x,i)=>{RM(x,10000);RM(x+400,10000);J(x+3000,6000);J(x+3000,3000);Q(x,9820,x,3300);Q(x,3300,x+200,3100,'E-ARC');Q(x+200,3100,x+2820,3100);Q(x+400,9820,x+400,6300);Q(x+400,6300,x+600,6100,'E-ARC');Q(x+600,6100,x+2820,6100);T('CC',x-100,8000,320);Q(x+3000,5820,x+3000,3180);if(i<2)Q(x+3180,5900,x+9820,5900)});
+Q(2820,5900,1000,5900);Q(1000,5900,1000,8000);ar(1000,8000);T('LN-1',800,8500);ins('분전반',o+1000,11500,'E-PANEL');T('LN-1',700,11800);
+/* 제어선 A: 리모컨에 가려 끊겼다가 같은 줄로 이어진다. 글자는 한 번만 */Q(2580,10000,8820,10000);T('A',5600,9880,320);Q(9580,10000,15820,10000);
+/* 지시선으로 적은 규격 */J(22500,9000);J(22500,2000);Q(22500,8820,22500,2180);Q(22500,6000,23000,6400,'E-LEAD');Q(23000,6400,23300,6400,'E-LEAD');T('F-CV 4㎟ 2C x 1 (28C)',23400,6300,250);
+[['',"HFIX 2.5㎟ x 2, E-2.5㎟ (CD 16C)"],['C','EMPTY PIPE (CD 16C)'],['A','EMPTY PIPE (CD 22C)x1, AWG#16 1PAIR (CD 22C)']].forEach(([s,t],i)=>{const y=-2500-i*600;if(s){Q(0,y+90,800,y+90);T(s,900,y);Q(1200,y+90,2200,y+90)}else Q(0,y+90,2200,y+90);T(t,2600,y)});
+put(box(o-6000,-9000,o+36000,20700,'E-FRAME'));put(box(o-5600,-8600,o+35600,20300,'E-FRAME'));put(box(o+29500,-8600,o+35600,20300,'E-FRAME'));T('1층 냉난방설비 평면도',7000,-6500,500);T('도면명',29800,-5200,200);T('1층 냉난방설비 평면도',29800,-5700,280);T('도면번호',29800,-7600,200);T('E-31',29800,-8100,300);T('축척 1/100',29800,-6800,200)}
+const LY=[['E-PIPE',5],['E-TRAY',6],['E-NUM',1],['A-WALL',8],['E-WIRE',4],['E-WIRE2',3],['E-LIGHT',2],['E-PANEL',1],['E-TEXT',7],['E-FRAME',7],['E-CABLE',6],['A-TEXT',8],['STAIR',7],['FU',7],['LW-2',8],['E-TICK',1],['E-ARC',4],['E-LEAD',1]],dxf=w(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1021',9,'$INSUNITS',70,4,0,'ENDSEC')+w(0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,LY.length)+LY.map(([n,c])=>w(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS')).join('')+w(0,'ENDTAB',0,'ENDSEC')+w(0,'SECTION',2,'BLOCKS')+Object.keys(BL).map(n=>w(0,'BLOCK',8,'0',2,n,70,0,10,0,20,0,3,n)+BL[n]+w(0,'ENDBLK',8,'0')).join('')+w(0,'ENDSEC',0,'SECTION',2,'ENTITIES')+E.join('')+w(0,'ENDSEC',0,'EOF');
+/* ---------- 열고 재기 ---------- */
+(async()=>{const h=B.single(),i=h.lastIndexOf('window.__app={'),page=h.slice(0,i)+'window.__ev=function(s){return eval(s)};'+h.slice(i),TY={'.js':'text/javascript','.json':'application/json','.wasm':'application/wasm'};
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':'text/html; charset=utf-8'});return s.end(page)}const f=path.join(R,u);if(!f.startsWith(R)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TY[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))});await new Promise(k=>srv.listen(0,k));
+const b=await chromium.launch({args:['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost']}),p=await(await b.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));let bad=0;const ok=(n,v,t)=>{if(!v)bad++;console.log(v?'✓':'✗',n,t==null?'':t)},ev=s=>p.evaluate(x=>window.__ev(x),s);
+try{await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__app);await p.setInputFiles('#pdfFile',{name:'냉난방_시험.dxf',mimeType:'application/octet-stream',buffer:Buffer.from(dxf,'utf8')});await p.waitForFunction(()=>window.__ev('!!(S.cad&&S.cad.fr&&S.rev)'),null,{timeout:30000});
+  const near=(a,b,e)=>a!=null&&Math.abs(a-b)<=e,J=JSON.stringify,a=JSON.parse(await ev(`(async function(){var X=await lnWrGet(1),m=X.mm/1000,K=lnGrp(X),T=lnTot(K,X.nt),G={};K.forEach(function(g){G[g.k]=[g.n,+(g.l||0).toFixed(1),+(g.T||0).toFixed(1)]});return JSON.stringify({U:X.U.map(function(q){return [q.lt||'',wrKn(q.o),(q.o.mx||[]).length]}),n:X.R.map(function(r){return [r.lt||'',+(r.l*m).toFixed(1),r.g0,X.D[r.da]&&X.D[r.da].t||'',X.D[r.db]&&X.D[r.db].t||'']}),G:G,T:T})})()`));
+  if(process.env.V)console.log(J(a.U)+'\n'+a.n.map(J).join('\n')+'\n'+J(a.G)+'\n'+J(a.T));
+  const S=(k)=>a.n.filter(r=>r[2]===k).reduce((s,r)=>s+r[1],0),C=a.n.filter(r=>r[0]==='C'),A=a.n.filter(r=>r[0]==='A');
+  ok('범례: C 빈 배관, A는 두 줄(빈 배관 + 제어선)',a.U.some(u=>u[0]==='C'&&/빈 배관/.test(u[1])&&!u[2])&&a.U.some(u=>u[0]==='A'&&u[2]===1),J(a.U));
+  ok("'CC'는 나란한 두 줄 모두, 모서리를 돈 토막까지 C(세 방 같음)",C.length===12&&near(C.reduce((s,r)=>s+r[1],0),47,3),C.length+' '+J(C.map(r=>r[1])));
+  ok('리모컨에 가려 끊긴 줄도 A',A.length===2&&near(A.reduce((s,r)=>s+r[1],0),12.5,1.2),J(A));
+  ok('전원 HFIX에는 빈 배관이 섞이지 않는다',near(S('HFIX 2.5㎟×2, E 2.5㎟ (CD 16C)'),25.5,3),S('HFIX 2.5㎟×2, E 2.5㎟ (CD 16C)'));
+  ok('지시선으로 적은 규격은 짚은 줄 하나만',a.n.filter(r=>/F-CV 4㎟\/2C/.test(r[2])).length===1&&near(a.n.find(r=>/F-CV/.test(r[2]))[1],6.9,.6),J(a.n.filter(r=>/F-CV/.test(r[2]))));
+  ok('제어선 AWG 16과 두 줄째 관',near(a.T.cab['AWG 16'],12.5,3)&&a.T.pip['CD 22C']>24,J(a.T));
+  const fx=a.G['기구 연결'];ok('접속함마다 가요관: 전원·리모컨이 온 여섯 곳은 두 줄, 전원만 온 두 곳은 한 줄(× 1.5 m)',fx&&fx[0]===8&&near(fx[2],21,.1),J(fx));
+  ok("'7-HFIX 1.5㎟' = 7가닥, 'HFIX 2.5㎟-7' = 7가닥, 'HFIX 2-4㎟' = 2가닥",await ev("['7-HFIX 1.5㎟ (22C)','HFIX 2.5㎟-7 (28C)','HFIX 2-4㎟ (22C)'].map(function(s){var o=wrPs(s);return o.s+'x'+o.n}).join()+'|'+fdCab('10-HFIX 1.5sq')[0].n")==='1.5x7,2.5x7,4x2|10');
+  ok('오류 없음',!er.length,er.join(' | '))}catch(e){ok('끝까지',false,e.message)}
+await b.close();srv.close();console.log(bad?'틀림 '+bad:'모두 맞음');process.exit(bad?1:0)})();
