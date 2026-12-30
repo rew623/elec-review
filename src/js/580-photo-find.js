@@ -33,7 +33,7 @@ function pfK(el){var x=el.closest('[data-pq]');if(x)return x.dataset.pq;x=el.clo
 function pfSelN(){return Object.keys(PF.sel).length}
 function pfSelL(){return (S.photos||[]).filter(function(m){return PF.sel[m.id]}).sort(function(a,b){return (a.ts||0)-(b.ts||0)})}
 function pfBar(){var n=pfSelN(),b=$('pfBar');document.body.classList.toggle('pf-on',!!n);if(!n){if(b)b.remove();document.querySelectorAll('.pf-t.on').forEach(function(t){t.classList.remove('on')});return}
-  if(!b){b=document.createElement('div');b.id='pfBar';b.innerHTML='<button type="button" data-pqb="x" aria-label="고르기 끝">✕</button><b></b><button type="button" data-pqb="sh">'+ico('share')+'공유</button><button type="button" data-pqb="bd">'+ico('sheet')+'사진대지</button><button type="button" data-pqb="mv">'+ico('folder')+'현장</button><button type="button" data-pqb="rm">'+ico('trash')+'지우기</button>';document.body.appendChild(b)}b.querySelector('b').textContent=n+'장'}
+  if(!b){b=document.createElement('div');b.id='pfBar';b.innerHTML='<button type="button" data-pqb="x" aria-label="고르기 끝">✕</button><b></b><button type="button" data-pqb="tx">'+ico('pen')+'장소·내용</button><button type="button" data-pqb="sh">'+ico('share')+'공유</button><button type="button" data-pqb="bd">'+ico('sheet')+'사진대지</button><button type="button" data-pqb="mv">'+ico('folder')+'현장</button><button type="button" data-pqb="rm">'+ico('trash')+'지우기</button>';document.body.appendChild(b)}b.querySelector('b').textContent=n+'장'}
 function pfTog(t){var id=t.dataset.pqi;if(PF.sel[id])delete PF.sel[id];else PF.sel[id]=1;document.querySelectorAll('[data-pqi="'+id+'"]').forEach(function(x){x.classList.toggle('on',!!PF.sel[id])});pfBar()}
 /* 사진이 바뀌면 지금 보이는 화면만 다시 */
 function pfAll(){if(S.tab==='smf')smPhotos();else if(S.tab==='photo')renderPhoto();else if(S.tab==='map')wjRefresh();else if(SM.on)smDraw()}
@@ -50,7 +50,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(d.pqc){PF.f[k]={};PF.o[k]=null;var q=document.querySelector('[data-pqq="'+k+'"]');if(q)q.value='';pfDraw(k)}
   else if(d.pqn){PF.n[k]=(PF.n[k]||1)+1;pfDraw(k,true)}
   else if(d.pqs||d.pqa){var ids={};(PF.cur[k]||[]).forEach(function(i){ids[i]=1});var A=(S.photos||[]).filter(function(m){return ids[m.id]&&m.date===(d.pqs||d.pqa)});if(d.pqa){A.forEach(function(m){PF.sel[m.id]=1});document.querySelectorAll('[data-pqi]').forEach(function(t){t.classList.toggle('on',!!PF.sel[t.dataset.pqi])});pfBar()}else busyBtn(b,phShareSet(A,Array.from(new Set(A.map(function(m){return pfP(m.pid).n}))).join(', ')+' '+d.pqs+' 현장사진 '+A.length+'장'))}
-  else if(d.pqb){var L=pfSelL();if(d.pqb==='x'){PF.sel={};pfBar()}else if(d.pqb==='sh')busyBtn(b,phShareSet(L,Array.from(new Set(L.map(function(m){return pfP(m.pid).n}))).join(', ')+' 현장사진 '+L.length+'장'));else if(d.pqb==='bd')photoSheet(L);else if(d.pqb==='rm')pfDel(L);else{phAssign(L,'고른 사진');PF.sel={};pfBar()}}});
+  else if(d.pqb){var L=pfSelL();if(d.pqb==='x'){PF.sel={};pfBar()}else if(d.pqb==='sh')busyBtn(b,phShareSet(L,Array.from(new Set(L.map(function(m){return pfP(m.pid).n}))).join(', ')+' 현장사진 '+L.length+'장'));else if(d.pqb==='bd')photoSheet(L);else if(d.pqb==='tx')phFillMany(L);else if(d.pqb==='rm')pfDel(L);else{phAssign(L,'고른 사진');PF.sel={};pfBar()}}});
 
 /* ---------- 간단 모드 사진 ---------- */
 var smPhotos=function(){var box=$('v-smf');smNeed();if(!S.photos){box.innerHTML='<div class="sm-c"><p>사진을 불러오는 중…</p></div>';return}

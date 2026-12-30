@@ -26,3 +26,5 @@
 .wjf-map.bld.znear .wj-mk.ms,.wjf-map.bld.znear .wj-mk.ms *{opacity:0!important;pointer-events:none!important}
 /* 폰: 고칠 점 손잡이가 아래 창 글자를 가리지 않게 지도 위쪽으로 */
 @media(max-width:1099px){body.wjfs #fxB{top:118px!important}body.wjfs:has(#v-map[data-st=full]) #fxB{display:none}}
+/* 창이 열리면 고르기 막대는 비켜나고(단추를 덮지 않게), 카메라에서는 고칠 점 손잡이를 감춘다 */
+body:has(.esheet) #pfBar,body:has(.cam) #fxB{display:none}

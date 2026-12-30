@@ -16,7 +16,7 @@ async function snFromFile(f){
   await wjLoad();var ids={},byNm={};(WJ.rows||[]).forEach(function(r){ids[r.id]=r;byNm[snNorm(r.name)]=r.id});
   var out={v:1,at:new Date().toISOString(),file:f.name,src:{},B:{},T:{},L:{},E:{},C:null,SP:{},LD:{},SH:{}};
   var pk=G('bldPick');if(pk&&pk.list){out.src.bld='건물정보 '+(pk.srcDate||String(pk.at||'').slice(0,10));pk.list.forEach(function(x){if(!ids[x.id])return;(out.B[x.id]=out.B[x.id]||[]).push([x.code||'',x.name||'',x.use||'',x.st||'',x.safe||'',x.up||0,x.dn||0,x.area||0,x.ba||0,String(x.apr||'')])})}
-  var tx=G('bldTsx');if(tx&&tx.b)snTsxInto(out,tx,ids,byNm);
+  var tx=G('bldTsx');await snLoad();var o0=SN.d,rich=o0&&Object.keys(o0.T||{}).some(function(c){return o0.T[c][8]});/* 지도 묶음(zip)을 먼저 넣었으면 용도·구조·옹벽·전화가 든 그쪽 지도를 남기고, 백업에서는 건물정보·내진·공간·공사 이력만 더한다 */if(rich&&!(tx&&tx.f)){['T','L','SH','P','F'].forEach(function(k){out[k]=o0[k]});out.src.tsx=(o0.src||{}).tsx}else if(tx&&tx.b)snTsxInto(out,tx,ids,byNm);
   var eq=G('bldEq');if(eq&&eq.rows&&eq.cols){out.src.eq='내진 '+(eq.asOf||'');var ci={};eq.cols.forEach(function(k,i){ci[k]=i});eq.rows.forEach(function(x){if(!/원주/.test(String(x[ci.of]||'')))return;var o={};['sc','nm','st','dsg','gr','pe','peY','ds','dsY','cs','csY','pY','dY','wY'].forEach(function(k){var v=ci[k]!=null?x[ci[k]]:null;if(v!=null&&v!=='')o[k]=v});if(x[ci.bc])out.E[x[ci.bc]]=o})}
   var con=G('bldCon');if(con&&con.rows&&con.cols){out.src.con='공사대장 '+(con.asOf||'')+'까지';out.C={cols:con.cols,rows:con.rows.filter(function(r){return r[0]==='원주'})}}
   var sp=G('bldSpace'),ld=G('bldLand');Object.keys(ids).forEach(function(id){if(sp&&sp[id])out.SP[id]=sp[id];if(ld&&ld[id])out.LD[id]=ld[id]});
