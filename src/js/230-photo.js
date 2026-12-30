@@ -35,35 +35,44 @@ var PH_TAGS=['시공 전','시공 중','시공 후','매몰·은폐(덮기 전)'
 var BOARDS=[['일반 공사',['공사명','위치','일자','내용','업체명']],['공종 포함',['공사명','공종','위치','내용','일자']],['점검',['점검명','장소','점검일','점검결과','점검자']],['자재 검수',['품명','규격','수량','보관 위치','확인일','확인자']],['하자 보수',['하자 부위','하자 내용','처리일','처리 결과','처리 업체']],['간단형',['위치','내용','일자']],['기성',['공사명','기성 회차','위치','일자','내용','업체명']],['검측',['공사명','공종','검측 구분','위치','내용','일자','입회자']],['안전관리비',['공사명','사용 항목','위치','일자','내용','업체명']]];
 var DATE_F=/^(일자|점검일|확인일|처리일)$/,STAGE_BOARD={start:'일반 공사',ready:'일반 공사',plan:'자재 검수',build:'검측',mgmt:'점검',change:'공종 포함',gisung:'기성',done:'일반 공사',defect:'하자 보수'};
 function myBoards(){try{return JSON.parse(localStorage.getItem('ed-myboards')||'[]')}catch(e){return []}}
-function boardGet(tpl){var st={};try{st=JSON.parse(localStorage.getItem('ed-board2')||'{}')}catch(e){}var name=tpl||st.tpl||'일반 공사',T=BOARDS.concat(myBoards().map(function(m){return [m.n,m.f,m.v]})).filter(function(x){return x[0]===name})[0]||BOARDS[0];
-  var p=curProj(),v=Object.assign({},(st.v||{})[T[0]]||{},T[2]||{});if(p){var I=(p.sup&&p.sup.info)||{};if(!v['공사명'])v['공사명']=I.title||p.name;['업체명','처리 업체'].forEach(function(k){if(!v[k]&&I.vendor)v[k]=I.vendor})}
-  return {tpl:T[0],fields:T[1].slice(),v:v,on:st.on!==false,size:st.size||1,pos:st.pos||'bl'}}
-function boardSet(b){var st={};try{st=JSON.parse(localStorage.getItem('ed-board2')||'{}')}catch(e){}st.tpl=b.tpl;st.on=b.on;st.size=b.size;st.pos=b.pos;st.v=st.v||{};st.v[b.tpl]=b.v;try{localStorage.setItem('ed-board2',JSON.stringify(st))}catch(e){}}
+/* 공사명·업체는 늘 고른 현장의 것. 사람이 다르게 적은 값과 위치·내용은 그 현장에만(st.pv[사업]), 점검자처럼 사람 이름은 어디서나(st.hv) 기억한다.
+   예전에는 '완료'를 누른 때의 값이 서식마다 하나로 남아 다른 현장 사진에 그대로 찍혔다(옛 st.v는 사람 이름만 이어 쓴다) */
+var BD_HM=/^(점검자|확인자|입회자)$/,BD_VN=/^(업체명|처리 업체)$/;
+function boardLs(){try{return JSON.parse(localStorage.getItem('ed-board2')||'{}')||{}}catch(e){return {}}}
+function boardNm(p){return [edTitle(p),p.name,p.bizName].filter(Boolean)}
+/* 이 공사명은 다른 현장의 것인가 → 그 사업 */
+function boardOth(v,p){if(!v||p&&boardNm(p).indexOf(v)>=0)return null;return (S.projs||[]).filter(function(q){return q!==p&&boardNm(q).indexOf(v)>=0})[0]||null}
+function boardAuto(p){var o={};if(p){o['공사명']=edTitle(p);var n=edVend(p);if(n)o['업체명']=o['처리 업체']=n}return o}
+function boardGet(tpl,pj){var st=boardLs(),name=tpl||st.tpl||'일반 공사',T=BOARDS.concat(myBoards().map(function(m){return [m.n,m.f,m.v]})).filter(function(x){return x[0]===name})[0]||BOARDS[0];
+  var p=pj===undefined?curProj():pj,A=boardAuto(p),v={},my=Object.assign({},T[2]||{}),q=p&&boardOth(my['공사명'],p);if(q){delete my['공사명'];Object.keys(my).forEach(function(k){if(BD_VN.test(k)&&my[k]===edVend(q))delete my[k]})}
+  Object.keys(st.v||{}).forEach(function(t){Object.keys(st.v[t]||{}).forEach(function(k){if(BD_HM.test(k)&&st.v[t][k])v[k]=st.v[t][k]})});[st.hv,A,(st.pv||{})[p?p.id:''],my].forEach(function(o){Object.keys(o||{}).forEach(function(k){if(o[k])v[k]=o[k]})});
+  return {tpl:T[0],fields:T[1].slice(),v:v,on:st.on!==false,size:st.size||1,pos:st.pos||'bl',p:p||null}}
+function boardSet(b){if(b.past)return;/* 찍어 둔 사진을 고칠 때는 다음 촬영에 남기지 않는다 */var st=boardLs(),A=boardAuto(b.p),o={};st.tpl=b.tpl;st.on=b.on;st.size=b.size;st.pos=b.pos;st.hv=st.hv||{};Object.keys(b.v).forEach(function(k){if(BD_HM.test(k))st.hv[k]=b.v[k];else if(b.v[k]&&b.v[k]!==A[k]&&!DATE_F.test(k))o[k]=b.v[k]});st.pv=st.pv||{};st.pv[b.p?b.p.id:'']=o;delete st.v;ls('ed-board2',JSON.stringify(st))}
 function boardRows(b,date){return b.fields.map(function(f){return [f,DATE_F.test(f)?date:(b.v[f]||'')]})}
 function drawBoard(g,W,H,b,date,base){
   var rows=boardRows(b,date),s=(base||Math.max(W,H))/1500*(b.size||1),fs=Math.round(15*s),rh=Math.round(fs*1.75);g.font='600 '+fs+'px Pretendard,sans-serif';var c1=Math.round(Math.max.apply(0,rows.map(function(r){return g.measureText(r[0]).width}))+fs*1.2);g.font=fs+'px Pretendard,sans-serif';
   var c2=Math.round(Math.min(W*0.42,Math.max(fs*7,Math.max.apply(0,rows.map(function(r){return g.measureText(r[1]||'').width}))+fs*1.2))),x=Math.round(W*0.012),y=H-rows.length*rh-Math.round(H*0.015);if(/r/.test(b.pos||''))x=W-(c1+c2)-Math.round(W*0.012);if(/^t/.test(b.pos||''))y=Math.round(H*0.015);
   g.fillStyle='#fff';g.fillRect(x,y,c1+c2,rh*rows.length);g.strokeStyle='#111';g.lineWidth=Math.max(1,s*1.4);g.textBaseline='middle';
   rows.forEach(function(r,i){var yy=y+i*rh;g.strokeRect(x,yy,c1,rh);g.strokeRect(x+c1,yy,c2,rh);g.fillStyle='#111';g.font='600 '+fs+'px Pretendard,sans-serif';g.textAlign='center';g.fillText(r[0],x+c1/2,yy+rh/2);g.textAlign='left';g.font=fs+'px Pretendard,sans-serif';var t=String(r[1]||'');while(t&&g.measureText(t).width>c2-fs*0.8)t=t.slice(0,-1);g.fillText(t,x+c1+fs*0.4,yy+rh/2)});
-  g.textAlign='start';g.textBaseline='alphabetic';
+  g.textAlign='start';g.textBaseline='alphabetic';return [x,y,c1+c2,rh*rows.length];
 }
-function boardEditor(b,done){if($('bdX'))return;/* 빨리 두 번 누르면 두 겹으로 열려 뒤 것이 안 닫혔다 */
+function boardEditor(b,done){if($('bvX'))return;/* 빨리 두 번 누르면 두 겹으로 열려 뒤 것이 안 닫혔다 */
   var ov=document.createElement('div');ov.className='esheet';ov.style.zIndex=80;
-  function paint(){var my=myBoards(),h='<div class="es-head"><div><b>보드판</b><div class="mini">칸을 눌러 내용을 넣으세요. 일자는 찍는 날로 자동이에요.</div></div><button type="button" id="bdX">완료</button></div>';
-    h+='<label class="exp"><input type="checkbox" id="bdOn"'+(b.on?' checked':'')+'> 사진에 보드판 넣기</label>';
-    h+='<div class="ov-row"><span>크기</span><input type="range" id="bdSz" min="50" max="220" step="10" value="'+Math.round((b.size||1)*100)+'"><b id="bdSzV" style="width:44px;text-align:right">'+Math.round((b.size||1)*100)+'%</b></div><div class="ov-row"><span>위치</span><div class="seg">'+[['tl','↖ 왼쪽 위'],['tr','↗ 오른쪽 위'],['bl','↙ 왼쪽 아래'],['br','↘ 오른쪽 아래']].map(function(x){return '<button type="button" data-bp="'+x[0]+'" aria-pressed="'+((b.pos||'bl')===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>';
+  function paint(){var my=myBoards(),h='<div class="es-head"><div><b>보드판</b><div class="mini">칸을 눌러 내용을 넣으세요. 일자는 찍는 날로 자동이에요.</div></div><button type="button" id="bvX">완료</button></div>';
+    h+='<label class="exp"><input type="checkbox" id="bvOn"'+(b.on?' checked':'')+'> 사진에 보드판 넣기</label>';
+    h+='<div class="ov-row"><span>크기</span><input type="range" id="bvSz" min="50" max="220" step="10" value="'+Math.round((b.size||1)*100)+'"><b id="bvSzV" style="width:44px;text-align:right">'+Math.round((b.size||1)*100)+'%</b></div><div class="ov-row"><span>위치</span><div class="seg">'+[['tl','↖ 왼쪽 위'],['tr','↗ 오른쪽 위'],['bl','↙ 왼쪽 아래'],['br','↘ 오른쪽 아래']].map(function(x){return '<button type="button" data-bp="'+x[0]+'" aria-pressed="'+((b.pos||'bl')===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>';
     h+='<div class="es-sec"><h4>서식</h4><div class="seg wrapseg">'+BOARDS.map(function(x){return '<button type="button" data-bt="'+esc(x[0])+'" aria-pressed="'+(b.tpl===x[0])+'">'+esc(x[0])+'</button>'}).join('')+'</div>'+(my.length?'<h4 style="margin-top:8px">내 보드판</h4><div class="seg wrapseg">'+my.map(function(x){return '<button type="button" data-bt="'+esc(x.n)+'" aria-pressed="'+(b.tpl===x.n)+'">'+esc(x.n)+'</button>'}).join('')+'</div>':'')+'</div>';
     h+='<table class="bd-tbl">'+boardRows(b,ymd().replace(/-/g,'.')).map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+(DATE_F.test(r[0])?esc(r[1]):'<input type="text" data-bf="'+esc(r[0])+'" value="'+esc(r[1])+'">')+'</td></tr>'}).join('')+'</table>';
-    h+='<div class="g3 mk-act"><button type="button" id="bdSave">내 보드판으로 저장</button>'+(my.some(function(x){return x.n===b.tpl})?'<button type="button" id="bdDel">이 보드판 지우기</button>':'')+'</div><div class="mini">보드판을 넣고 찍은 사진은 원본과 쌍으로 저장돼요.</div>';
+    h+='<div class="g3 mk-act"><button type="button" id="bvSave">내 보드판으로 저장</button>'+(my.some(function(x){return x.n===b.tpl})?'<button type="button" id="bvDel">이 보드판 지우기</button>':'')+'</div><div class="mini">보드판을 넣고 찍은 사진은 원본과 쌍으로 저장돼요.</div>';
     ov.innerHTML='<div class="es-box">'+h+'</div>';
-    $('bdX').addEventListener('click',function(){boardSet(b);ov.remove();done&&done()});
-    $('bdOn').addEventListener('change',function(e){b.on=e.target.checked});
-    $('bdSz').addEventListener('input',function(e){b.size=e.target.value/100;$('bdSzV').textContent=e.target.value+'%';done&&done()});
+    $('bvX').addEventListener('click',function(){boardSet(b);ov.remove();done&&done()});
+    $('bvOn').addEventListener('change',function(e){b.on=e.target.checked});
+    $('bvSz').addEventListener('input',function(e){b.size=e.target.value/100;$('bvSzV').textContent=e.target.value+'%';done&&done()});
     ov.querySelectorAll('[data-bp]').forEach(function(x){x.addEventListener('click',function(){b.pos=x.dataset.bp;ov.querySelectorAll('[data-bp]').forEach(function(y){y.setAttribute('aria-pressed',y===x)});done&&done()})});
-    ov.querySelectorAll('[data-bt]').forEach(function(x){x.addEventListener('click',function(){boardSet(b);var nb=boardGet(x.dataset.bt);b.tpl=nb.tpl;b.fields=nb.fields;b.v=nb.v;paint()})});
+    ov.querySelectorAll('[data-bt]').forEach(function(x){x.addEventListener('click',function(){boardSet(b);var nb=boardGet(x.dataset.bt,b.p),ov0=b.v;b.tpl=nb.tpl;b.fields=nb.fields;b.v=nb.v;/* 적던 값은 서식을 바꿔도 이어진다 */Object.keys(ov0).forEach(function(k){if(ov0[k]&&(b.past||!nb.v[k]))b.v[k]=ov0[k]});paint()})});
     ov.querySelectorAll('[data-bf]').forEach(function(x){x.addEventListener('input',function(){b.v[x.dataset.bf]=x.value})});
-    $('bdSave').addEventListener('click',function(){var n=prompt('내 보드판 이름(예: ○○초 1층 검측)',b.tpl);if(!n)return;var my=myBoards().filter(function(x){return x.n!==n});my.push({n:n.trim(),f:b.fields,v:Object.assign({},b.v)});try{localStorage.setItem('ed-myboards',JSON.stringify(my))}catch(e){}b.tpl=n.trim();paint();toast('내 보드판에 저장했어요.')});
-    var dl=$('bdDel');if(dl)dl.addEventListener('click',function(){try{localStorage.setItem('ed-myboards',JSON.stringify(myBoards().filter(function(x){return x.n!==b.tpl})))}catch(e){}var nb=boardGet('일반 공사');b.tpl=nb.tpl;b.fields=nb.fields;b.v=nb.v;paint()});
+    $('bvSave').addEventListener('click',function(){var n=prompt('내 보드판 이름(예: ○○초 1층 검측)',b.tpl);if(!n)return;var my=myBoards().filter(function(x){return x.n!==n});var A=boardAuto(b.p),sv={};Object.keys(b.v).forEach(function(k){if(b.v[k]&&b.v[k]!==A[k])sv[k]=b.v[k]});/* 공사명·업체는 현장을 따라가게 두고 나머지만 */my.push({n:n.trim(),f:b.fields,v:sv});try{localStorage.setItem('ed-myboards',JSON.stringify(my))}catch(e){}b.tpl=n.trim();paint();toast('내 보드판에 저장했어요.')});
+    var dl=$('bvDel');if(dl)dl.addEventListener('click',function(){try{localStorage.setItem('ed-myboards',JSON.stringify(myBoards().filter(function(x){return x.n!==b.tpl})))}catch(e){}var nb=boardGet('일반 공사',b.p);b.tpl=nb.tpl;b.fields=nb.fields;b.v=nb.v;paint()});
   }
   document.body.appendChild(ov);paint();
 }
@@ -92,7 +101,7 @@ async function openCamera(stage){
    '<div class="cam-zoom" id="camZ"></div><div class="cam-mode seg"><button type="button" data-cm="photo" aria-pressed="true">사진</button><button type="button" data-cm="video" aria-pressed="false">동영상</button></div>'+
    '<div class="cam-tags">'+PH_TAGS.map(function(t){return '<button type="button" data-tg="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>'+
    '<div class="cam-bot"><button type="button" id="camEd">보드판<br><small id="camBdN"></small></button><button type="button" id="camShot" class="cam-shot" aria-label="촬영"></button><label class="cam-gal">사진 가져오기<input type="file" id="camIn" accept="image/*" multiple hidden></label></div><div class="cam-msg" id="camMsg"></div>';
-  document.body.appendChild(ov);var V=$('camV'),O=$('camO'),stream=null,track=null,cap=null,pcaps=null,tcaps={},geo=null,mode='photo',rec=null,recChunks=[],recT=0,zoom=1;
+  document.body.appendChild(ov);var V=$('camV'),O=$('camO'),BR=null/* 화면에 그린 보드판 자리 */,stream=null,track=null,cap=null,pcaps=null,tcaps={},geo=null,mode='photo',rec=null,recChunks=[],recT=0,zoom=1;
   function msg(t){var m=$('camMsg');if(m)m.textContent=t;else if(!/닫음/.test(t))toast(t)}
   function close(){if(rec&&rec.state==='recording')rec.stop();if(stream)stream.getTracks().forEach(function(t){t.stop()});window.removeEventListener('resize',overlay);ov.remove();S.m3dClose=null;if(S.tab==='photo')renderPhoto()}
   S.m3dClose=close;$('camX').addEventListener('click',close);
@@ -100,7 +109,7 @@ async function openCamera(stage){
   /* 화면에 실제로 보이는 사진 영역(0~1) — 풀 프레임(cover)이면 위아래나 양옆이 잘려 보이므로 보드판을 그 안에 둔다 */
   function vis(){var R=rect(),r=R.r;if(!cfg.full)return {x:0,y:0,w:1,h:1};var vw=Math.min(r.width,R.dw)/R.dw,vh=Math.min(r.height,R.dh)/R.dh;return {x:(1-vw)/2,y:(1-vh)/2,w:vw,h:vh}}
   function overlay(){if(!ov.isConnected)return;var R=rect(),r=R.r,F=vis();O.width=r.width;O.height=r.height;var g=O.getContext('2d');g.clearRect(0,0,O.width,O.height);g.save();g.beginPath();g.rect(0,0,r.width,r.height);g.clip();g.translate((r.width-R.dw)/2+F.x*R.dw,(r.height-R.dh)/2+F.y*R.dh);
-    var base=Math.max(R.dw,R.dh);if(b.on&&mode==='photo')drawBoard(g,F.w*R.dw,F.h*R.dh,b,ymd().replace(/-/g,'.'),base);stampDraw(g,F.w*R.dw,F.h*R.dh,cfg,null,geo,base);g.restore();
+    var base=Math.max(R.dw,R.dh);BR=null;if(b.on&&mode==='photo'){BR=drawBoard(g,F.w*R.dw,F.h*R.dh,b,ymd().replace(/-/g,'.'),base);BR[0]+=(r.width-R.dw)/2+F.x*R.dw;BR[1]+=(r.height-R.dh)/2+F.y*R.dh}stampDraw(g,F.w*R.dw,F.h*R.dh,cfg,null,geo,base);g.restore();
     V.style.objectFit=cfg.full?'cover':'contain';$('camGrid').hidden=!cfg.grid;$('camBdN').textContent=b.on?b.tpl:'끔';
     var FB='<path d="M13 3 6 13h5l-1 8 7-10h-5z"/>';$('camFl').innerHTML='<svg class="ico" viewBox="0 0 24 24">'+({off:FB+'<path d="M4 4l16 16"/>',auto:FB+'<path d="M17 21l2-5 2 5M17.7 19.5h2.6"/>',on:FB,torch:'<path d="M8 3h8l-1 5H9zM9 8h6v13H9zM12 12v3"/>'}[cfg.flash]||FB)+'</svg>';$('camFl').setAttribute('aria-label','플래시: '+{off:'끔',auto:'자동',on:'켬',torch:'손전등'}[cfg.flash])}
   async function start(){
@@ -118,17 +127,16 @@ async function openCamera(stage){
   function setZoom(v){var z=tcaps.zoom;if(!z)return;zoom=Math.max(z.min,Math.min(z.max,v));track.applyConstraints({advanced:[{zoom:zoom}]}).catch(function(){});$('camZ').querySelectorAll('[data-z]').forEach(function(x){x.setAttribute('aria-pressed',Math.abs(zoom-(+x.dataset.z))<0.05)})}
   function applyFlash(){if(!track)return;if(tcaps.torch)track.applyConstraints({advanced:[{torch:cfg.flash==='torch'}]}).catch(function(){})}
   try{if(cfg.geo&&navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){geo={lat:p.coords.latitude,lng:p.coords.longitude};overlay()},function(){},{enableHighAccuracy:true,timeout:8000})}catch(e){}
-  await start();if(!ov.isConnected)return;
   $('camFl').addEventListener('click',function(){var L=['off','auto','on'];if(tcaps.torch)L.push('torch');cfg.flash=L[(L.indexOf(cfg.flash)+1)%L.length];camSave(cfg);applyFlash();overlay()});
   $('camFlip').addEventListener('click',function(){cfg.facing=cfg.facing==='user'?'environment':'user';cfg.dev='';camSave(cfg);start()});
-  $('camProj').addEventListener('change',function(e){var p=(S.projs||[]).filter(function(x){return x.id===e.target.value})[0];if(p){S.cur={p:p.id,r:(p.revs[p.revs.length-1]||{}).id||null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(x){}var nb=boardGet(b.tpl);b.v=nb.v;overlay()}});
+  $('camProj').addEventListener('change',function(e){var p=(S.projs||[]).filter(function(x){return x.id===e.target.value})[0];if(p){S.cur={p:p.id,r:(p.revs[p.revs.length-1]||{}).id||null};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(x){}var nb=boardGet(b.tpl);b.v=nb.v;b.p=nb.p;overlay()}});
   $('camEd').addEventListener('click',function(){boardEditor(b,overlay)});
   ov.querySelectorAll('[data-tg]').forEach(function(x){x.addEventListener('click',function(){var t=x.dataset.tg,i=tags.indexOf(t);if(i<0)tags.push(t);else tags.splice(i,1);x.setAttribute('aria-pressed',i<0)})});
   ov.querySelectorAll('[data-cm]').forEach(function(x){x.addEventListener('click',function(){if(rec&&rec.state==='recording')return;mode=x.dataset.cm;ov.querySelectorAll('[data-cm]').forEach(function(y){y.setAttribute('aria-pressed',y===x)});$('camShot').classList.toggle('vid',mode==='video');overlay()})});
   /* 화면 눌러 초점, 두 손가락 확대 */
   var P={},pd=null;$('camBox').addEventListener('pointerdown',function(e){P[e.pointerId]={x:e.clientX,y:e.clientY,t:Date.now()};var k=Object.keys(P);if(k.length===2){var a=P[k[0]],c=P[k[1]];pd={d:Math.hypot(a.x-c.x,a.y-c.y),z:zoom}}});
   $('camBox').addEventListener('pointermove',function(e){if(!P[e.pointerId])return;P[e.pointerId].x=e.clientX;P[e.pointerId].y=e.clientY;var k=Object.keys(P);if(k.length===2&&pd){var a=P[k[0]],c=P[k[1]];setZoom(pd.z*Math.hypot(a.x-c.x,a.y-c.y)/pd.d)}});
-  $('camBox').addEventListener('pointerup',function(e){var p=P[e.pointerId];delete P[e.pointerId];if(Object.keys(P).length<2)pd=null;if(!p||pd||Date.now()-p.t>400)return;var r=$('camBox').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,f=$('camFoc');f.style.left=(x*100)+'%';f.style.top=(y*100)+'%';f.hidden=false;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(function(){f.hidden=true},900);
+  $('camBox').addEventListener('pointerup',function(e){var p=P[e.pointerId];delete P[e.pointerId];if(Object.keys(P).length<2)pd=null;if(!p||pd||Date.now()-p.t>400)return;var r=$('camBox').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,f=$('camFoc'),bx=e.clientX-r.left,by=e.clientY-r.top;/* 보드판 그림을 누르면 바로 고치기 */if(BR&&bx>BR[0]-6&&bx<BR[0]+BR[2]+6&&by>BR[1]-6&&by<BR[1]+BR[3]+6){setTimeout(function(){boardEditor(b,overlay)},0);return}f.style.left=(x*100)+'%';f.style.top=(y*100)+'%';f.hidden=false;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(function(){f.hidden=true},900);
     if(track&&tcaps.focusMode)track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:(tcaps.focusMode.indexOf('single-shot')>=0?'single-shot':'continuous')}]}).catch(function(){})});
   async function finish(img,w,h,when,F){F=F||{x:0,y:0,w:1,h:1};var base=Math.max(w,h),o=document.createElement('canvas');o.width=w;o.height=h;var og=o.getContext('2d');og.drawImage(img,0,0,w,h);og.save();og.translate(F.x*w,F.y*h);stampDraw(og,F.w*w,F.h*h,cfg,when,geo,base);og.restore();var c=o;if(b.on){c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(o,0,0);g.save();g.translate(F.x*w,F.y*h);drawBoard(g,F.w*w,F.h*h,b,ymd(when).replace(/-/g,'.'),base);g.restore()}var m=await photoSave(c,b.on?o:null,b,tags.slice());if(geo){m.geo=geo}if(b.on&&(F.x||F.y||F.w!==1||F.h!==1))m.bf=F;if(when&&when.getTime){m.date=ymd(when);m.ts=when.getTime()}await PHDB.meta(m);return m}
   async function snap(){var res=CAM_RES.filter(function(x){return x[0]===cfg.res})[0]||CAM_RES[0],bmp=null;
@@ -167,6 +175,7 @@ async function openCamera(stage){
         pk.querySelectorAll('[data-v]').forEach(function(o){o.addEventListener('click',function(){var v=o.dataset.v;cfg[k]=k==='timer'?+v:v;camSave(cfg);pk.remove();if(k==='res'||k==='dev')start();paint()})})})});
     }
     ov.appendChild(sh);paint();sh.addEventListener('click',function(e){if(e.target===sh)sh.remove()})});
+  /* 단추를 다 살린 뒤에 카메라를 켠다: 켜지는 데 오래 걸려도(권한 창·느린 폰) 현장·보드판·가져오기는 눌린다 */overlay();await start();
 }
 /* ---------- 구글 드라이브 자동 올리기(drive.file 권한: 이 앱이 만든 파일만) ---------- */
 var GIS_URL='https://accounts.google.com/gsi/client';

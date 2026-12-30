@@ -56,8 +56,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 var smPhotos=function(){var box=$('v-smf');smNeed();if(!S.photos){box.innerHTML='<div class="sm-c"><p>사진을 불러오는 중…</p></div>';return}
   if(SM.pf){pfF('smf').site=SM.pf;SM.pf=''}
   var a=document.activeElement;if(a&&a.dataset&&a.dataset.pqq==='smf'){pfDraw('smf');return}
-  box.innerHTML='<div class="sm-2"><button type="button" class="sm-big b" data-sp2="cam">'+ico('camera')+'<span><b>사진 찍기</b></span></button><button type="button" class="sm-big" data-sp2="imp">'+ico('download')+'<span><b>가져오기</b></span></button></div>'+pfHtml('smf')+(pfSrc('smf').length?'<p class="pf-h">사진을 꾹 누르면 여러 장을 골라 공유·사진대지를 만들 수 있어요.</p>':'');wjThFill();
-  box.querySelectorAll('[data-sp2]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.sp2==='cam')openCamera();else phImportPick({},smPhotos)})})};
+  box.innerHTML='<div class="sm-2"><button type="button" class="sm-big b" data-sp2="cam">'+ico('camera')+'<span><b>사진 찍기</b></span></button><button type="button" class="sm-big" data-sp2="imp">'+ico('download')+'<span><b>가져오기</b></span></button></div>'+phBadH()+pfHtml('smf')+(pfSrc('smf').length?'<p class="pf-h">사진을 꾹 누르면 여러 장을 골라 공유·사진대지를 만들 수 있어요.</p>':'');wjThFill();
+  box.querySelectorAll('[data-sp2]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.sp2==='cam')openCamera();else phImportPick({},smPhotos)})});phBadOn(box)};
 
 /* ---------- 사진첩(모든 기능) ---------- */
 var renderPhoto=function(){var box=$('v-photo');if(!box)return;if(!S.photos){phLoad().then(renderPhoto);box.innerHTML='<div class="card"><div class="skel" style="height:52px"></div></div><div class="card"><div class="ph-grid">'+'<div class="skel" style="aspect-ratio:1"></div>'.repeat(6)+'</div></div>';return}
@@ -65,10 +65,10 @@ var renderPhoto=function(){var box=$('v-photo');if(!box)return;if(!S.photos){phL
   var un=(S.photos||[]).filter(function(m){return !m.synced}).length,T=tripLS(),io=(S.projs||[]).reduce(function(n,x){return n+issOpen(x).length},0);
   if(S.phFilter==='cur'&&curProj()){pfF('ph').site=curProj().biz||curProj().id}S.phFilter='';
   box.innerHTML='<div class="v7-camtop">'+pjChip()+'<button type="button" class="v7-cam" id="v7Cam">'+ico('camera')+'사진 찍기</button><div class="pf-top"><button type="button" id="tmGo" class="'+(T&&T.on?'on':'')+'">'+ico('pin')+(T&&T.on?'출장 중 '+(T.pids||[]).length+'곳':'출장 시작')+'</button><button type="button" id="tmImp">'+ico('download')+'가져오기</button><button type="button" id="tmIss">'+ico('flag')+'지적'+(io?' <b>'+io+'</b>':'')+'</button><button type="button" id="v7Trip">'+ico('sheet')+'복명서</button></div></div>'+
-    '<div class="card pf-card">'+(S.photos.length?pfHtml('ph'):emptyState('camera','아직 사진이 없어요','공종별로 시공 전·중·후를 같은 자리에서, 매몰 배관·접지처럼 나중에 확인할 수 없는 부분은 덮기 전에 찍어 두세요(감리업무 수행지침 제23조).','보드판 사진 찍기','camera'))+'</div>'+
+    phBadH()+'<div class="card pf-card">'+(S.photos.length?pfHtml('ph'):emptyState('camera','아직 사진이 없어요','공종별로 시공 전·중·후를 같은 자리에서, 매몰 배관·접지처럼 나중에 확인할 수 없는 부분은 덮기 전에 찍어 두세요(감리업무 수행지침 제23조).','보드판 사진 찍기','camera'))+'</div>'+
     '<div class="sync-row pf-sy"><span class="dot" style="background:'+(syncOn()?'var(--ok)':'var(--muted)')+'"></span><span class="mini">'+(syncOn()?'구글 드라이브에 저절로 올라가요':gcid()?'구글 드라이브 연결 끊김':'구글 드라이브 자동 올리기 꺼짐')+(un?' · 안 올라간 사진 '+un+'장':'')+'</span>'+(gcid()?'<button type="button" class="linkbtn" id="gCon">'+(syncOn()?'지금 올리기':'연결')+'</button>':'')+(syncOn()?'<button type="button" class="linkbtn" id="pfLk">최근 날짜 링크</button>':'')+'<button type="button" class="linkbtn" id="gSet">설정</button></div>';
   bindEmpty(box);wjThFill();box.querySelector('[data-pick]').addEventListener('click',projPick);$('v7Cam').addEventListener('click',function(){openCamera()});$('v7Trip').addEventListener('click',function(){var p=curProj();if(!p){toast('먼저 사업을 고르세요.');projPick();return}tripForm(p)});
-  $('tmGo').addEventListener('click',tripMode);$('tmImp').addEventListener('click',function(){phImportPick({},function(){renderPhoto()})});$('tmIss').addEventListener('click',function(){issueList(null)});$('gSet').addEventListener('click',gSettings);
+  phBadOn(box);$('tmGo').addEventListener('click',tripMode);$('tmImp').addEventListener('click',function(){phImportPick({},function(){renderPhoto()})});$('tmIss').addEventListener('click',function(){issueList(null)});$('gSet').addEventListener('click',gSettings);
   var gc=$('gCon');if(gc)gc.addEventListener('click',function(){syncOn()?syncKick():gConnect()});var lk=$('pfLk');if(lk)lk.addEventListener('click',function(){var L=pfRun(pfSrc('ph'),pfF('ph')),d=L[0]&&L[0].date;if(!d){toast('사진이 없어요.');return}busyBtn(lk,phDayLink(L.filter(function(m){return m.date===d})))})};
 
 /* ---------- 사진 하나: 위치 고치기·지도에서·공유·지우기 ---------- */
