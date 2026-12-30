@@ -74,14 +74,14 @@
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
 | `js/498-sheet-list.js` | 도면목록표·도면명 shl*: 목록표 읽기 `shlTab`, 올린 도면과 맞추기 `shlGet`(없는 것 no·이름 다른 것 df), 검토 목록 `shlRv`, 못 잰 까닭 `shlWhy`, 표제란 ‘도면명’ 칸 `shlTb`(490 cxFrames가 부름), 목록표로 가리기 `shlFix`(495 cxFrames 감싼 곳), 같은 층인지 `shlFlq` |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
-| `js/505-feeder.js` | 전력간선 길이 fd*: 번호 글자 규칙 `fdNo`(한 곳), 번호표 `fdTab`·`fdSch`·표 이름 `fdTtl`·남의 몫 `fdXt`, 선 그래프 `fdNet`·`fdPath`, 트레이 `fdTray`·`fdBand` + 이름표 `fdTips`·나란한 선 `fdPair`·고르기 `fdTrk`, 번호 동그라미 `fdMark`, 방 이름 → 그 방 분전반 `fdOwn`(`fdAsg`), 분전반 쪽 내려오기 `fdEndT`, 못 믿는 까닭 `fdDt`(c.dt), 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) · 레이스웨이 네모 → 가운데 선 `fdRw` |
+| `js/505-feeder.js` | 전력간선 길이 fd*: 번호 글자 규칙 `fdNo`(한 곳), 번호표 `fdTab`·`fdSch`·표 이름 `fdTtl`·남의 몫 `fdXt`, 선 그래프 `fdNet`·`fdPath`, 분전반 그림 `fdDgB`, 트레이 `fdTray`·`fdBand` + 이름표 `fdTips`·나란한 선 `fdPair`·고르기 `fdTrk`, 번호 동그라미 `fdMark`, 방 이름 → 그 방 분전반 `fdOwn`(`fdAsg`), 분전반 쪽 내려오기 `fdEndT`, 못 믿는 까닭 `fdDt`(c.dt), 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) · 레이스웨이 네모 → 가운데 선 `fdRw` |
 | `js/506-wire.js` | 배선 구간 wr*: 빗금 `wrTick`, 도면의 견본에서 약속 배우기 `wrSpec`, 구간 `wrRuns`, 번호 규격 `wrNos`·`wrCm`(㎟ 없는 통신선), 표 없는 번호 `fdNoT`, 회색으로 그린 배선 `wrGray`(레이어째면 490 `cxAkW`), 번호가 가리키는 선 `wrHint`, 상세도·도면틀 빼기 `wrDet`·`wrFrm`, 귀로 화살표 `wrHome`(결선도 회로 이름·벽 수 `wrWal`), 쪽 하나 `wrPage` · 범례 소제목 갈래 `wrSec`·`wrSecF`, 지시선 줄 수 `wrAnn`, 거치는 단자 `wrChn`, 블록 이름 스위치 `wrSwB`, 상세도 상자 `wrDetB` |
 | `js/507-len.js` | 배선·간선 길이 화면 ln*: 카드 `lnRender`(#lnPanel), 저절로 재기 `lnKick`, 도면에 표시 `lnPaint`, 고치기 `lnTap`·`lnBox`(537의 막대), 모든 도면 `lnAll(cb,조용히)`(검토 640 `rv2Run`이 저절로 부름), 내역에 없는 설비 빼기 `lnOut`, 계통도 ↔ 평면도 `lnSys`·`lnSysRv`, 내역 품목 → 도면 쪽 이름 `lnKy`, 한 줄로 이어 반올림 `lnChn`, 결선도 회로 `lnCkt`·이름이 다른 곳 `lnCkRv`, 내역 비교 `lnCmp`·왜 다를까 `lnWhy`, 안 그린 물량 `lnUnd`·`lnUndHtml`, 등기구만 바꾸는 도면의 후렉시블 `lnRpRd`(근거 `lnRpTx`·표 `lnRpTb`)·`lnRpOn`·`lnRpRv`, 읽은 약속 `lnPm`, 단자 높이 `lnHt`·`lnOc`, 기준값 `lnOpt`(산출서에서 배우기 `lnSan`, 내역에 맞춰 `lnLrn`), 도면의 번호 눌러 켜기 `lnNoTap`, 트레이 켜기 `lnTrayAt`·있는 도면으로 `lnOnPg`, 숫자 고치기 `lnLab`·`lnUEd`, 선 긋기 `lnPen`, 엑셀 `lnXl`. 시험 `tools/wire-test.js` · 레이스웨이 `lnRw`, 비상방송선 `lnFs`, 랙 구간 표시 `lnZnRv`, 랙 오르내림 `pk` |
 | `js/508-circuit.js` | 번호 표시·케이블 표 줄을 누르면 그 케이블: 표·번호 읽기 `cirGet`, 누름 `cirTap`, 창 `cirPop`, 이 쪽 길 `cirRoute`·전체 `cirFull`, 표 없는 번호 `cirLone` |
 | `js/509-fdsan.js` | 간선 회로 ↔ 산출서 fdSan*: 산출서 묶음 `fdSanC`, 짝짓기 `fdSanX`, 회로 줄 글 `fdSanTx`, 카드 `fdSanHtml`, 검토 목록 `fdSanRv`·`fdSanGo`. 시험 `tools/wire-test.js` |
 | `js/511-tray-home.js` | 통신 귀로 tk*: 화살표 → 트레이(배관+전선) → 랙·층 단자함(전선만). 도착지 `tkDst`, 층마다 트레이 잇기 `tkNet`, 붙이기 `lnTrHm`(H.L에 ty 트레이 길이·tk·E 그릴 줄), 입상·입하는 층 높이만큼. 시험 `tools/tel-test.js` · 트레이 토막 잇기 `tkJoin` |
 | `js/512-tap-info.js` | 누르면 정보 tp*: 배선 `tpRun`·분전반 `tpPan`(이름 `tpNm` = 심벌 오른쪽 글자, 함 크기 = 결선도·내역), 창 #tpPop. 전등 도면 조명 먼저 켜기 `tpLt`(S.cxAu), 기구·배선 전부 `tpAll`·`tpWr`, 배선 표시를 선 방향 띠로 `tpBand` |
-| `js/513-trunk.js` | 간선 한 줄씩 tq*: 산출서의 ‘A ∼ B’ 줄 `tqRows`(산식 나누기 `tqEx` 수평·층·오르내림) → 번호표 대신 간선 엔진(505)에 넣기 `tqSets`(lnFdGet이 부름, 묶음 s.gk·확인만 s.cp), 범례·구역 표시 빼기 `tqLgd`, 이름 잇기 `tqAlias`, 이름표 없는 끝점 `tqPlc`, 옥외 배치도 잇기 `tqOut`, 도어릴리즈 줄줄이 `tqDoor`, 바뀐 이름 `tqSw`, 이름 살피기 `tqNmCk`, 트레이 토막 잇기 `tqJoin`·수직 자리 `tqUd`·층 끝 `tqEnd`, 견주기 `tqList`, 검토 목록 `tqRv`·`tqNmRv`, 목록 창 `tqOpen`, 도면 막대 `tqShow`·`tqBar`. 확인·의견은 검토(640)의 rv2Q에 id tq-…로. 시험 `tools/rack-test.js` |
+| `js/513-trunk.js` | 간선 한 줄씩 tq*(도면에 잘못 적힌 이름 `tqFixN`): 산출서의 ‘A ∼ B’ 줄 `tqRows`(산식 나누기 `tqEx` 수평·층·오르내림) → 번호표 대신 간선 엔진(505)에 넣기 `tqSets`(lnFdGet이 부름, 묶음 s.gk·확인만 s.cp), 범례·구역 표시 빼기 `tqLgd`, 이름 잇기 `tqAlias`, 이름표 없는 끝점 `tqPlc`, 옥외 배치도 잇기 `tqOut`, 도어릴리즈 줄줄이 `tqDoor`, 바뀐 이름 `tqSw`, 이름 살피기 `tqNmCk`, 트레이 토막 잇기 `tqJoin`·수직 자리 `tqUd`·층 끝 `tqEnd`, 견주기 `tqList`, 검토 목록 `tqRv`·`tqNmRv`, 목록 창 `tqOpen`, 도면 막대 `tqShow`·`tqBar`. 확인·의견은 검토(640)의 rv2Q에 id tq-…로. 시험 `tools/rack-test.js` |
 | `js/513-equip.js` | 장비 배치도 표 eq2*: SYMBOL·SPEC·Q'TY 읽기 `eq2Tab`, 도면 기호 수·내역과 비교 `eq2Chk`, 검토 목록 `eq2Rv` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진, DXF 쓰기 `plDxf`(블록은 한 번만)·여러 파일을 하나로 `dxJob`→`plDxf(쪽,J)`→`dxEnd` |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
@@ -118,7 +118,7 @@
 | `js/590-edit-trash.js` | 고치기·지우기·휴지통·자료 정리 |
 | `js/595-drive.js` | 드라이브 큰 폴더 `gRoot`(표 gg=root), 자리로 폴더 찾기 `gDir`, 저절로 정리 `gdAuto`(옛 모양 나누기 `gdSplit`·겹친 폴더 `gdMerge`·자리 바뀐 것 `gpSettle`), 창 `gdSheet` |
 | `js/600-print.js` | 한 번에 인쇄 |
-| `js/604-fast.js` | 빠른 도면(차수 r.fx, .gdz): 쓸 수 있나 `fxOk`·열기 `fxDoc`·만들기 `fxMake`·한가할 때 `fxIdle`. 묶고 푸는 일은 워커 `cad-fast.js` |
+| `js/604-fast.js` | 빠른 도면(차수 r.fx, .gdz): 쓸 수 있나 `fxOk`·열기 `fxDoc`·만들기 `fxMake`·한가할 때 `fxIdle`, 놓은 .gdz 열기 `fxTake`. 묶고 푸는 일은 워커 `cad-fast.js` |
 | `js/605-phone-pdf.js` | 폰용 PDF(차수 r.vw): 만들기 `vwMake`, 폰에서 열기, DWG와 같은 저장 이름 `vwTag` |
 | `js/606-shrink.js` | 사진·PDF 용량 줄이기 `szFile`·`szPdf`·`szSheet`, 문서에 넣을 사진 `photoUrls` |
 | `js/607-read-doc.js` | 문서 읽기 rd*: hwp·hwpx·docx·xlsx·csv·html → 덩이 [{t}\|{h}\|{tab}\|{im}] → 글자 `rdText`·화면 `rdHtmlOf`·엑셀 `rdSheets`. HTML → PDF 파일 `htPdf`(펼치는 틀 `htFrame`), 그림 쪽 PDF `imPdf` |
