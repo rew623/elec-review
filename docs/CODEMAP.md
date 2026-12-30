@@ -90,7 +90,7 @@
 | `js/695-practice.js` | 연습용 사업 ts*(`p.test`): 고르기 줄 `tsBar`, 한 사업만 `tsPut`, 모으는 함수를 `tsWrap`으로 감쌈 — 사업을 훑어 모으는 화면을 새로 만들면 여기에 한 줄 |
 | `js/700-fixbox.js` | 고칠 점 모음 fx*: 화면 찍기 `fxShot`, 적기 `fxForm`, 모음 `fxSheet`, 보내기 `fxSend` |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
-| `js/535-tf-chk.js` | 통신·소방 점검: 계통도↔평면도 `tfSys`, 배관 충전율·수신기 회로·감지기 종류 `tfChk` |
+| `js/535-tf-chk.js` | 통신·소방 점검: 계통도↔평면도 `tfSys`(둘러싸인 숫자 `tfRing`), 배관 충전율·수신기 회로·감지기 종류 `tfChk` |
 | `js/536-myfix.js` | 내가 고친 것 mf*: 모으기 `mfGet`(배선 `mfWire`·간선 `mfFeed`·심벌 `mfSym`·규격/기준 `mfOpt`), 앱 값 `mfBare`, 목록 `mfSheet`, 되돌리기 `mfUndo`, Claude에게 보내기 `mfSend`(그림 `mfPic`, 자료 `mfJson`·`mfFrag`, 글 `mfText`). 받은 자료 시험 `tools/fb-test.js` |
 | `js/537-edit-qty.js` | 수량 고치기(모든 도면 같은 막대 `eqBar`): 빼기·더하기 `eqTap`·네모 `eqBox`·처음으로 `eqReset`, PDF 고친 것 `pxEd`(ed-pxed-지문) |
 | `js/538-draft.js` | 재기·덧그리기·글자 찾기(DR): 명령표 `DR_A`, 모양 `drGeo`, 붙기 `drSnap`, 막대 `drBar`, 인쇄에 섞기 `plSub`(DWG)·`drLib`(PDF), 저장 ed-dr- |
@@ -102,7 +102,7 @@
 | `js/545-arch.js` | 건축 도면 정보 ah*: 마감표 `ahTab`·층 높이 `ahLv`·보 `ahBm`·CH `ahCH` → `ahScan`·`ahPack`(plan.arch), 방 짝짓기 `ahFind`·`ahRooms`, 점검 `ahChkPg`·`ahChk`·`ahAll`, 꼬리표 `ahMk`·`ahPaint`, 창 `ahSheet`·`ahRoom`, 저절로 읽기 `ahAuto` · 사업마다(`ahWho` 고르기, `ahMove` 옮기기) |
 | `js/546-sound.js` | 방송·음향 미리 보기 sd*(PV_X.snd): 울림·소리 크기·STI `sdRun`, 스피커 갈래 `SD_T`, 흡음률 `sdAl`, 앰프·장비 점검 `sdSheet`(`SD_EQ`) |
 | `js/540-back-simple.js` | 뒤로 버튼·사진 크게·폰 간단 모드·출장 끝·학교 연결 |
-| `js/541-split.js` | 화면 나누기 막대(`.sp` data-sp: q 도면·m 지도, `spGet`·`spPut`·`spOpen`, 기기별 ed-split)·크게 볼 때 ◀ 이름 ▶ `pgNav` — 모양은 css/139-split |
+| `js/541-split.js` | 화면 나누기 막대(`.sp` data-sp: q 도면·m 지도, `spGet`·`spPut`·`spOpen`, 기기별 ed-split)·크게 볼 때 ◀ 이름 ▶ `pgNav`·기구 칩 줄 `ckBar` — 모양은 css/139-split |
 | `js/547-mat.js` | 자재 치수 mt*: 케이블 바깥지름 `MT_W`(`mtOd`), 전선관 `MT_P`(`mtPi` 안지름), 트레이 `MT_T`·재질 `MT_M`, 도면 글 → 케이블 `mtRead` |
 | `js/548-amp.js` | 허용전류표 am*: 표 `AM_T`, 보정 `AM_C`(온도)·`AM_G`(묶음), 한 칸 `amOf`, 창 `amOpen`. 검토는 `S.set.amp`(160 `iz`·`ampPh`·`amNew`). 시험 `tools/tray-test.js` |
 | `js/549-tray3d.js` | 트레이·전선관 3D t3*: 배치 `t3Tray`·`t3Pipe`·`t3Duct`, 판정 `t3Judge`, 단면 `t3Draw`, 입체 `t3Build`, 창 `t3Open`·`t3Form`, 도면에서 `t3Fd`·`t3Wr`·`t3Docs`, 검토 목록 `t3Rv`. 시험 `tools/tray-test.js` |

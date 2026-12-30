@@ -2019,8 +2019,10 @@ body.stbig #v-qty .hint{display:none}
 #pgNav button{flex:none;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:14px;background:var(--bg);font-size:15px}#pgNav button:disabled{opacity:.35}
 #pgNav label{position:relative;flex:1;min-width:0;padding:0 12px;text-align:center}#pgNav b,#pgNav small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgNav b{font-size:13.5px}#pgNav small{font-size:11.5px;color:var(--muted)}#pgNav select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
 @media(min-width:980px){#pgNav{max-width:max(210px,calc(100% - 540px))}}
-.stage:not([data-mode=pan])[data-mode] #pgNav,.stage.pv-on #pgNav{display:none}
-@media(max-width:979px) and (orientation:landscape){#pgNav{left:6px;top:6px;flex-direction:column}#pgNav label{display:none}}
+.stage:not([data-mode=pan])[data-mode] #pgNav,.stage.pv-on #pgNav,.stage:not([data-mode=pan])[data-mode] #ckBar,.stage.pv-on #ckBar{display:none}
+#ckBar{position:absolute;left:10px;top:76px;z-index:6;display:flex;gap:6px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;padding:3px 3px 9px;touch-action:pan-x}#ckBar[hidden]{display:none}#ckBar::-webkit-scrollbar{display:none}
+#ckBar button{flex:none;min-height:38px;padding:4px 13px;border:0;border-radius:999px;font-size:12.5px;white-space:nowrap;background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);box-shadow:0 3px 12px rgba(0,12,40,.16)}#ckBar button[aria-pressed=true]{background:var(--ink);color:var(--panel);box-shadow:0 0 0 2px var(--panel),0 3px 12px rgba(0,12,40,.3)}#ckBar i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+@media(max-width:979px) and (orientation:landscape){#pgNav{left:6px;top:6px;flex-direction:column}#pgNav label{display:none}#ckBar{left:70px;top:6px;max-width:calc(100% - 150px)}}
 /* v12.20 도면 넘기기·움직이기 */
 #cv{position:relative;transform-origin:0 0}#drCv{transform-origin:0 0}
 #pgU{position:absolute;inset:0;overflow:hidden;pointer-events:none}#pgU[hidden]{display:none}#pgU>*{position:absolute;left:0;top:0;transform-origin:0 0}

@@ -62,10 +62,12 @@ function v9SideFill(){var sb=$('v9side');if(!sb)return;var cur=S.cur&&S.cur.p,el
   var t=S.tab;sb.querySelectorAll('[data-v9t]').forEach(function(b){var x=V9NAV[+b.dataset.v9t];b.setAttribute('aria-current',String(v9On(x,t)))});
   var nb=sb.querySelector('[data-v9n="home"]');if(nb){var n=0;try{n=tdMerge(todayItems()).filter(function(x){return x.late}).length}catch(e){}nb.textContent=n?n:'';nb.hidden=!n}
   var ft=$('v9Ft');if(ft)ft.innerHTML='<span>v'+esc(typeof APP_VERSION!=='undefined'?APP_VERSION:'')+'</span>';
-  document.body.classList.toggle('v9-mini',V9_MINI.indexOf(t)>=0||localStorage.getItem('ed-v9col')==='1')}
+  var mn=v9ColK(t);document.body.classList.toggle('v9-mini',mn[1]);var cb=$('v9Col');if(cb){cb.setAttribute('aria-expanded',String(!mn[1]));cb.title=mn[1]?'메뉴 펴기':'메뉴 접기'}}
+/* 넓게 보는 화면(도면 등)은 처음에 접어 두고, 펴면 그쪽만 따로 기억한다 → [저장 이름, 접힘] */
+function v9ColK(t){var q=V9_MINI.indexOf(t)>=0,k=q?'ed-v9colq':'ed-v9col',v=localStorage.getItem(k);return [k,q?v!=='0':v==='1']}
 function v9Side(){if($('v9side'))return;var a=document.createElement('aside');a.id='v9side';a.className='v9-side';a.innerHTML=v9SideHtml();document.body.appendChild(a);document.body.classList.add('v9-hasside');
   a.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-    if(d.v9q!=null)V9NAV[+d.v9q][3]();else if(d.v9t!=null){v9Go(V9NAV[+d.v9t]);window.scrollTo(0,0)}else if(d.v9p)v7go(d.v9p);else if(b.id==='v9Col'){var c=localStorage.getItem('ed-v9col')==='1';try{localStorage.setItem('ed-v9col',c?'0':'1')}catch(x){}v9SideFill()}});v9SideFill()}
+    if(d.v9q!=null)V9NAV[+d.v9q][3]();else if(d.v9t!=null){v9Go(V9NAV[+d.v9t]);window.scrollTo(0,0)}else if(d.v9p)v7go(d.v9p);else if(b.id==='v9Col'){var c=v9ColK(S.tab);try{localStorage.setItem(c[0],c[1]?'0':'1')}catch(x){}v9SideFill();if(S.tab==='qty')setTimeout(function(){resize();if(S.segs.length)fitView();draw()},220)}});v9SideFill()}
 var _setTab90=setTab;setTab=function(){var r=_setTab90.apply(this,arguments);try{v9SideFill()}catch(e){}return r};
 var _psave90=PDB.save;PDB.save=function(){var r=_psave90.apply(this,arguments);try{setTimeout(v9SideFill,50)}catch(e){}return r};
 /* 머리 로고·이름 */

@@ -56,7 +56,7 @@ function sfProg(sh){var R=sh.rows,h=-1,C={},i,san=[],sec='',zn='',pn='',ck='',nm
   for(i=0;i<R.length;i++){var r=R[i];if(!r||!r.length)continue;var a=sfT(r[0]),m;if(m=a.match(/공사\s+(.+?)\s*\[\s*(\d+)\s*EA\s*\]\s*$/)){var w=m[1].match(/^(.*?설비공사|.*?공사|\S+)\s+(.+)$/)||[0,m[1],m[1]],f=w[2].replace(/\s/g,''),sj=w[1].replace(/\s|설비공사|공사/g,''),k=f.match(/^(지하|B)?(\d{1,2})(?:F|층)$/i);sec=w[1].replace(/\s+/g,'');zn=(k?(k[1]?'지하':'')+k[2]+'층':/^(PIT|옥상|옥탑|지붕)/.test(f)?f.replace(/층$/,'')+'층':'')+(k||/^(PIT|옥상|옥탑|지붕)/.test(f)?sj:f.replace(/설비공사|설비/g,''));mu=+m[2]||1;pn=ck=nm='';L=null;continue}
     if(a.replace(/\s/g,'')==='회로명')continue;if(/^\/?\s*>>/.test(a)){L=null;continue}var sp=tt(r,'sp'),n=tt(r,'n'),q=qNum(r[C.q]);
     if(a){nm=a;L=null;var ar=a.split(/\s*=+>\s*/);if(ar.length===2&&ar[0]&&ar[1]&&!sp){pn=ar[0]+' ∼ '+ar[1];ck=''}else{ck=/^[A-Z]{1,4}-?\d{0,3}[A-Z]?$/.test(a)?a:'';if(!ck&&!sp)pn=/^[A-Z]{1,4}-/.test(a)?a:pn}}
-    if(sp){L={pn:pn,ck:ck,sec:sec,z:zn,nm:nm,sp:sp,ex:tt(r,'ex'),q:0,r:i,it:[]};if(mu>1)L.m=mu;if(q)L.n0=q}if(!n||!L)continue;var v=qNum(r[C.t]),g=qNum(r[C.g])||1,u=tt(r,'u');if(!v)continue;
+    if(sp){L={pn:pn,ck:ck,sec:sec,z:zn,nm:nm,sp:sp,ex:tt(r,'ex'),q:0,r:i,it:[]};if(mu>1)L.m=mu;if(q)L.n0=q;/* '수직' 줄은 오르내림: 다른 양식의 ⓟ 표시로 */if(/수직/.test(sp)&&!/[ⓟ↑]/.test(L.ex))L.ex=L.ex.replace(/(^|\+)\s*(?=\d)/g,'$1ⓟ')}if(!n||!L)continue;var v=qNum(r[C.t]),g=qNum(r[C.g])||1,u=tt(r,'u');if(!v)continue;
     if(!L.it.length){san.push(L);if(/^m$/i.test(u)){L.q=Math.round(v/g*1e3)/1e3;var x=tt(r,'x');if(/[(*]/.test(x))L.ex=x}else L.q=q||v}L.it.push({n:n,s:tt(r,'s'),u:u,q:v*mu,g:g})}
   if(san.length)sh.san=san}
 function sfSheet(sh){if(sh.san||!sh.rows||sh.rows.length<3)return null;return sfWide(sh)||sfList(sh)}
