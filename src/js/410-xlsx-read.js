@@ -276,7 +276,7 @@ function copyAllPanels(){
 function fillPageSelect(){
   var sel=$('pageSel');if(!sel||!S.idx)return;var h='';
   cellsOf().forEach(function(c){var rows=S.idx.filter(function(r){return cellKey(r.no,r.page,r.title)===c.k});if(!rows.length)return;
-    h+='<optgroup label="'+esc(String(c.name).replace(/\s*\(\dxx\)$/,''))/* 번호대는 도면마다 다르다 */+'">'+rows.map(function(r){return '<option value="'+r.page+'">'+(r.no?shNo(r.no)+' ':'')+esc(r.title||(r.page+'쪽'))+'</option>'}).join('')+'</optgroup>'});
+    h+='<optgroup label="'+esc(String(c.name).replace(/\s*\(\dxx\)$/,''))/* 번호대는 도면마다 다르다 */+'">'+rows.map(function(r){return '<option value="'+r.page+'">'+(r.no?shNo(r.no)+' ':'')+esc(r.title||(r.page+'쪽'+(r.bk?' (바탕만 있는 장)':'')))+'</option>'}).join('')+'</optgroup>'});
   if(S.pageNum&&!S.idx.some(function(r){return r.page===S.pageNum}))h+='<option value="'+S.pageNum+'">'+esc(S.pageName||'')+' '+S.pageNum+'쪽 (목록 읽는 중)</option>';
   sel.innerHTML=h;if(S.pageNum)sel.value=S.pageNum;
 }

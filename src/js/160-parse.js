@@ -257,7 +257,7 @@ function conduitFindings(cd,S){
 /* 'LC-1~5'처럼 묶어 적은 분전반 → LC-1 … LC-5 */
 function pnRng(k){var m=String(k).match(/^(.*?)(\d{1,2})[~∼](?:\D*)(\d{1,2})$/),K=[];if(!m||+m[3]<=+m[2]||m[3]-m[2]>30)return [k];for(var i=+m[2];i<=+m[3];i++)K.push(m[1]+i);return K}
 /* 결선도의 회로 이름 'TR(전열)6' → TR6. 상 표시(L1·L2·L3)·예비는 아니다 */
-function ckNm(t){t=String(t||'').toUpperCase();var c=t.replace(/\(.*?\)|[\s.]/g,'');return /^[A-Z]{1,4}\d{1,2}$/.test(c)&&!/^(SP|ET|NT)\d/.test(c)&&!(/^L[123]$/.test(c)&&!/\(/.test(t))?c:''}
+function ckNm(t){t=String(t||'').toUpperCase();var c=t.replace(/\(.*?\)|[\s.]/g,'');return /^[A-Z]{1,4}\d{1,2}$/.test(c)&&(!/^(SP|ET|NT)\d/.test(c)||/^ET\d/.test(c)&&/\((?![^)]*접지)[^)]*[가-힣]/.test(t)/* 'ET1 (전기온수기)'는 접지단자가 아니라 회로 */)&&!(/^L[123]$/.test(c)&&!/\(/.test(t))?c:''}
 /* 한 결선도에 같은 회로 이름이 두 번 */
 function ckDup(P){var L=[];P.forEach(function(p){var C={};p.br.forEach(function(b){var c=ckNm(b.name);if(c)(C[c]||(C[c]=[])).push((String(b.name).match(/\(([^)]*)\)/)||[,''])[1])});Object.keys(C).forEach(function(c){if(C[c].length>1)L.push({p:p,c:c,d:C[c].filter(function(v,i,a){return v&&a.indexOf(v)===i})})})});if(!L.length)return [];var f=function(o){return o.p.name+' '+o.c+(o.d.length>1?'('+o.d.join('·')+')':'')};
   return [{c:'분전반',sev:'warn',t:'결선도에 같은 회로 이름이 두 번 적혀 있어요 — '+L.slice(0,6).map(f).join(', ')+(L.length>6?' 외 '+(L.length-6):''),pg:L[0].p.page||0,ps:rv2Ps(L.map(function(o){return o.p.page})),f:[L[0].c,L[0].p.name],op:'분전반 결선도에 같은 회로 이름이 두 번 적힘: '+L.map(f).join(', ')+'. 회로 이름을 바로잡고 평면도와 맞추어 주시기 바랍니다.'}]}

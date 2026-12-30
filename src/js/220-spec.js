@@ -90,7 +90,7 @@ function roleState(r){var st=(r&&r.steps)||{},a={recv:!!r,spec:!!(S.spec&&S.spec
 function doubtList(){
   var D=[],pg={};
   aiLegPages().forEach(function(p){var r=LEGRES[p];aiItems(r).forEach(function(it){if(it.qty!=null&&it.n!==it.qty){D.push({page:+p,t:(r.pn||p+'쪽')+' '+it.type+'형('+(it.desc||'')+'): 전등표 '+it.qty+' / 앱이 센 수 '+it.n+(it.bare?' (기호 없는 기구 추정)':'')});pg[p]=1}})});
-  (S.idx||[]).forEach(function(r){if(!r.no||!r.title){D.push({page:r.page,t:r.page+'쪽: 도면번호·도면명을 못 읽음(분류·짝짓기에서 빠졌을 수 있음)'})}});
+  (S.idx||[]).forEach(function(r){if((!r.no||!r.title)&&!r.bk){D.push({page:r.page,t:r.page+'쪽: 도면번호·도면명을 못 읽음(분류·짝짓기에서 빠졌을 수 있음)'})}});
   ((S.rev&&S.rev.panels)||[]).forEach(function(p){if(p.sev&&p.sev!=='ok'&&p.findings&&p.findings.length){D.push({page:p.page,t:'분전반 '+p.name+': '+p.findings.slice(0,2).map(function(f){return typeof f==='string'?f:(f.t||f.msg||'')}).join(' / ')})}});
   (S.spx||[]).forEach(function(x){if(x.inD&&!x.inB)D.push({page:x.pages[0],t:'규격 '+x.k+': 도면('+x.pages.join(',')+'쪽)에는 있는데 내역에서 못 찾음'});else if(!x.inD&&x.inB)D.push({page:null,t:'규격 '+x.k+': 내역('+fmtQ(x.q)+')에만 있고 도면 글자에서 못 찾음'})});
   return D;

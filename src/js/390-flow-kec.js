@@ -381,7 +381,7 @@ function renderCls(){
     var pl=d.querySelector('.plist');
     shown.forEach(function(r){
       var b=document.createElement('button');b.type='button';b.className='prow'+(r.no&&!r.title?' miss':'')+(r.diff?' diff':'');
-      b.innerHTML='<span class="pn">'+(r.no?shNo(r.no):'-')+'</span><span class="pt">'+esc(r.title||(r.no?'(도면명 확인 필요)':'(번호 없음)'))+(r.diff?'<br><small class="sub">목록표: '+esc(r.listTitle)+'</small>':'')+'</span><span class="pp">'+r.page+'쪽</span>';
+      b.innerHTML='<span class="pn">'+(r.no?shNo(r.no):'-')+'</span><span class="pt">'+esc(r.title||(r.no?'(도면명 확인 필요)':r.bk?'(바탕만 있는 장 — 표제란 없음)':'(번호 없음)'))+(r.diff?'<br><small class="sub">목록표: '+esc(r.listTitle)+'</small>':'')+'</span><span class="pp">'+r.page+'쪽</span>';
       b.addEventListener('click',function(){openFromCls(r.page)});
       pl.appendChild(b);
     });

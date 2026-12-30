@@ -45,5 +45,10 @@ try{await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunc
  ok('육각형 안 숫자만 케이블 번호로 보고 개수에서 뺌',RG.join()==='12,7',RG);
  const LS=JSON.parse(await p.evaluate(()=>window.__ev(`(function(){var o=lnT,L=[{os:7},{os:null},{lt:'S'},{os:10}],r=['가상1층 CCTV설비 평면도','가상1층 전관방송설비 평면도','가상1층 전열설비 평면도'].map(function(t){lnT=function(){return t};return lnLgS(L,1).length});lnT=o;return JSON.stringify(r)})()`)));
  ok('방송 평면도에서 배운 표시 없는 선은 CCTV로 번지지 않고 전열은 그대로 빌림',LS.join()==='2,3,4',LS);
+ /* v12.59 칸으로 나눈 결선도(NO|이름, 차단기 아래 회로) · 전기온수기 ET · 바탕만 있는 장 · 가운데 맞춘 'SYM.' 표 */
+ const PT=JSON.parse(await p.evaluate(()=>window.__ev(`(function(){var T=[],t=function(s,x,y){T.push({s:s,x:x,y:y,z:3.5,w:s.length*2.6})},bk=function(x,y,k,p,a,b,g,d){t(k,x,y);t(p,x+19,y);t(a,x+33,y);t(b,x+47,y);t(g,x+3,y+7);t(d,x+24,y+7)},pn=function(x,nm){t('MCCB',x,90);t('P',x+19,90);t('AF',x+32,90);t('AT',x+46,90);t('NO',x+3,97);t(nm,x+30,97);t('MCCB',x+162,90);t('P',x+181,90);t('AF',x+194,90);t('AT',x+208,90);bk(x+162,97,'MCCB','4P','125','100','-','-');bk(x,130,'ELB','2P','32','20','R1','전 열');bk(x+162,130,'ELB','2P','32','20','W1','화장실 전열');bk(x,152,'ELB','2P','32','20','ET1','전기온수기');bk(x+162,152,'ELB','2P','32','20','SP','SPARE')};pn(70,'LN-가상');pn(308,'LN-2');return JSON.stringify(elPanels(T).map(function(p){return [p.name,p.main&&p.main.at,p.br.map(function(b){return b.tag}).join()]}))})()`)));
+ ok('칸으로 나눈 결선도: 분전반마다 이름·주차단기·회로',JSON.stringify(PT)===JSON.stringify([['LN-가상',100,'R1,W1,ET1,SP'],['LN-2',100,'R1,W1,ET1,SP']]),PT);
+ const ET=JSON.parse(await p.evaluate(()=>window.__ev(`JSON.stringify([ckNm('ET1 (전기온수기)'),ckNm('ET1'),ckNm('ET1 (접지단자)'),cxBare({texts:[{s:'1,400'},{s:'Y5'},{s:'교실'}]},{no:'',t:'',tx:[0,1,2]}),cxBare({texts:[{s:'지상1층 전등설비 평면도'}]},{no:'',t:'',tx:[0]})])`)));
+ ok('전기온수기 ET1은 회로, 접지단자는 아님 · 표제란 없는 바탕 장',JSON.stringify(ET)==='["ET1","","",1,0]',ET);
  ok('오류 없음',!er.length,er)}catch(e){ok('끝까지',false,e.message.slice(0,400))}
 await b.close();srv.close();console.log(bad?'틀림 '+bad:'모두 맞음');process.exit(bad?1:0)})();

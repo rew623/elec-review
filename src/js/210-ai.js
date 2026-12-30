@@ -38,14 +38,14 @@ function aiPack(){
 }
 function aiCardHtml(){
   var pg=aiLegPages(),lp=lightPages(),B=(S.qaFiles||[]).length;
-  return '<div class="card ai-card"><div class="ph"><h2>도면 ↔ 내역 대조 (Claude)</h2><span class="ibadge">숫자만 보냄</span></div>'+
-   '<ol class="ai-steps"><li class="'+(pg.length?'ok':'')+'"><b>도면 수량 모으기</b><span>'+(pg.length?'센 도면 '+pg.length+'장':'아직 없음')+(lp.length?' · 전등 도면 '+lp.length+'장':'')+'</span>'+(lp.length?'<button type="button" id="aiCount"'+(S.aiBusy?' disabled':'')+'>'+(S.aiBusy?'세는 중… <span id="aiProg"></span>':'전등 도면 전부 세기')+'</button>':'')+'</li>'+
-   symStepHtml()+'<li class="'+((S.an&&S.an.panels||[]).length?'ok':'')+'"><b>분전반 회로</b><span>'+((S.an&&S.an.panels||[]).length?'결선도에서 읽은 분전반 '+S.an.panels.length+'면 · 차단기 규격별 수량 포함':'분전반 결선도를 찾지 못했어요')+'</span></li>'+'<li class="'+(B?'ok':'')+'"><b>내역 넣기</b><span>'+(B?'파일 '+B+'개':'위에서 엑셀을 넣으세요')+'</span></li>'+
+  return '<details class="card ai-card"'+(S.aiOp?' open':'')+'><summary><b>Claude 앱에 따로 물어볼 때</b><small>안 해도 돼요 — 검토는 앱이 이미 했고, 결과는 검토 목록에 있어요</small></summary>'+
+   '<ol class="ai-steps">'+(S.cad?'<li class="ok"><b>도면 수량</b><span>캐드 도면은 앱이 저절로 세요</span></li>':'<li class="'+(pg.length?'ok':'')+'"><b>도면 수량 모으기</b><span>'+(pg.length?'센 도면 '+pg.length+'장':'아직 없음')+(lp.length?' · 전등 도면 '+lp.length+'장':'')+'</span>'+(lp.length?'<button type="button" id="aiCount"'+(S.aiBusy?' disabled':'')+'>'+(S.aiBusy?'세는 중… <span id="aiProg"></span>':'전등 도면 전부 세기')+'</button>':'')+'</li>'+
+   symStepHtml())+'<li class="'+((S.an&&S.an.panels||[]).length?'ok':'')+'"><b>분전반 회로</b><span>'+((S.an&&S.an.panels||[]).length?'결선도에서 읽은 분전반 '+S.an.panels.length+'면 · 차단기 규격별 수량 포함':'분전반 결선도를 찾지 못했어요')+'</span></li>'+'<li class="'+(B?'ok':'')+'"><b>내역 넣기</b><span>'+(B?'파일 '+B+'개':'위에서 엑셀을 넣으세요')+'</span></li>'+
    '<li><b>Claude에게 맡기기</b><span>자료를 복사해 Claude 앱에 붙여 넣으면, 품명 짝짓기·차이 원인·의견서 문장을 만들어 줘요.</span><div class="g3"><button type="button" class="primary" id="aiCopy">대조 자료 복사</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a><button type="button" id="aiView">미리 보기</button></div></li></ol>'+
-   '<div class="mini">보내는 것: 도면명·타입·수량 숫자와 내역 품목 표뿐이에요. 도면 그림과 PDF 파일은 이 기기 밖으로 나가지 않아요. 복사·붙여넣기는 직접 하시는 거라 무엇이 가는지 미리 보기로 확인할 수 있어요.</div><pre class="ai-pre" id="aiPre" hidden></pre></div>';
+   '<div class="mini">보내는 것: 도면명·타입·수량 숫자와 내역 품목 표뿐이에요. 도면 그림과 PDF 파일은 이 기기 밖으로 나가지 않아요. 복사·붙여넣기는 직접 하시는 거라 무엇이 가는지 미리 보기로 확인할 수 있어요.</div><pre class="ai-pre" id="aiPre" hidden></pre></details>';
 }
 function symStepHtml(){var G=symGroups(),R=grpLoad(),n=Object.keys(R).length,P=symPages();return '<li class="'+(n?'ok':'')+'"><b>콘센트·스위치 세기</b><span>'+(G.length?'지정한 심벌 '+G.length+'종'+(n?' · 센 도면 '+n+'장':''):'심벌을 한 번 지정하면 모든 도면에서 같은 모양을 찾아 세요')+(P.length?' · 전열·전등 도면 '+P.length+'장':'')+'</span><div class="g3"><button type="button" id="symPick">심벌 지정'+(G.length?'·추가':'')+'</button>'+(G.length&&P.length?'<button type="button" id="symCount"'+(S.symBusy?' disabled':'')+'>'+(S.symBusy?'세는 중… <span id="symProg"></span>':'전부 세기')+'</button>':'')+'</div></li>'}
-function bindAi(){
+function bindAi(){var dt=document.querySelector('#v-qa details.ai-card');if(dt)dt.addEventListener('toggle',function(){S.aiOp=dt.open});
   var sp=$('symPick');if(sp)sp.addEventListener('click',symStart);var sc=$('symCount');if(sc)sc.addEventListener('click',function(){if(!S.symBusy)countAllSym()});
   var c=$('aiCount');if(c)c.addEventListener('click',function(){if(!S.aiBusy)countAllLight()});
   var cp=$('aiCopy');if(cp)cp.addEventListener('click',async function(){var t=clMaskTx(await aiPackFull());S.aiCopied=true;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('대조 자료를 복사했어요('+t.length.toLocaleString()+'자). Claude 앱에 붙여 넣으세요.',5000)},function(){var p=$('aiPre');p.hidden=false;p.textContent=t;toast('자동 복사가 안 돼요. 아래 글을 길게 눌러 복사하세요.')})});
@@ -85,9 +85,11 @@ async function revOpen(p,r){
   S.cur={p:p.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}
   if(r.pdf){S.opn={p:p.id,r:r.id,t:Date.now()};var f=await revDoc(r);if(!f)S.opn=null;if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
   S.qaFiles=[];S.qaRes=null;S.qaRaw=[];S.qx=null;
-  if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length)await qaAddFiles(fs)}
+  if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length){S.qaOff=null;S.qaBz=qaAddFiles(fs);if(S.tab==='qa')renderQA();try{await S.qaBz}finally{S.qaBz=null}if(S.tab==='qa')renderQA()}}
   renderHome();
 }
+/* 새로고침·최근 도면처럼 '검토 열기'를 거치지 않고 도면이 열리면 내역이 비어 있다 → 그 차수에 넣어 둔 내역을 저절로 불러온다. 직접 비운 것은 다시 넣지 않는다 */
+async function qaAuto(){if(S.qaBz)return S.qaBz;var d=S.file&&docRev(),r=d&&d.r,p=d&&d.p,f=S.file;if(!r||!(r.xlsx||[]).length||(S.qaFiles||[]).length||S.qaOff===r.id)return false;S.qaBz=(async function(){try{var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(S.file!==f||(S.qaFiles||[]).length)return false;if(!fs.length){S.qaOff=r.id;return false}await qaAddFiles(fs);if(S.file===f&&S.tab==='sum'&&!RV2.busy&&RV2.k===scanKey())setTimeout(rv2Run,50);return true}catch(e){console.warn('내역',e);S.qaOff=r.id;return false}})();try{return await S.qaBz}finally{S.qaBz=null}}
 async function fileRec(f){if(f._real)f=await f._real()||f;var id=pid();await PDB.put(id,f);return {fid:id,name:f.name,size:f.size,type:f.type,mod:f.lastModified}}
 function revForm(p,useCur){
   closeSheet();var n=p.revs.length,h='<div class="es-head"><span class="es-ic">'+ico('layers')+'</span><div><b>'+esc(p.name)+' · 새 차수</b><div class="mini">도면 PDF와 내역 엑셀을 차수별로 이 기기에 보관해요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>';

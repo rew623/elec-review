@@ -91,7 +91,7 @@ function qaRun(files){qaGrp(files);
     d.nae.forEach(function(o){var R=o.p.rows,hd=R[o.p.h]||[],ci=-1,sec='',gov=false;
       for(var j=0;j<hd.length;j++)if(/공종코드/.test(qS(hd,j)))ci=j;
       for(var i=o.p.h+2;i<R.length;i++){var r=R[i]||[],q=qNum(r[3]),nm=qS(r,0).trim();
-        if(nm&&q==null&&(r[3]==null||r[3]==='')){var code=ci>=0?qS(r,ci):'';if(!/합\s*계|소\s*계/.test(nm)){sec=nm;gov=/관급/.test(nm)||(/^0102/.test(code)&&!/^소방/.test(disc))}continue}
+        if(nm&&q==null&&(r[3]==null||r[3]==='')){var code=ci>=0?qS(r,ci):'';if(!/합\s*계|소\s*계/.test(nm)){sec=nm;gov=/관급/.test(nm+' '+qS(r,1))||(/^0102/.test(code)&&!/^소방/.test(disc))}continue}
         if(!nm||q==null)continue;
         var u=[qNum(r[4])||0,qNum(r[6])||0,qNum(r[8])||0,qNum(r[10])||0],a=[qNum(r[5])||0,qNum(r[7])||0,qNum(r[9])||0,qNum(r[11])||0],lab=['재료비','노무비','경비','합계'];
         for(var t=0;t<4;t++){if(Math.abs(u[t]*q-a[t])>Math.max(t===3?3.01:1.01,Math.abs(a[t])*1e-6)&&Math.abs(Math.floor(u[t]*q)-a[t])>1&&Math.abs(u[t]*q/100-a[t])>1)c5.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:nm+' '+qS(r,1),a:lab[t]+' 단가 '+u[t].toLocaleString()+' × '+q,b:'금액 '+a[t].toLocaleString()})}
@@ -152,7 +152,7 @@ function renderQA(){
   $('qaIn').addEventListener('change',function(e){qaAddFiles([].slice.call(e.target.files||[]));e.target.value=''});
   box.querySelectorAll('[data-qx]').forEach(function(b){b.addEventListener('click',function(){S.qaFiles=S.qaFiles.filter(function(x){return x.name!==b.dataset.qx});S.qaRes=S.qaFiles.length?qaRun(S.qaFiles):null;renderQA()})});
   var cp=$('qaCopy');if(cp)cp.addEventListener('click',function(){var L=[['검토','구분','품목','값1','값2','위치','구역']];R.forEach(function(c){c.items.forEach(function(x){L.push([c.t,QA_LV[c.lv.trim()][1],x.m,x.a,x.b,x.w,x.s||''])})});copyText(L.map(function(r){return r.join('\t')}).join('\n'))});
-  var cl=$('qaClr');if(cl)cl.addEventListener('click',function(){S.qaFiles=[];S.qaRes=null;renderQA()});
+  var cl=$('qaClr');if(cl)cl.addEventListener('click',function(){var d0=docRev();S.qaOff=d0&&d0.r?d0.r.id:null;S.qaFiles=[];S.qaRes=null;renderQA()});
   box.querySelectorAll('.qa-tile').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var el=document.querySelector(a.getAttribute('href'));if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}})});
   bindStudy(box);
 }
