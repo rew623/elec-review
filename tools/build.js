@@ -12,7 +12,8 @@ const SHELL=['index.html','app.css','app.js','kec-data.js','law-data.js','kds-da
 const rd=(root,f)=>fs.readFileSync(path.join(root,f),'utf8'),ls=(root,d,e)=>fs.readdirSync(path.join(root,'src',d)).filter(f=>f.endsWith(e)).sort((a,b)=>parseInt(a)-parseInt(b)||(a<b?-1:1));
 function parts(root){root=root||R;const v=rd(root,'src/VERSION').trim();
   const css=ls(root,'css','.css').map(f=>rd(root,'src/css/'+f)).join(''),js="(function(){\n'use strict';\n"+ls(root,'js','.js').map(f=>'/* ▶ src/js/'+f+' */\n'+rd(root,'src/js/'+f)).join('')+'})();\n';
-  return {v,css,js:js.replace("var APP_VERSION='__VERSION__';","var APP_VERSION='"+v+"';"),html:rd(root,'src/index.html').split('__VERSION__').join(v)}}
+  const rv=crypto.createHash('sha256').update(ls(root,'js','.js').filter(f=>/^(49\d|50\d|51[0-3])/.test(f)).map(f=>rd(root,'src/js/'+f)).join('')).digest('hex').slice(0,10);/* 도면 읽는 규칙의 지문(507 LN_RV) */
+  return {v,css,js:js.replace("var APP_VERSION='__VERSION__';","var APP_VERSION='"+v+"';").replace("var LN_RV='__LNRV__';","var LN_RV='"+rv+"';"),html:rd(root,'src/index.html').split('__VERSION__').join(v)}}
 function make(root){root=root||R;const p=parts(root),o={'app.css':p.css,'app.js':p.js};
   o['index.html']=p.html.replace('<!--CSS-->',()=>'<link rel="stylesheet" href="app.css?v='+p.v+'">').replace('<!--JS-->',()=>'<script src="app.js?v='+p.v+'"></script>');
   const h={};SHELL.forEach(f=>{const b=o[f]!=null?Buffer.from(o[f]):fs.readFileSync(path.join(root,f));h[f]=crypto.createHash('sha256').update(b).digest('hex').slice(0,16)});
