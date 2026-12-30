@@ -55,5 +55,5 @@ function cxsJoin(A){var nr=0,nh=0,np=0,nt=0;A.forEach(function(a){var C=a.C,s=C.
   var J={v:2,cap:c0.cap,name:c0.name,nseg:nr,pts:pts,lens:lens,lay:lay,col:col,tri:tri,triL:triL,triC:triC,texts:X,ins:I,f:c0.f,ox:c0.ox,oy:c0.oy,pw:mx,ph:my,over:A.some(function(a){return a.C.over})?1:0,units:c0.units,L:L,layers:L.map(function(l){return l.n}),fp:c0.fp,pv:c0.pv,opg:c0.opg,ofr:c0.ofr,src:A.map(function(a){return a.name})};
   if(anyT){J.lt=lt;J.LT=LT}if(anyW)J.lw=lw;if(im.length)J.im=im;if(oi.length)J.oi=oi;if(Object.keys(miss).length)J.miss=miss;
   /* 도면번호 머리(EE-·ET-)가 섞이면 번호가 겹치지 않게(490 cxFrames와 같은 약속) */var pc={};FR.forEach(function(u){if(u.pre)pc[u.pre]=(pc[u.pre]||0)+1});var ps=Object.keys(pc).sort(function(a,b){return pc[b]-pc[a]});FR.forEach(function(u){var i=ps.indexOf(u.pre);if(i>0&&u.num!=null)u.num+=i*10000});J.sfr=FR;J.frPs=ps;return J}
-var _cxFramesS=cxFrames;cxFrames=function(C){return C.sfr||_cxFramesS.apply(this,arguments)};
+var _cxFramesS=cxFrames;cxFrames=function(C,old){var F=C.sfr||_cxFramesS.apply(this,arguments);if(!old)try{shlFix(C,F)}catch(e){console.warn('목록표',e)}return F};
 var _cadProgS=cadProg;cadProg=function(step,pct){return _cadProgS.call(this,(S.cxsN?S.cxsN+' — ':'')+step,pct)};

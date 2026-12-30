@@ -72,6 +72,7 @@
 | `js/495-cad-set.js` | 나뉜 도면 한 벌: 차수의 DWG 여러 개를 이어 하나처럼 `revDoc`·`cxsJoin`(파일마다 축척은 `fr.sf`), 여러 개 골라 열기 `cxsOpen`, 도면 합치기 `cxsPick`(저장은 608 `FC_DO.join`), 외부참조 끼우기 `cxr*`(판독기가 묻는 이름의 파일을 찾아 줌) |
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
+| `js/498-sheet-list.js` | 도면목록표·도면명 shl*: 목록표 읽기 `shlTab`, 올린 도면과 맞추기 `shlGet`(없는 것 no·이름 다른 것 df), 검토 목록 `shlRv`, 못 잰 까닭 `shlWhy`, 표제란 ‘도면명’ 칸 `shlTb`(490 cxFrames가 부름), 목록표로 가리기 `shlFix`(495 cxFrames 감싼 곳), 같은 층인지 `shlFlq` |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
 | `js/505-feeder.js` | 전력간선 길이 fd*: 번호 글자 규칙 `fdNo`(한 곳), 번호표 `fdTab`·`fdSch`·표 이름 `fdTtl`·남의 몫 `fdXt`, 선 그래프 `fdNet`·`fdPath`, 트레이 `fdTray`·`fdBand` + 이름표 `fdTips`·나란한 선 `fdPair`·고르기 `fdTrk`, 번호 동그라미 `fdMark`, 방 이름 → 그 방 분전반 `fdOwn`(`fdAsg`), 분전반 쪽 내려오기 `fdEndT`, 못 믿는 까닭 `fdDt`(c.dt), 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) · 레이스웨이 네모 → 가운데 선 `fdRw` |
 | `js/506-wire.js` | 배선 구간 wr*: 빗금 `wrTick`, 도면의 견본에서 약속 배우기 `wrSpec`, 구간 `wrRuns`, 번호 규격 `wrNos`·`wrCm`(㎟ 없는 통신선), 표 없는 번호 `fdNoT`, 회색으로 그린 배선 `wrGray`(레이어째면 490 `cxAkW`), 번호가 가리키는 선 `wrHint`, 상세도·도면틀 빼기 `wrDet`·`wrFrm`, 귀로 화살표 `wrHome`(결선도 회로 이름·벽 수 `wrWal`), 쪽 하나 `wrPage` · 범례 소제목 갈래 `wrSec`·`wrSecF`, 지시선 줄 수 `wrAnn`, 거치는 단자 `wrChn`, 블록 이름 스위치 `wrSwB`, 상세도 상자 `wrDetB` |
