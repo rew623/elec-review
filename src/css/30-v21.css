@@ -85,7 +85,7 @@ h2{letter-spacing:-.02em}
 .insp button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .ibadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent-soft);color:var(--accent-txt);font-size:11px;font-family:var(--mono);margin-left:5px}.ibadge.bad{background:var(--badbg);color:var(--bad)}
 .side[data-insp]>[data-g]{display:none!important}
-.side[data-insp="guide"]>[data-g="guide"]:not([hidden]),.side[data-insp="mark"]>[data-g="mark"]:not([hidden]),.side[data-insp="qty"]>[data-g="qty"]:not([hidden]),.side[data-insp="note"]>[data-g="note"]:not([hidden]),.side[data-insp="ov"]>[data-g="ov"]:not([hidden]),.side[data-insp="mdl"]>[data-g="mdl"]:not([hidden]){display:block!important}
+.side[data-insp="guide"]>[data-g="guide"]:not([hidden]),.side[data-insp="mark"]>[data-g="mark"]:not([hidden]),.side[data-insp="qty"]>[data-g="qty"]:not([hidden]),.side[data-insp="bq"]>[data-g="bq"]:not([hidden]),.side[data-insp="note"]>[data-g="note"]:not([hidden]),.side[data-insp="ov"]>[data-g="ov"]:not([hidden]),.side[data-insp="mdl"]>[data-g="mdl"]:not([hidden]){display:block!important}
 .side{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media(min-width:980px){.side{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:2px}}
 /* 가이드 */

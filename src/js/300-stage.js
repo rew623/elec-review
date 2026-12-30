@@ -164,28 +164,9 @@ window.addEventListener('message',function(e){if(e.source!==window||!e.data||!e.
 try{window.postMessage({volt:'ping'},'*')}catch(e){}
 function vextCall(op,args){return new Promise(function(res,rej){if(!VEXT.ready)return rej(new Error('공감 도우미(확장 프로그램)가 없어요'));var id='q'+(++VEXT.n),t=setTimeout(function(){delete VEXT.cb[id];rej(new Error('확장 프로그램이 응답하지 않아요'))},30000);VEXT.cb[id]=function(m){clearTimeout(t);m.ok?res(m.data):rej(new Error(m.err||'가져오지 못했어요'))};window.postMessage({volt:'req',id:id,op:op,args:args},'*')})}
 function g2bKeyAsk(){var v=prompt('공공데이터포털 일반 인증키(Decoding)를 넣으세요. 이 기기에만 저장돼요.\n(공공데이터포털에서 ‘조달청_나라장터 종합쇼핑몰 품목정보 서비스’ 활용신청이 돼 있어야 해요)',localStorage.getItem('ed-g2b-key')||'');if(v===null)return null;v=v.trim();if(v)localStorage.setItem('ed-g2b-key',v);else localStorage.removeItem('ed-g2b-key');return v}
-/* 나라장터쇼핑몰 품목정보(getMASCntrctPrdctInfoList) — 확장은 주소만 대신 받아 오고 읽기는 앱이 함(앱만 고치면 됨) */
-async function g2bItem(no,key){no=String(no||'').replace(/\D/g,'');if(!no)throw new Error('물품식별번호가 비어 있어요');var k=key.indexOf('%')>=0?key:encodeURIComponent(key);
-  var r=await vextCall('fetch',{url:'https://apis.data.go.kr/1230000/at/ShoppingMallPrdctInfoService/getMASCntrctPrdctInfoList?serviceKey='+k+'&type=json&numOfRows=10&pageNo=1&prdctIdntNo='+no}),t=r.text||'',j;
-  try{j=JSON.parse(t)}catch(e){var m=t.match(/<returnAuthMsg>([^<]+)|<errMsg>([^<]+)/);throw new Error('조달청 응답 오류: '+((m&&(m[1]||m[2]))||r.status)+(/SERVICE_KEY|등록되지|SERVICE ERROR/.test(t)?' — 인증키와 ‘나라장터 종합쇼핑몰 품목정보 서비스’ 활용신청을 확인해 주세요':''))}
-  var h=j.response&&j.response.header;if(h&&h.resultCode!=='00')throw new Error('조달청: '+h.resultMsg);
-  var it=j.response&&j.response.body&&j.response.body.items;it=Array.isArray(it)?it:(it&&it.item?[].concat(it.item):[]);var o=it.filter(function(x){return String(x.prdctIdntNo)===no})[0]||it[0];
-  if(!o)throw new Error(no+' — 쇼핑몰(다수공급자계약) 품목에서 찾지 못했어요');var sp=o.prdctSpecNm||'',img=null;
-  if(o.prdctImgUrl){try{var ir=await vextCall('fetch',{url:o.prdctImgUrl,as:'data'});if(ir.status===200&&/image/.test(ir.ct))img=ir.data}catch(e){}}
-  return {no:String(o.prdctIdntNo||no),spec:sp,unit:o.prdctUnit||'',price:+o.cntrctPrceAmt||0,corp:o.cntrctCorpNm||'',maker:o.prdctMakrNm||'',ent:o.entrprsDivNm||'',mthd:o.cntrctMthdNm||'',
-    cls:o.dtilPrdctClsfcNoNm||sp.split(',')[0].trim()||o.prdctClsfcNoNm||'',clsNo:o.dtilPrdctClsfcNo||o.prdctClsfcNo||'',org:String(o.prdctOrgplceNm||'').replace(/\[원산지\]/,''),end:o.cntrctEndDate||'',
-    dlv:(o.dlvrTmlmtDaynum?o.dlvrTmlmtDaynum+'일':'')+(o.dlvrTmlmtDscrpt?' ('+o.dlvrTmlmtDscrpt+')':''),cond:o.prdctDlvryCndtnNm||'',rgn:o.prdctSplyRgnNm||'',vat:o.vatAplDivNm||'',smetpr:o.smetprCmptProdctYn==='Y',img:img}}
-/* 물품식별번호 하나 조회 → 품목에 채움(단가·단위·규격·업체·사진) */
-async function govFill(it){var key=localStorage.getItem('ed-g2b-key')||'';if(!key){key=g2bKeyAsk();if(!key)throw new Error('인증키가 필요해요')}
-  var d=await g2bItem(it.no,key);it.g2b={spec:d.spec,corp:d.corp,maker:d.maker,ent:d.ent,mthd:d.mthd,cls:d.cls,clsNo:d.clsNo,org:d.org,end:d.end,dlv:d.dlv,cond:d.cond,rgn:d.rgn,vat:d.vat,smetpr:d.smetpr,price:d.price,unit:d.unit,ts:Date.now()};
-  if(d.price)it.p=d.price;if(d.unit&&(!it.u||it.u==='EA'))it.u=d.unit;if(!it.s)it.s=d.spec;if(!it.n)it.n=d.cls||d.spec.split(',')[0];
-  if(d.img){var bl=await (await fetch(d.img)).blob(),rec=await fileRec(new File([bl],'g2b_'+it.no+'.jpg',{type:bl.type||'image/jpeg'}));it.img=rec.fid;it.imgType=bl.type||'image/jpeg'}
-  return it}
+/* 물품식별번호 하나 조회 → 품목에 채움(단가·단위·규격·업체·사진). 찾기는 474-shop */
+async function govFill(it){if(!localStorage.getItem('ed-g2b-key')&&!g2bKeyAsk())throw new Error('인증키가 필요해요');return shopPut(it,await shopNo(it.no))}
 function govOf(x){var sp=supOf(x);if(!sp.gov)sp.gov={rate:0.54,items:[]};return sp.gov}
-async function govFromBoq(x){var D=docsOf(x),cand=[];D.forEach(function(d){if(isXl(d.name)&&/o_design|o_boq|o_ct|s_change/.test(stepOfDoc(d)))cand.push(d)});(x.revs||[]).slice().reverse().forEach(function(r){(r.xlsx||[]).forEach(function(f){cand.push(f)})});
-  for(var i=0;i<cand.length;i++){try{var bl=await PDB.get(cand[i].fid);if(!bl)continue;var sh=await boqSheets(await bl.arrayBuffer()),B=boqItems(sh);if(!B)continue;var cls=grpClass(sh,B.groups),out=B.items.filter(function(it){var c=cls[it.g];return (c==='gown'||c==='gcon')&&!/조달\s*수수료|수수료/.test(it.n)});
-      if(out.length)return {name:cand[i].name,items:out.map(function(it){var m=String(it.note||'').match(/\d{8}\s*-?\s*\d{8}|\d{10,16}/);return {id:pid(),no:m?m[0].replace(/\s/g,''):'',n:it.n,s:it.s||'',u:it.u||'',q:+it.q||0,p:+it.mp||+it.tp||0,g:it.g,cls:cls[it.g]}})}}catch(e){}}
-  return null}
 async function govXlsx(x){var G=govOf(x),It=G.items,H={b:true,fill:'EEF0F3',bd:true,al:'center',wrap:true},T={bd:true,wrap:true},C={bd:true,al:'center'},N={bd:true,nf:'#,##0'},SB={b:true,bd:true,fill:'FFF8E6',nf:'#,##0'},SL={b:true,bd:true,fill:'FFF8E6',al:'center'},TT={b:true,sz:16,al:'center'};
   /* 내역서 */
   var R=[[{v:'관 급 자 재 구 매 내 역 서',s:TT}],[{v:'공사명: '+cnName(x),s:{}}],['번호','물품식별번호','품명','규격','단위','수량','단가','금액','비고'].map(function(v){return {v:v,s:H}})],s0=4,a=0;

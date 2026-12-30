@@ -64,6 +64,7 @@
 | `js/455-gisung.js` | 기성금 `gis*`: 공종별 진도 → 이번 기성액·선금 정산·지급액, 이미 준 돈 `gisPaid` |
 | `js/460-range-claude.js` | 도면 범위·Claude 주고받기·PC Claude Code·Duet |
 | `js/470-card-gov.js` | 업체 명함·관급자재·공사대장·예산 보강 |
+| `js/474-shop.js` | 조달 물품 찾기 shop*: `shopFind`(다수공급자·제3자·일반단가 셋에서 품명·업체·번호), `shopNo`·`shopPut`(줄에 넣기), `shopSheet`(창), 관급 품목 읽기 `govRead`·`govFromBoq` |
 | `js/480-qx.js` | 내역 자동 검산(QX) |
 | `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
 | `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 · 범례 `cxLegend`(빗금 블록 `cxTkB`·입상 `cxUdN`) |
@@ -82,6 +83,7 @@
 | `js/511-tray-home.js` | 통신 귀로 tk*: 화살표 → 트레이(배관+전선) → 랙·층 단자함(전선만). 도착지 `tkDst`, 층마다 트레이 잇기 `tkNet`, 붙이기 `lnTrHm`(H.L에 ty 트레이 길이·tk·E 그릴 줄), 입상·입하는 층 높이만큼. 시험 `tools/tel-test.js` · 트레이 토막 잇기 `tkJoin` |
 | `js/512-tap-info.js` | 누르면 정보 tp*: 배선 `tpRun`·분전반 `tpPan`(이름 `tpNm` = 심벌 오른쪽 글자, 함 크기 = 결선도·내역), 창 #tpPop. 전등 도면 조명 먼저 켜기 `tpLt`(S.cxAu), 기구·배선 전부 `tpAll`·`tpWr`, 배선 표시를 선 방향 띠로 `tpBand` |
 | `js/513-trunk.js` | 간선 한 줄씩 tq*(도면에 잘못 적힌 이름 `tqFixN`): 산출서의 ‘A ∼ B’ 줄 `tqRows`(산식 나누기 `tqEx` 수평·층·오르내림) → 번호표 대신 간선 엔진(505)에 넣기 `tqSets`(lnFdGet이 부름, 묶음 s.gk·확인만 s.cp), 범례·구역 표시 빼기 `tqLgd`, 이름 잇기 `tqAlias`, 이름표 없는 끝점 `tqPlc`, 옥외 배치도 잇기 `tqOut`, 도어릴리즈 줄줄이 `tqDoor`, 바뀐 이름 `tqSw`, 이름 살피기 `tqNmCk`, 트레이 토막 잇기 `tqJoin`·수직 자리 `tqUd`·층 끝 `tqEnd`, 견주기 `tqList`, 검토 목록 `tqRv`·`tqNmRv`, 목록 창 `tqOpen`, 도면 막대 `tqShow`·`tqBar`. 확인·의견은 검토(640)의 rv2Q에 id tq-…로. 시험 `tools/rack-test.js` |
+| `js/514-boq-walk.js` | 내역 맞추기 bw*(도면 화면 오른쪽 '내역' 칸 `#bwPanel`, 폰·크게 보기는 `#bwBar`): `bwRows`(내역 줄마다 산출서 `svAll`·개수 `cxMatch`·길이 `lnCmpRows`를 붙여 상태 bad·nos·see·near·ok·eye·set), `bwOwn`(산출서 구역 → 내역 공종), `bwPn`(분전반 이름 ↔ 결선도), `bwShow`(도면에 켜기), `bwVote`·`bwSet`(맞음·틀림·물어볼 것, `ed-bw-사업id`), `bwRvs`(검토 목록·의견서로) |
 | `js/513-equip.js` | 장비 배치도 표 eq2*: SYMBOL·SPEC·Q'TY 읽기 `eq2Tab`, 도면 기호 수·내역과 비교 `eq2Chk`, 검토 목록 `eq2Rv` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진, DXF 쓰기 `plDxf`(블록은 한 번만)·여러 파일을 하나로 `dxJob`→`plDxf(쪽,J)`→`dxEnd` |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |
