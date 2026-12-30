@@ -64,7 +64,7 @@
 | `js/455-gisung.js` | 기성금 `gis*`: 공종별 진도 → 이번 기성액·선금 정산·지급액, 이미 준 돈 `gisPaid` |
 | `js/460-range-claude.js` | 도면 범위·Claude 주고받기·PC Claude Code·Duet |
 | `js/470-card-gov.js` | 업체 명함·관급자재·공사대장·예산 보강 |
-| `js/474-shop.js` | 조달 물품 찾기 shop*: `shopFind`(다수공급자·제3자·일반단가 셋에서 품명·업체·번호), `shopNo`·`shopPut`(줄에 넣기), `shopSheet`(창), 관급 품목 읽기 `govRead`·`govFromBoq` |
+| `js/474-shop.js` | 조달 물품 찾기 shop*: `shopFind`(등록 내역 조회 — 세부품명+규격 글자, 100개 먼저), `shopNo`(번호 → 단가·사진), `shopPut`·`shopSheet`(창·거르기 `SHOP_F`), 관급 품목 읽기 `govRead`·`govNos`(업체 내역서의 식별번호)·`govTabs`(엑셀·PDF·한글)·`govFromBoq` |
 | `js/480-qx.js` | 내역 자동 검산(QX) |
 | `js/485-qtf.js` | 통신·소방 품셈 인공 규칙(PQ3·pumTf) |
 | `js/490-cadx.js` | 공감 세기(CADX)·내역과 맞추기 · 범례 `cxLegend`(빗금 블록 `cxTkB`·입상 `cxUdN`) |
@@ -129,6 +129,7 @@
 | `js/609-page-edit.js` | PDF 쪽 고치기·합치기 `pgSheet`(`pgBuild`), 가리기·자르기 `hdSheet`(번호 찾기 HD_RE) |
 | `js/610-flow-pj.js` | 서류 읽기·사업 흐름(ST)·사업 화면(PJ2) |
 | `js/613-upload.js` | (열어 본 도면을 사업에 넣기 `rvPutOpen`) 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |
+| `js/617-quick.js` | 도면·내역 바로 열기 qk*: 사업 화면(610)·간단 화면(540)의 공종 단추 밑 두 칸 `qkHtml`, `qkRevs`(최종 먼저)·`qkDocs`·`qkNae`(변경→계약→발주→설계→차수), 내역서 보기 창 `qkBoq`(찾기·공종·도면에서 보기 `qkAt`), 미리 받기 `qkWarm` |
 | `js/612-doc-out.js` | 앱이 만든 문서 창(`openPrint`: 인쇄·PDF·한글·보내기), 한글 파일 만들기 `hxMake`·`hxHtml` |
 | `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
 | `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |

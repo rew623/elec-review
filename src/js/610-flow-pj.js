@@ -146,6 +146,8 @@ function pjFacts(x,m,i){var L=m.L,c=i<2?ctOf(L,'용역'):ctOf(x,'공사'),k=i<2?
   R.push(axHtml(x));
   if(bs.alloc)R.push('<button type="button" class="pj-bd2" data-pjt="bud"><em>예산</em><span>품의 가능 <b'+(bs.avail<0?' class="r"':'')+'>'+(bs.avail<0?'−':'')+wonK(Math.abs(bs.avail))+'</b> / '+wonK(bs.alloc)+'</span>›</button>');
   return '<aside class="pj-fx">'+R.join('')+'</aside>'}
+/* 공종 단추 글 두 줄: '공사 중' 아래 '준공 D-131'(기한이 가운데서 끊기지 않게) */
+function stTwo(o){var L=String(o.t||'').split(' · ');if(o.dl)L.push(o.dl.replace(/D-(?=\d)/,'D\u2011'));if(L.length>2)L=[L[0],L.slice(1).join(' · ')];return L.map(function(t){return '<u>'+esc(t)+'</u>'}).join('')}
 var renderPj=function(){var box=$('v-pj');if(!box)return;var p=curProj();if(!p){box.innerHTML='<div class="v7-empty"><b>사업을 골라 주세요</b><span>왼쪽 메뉴나 홈에서 사업을 누르세요.</span></div>';return}
   if(!G2B&&typeof g2bLoad==='function'&&!S.g2bTry){S.g2bTry=1;g2bLoad().then(function(){if(S.tab==='pj')renderPjKeep()})}
   if(!S.photos&&typeof phLoad==='function')phLoad().then(function(){if(S.tab==='pj'&&(S.photos||[]).length)renderPjKeep()});
@@ -154,8 +156,8 @@ var renderPj=function(){var box=$('v-pj');if(!box)return;var p=curProj();if(!p){
   var sel=find(V7.sel);if(sel&&sel.t.done&&V7.selD===false)sel=null;if(!sel)V7.sel=null;var cur=m.item?{i:m.cur,s:m.M[m.cur],t:m.item}:null,at=sel||cur,isCur=!!(cur&&at&&at.t===cur.t);if(sel)V7.selD=!!sel.t.done;
   var ai=at?at.i:3;if(V7.stage==null)V7.stage=ai;
   var h='<div class="v7-hd"><button type="button" class="v7-ib" id="v7Back" aria-label="뒤로">'+ico('back')+'</button><div><b>'+esc(p.bizName||p.name)+'</b><span>'+esc([pl.school,tot?'사업비 '+wonK(tot):'',pl.year].filter(Boolean).join(' · '))+'</span></div><button type="button" class="v7-tl" id="v7Mg" data-mg="'+esc(p.id)+'">'+ico('folder')+'<span>자료 정리</span></button><button type="button" class="v7-tl" id="v7Info">'+ico('info')+'<span>사업 정보</span></button></div>';
-  if(sib.length>1||p.trade)h+='<div class="pj-trs'+(sib.length===1?' one':'')+'" role="tablist">'+sib.map(function(s){var o=stOf(s);return '<button type="button" role="tab" data-tr="'+esc(s.id)+'" aria-selected="'+(s===x)+'" style="--c:'+((TRADES.filter(function(t){return t[0]===s.trade})[0]||TRADES[0])[1])+'"><b><i></i>'+esc(s.trade||'')+'</b><span'+(o.late?' class="r"':'')+'>'+esc(o.t+(o.dl?' · '+o.dl:''))+'</span></button>'}).join('')+'</div>';
-  h+=rvMisHtml(sib)+rvSplHtml(sib);
+  if(sib.length>1||p.trade)h+='<div class="pj-trs'+(sib.length===1?' one':'')+'" role="tablist">'+sib.map(function(s){var o=stOf(s);return '<button type="button" role="tab" data-tr="'+esc(s.id)+'" aria-selected="'+(s===x)+'" style="--c:'+((TRADES.filter(function(t){return t[0]===s.trade})[0]||TRADES[0])[1])+'"><b><i></i>'+esc(s.trade||'')+'</b><span'+(o.late?' class="r"':'')+'>'+stTwo(o)+'</span></button>'}).join('')+'</div>';
+  h+=qkHtml(x)+rvMisHtml(sib)+rvSplHtml(sib);qkWarm(x);
   /* 챙길 것: 이 공종의 기한 있는 일 */
   var al=[];try{al=todayItems().filter(function(q){return q.p===x&&!/^착공계|^원인행위/.test(q.t)}).slice(0,3)}catch(e){}
   h+='<div class="pj-top"><section class="pj-now" id="pjNow"><div class="pj-ey"><span>'+(isCur?'지금 할 일':at?esc(at.s.t)+(at.t.done?' · 끝남':at.t.skip?' · 건너뜀':''):'모두 끝')+'</span>'+(at?'<em>'+esc(at.s.t)+' '+at.s.n+'/'+at.s.all+'</em>':'')+(at&&pjCan(m,at.t)?'<button type="button" class="linkbtn pj-un" data-undo="1">'+(at.t.done?'이 단계 취소':'다시 완료로')+'</button>':'')+(at&&!isCur&&cur?'<button type="button" class="linkbtn" id="pjCur">지금 할 일로 ›</button>':'')+'</div>';
