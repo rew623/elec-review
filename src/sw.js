@@ -52,6 +52,7 @@ self.addEventListener('fetch', (e) => {
   // 버전이 고정된 외부 라이브러리(CAD 판독기·3D)는 한 번 받으면 이 기기에 두고 쓴다
   if (url.origin === 'https://cdn.jsdelivr.net' || url.origin === 'https://cdnjs.cloudflare.com') { e.respondWith(cacheFirst(req, LIB_CACHE)); return; }
   if (url.origin !== location.origin) return;
+  if (url.href.startsWith(at('viewer/'))) return;   // 남에게 주는 도면 뷰어는 제 서비스워커가 따로 있다(여기서 받으면 앱 화면이 대신 뜬다)
   // 새 버전을 받기 전까지는 설치된 버전(캐시)을 그대로 쓴다 → 화면·코드가 섞이지 않고, 인터넷이 없어도 열림
   e.respondWith((async () => {
     const cache = await caches.open(await use());

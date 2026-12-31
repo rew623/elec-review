@@ -26,5 +26,6 @@ if(require.main===module){const a=process.argv.slice(2),i=a.indexOf('--bump');
   if(i>=0){if(!/^\d+\.\d+\.\d+$/.test(a[i+1]||'')){console.error('버전은 12.1.0 꼴로');process.exit(2)}fs.writeFileSync(path.join(R,'src/VERSION'),a[i+1]+'\n')}
   const o=make();try{new Function(o['app.js'])}catch(e){console.error('문법 오류:',e.message,'— node --check app.js 로 자리를 확인');fs.writeFileSync(path.join(require('os').tmpdir(),'app-err.js'),o['app.js']);process.exit(1)}
   const diff=Object.keys(o).filter(f=>{try{return fs.readFileSync(path.join(R,f),'utf8')!==o[f]}catch(e){return true}});
+  /* 남에게 주는 도면 뷰어도 같은 코드로 같이(tools/viewer-build.js) */const vw=c=>{try{return require('./viewer-build.js').write(c)}catch(e){console.error('뷰어를 못 만듦:',e.message);process.exitCode=1;return []}};if(a.includes('--check'))diff.push(...vw(true));
   if(a.includes('--check')){console.log(diff.length?'src와 다름: '+diff.join(', '):'src와 같음 · v'+parts().v);process.exit(diff.length?1:0)}
-  diff.forEach(f=>fs.writeFileSync(path.join(R,f),o[f]));console.log('v'+parts().v,'·',diff.length?diff.map(f=>f+' '+Math.round(Buffer.byteLength(o[f])/1024)+'KB').join(' · '):'바뀐 것 없음')}
+  diff.forEach(f=>fs.writeFileSync(path.join(R,f),o[f]));console.log('v'+parts().v,'·',diff.length?diff.map(f=>f+' '+Math.round(Buffer.byteLength(o[f])/1024)+'KB').join(' · '):'바뀐 것 없음');const v=vw();if(v.length)console.log('뷰어:',v.join(', '))}
