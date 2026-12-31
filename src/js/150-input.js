@@ -55,7 +55,7 @@ function endPtr(e){
   var had=ptrs[e.pointerId],pin=pinch;delete ptrs[e.pointerId];var rest=Object.keys(ptrs);
   if(rest.length<2)pinch=null;
   if(pin&&rest.length===1){/* 한 손가락을 먼저 떼면 남은 손가락으로 이어서 이동 */var r1=ptrs[rest[0]];drag={sx:r1.x,sy:r1.y,vx:S.view.x,vy:S.view.y,moved:true,pz:1,start:toPage(r1)};return}
-  if(!had||!drag)return;
+  if(!had||!drag)return;if(e.button===2&&!drag.moved&&e.pointerType==='mouse'){drag=null;return}/* 오른쪽 단추는 차림표(720)·캐드의 끝(538) */
   if(drag.m===4){if(!suUp(e))return drag=null;drag.m=0;drag.moved=false}/* 펜슬로 톡 누른 것은 누름으로 */
   var d=drag;drag=null;if(d.sw===1){pgDrop(d,had,e.type==='pointerup');return}if(d.sw===2){if(e.type==='pointerup'&&Math.abs(d.off)>36)pgTurn(d.off<0?1:-1);return}if(d.moved&&!(e.type==='pointerup'&&!d.m&&!d.pz&&!d.mid&&!S.sel&&e.pointerType!=='mouse'&&vGlide(d,e)))viewClamp();
   if(d.mid){if(!d.moved&&S.midT&&Date.now()-S.midT<400){fitView();draw()}S.midT=Date.now();return}/* 휠 두 번 누르기 = 전체 맞춤 */

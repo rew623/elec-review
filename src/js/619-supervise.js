@@ -73,7 +73,7 @@ function suNo(n){if(S.cad)return ((S.cad.fr||[])[n-1]||{}).no||'';var r=(S.idx||
 function suPalm(e){if(SU.on!==1)return false;var n=performance.now();if(e.pointerType==='touch'){if(SU.cur&&SU.cur.pen||SU.up&&n-SU.up<300)return true;SU.td=[n,S.view.x,S.view.y];return false}if(e.pointerType!=='pen')return false;
   if(SU.td&&n-SU.td[0]<450&&drag&&!drag.m){S.view.x=SU.td[1];S.view.y=SU.td[2];vdraw()}/* 손바닥이 먼저 닿아 도면이 밀렸으면 제자리로 */ptrs={};pinch=null;drag=null;
   if(!SU.pen){SU.pen=1;SU.h_pen=0}if(S.mode==='pan'&&S.pageNum&&S.segs.length){suTool(/^(pen|hl)$/.test(SU.tool)?SU.tool:'pen');SU.auto=1}else SU.auto=0;return false}
-function suDown(pt,e){var k=e.button===5||e.buttons===32?'er':DR.c,fg=e.pointerType==='touch',pen=e.pointerType==='pen';if(fg&&SU.pen&&!suCfg().f||e.button===2)return false;if(!/^(pen|hl|er|r|cl|aw)$/.test(k)||!S.pageNum)return false;DR.sel=null;
+function suDown(pt,e){var k=e.button===5||e.buttons===32?'er':DR.c,fg=e.pointerType==='touch',pen=e.pointerType==='pen';if(fg&&SU.pen&&!suCfg().f||e.button===2||SU.sp)return false;/* sp 스페이스를 누른 채 끌면 옮기기 */if(!/^(pen|hl|er|r|cl|aw)$/.test(k)||!S.pageNum)return false;DR.sel=null;
   if(k==='er'){SU.cur={k:'er',pen:pen,raw:drData().raw,n:0,x:pt.x,y:pt.y};suRub(pt);return true}
   var hl=k==='hl',w=SU_W[(hl?suCfg().hw:suCfg().w)==null?1:hl?suCfg().hw:suCfg().w][1]*(hl?6:1);SU.cur={k:k,pen:pen,c:suCol(hl?'hl':'pen'),w:suZ(w),z:S.view.z,r:pen&&!hl?1:0,P:[[pt.x,pt.y,suPr(e)]],p:[pt.x,pt.y,pt.x,pt.y],z1:suZ(18)};suLive();return true}
 /* 누르는 힘(보통 필기가 0.2~0.5) */

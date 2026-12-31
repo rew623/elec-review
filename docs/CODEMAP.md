@@ -95,6 +95,7 @@
 | `js/471-bc-crop.js` | 명함만 자르기 bq*: 찾기 `bqFind`, 펴기 `bqWarp`, 손으로 `bqSheet`, 전화번호 줄표 `telFmt` |
 | `js/695-practice.js` | 연습용 사업 ts*(`p.test`): 고르기 줄 `tsBar`, 한 사업만 `tsPut`, 모으는 함수를 `tsWrap`으로 감쌈 — 사업을 훑어 모으는 화면을 새로 만들면 여기에 한 줄 |
 | `js/700-fixbox.js` | 고칠 점 모음 fx*: 화면 찍기 `fxShot`, 적기 `fxForm`, 모음 `fxSheet`, 보내기 `fxSend` |
+| `js/720-keys.js` | 단축키 ky*: 글쇠 표 `KY_K`, 찾아가기(Ctrl+K) `kyGo`·목록 `kyItems`·찾기 `kyFind`, 한/영 바꿔 친 글 `kyHan`, 메뉴 번호 `kyAlt`, 목록 ↑↓ `kyRow`, 도움말 `kyHelp`(F1), 오른쪽 단추 차림표 `kyMenu`(사업 `kyProj`·도면 `kyDraw`), 붙여넣기 — 모양은 css/145-keys |
 | `js/530-pdfsym.js` | PDF 심벌 세기(PX)·도면 화면 정리 |
 | `js/535-tf-chk.js` | 통신·소방 점검: 계통도↔평면도 `tfSys`(둘러싸인 숫자 `tfRing`), 배관 충전율·수신기 회로·감지기 종류 `tfChk` |
 | `js/536-myfix.js` | 내가 고친 것 mf*: 모으기 `mfGet`(배선 `mfWire`·간선 `mfFeed`·심벌 `mfSym`·규격/기준 `mfOpt`), 앱 값 `mfBare`, 목록 `mfSheet`, 되돌리기 `mfUndo`, Claude에게 보내기 `mfSend`(그림 `mfPic`, 자료 `mfJson`·`mfFrag`, 글 `mfText`). 받은 자료 시험 `tools/fb-test.js` |

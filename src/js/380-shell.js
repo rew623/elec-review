@@ -4,7 +4,7 @@
    도면·검토 화면에서는 아이콘만(body.v9-mini) 남겨 도면을 넓게. 폰은 떠 있는 아래 메뉴, 태블릿은 위 알약 메뉴. */
 var APP_NAME='공감';
 var V9I={fire:'<path d="M12 3c.6 3.2 5 5 5 10a5 5 0 0 1-10 0c0-1.7.7-2.9 1.7-3.9.2 1.4.9 2.1 1.7 2.4C10.200 8.500 10.500 5.500 12 3z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
-  biz:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.5h18M9 9.5V20"/>',
+  keys:'<rect x="2.500" y="6" width="19" height="12" rx="2.500"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7.500 14h9"/>',biz:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.5h18M9 9.5V20"/>',
   cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   map:'<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   cam:'<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
