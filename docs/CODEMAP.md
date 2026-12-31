@@ -139,7 +139,7 @@
 | `js/613-upload.js` | (열어 본 도면을 사업에 넣기 `rvPutOpen`) 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |
 | `js/617-quick.js` | 도면·내역 바로 열기 qk*: 사업 화면(610)·간단 화면(540)의 공종 단추 밑 두 칸 `qkHtml`, `qkRevs`(최종 먼저)·`qkDocs`·`qkNae`(변경→계약→발주→설계→차수), 내역서 보기 창 `qkBoq`(찾기·공종·도면에서 보기 `qkAt`), 미리 받기 `qkWarm` |
 | `js/618-offline.js` | 현장 도면 미리 받기 of*: 갈 현장 `ofSites`(출장·공사 중), 받을 파일 `ofFiles`(이 기기가 여는 것만), 받기 `ofRun`·저절로 `ofAuto`(맞추기 뒤), 단추 밑 한 줄 `ofLine`, 모아 보기 `ofSheet`. 켜고 끄기는 syncPol().pre(이 기기만) |
-| `js/619-supervise.js` | 감독용 도면 su*(상태 SU, body.su): 어느 도면 `suTop`(맨 나중에 올린 것)·`suWant`(감독용으로 열까), 열기 `suGo`→`suStart`, 막대 `suBar`, 도구 `suTool`·`suPal`, 긋기 `suDown`·`suMove`·`suUp`(펜슬·손바닥 `suPalm`), 표시 판 `suInk`, 고르기 `suSelL`·`suSelUp`(SU.S), 문지른 만큼 지우기 `suRub2`, 막대 자리 `suPos`·`suGrip`, 거리 `suDim`(538의 d 모양), 돌리기 `suRot`(stage를 CSS로 돌리고 `pos`에서 되돌림), 사진 `suShot`·`suPhs`, 지적 `suIssue`, 보내기 `suPic`·`suSend`, 앞 도면 표시 옮기기 `suOldGo` — 모양은 css/126-supervise |
+| `js/619-supervise.js` | 감독용 도면 su*(상태 SU, body.su): 어느 도면 `suTop`(맨 나중에 올린 것)·`suWant`(감독용으로 열까), 열기 `suGo`→`suStart`, 막대 `suBar`, 도구 `suTool`·`suPal`, 긋기 `suDown`·`suMove`·`suUp`(펜슬·손바닥 `suPalm`), 표시 판 `suInk`, 고르기 `suSelL`·`suSelUp`(SU.S), 문지른 만큼 지우기 `suRub2`, 막대 자리 `suPos`·`suGrip`, 이 장에 고정 `suLk`(111 pgDrag·150 vBound가 SU.lk를 봄), 거리 `suDim`(538의 d 모양), 돌리기 `suRot`(stage를 CSS로 돌리고 `pos`에서 되돌림), 사진 `suShot`·`suPhs`, 지적 `suIssue`, 보내기 `suPic`·`suSend`, 앞 도면 표시 옮기기 `suOldGo` — 모양은 css/126-supervise |
 | `js/612-doc-out.js` | 앱이 만든 문서 창(`openPrint`: 인쇄·PDF·한글·보내기), 한글 파일 만들기 `hxMake`·`hxHtml` |
 | `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
 | `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |

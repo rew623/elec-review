@@ -81,7 +81,7 @@ var whT=0;cv.addEventListener('wheel',function(e){e.preventDefault();VW.ms=1;var
 cv.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault()});
 /* 손을 떼었을 때: 도면이 화면 밖으로 거의 다 나갔을 때만 되돌린다. 마우스는 캐드처럼 도면의 15%만 보이면 그대로 두고, 손가락은 65%(그쪽 끝에서 더 밀면 다음 장이라 너무 멀리 가지 않게).
    전에는 화면의 18%만 비어도 끌려와 표제란·가장자리를 가운데에 놓고 볼 수 없었다(사용자가 답답해함) */
-function vBound(v){var R=fitBox(),r=stage.getBoundingClientRect(),tp=fitTop()/v.z,bt=fitBot()/v.z,lt=fitLt()/v.z,W=(r.width-fitRt())/v.z-lt,H=r.height/v.z-tp-bt,k=VW.ms?.15:.65,ax=function(p,s,q){if(!VW.ms&&p<=s)return (p-s)/2;var m=Math.min(p,s)*k;return Math.max(m-s,Math.min(p-m,q))};return {z:v.z,x:R.x+ax(R.w,W,v.x-R.x+lt)-lt,y:R.y+ax(R.h,H,v.y-R.y+tp)-tp}}
+function vBound(v){var R=fitBox(),r=stage.getBoundingClientRect(),tp=fitTop()/v.z,bt=fitBot()/v.z,lt=fitLt()/v.z,W=(r.width-fitRt())/v.z-lt,H=r.height/v.z-tp-bt,fr=VW.ms||SU.lk/* 이 장에 고정: 가장자리 너머까지 */,k=fr?.15:.65,ax=function(p,s,q){if(!fr&&p<=s)return (p-s)/2;var m=Math.min(p,s)*k;return Math.max(m-s,Math.min(p-m,q))};return {z:v.z,x:R.x+ax(R.w,W,v.x-R.x+lt)-lt,y:R.y+ax(R.h,H,v.y-R.y+tp)-tp}}
 function viewClamp(){if(!S.pw||!S.ph||!S.segs.length||pinch||drag)return;var v=S.view;if(v.z<S.fitZ*(VW.ms?.4:.985)){vTo(fitNow(),190);return}var b=vBound(v);if(Math.abs(b.x-v.x)+Math.abs(b.y-v.y)<.5/v.z)return;vTo(b,170)}
 
 /* 마지막으로 연 도면은 이 기기 브라우저(IndexedDB)에 저장해 두고, 앱을 다시 켜면 자동으로 연다(서버로는 보내지 않음) */
