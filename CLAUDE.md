@@ -18,7 +18,7 @@
 - 더하는 자리: 화면 → `305-tabs.js`(VIEW·TAB_G)와 `src/index.html`의 `<section>`, 도구 → `690-more-set.js`의 MORE, 도면 종류 → SHEETS(통신·소방은 `235-tf.js`), 심벌 종류·갈래 → `490-cadx.js`의 CX_K·CX_CL, 설정 → 같은 파일 SET_G, 도면마다 생기는 결과 → `100-core.js`의 docNew(다른 도면을 열 때 비움), 단계를 끝내지 않는 곁들이 서류 → `300-stage.js`의 DOC_AUX, 테마 색 → `130-theme.css`(색은 변수로 — 글자·바탕 색을 바로 적지 않는다. 흰 글자를 얹는 파란 바탕은 `--accent`가 아니라 `--abg`. 색 약속은 `140-look.css` 머리글: 고른 것 남색·누를 것 파랑·급한 것 빨강·공종 색은 `TR_C` 하나), 기기에 둘 파일 → `tools/build.js`의 SHELL.
 - 바깥 도구(wasm·모델)는 `libGet`(지문 확인)으로만 받고, 못 받아도 예전 방식으로 되게 한다. 새 창은 `.esheet`, 닫기 단추 id는 `esX`(다르면 `540`의 BK_OV·BK_X에 더함, 탭 화면에 있는 id와 겹치면 안 열린다). 고치기는 `edDo`, 지우기는 `edRm`/`trAdd`(되돌리기·휴지통). 파일 고르기는 `pickFile`(내역서는 `boqFiles`를 거치면 PDF도 됨), 내역으로 쓸 엑셀은 `readXlsx`가 아니라 `boqSheets`로 읽고(서식이 달라도 됨) 이름은 `isXl`로 본다, 지금 계약금액은 `stCtAmt`만 쓴다. 도면에서 나온 것을 사업에 붙일 때는 고른 사업(`curProj`)이 아니라 도면이 든 사업(`docRev`·`docPR`)에. Claude로 보내는 글은 `clHide`(되돌리기 `clShow`)나 `clMaskTx`를 거친다. 도면 수량을 고치는 화면은 새로 만들지 말고 `537`의 고치기 막대에 잇는다. 도면 위에 그리는 것은 `538`의 `drGeo`에 모양을 더한다(화면·인쇄가 같이 됨). 도면을 옮기고 키우기만 할 때는 `draw`가 아니라 `vdraw`(S.view만 바꾸고). 드라이브 큰 폴더는 `gRoot()`로만 찾는다. 새 자료 종류는 `mgRows`에 한 줄, 새 동기화 키는 `SY_LS`, 기기에만 둘 키는 `BK_SECRET`. 사업 데이터 모양을 바꾸면 `DATA_VER`+`migrate`.
 - `CADPV`(CAD 판독 기억 버전)는 되도록 올리지 않는다(올리면 큰 DWG를 모두 다시 읽음).
-- `viewer/`는 남에게 주는 도면 뷰어(파일 하나, 업무 자료·공감 이름 없음)다. `tools/viewer-build.js`가 앱의 그리기 코드를 뽑아 만든다(build.js가 같이 부름) — `viewer/index.html`·`viewer/sw.js`를 손으로 고치지 않고 `src/viewer/`를 고친다.
+- `viewer/`는 남에게 주는 도면 뷰어(파일 하나, DWG·DXF·PDF, 업무 자료·공감 이름 없음)다. `tools/viewer-build.js`가 앱의 그리기 코드를 뽑아 만든다(build.js가 같이 부름) — `viewer/index.html`·`viewer/sw.js`를 손으로 고치지 않고 `src/viewer/`를 고친다.
 - `extension/`을 고치면 `volt-helper.zip`도 다시 만든다. pdf.js 두 파일은 고치지 않는다.
 - main에 바로 올린다. 커밋 메시지는 한국어로 무엇을 바꿨는지.
 

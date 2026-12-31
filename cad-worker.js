@@ -554,7 +554,7 @@ function dxfSrc(u8){
     else if(sec==='TABLES'&&t==='STYLE'){const o=one(r),n=U(o[2]||'').trim();STY[n.toUpperCase()]=fontOf(U(o[3]||'').trim(),U(o[4]||'').trim(),n)}
     else if(sec==='TABLES'&&t==='DIMSTYLE'){const o=one(r);DS[U(o[2]||'').trim().toUpperCase()]={a:o[41]!=null?+o[41]:2.5,s:+o[40]||1,b:String(o[341]||'').trim()}}
     else if(sec==='TABLES'&&t==='BLOCK_RECORD'){const o=one(r);HB[String(o[5]||'').trim()]=U(o[2]||'').trim()}
-    else if(sec==='BLOCKS'&&t==='BLOCK'){const o=one(r),fl=+o[70]||0;B=bk(U(o[2]||'').trim());B.base=pt(o,10);B.xr=!!(fl&4);B.path=U(o[1]||'')}
+    else if(sec==='BLOCKS'&&t==='BLOCK'){const o=one(r),fl=+o[70]||0;B=bk(U(o[2]||'').trim());B.base=pt(o,10);B.xr=!!(fl&12);/* 4 붙임 · 8 오버레이 */B.path=U(o[1]||'')}
     else if(t==='ENDBLK')B=null;
     else if(sec==='OBJECTS'&&t==='DICTIONARY'){const o=one(r);DO[String(o[5]||'').trim()]=String(o[330]||'').trim()}
     else if(sec==='OBJECTS'&&t==='SPATIAL_FILTER'){const o=one(r);if(+o[71]!==0)SF.push({w:String(o[330]||'').trim(),p:vtx(r.g,10),m:all(r.g,40)})}

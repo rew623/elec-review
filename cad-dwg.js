@@ -160,7 +160,7 @@ export function dwgOpen(buf,K){
   const claimed=new Uint8Array(N),blk=new Map(),BL=[],SUB={2:1,4:1,5:1,6:1,10:1,11:1,12:1,13:1,14:1},nx1=i=>{while(++i<N)if(NM[T[i]]||SUB[T[i]])return i;return -1};/* 이음 참조가 없으면 번호로 바로 다음 물체 */
   G[49].forEach((i,id)=>{get(i);obj();const hn=tbl();b1();b1();const xr=b1(),xo=b1();b1();let no=0;if(!O4&&!xr&&!xo)no=bl();const base=b3(),path=tx(),me=HD[i],hb=rh(me),E=[];let a=0,z=0;
     if(O4){if(!xr&&!xo){a=rh(me);z=rh(me)}}else{if(no>N)throw new Error('RAWOWN');for(let j=0;j<no;j++){const e=ix(rh(me));if(e>=0&&!claimed[e]){claimed[e]=1;E.push(e)}}}
-    BL.push({o:i,id:id,n:hn,hn:hn,base:base,ents:E,xr:!!xr,path:fixStr(path),hb:hb,a:a,z:z});blk.set(me,BL[BL.length-1])});
+    BL.push({o:i,id:id,n:hn,hn:hn,base:base,ents:E,xr:!!(xr||xo),path:fixStr(path),hb:hb,a:a,z:z});blk.set(me,BL[BL.length-1])});
   BL.forEach(b=>{const j=ix(b.hb);if(j>=0&&T[j]===4)try{get(j);ent();const n=tx();if(n)b.n=n}catch(x){}
     if(!O4||!b.a)return;/* 2000: 첫 물체부터 '다음'을 따라간다. 속성·꼭짓점은 건너뜀 */const last=ix(b.z);let e=ix(b.a),k=0;while(e>=0&&k++<=N){if(claimed[e])break;const t=T[e];if(!(k>1&&(t===2||t===3||t>=10&&t<=14))||e===last){claimed[e]=1;b.ents.push(e)}if(e===last)break;try{get(e);ent()}catch(x){break}e=nxt?ix(nxt):nx1(e)}});
   const isM=b=>/^\*model_space/i.test(b.hn),isP=b=>/^\*paper_space/i.test(b.hn),MS=BL.filter(isM)[0]||{ents:[],id:-1},PS=BL.filter(b=>/^\*paper_space$/i.test(b.hn))[0];

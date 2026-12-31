@@ -15,6 +15,7 @@
   <div id="fname" hidden></div>
   <input id="q" type="search" placeholder="도면 번호·이름 찾기" autocomplete="off" aria-label="도면 번호·이름 찾기" hidden>
   <div id="list"></div>
+  <div id="miss" hidden></div>
   <div id="fast" hidden></div>
 </aside>
 <div id="shade"></div>
@@ -23,9 +24,10 @@
     <canvas id="cv"></canvas>
     <div id="hello"><div class="box">
       <h1>도면 뷰어</h1>
-      <p>DWG·DXF를 끌어다 놓거나 열어 주세요.<br>한 파일에 여러 장이 있으면 도면마다 나눠 보여 줘요.</p>
-      <button type="button" class="pri big" id="open2">도면 열기</button>
-      <p class="mini">여러 파일을 같이 고르면 한 벌로 이어서 열려요. 외부참조(x-…) 파일도 같이 고르세요.<br>파일은 이 기기 밖으로 나가지 않아요.</p>
+      <p>DWG·DXF·PDF를 끌어다 놓거나 열어 주세요.<br>한 파일에 여러 장이 있으면 도면마다 나눠 보여 줘요.</p>
+      <button type="button" class="pri big" id="open2">도면 열기</button> <button type="button" class="big" id="dir">폴더째 열기</button>
+      <p id="insP" hidden><button type="button" id="ins">앱으로 설치</button> <span class="mini">바탕화면 아이콘으로 열고, DWG를 두 번 눌러 바로 열 수 있어요.</span></p>
+      <p class="mini">여러 파일을 같이 고르면 한 벌로 이어서 열려요. 외부참조가 있는 도면은 폴더째 열면 알아서 끼워 줘요.<br>파일은 이 기기 밖으로 나가지 않아요.</p>
       <div id="rec"></div>
     </div></div>
   </div>
@@ -50,6 +52,8 @@
 <!--GDZ-->
 <script type="text/plain" id="wkCad">/*CAD*/</script>
 <script type="text/plain" id="wkFast">/*FAST*/</script>
+<script type="text/plain" id="pdfL">/*PDFL*/</script>
+<script type="text/plain" id="pdfW">/*PDFW*/</script>
 <script>
 /*APP*/
 </script>

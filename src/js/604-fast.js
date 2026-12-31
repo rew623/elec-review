@@ -12,6 +12,8 @@ function fxUse(r){return fxOk(r)&&(!MOB||(r.fx.n||0)<=cadCap(true))}
 /* 원본이 이 기기에 없으면 이름·크기만 있는 껍데기 파일(저장 이름이 원본과 같아야 메모·고친 것이 이어진다). 속이 필요하면 그때 받는다(_real) */
 function fxShell(f){var o=new File([],f.name,{type:f.type||'',lastModified:f.mod||0});Object.defineProperty(o,'size',{value:f.size});o._real=function(){return fileOf(f)};o.arrayBuffer=async function(){var b=await PDB.get(f.fid);if(!b)throw new Error('원본 도면이 아직 이 기기에 없어요.');return b.arrayBuffer()};return o}
 async function fxDoc(r){var b=await PDB.get(r.fx.fid);if(!b)return null;var buf=await b.arrayBuffer(),D=await fxAsk({op:'un',buf:buf},[buf]),L=fxMain(r),F=[];if(!L.length||!D[0])return null;
+  /* 빠른 도면을 만들 때 없던 외부참조(건축 바탕)가 나중에 들어왔으면 원본으로 다시 읽고 새로 만든다. 같은 파일로 한 번 해 본 것은 되풀이하지 않는다 */
+  var ms=D[0].K.miss&&D[0].K.miss.xref&&D[0].K.miss.xref.v||[];if(ms.length){var xs={name:'',size:-1,_xs:cxrPool(r)},hv=ms.map(function(n){return cxrHit(xs,n)}).filter(Boolean),hk=hv.map(function(f){return f.name+f.size}).join('|');if(hv.length&&r.fx.xt!==hk){var got=true;for(var q of L.concat(hv))if(!(q instanceof Blob)&&!await PDB.get0(q.fid))got=false;if(got){r.fx.pv=[0,0];FX.xt={k:fxKey(r),h:hk};return null}}}
   for(var i=0;i<L.length;i++){var f=L[i],lb=await PDB.get0(f.fid);F.push(lb?new File([lb],f.name,{type:f.type||'',lastModified:f.mod||0}):fxShell(f))}
   if(F.length>1)F[0]._set=F;F[0]._fx=fxMem(r.fx.fid,D[0]);return F[0]}
 /* 차수의 진짜 도면(바탕 x- 빼고, 495 revDoc0과 같은 약속) */
@@ -30,7 +32,7 @@ function fxBare(C){var q={};Object.keys(C).forEach(function(k){if(k.charAt(0)!==
 /* 만들기 */
 /* 여러 DWG를 이은 도면은 이은 결과를 통째로(여는 쪽에서 다시 잇지 않게) */
 async function fxMake(p,r,quiet){if(!vwCad(r)||fxOk(r)||FX.busy)return null;FX.busy=1;try{var key=fxKey(r),d=S.cad&&!S.cad.thin&&docRev(),C=d&&d.r===r&&S.cad.pv>=CADPV?S.cad:null;if(!C){if(!quiet)return null;for(var f of fxMain(r))if(!await PDB.get0(f.fid))return null;FX.raw=1;var o;try{o=await revDoc(r)}finally{FX.raw=0}if(!o)return null;C=await fxRead(o);if(!C||!(C.pv>=CADPV))return null}
-    var q=fxBare(C),n=C.nseg,fp=C.fp,pv=Math.floor(C.pv);C=null;var g=await fxAsk({op:'pack',L:[{fp:fp,name:r.pdf.name,size:r.pdf.size,mod:r.pdf.mod||0,K:q}]});q=null;if(fxKey(r)!==key)return null;var id=pid(),nf=fxMain(r).length;await PDB.put(id,g);var old=r.fx;r.fx={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+(nf>1?' 외 '+(nf-1):'')+'_빠른도면.gdz',size:g.size,type:'application/octet-stream',mod:Date.now(),of:key.split(','),n:n,pv:[CADVER,pv]};
+    var q=fxBare(C),n=C.nseg,fp=C.fp,pv=Math.floor(C.pv);C=null;var g=await fxAsk({op:'pack',L:[{fp:fp,name:r.pdf.name,size:r.pdf.size,mod:r.pdf.mod||0,K:q}]});q=null;if(fxKey(r)!==key)return null;var id=pid(),nf=fxMain(r).length;await PDB.put(id,g);var old=r.fx;r.fx={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+(nf>1?' 외 '+(nf-1):'')+'_빠른도면.gdz',size:g.size,type:'application/octet-stream',mod:Date.now(),of:key.split(','),xt:FX.xt&&FX.xt.k===key?FX.xt.h:undefined,n:n,pv:[CADVER,pv]};
     await PDB.save(S.projs);try{syncKick()}catch(e){}if(old&&old.fid!==id){PDB.del(old.fid).catch(function(){});if(old.gid&&syncOn())trG(old.gid,true).catch(function(){})}return r.fx}finally{FX.busy=0}}
 /* 뒤에서 조용히 해석(진행 창 없이). 사람이 도면을 열면 멈춘다 */
 function fxRead(o){return new Promise(function(ok){var end=function(v){if(!FX.on)return;FX.on=null;PR.now=null;clearTimeout(t);ok(v)},t=setTimeout(function(){end(null)},240000);FX.on=function(){end(null)};PR.now=function(){};cadRead(o,1).then(function(C){end(C)},function(){end(null)})})}

@@ -8755,7 +8755,7 @@ function rsKeep(g){var D=S.pdf&&S.pdf.scan;if(!D||!g.auto||!g.pxo||!g.pxo.sc)ret
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.67.1';
+var APP_VERSION='12.68.0';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -11535,14 +11535,16 @@ function cxsX(n){return /^(x|xr|xref)[-_ ]/i.test(n||'')}
 var CXR=[];
 function cxrK(n){n=String(n||'').split(/[\\/]/).pop().replace(/\.(dwg|dxf|dws|dwt)$/i,'').trim();try{n=n.normalize('NFC')}catch(e){}return n.toUpperCase()}
 function cxrOwn(r){return (S.projs||[]).filter(function(p){return (p.revs||[]).indexOf(r)>=0||(p.ax||[]).indexOf(r)>=0})[0]||null}
+/* 이름으로 찾기: 똑같은 것 먼저. 없으면 메일·카톡으로 받으며 바뀐 이름('x-plan (1)'·'x-plan - 복사본'·빈칸과 _)까지 — 하나뿐일 때만 */
+function cxrFind(L,n){var k=cxrK(n),x=L.filter(function(f){return cxrK(f.name)===k})[0];if(x)return x;var z=function(s){return cxrK(s).replace(/\s*\(\d+\)$|\s*-\s*(복사본|COPY)(\s*\(\d+\))?$/,'').replace(/[\s_]+/g,'_')},q=z(n),A=L.filter(function(f){return z(f.name)===q}),K={};A.forEach(function(f){K[f.name+'|'+f.size]=1});return Object.keys(K).length===1?A[0]:null}
 /* 차수 r의 도면이 쓸 수 있는 파일들 [{name,size,f 기록 또는 File}] */
 function cxrPool(r){var o=rvDraws(r).slice(),p=cxrOwn(r),B=p?bizSibsOf(p):[];B.forEach(function(s){(s.ax||[]).forEach(function(a){o=o.concat(rvDraws(a))})});B.forEach(function(s){revsOf(s).slice().reverse().forEach(function(q){if(q!==r)o=o.concat(rvDraws(q))})});return o.filter(function(f){return rvCadN(f.name)})}
-function cxrHit(file,n){var k=cxrK(n);return (file._xs||[]).concat(CXR).filter(function(f){return cxrK(f.name)===k&&!(f.name===file.name&&f.size===file.size)})[0]||null}
+function cxrHit(file,n){return cxrFind((file._xs||[]).concat(CXR).filter(function(f){return !(f.name===file.name&&f.size===file.size)}),n)}
 /* 기억해 둔 것(C)에 없던 외부참조가 생겼나, 끼웠던 파일이 바뀌었나 */
 async function cxrNew(C,file){var m=C.miss&&C.miss.xref&&C.miss.xref.v||[];for(var n of m){var f=cxrHit(file,n);if(f&&(f instanceof Blob||await PDB.get(f.fid)))return true}var X=C.xr||{};return Object.keys(X).some(function(k){var f=cxrHit(file,k);return f&&f.size!==X[k]})}
 async function cxrGive(file,names,xr){var A=[];for(var n of names){var f=cxrHit(file,n);if(!f)continue;try{var b=f instanceof Blob?f:await fileOf(f);if(!b)continue;xr[cxrK(n)]=f.size;A.push({name:n.replace(/\.(dwg|dxf)$/i,'')+(/\.dxf$/i.test(f.name)?'.dxf':'.dwg'),buf:await b.arrayBuffer()})}catch(e){console.warn('XREF',e)}}return A}
 /* '파일 넣기': 사업의 도면이면 그 차수에 바탕으로 보관하고 다시 연다 */
-function cxrPut(){var C=S.cad,need=(C&&C.miss&&C.miss.xref&&C.miss.xref.v||[]).slice(),d=docRev(),r=d&&d.r,p=d&&d.p,file=S.file;pickFile(MOB?'':'.dwg,.dxf',function(F){F=F.filter(function(f){return rvCadN(f.name)});if(!F.length)return;var ok=F.filter(function(f){return need.some(function(n){return cxrK(n)===cxrK(f.name)})});if(need.length&&!ok.length){/* 이름을 바꿔 받은 파일: 하나씩이면 그대로 짝지음 */if(need.length===1&&F.length===1){F=[new File([F[0]],need[0].replace(/\.(dwg|dxf)$/i,'')+(F[0].name.match(/\.[a-z]+$/i)||['.dwg'])[0],{type:F[0].type})]}else{toast('이름이 맞는 파일이 없어요. 필요한 것: '+need.slice(0,4).join(', '),6000);return}}
+function cxrPut(){var C=S.cad,need=(C&&C.miss&&C.miss.xref&&C.miss.xref.v||[]).slice(),d=docRev(),r=d&&d.r,p=d&&d.p,file=S.file;pickFile(MOB?'':'.dwg,.dxf',function(F){F=F.filter(function(f){return rvCadN(f.name)});if(!F.length)return;var ok=F.filter(function(f){return need.some(function(n){return cxrFind([f],n)})});if(need.length&&!ok.length){/* 이름을 바꿔 받은 파일: 하나씩이면 그대로 짝지음 */if(need.length===1&&F.length===1){F=[new File([F[0]],need[0].replace(/\.(dwg|dxf)$/i,'')+(F[0].name.match(/\.[a-z]+$/i)||['.dwg'])[0],{type:F[0].type})]}else{toast('이름이 맞는 파일이 없어요. 필요한 것: '+need.slice(0,4).join(', '),6000);return}}
   (async function(){if(p){await edDo('외부참조 '+F.length+'개를 넣었어요',[p],function(){return rvAdd(r,F)});await revOpen(p,r)}else{CXR=F.concat(CXR).slice(0,30);await openCad(file)}})().catch(function(e){toast('넣지 못했어요: '+(e&&e.message||e),5000)})},{many:1})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-xrput]');if(b)cxrPut()});
 /* 차수의 도면: 하나면 그 파일, DWG가 여럿이면 묶음. fid를 주면 그 파일만 */
@@ -12625,7 +12627,7 @@ function lnRe(){var A=lnAG(),Z=LN.XS;if(!A||!Z||Z.k!==lnFp())return false;Object
 function lnPgG(X){return lnGrp(X).map(function(g){return {k:g.k,s:g.s?{k:g.s.k,s:g.s.s,c:g.s.c,n:g.s.n,e:g.s.e,p:g.s.p,em:g.s.em,hx:g.s.hx/* 매입 배관은 HFIX: 빠뜨리면 합계에서만 FR-3이 된다 */,mx:g.s.mx?g.s.mx.map(function(m){return {k:m.k,s:m.s,c:m.c,n:m.n,e:m.e,p:m.p,em:m.em}}):undefined}:null,vt:g.vt,n:g.n,l:+g.l.toFixed(1),T:+(g.T||0).toFixed(1),W:+(g.W||0).toFixed(1),sw:+(g.sw||0).toFixed(1),ty:g.ty?+g.ty.toFixed(1):undefined,bk:g.bk?Object.keys(g.bk).reduce(function(o,q){o[q]=g.bk[q].map(function(v){return +v.toFixed(1)});return o},{}):undefined}})}
 function lnAG(){var k=lnFp();if(LN.A&&LN.A.k===k)return LN.A;var o=null;try{o=JSON.parse(ls('ed-lnall-'+k)||'null')}catch(e){}if(o&&o.v===2&&o.rv===LN_RV){o.k=k;return LN.A=o}return null}
 /* 도면 읽는 규칙(490~513)의 지문 — tools/build.js가 채운다. 규칙이 바뀌면 기기에 저장해 둔 옛 길이를 버리고 저절로 다시 잰다(안 그러면 고쳐도 이미 검토한 사업에는 틀린 값이 남는다) */
-var LN_RV='2224355264';
+var LN_RV='2fa9bb5ff5';
 /* 도면에 안 그린 길이를 종류별로 {n 곳, p 배관 m, v 이 규격 m}. 규격을 안 주면 전선관 전체 */
 function lnUnd(z,k){var A=lnAG(),O={};if(A)Object.keys(A.pg).forEach(function(p){var g0=A.pg[p],M=lnMul(g0.t);if(!g0.ru&&!lnOut()[p])lnWsG(g0.G,g0.t).forEach(function(g){if(g.bk&&g.s)Object.keys(g.bk).forEach(function(q){var b=g.bk[q],v=b[1];if(z){var T=lnTot([{k:q==='fx'?g.k:'',s:g.s,l:0,T:b[1],W:b[1]+b[2]||1e-9,sw:q==='sw'?b[1]+b[2]:0}],g0.nt)[z];v=Object.keys(T).reduce(function(a,x){return a+(lnNk(x)===k?T[x]:0)},0);if(!v)return}else if(!g.s.p)return;var e=O[q]||(O[q]={n:0,p:0,v:0});e.n+=b[0]*M;e.p+=b[1]*M;e.v+=v*M})})});return O}
 function lnUndR(O){return Object.keys(LN_UK).filter(function(q){return O[q]&&Math.abs(O[q].v)>=1}).map(function(q){var e=O[q],a=e.p/(e.n||1);return {q:q,t:LN_UK[q][0],n:e.n,v:e.v,s:q==='rd'?'':e.n.toLocaleString()+LN_UK[q][1]+' × '+(q==='hm'?'평균 ':'')+lnM(a)+' m'}})}
@@ -17448,6 +17450,8 @@ function fxUse(r){return fxOk(r)&&(!MOB||(r.fx.n||0)<=cadCap(true))}
 /* 원본이 이 기기에 없으면 이름·크기만 있는 껍데기 파일(저장 이름이 원본과 같아야 메모·고친 것이 이어진다). 속이 필요하면 그때 받는다(_real) */
 function fxShell(f){var o=new File([],f.name,{type:f.type||'',lastModified:f.mod||0});Object.defineProperty(o,'size',{value:f.size});o._real=function(){return fileOf(f)};o.arrayBuffer=async function(){var b=await PDB.get(f.fid);if(!b)throw new Error('원본 도면이 아직 이 기기에 없어요.');return b.arrayBuffer()};return o}
 async function fxDoc(r){var b=await PDB.get(r.fx.fid);if(!b)return null;var buf=await b.arrayBuffer(),D=await fxAsk({op:'un',buf:buf},[buf]),L=fxMain(r),F=[];if(!L.length||!D[0])return null;
+  /* 빠른 도면을 만들 때 없던 외부참조(건축 바탕)가 나중에 들어왔으면 원본으로 다시 읽고 새로 만든다. 같은 파일로 한 번 해 본 것은 되풀이하지 않는다 */
+  var ms=D[0].K.miss&&D[0].K.miss.xref&&D[0].K.miss.xref.v||[];if(ms.length){var xs={name:'',size:-1,_xs:cxrPool(r)},hv=ms.map(function(n){return cxrHit(xs,n)}).filter(Boolean),hk=hv.map(function(f){return f.name+f.size}).join('|');if(hv.length&&r.fx.xt!==hk){var got=true;for(var q of L.concat(hv))if(!(q instanceof Blob)&&!await PDB.get0(q.fid))got=false;if(got){r.fx.pv=[0,0];FX.xt={k:fxKey(r),h:hk};return null}}}
   for(var i=0;i<L.length;i++){var f=L[i],lb=await PDB.get0(f.fid);F.push(lb?new File([lb],f.name,{type:f.type||'',lastModified:f.mod||0}):fxShell(f))}
   if(F.length>1)F[0]._set=F;F[0]._fx=fxMem(r.fx.fid,D[0]);return F[0]}
 /* 차수의 진짜 도면(바탕 x- 빼고, 495 revDoc0과 같은 약속) */
@@ -17466,7 +17470,7 @@ function fxBare(C){var q={};Object.keys(C).forEach(function(k){if(k.charAt(0)!==
 /* 만들기 */
 /* 여러 DWG를 이은 도면은 이은 결과를 통째로(여는 쪽에서 다시 잇지 않게) */
 async function fxMake(p,r,quiet){if(!vwCad(r)||fxOk(r)||FX.busy)return null;FX.busy=1;try{var key=fxKey(r),d=S.cad&&!S.cad.thin&&docRev(),C=d&&d.r===r&&S.cad.pv>=CADPV?S.cad:null;if(!C){if(!quiet)return null;for(var f of fxMain(r))if(!await PDB.get0(f.fid))return null;FX.raw=1;var o;try{o=await revDoc(r)}finally{FX.raw=0}if(!o)return null;C=await fxRead(o);if(!C||!(C.pv>=CADPV))return null}
-    var q=fxBare(C),n=C.nseg,fp=C.fp,pv=Math.floor(C.pv);C=null;var g=await fxAsk({op:'pack',L:[{fp:fp,name:r.pdf.name,size:r.pdf.size,mod:r.pdf.mod||0,K:q}]});q=null;if(fxKey(r)!==key)return null;var id=pid(),nf=fxMain(r).length;await PDB.put(id,g);var old=r.fx;r.fx={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+(nf>1?' 외 '+(nf-1):'')+'_빠른도면.gdz',size:g.size,type:'application/octet-stream',mod:Date.now(),of:key.split(','),n:n,pv:[CADVER,pv]};
+    var q=fxBare(C),n=C.nseg,fp=C.fp,pv=Math.floor(C.pv);C=null;var g=await fxAsk({op:'pack',L:[{fp:fp,name:r.pdf.name,size:r.pdf.size,mod:r.pdf.mod||0,K:q}]});q=null;if(fxKey(r)!==key)return null;var id=pid(),nf=fxMain(r).length;await PDB.put(id,g);var old=r.fx;r.fx={fid:id,name:r.pdf.name.replace(/\.[^.]+$/,'')+(nf>1?' 외 '+(nf-1):'')+'_빠른도면.gdz',size:g.size,type:'application/octet-stream',mod:Date.now(),of:key.split(','),xt:FX.xt&&FX.xt.k===key?FX.xt.h:undefined,n:n,pv:[CADVER,pv]};
     await PDB.save(S.projs);try{syncKick()}catch(e){}if(old&&old.fid!==id){PDB.del(old.fid).catch(function(){});if(old.gid&&syncOn())trG(old.gid,true).catch(function(){})}return r.fx}finally{FX.busy=0}}
 /* 뒤에서 조용히 해석(진행 창 없이). 사람이 도면을 열면 멈춘다 */
 function fxRead(o){return new Promise(function(ok){var end=function(v){if(!FX.on)return;FX.on=null;PR.now=null;clearTimeout(t);ok(v)},t=setTimeout(function(){end(null)},240000);FX.on=function(){end(null)};PR.now=function(){};cadRead(o,1).then(function(C){end(C)},function(){end(null)})})}
