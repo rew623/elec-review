@@ -1396,9 +1396,9 @@ function shlSame(a,b){a=shlNz(a);b=shlNz(b);if(a===b||a.indexOf(b)>=0||b.indexOf
 function fdNz(s){return String(s||'').normalize('NFKC').replace(/\s+/g,' ').replace(/([A-Za-z관]) ?[ØøΦφ∅] ?(?=\d{2,3}(?!\d))/g,'$1 ')/* 'ELP Ø30' */.trim()}
 function fdSc(T,w,h,only){var L=Math.max(w,h),pp=Math.abs(L-1190.6)<12?'A3':Math.abs(L-1683.8)<14?'A2':Math.abs(L-2383.9)<18?'A1':'',a=[],b=[];T.forEach(function(t){var q=fdNz(t.s).replace(/\s/g,'').toUpperCase(),m,re=/(A[123])[:=]?(?:1[/:])?(\d{2,4})(?!\d)/g;while((m=re.exec(q)))if(m[1]===pp)a.push(+m[2]);q=q.replace(re,'');if((m=q.match(/(?:^|[^\d])1[/:](\d{2,4})(?!\d)/)))b.push(+m[1])});var one=function(l){return l.length&&l.every(function(v){return v===l[0]})?l[0]*.3528:0};return a.length?one(a):only?0:one(b)}
 function pgAt(){/* 전체 배치를 확대해 보는 중이면 화면 가운데 도면 */if(S.pageNum||!S.cad)return S.pageNum||0;var r=stage.getBoundingClientRect(),v=S.view;return cxShAt(S.cad,v.x+r.width/2/v.z,v.y+r.height/2/v.z)+1}
-var SU={on:0,pal:0,cur:null,x:null,t:null,tool:'pen',pen:0,at:null,nx:null,raf:0},SU_C=[1,30,2,3,5,7],SU_W=[['가늘게',1.6],['보통',2.8],['굵게',5]],
-  SU_T=[['pen','펜'],['hl','형광펜'],['er','지우개'],['r','네모'],['cl','구름'],['aw','화살표'],['t','글']],
-  SU_H={pen:'손가락으로 그리세요. 두 손가락은 옮기기·키우기예요.',hl:'시공 끝난 곳을 칠해 두세요. 두 손가락은 옮기기·키우기예요.',er:'지울 획을 문지르세요.',r:'한쪽 모서리에서 끌어서 그리세요.',cl:'감쌀 곳을 끌어서 그리세요.',aw:'시작점에서 가리킬 곳까지 끄세요.',t:'글 넣을 곳을 누르세요.',ph:'사진을 남길 자리를 누르세요.',is:'지적할 자리를 누르세요.'};
+var SU={on:0,pal:0,cur:null,x:null,t:null,tool:'pen',pen:0,at:null,nx:null,raf:0},SU_C=[1,30,2,3,5,6,7],SU_W=[['가늘게',1.6],['보통',2.8],['굵게',5]],
+  SU_T=[['pen','펜'],['hl','형광펜'],['er','지우개'],['sel','고르기'],['sh','도형'],['t','글']],SU_S=[['l','선'],['aw','화살표'],['r','네모'],['c','원'],['cl','구름']],SU_IC={pen:'pen',hl:'hl',er:'er2',sel:'las',l:'line',aw:'arr',r:'rect',c:'circ',cl:'cloud',t:'text'},
+  SU_H={pen:'손가락으로 그리세요. 두 손가락은 옮기기·키우기예요.',hl:'시공 끝난 곳을 칠해 두세요. 두 손가락은 옮기기·키우기예요.',er:'지울 곳을 문지르세요.',sel:'고를 것을 둘러 그리거나 하나를 누르세요.',l:'시작점에서 끝점까지 끄세요.',c:'가운데에서 바깥으로 끄세요.',r:'한쪽 모서리에서 끌어서 그리세요.',cl:'감쌀 곳을 끌어서 그리세요.',aw:'시작점에서 가리킬 곳까지 끄세요.',t:'글 넣을 곳을 누르세요.',ph:'사진을 남길 자리를 누르세요.',is:'지적할 자리를 누르세요.'};
 
 
 /* ---------- 그리기 ---------- */

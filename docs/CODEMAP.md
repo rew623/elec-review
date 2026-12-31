@@ -101,7 +101,7 @@
 | `js/536-myfix.js` | 내가 고친 것 mf*: 모으기 `mfGet`(배선 `mfWire`·간선 `mfFeed`·심벌 `mfSym`·규격/기준 `mfOpt`), 앱 값 `mfBare`, 목록 `mfSheet`, 되돌리기 `mfUndo`, Claude에게 보내기 `mfSend`(그림 `mfPic`, 자료 `mfJson`·`mfFrag`, 글 `mfText`). 받은 자료 시험 `tools/fb-test.js` |
 | `js/537-edit-qty.js` | 수량 고치기(모든 도면 같은 막대 `eqBar`): 빼기·더하기 `eqTap`·네모 `eqBox`·처음으로 `eqReset`, PDF 고친 것 `pxEd`(ed-pxed-지문) |
 | `js/538-draft.js` | 재기·덧그리기·글자 찾기(DR): 명령표 `DR_A`, 모양 `drGeo`, 붙기 `drSnap`, 막대 `drBar`, 인쇄에 섞기 `plSub`(DWG)·`drLib`(PDF), 저장 ed-dr- |
-| `js/538-pen.js` | 필기 획 pn*: 압축 저장 `pnMk`·`pnPts`, 부드러운 선 `pnBez`, 힘에 따른 굵기 `pnPath`, 그리기 `pnDraw`, 출력 모양 `pnGeo`, 닿았나 `pnDist` |
+| `js/538-pen.js` | 필기 획 pn*: 압축 저장 `pnMk`·`pnPts`, 부드러운 선 `pnBez`, 힘에 따른 굵기 `pnPath`, 그리기 `pnDraw`, 출력 모양 `pnGeo`, 닿았나 `pnDist`, 잘게 나누기 `pnDense` |
 | `js/539-preview.js` | 설치 전 미리 보기(PV): 방 나누기 `pvGrid`, 조명 `pvLight`, 감지기 `pvDet`, 헤드 `pvHead`, 거리 `pvDist`, 와이파이 `pvAp`, CCTV `pvCam`, 방 이름 지시선 `pvLbl`·`pvLead`, 코트 선 합치기 `pvCourt`, 막대 `pvBar` — 종류를 더할 때 `PV_K`·`pvKs`·`pvRun` |
 | `js/542-lux.js` | 조도 계산 lx*: 배광 파일 읽기 `lxIes`·`lxLdt`·`lxRead`, 빔각만 아는 등 `lxBm`, 광도 `lxI`, 바로 온 빛 `lxD1`, 방 되튐 `lxRoom`(방사도법), 도면 한 장 `lxCalc`(539 `pvLight`가 그림으로), 네모 방 시험 `lxTry` — 고치면 `node tools/lux-test.js` |
 | `js/543-lux-sheet.js` | 배광 보관함 `lxPut`·`lxTb`(ed-lxl), 넣기 `lxTake`·`lxGive`, 조도 계산표 `lxSheet`·`lxAll`(계산해 둔 것 `lxC`), 햇빛 요약 `lxDyS`, 엑셀 `lxXl`·인쇄 `lxPrt` |
@@ -139,7 +139,7 @@
 | `js/613-upload.js` | (열어 본 도면을 사업에 넣기 `rvPutOpen`) 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |
 | `js/617-quick.js` | 도면·내역 바로 열기 qk*: 사업 화면(610)·간단 화면(540)의 공종 단추 밑 두 칸 `qkHtml`, `qkRevs`(최종 먼저)·`qkDocs`·`qkNae`(변경→계약→발주→설계→차수), 내역서 보기 창 `qkBoq`(찾기·공종·도면에서 보기 `qkAt`), 미리 받기 `qkWarm` |
 | `js/618-offline.js` | 현장 도면 미리 받기 of*: 갈 현장 `ofSites`(출장·공사 중), 받을 파일 `ofFiles`(이 기기가 여는 것만), 받기 `ofRun`·저절로 `ofAuto`(맞추기 뒤), 단추 밑 한 줄 `ofLine`, 모아 보기 `ofSheet`. 켜고 끄기는 syncPol().pre(이 기기만) |
-| `js/619-supervise.js` | 감독용 도면 su*(상태 SU, body.su): 어느 도면 `suTop`(맨 나중에 올린 것)·`suWant`(감독용으로 열까), 열기 `suGo`→`suStart`, 막대 `suBar`, 도구 `suTool`·`suPal`, 긋기 `suDown`·`suMove`·`suUp`(펜슬·손바닥 `suPalm`), 표시 판 `suInk`, 사진 `suShot`·`suPhs`, 지적 `suIssue`, 보내기 `suPic`·`suSend`, 앞 도면 표시 옮기기 `suOldGo` — 모양은 css/126-supervise |
+| `js/619-supervise.js` | 감독용 도면 su*(상태 SU, body.su): 어느 도면 `suTop`(맨 나중에 올린 것)·`suWant`(감독용으로 열까), 열기 `suGo`→`suStart`, 막대 `suBar`, 도구 `suTool`·`suPal`, 긋기 `suDown`·`suMove`·`suUp`(펜슬·손바닥 `suPalm`), 표시 판 `suInk`, 고르기 `suSelL`·`suSelUp`(SU.S), 문지른 만큼 지우기 `suRub2`, 돌리기 `suRot`(stage를 CSS로 돌리고 `pos`에서 되돌림), 사진 `suShot`·`suPhs`, 지적 `suIssue`, 보내기 `suPic`·`suSend`, 앞 도면 표시 옮기기 `suOldGo` — 모양은 css/126-supervise |
 | `js/612-doc-out.js` | 앱이 만든 문서 창(`openPrint`: 인쇄·PDF·한글·보내기), 한글 파일 만들기 `hxMake`·`hxHtml` |
 | `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
 | `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |
