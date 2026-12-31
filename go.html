@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>공감 — 도면에서 보기</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.6 -apple-system,"Malgun Gothic",sans-serif;color:#1c2430;background:#f2f4f6}main{text-align:center;padding:24px;max-width:420px}b{display:block;font-size:20px}p{margin:8px 0 0;color:#5b6776}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#1f3b63;color:#fff;text-decoration:none;font-weight:700}@media (prefers-color-scheme:dark){body{background:#12161c;color:#e8ecf2}p{color:#a5afbd}a{background:#3b6fb5}}</style></head>
+<body><main id="m" role="status"><b>도면에 켜는 중이에요…</b></main>
+<script>
+/* 검토 엑셀의 ▶(516 xkUrl)가 여는 쪽지. 열려 있는 공감 창에 '이 줄을 켜라'고 알리고 스스로 닫는다. 주소의 # 뒤는 이 기기 밖으로 나가지 않는다.
+   열린 공감이 없으면 이 창에서 공감을 열어 그 도면까지 간다. 손으로 고치는 파일 */
+(function(){var k=location.hash.slice(1),m=document.getElementById('m'),id=Math.random().toString(36).slice(2),A=[],ok=false,open=function(){location.replace('./index.html#go='+k)},say=function(t,p,b){m.textContent='';var h=document.createElement('b');h.textContent=t;m.appendChild(h);if(p){var q=document.createElement('p');q.textContent=p;m.appendChild(q)}if(b){var a=document.createElement('a');a.href='./index.html#go='+k;a.textContent=b;m.appendChild(a)}};
+if(!k){say('공감','검토 엑셀의 ▶에서 여는 창이에요.','공감 열기');return}if(typeof BroadcastChannel==='undefined'){open();return}
+var c=new BroadcastChannel('gonggam-go');c.onmessage=function(e){var d=e.data||{};if(d.id!==id)return;if(d.t==='here')A.push(d);else if(d.t==='ok'){ok=true;say('공감 창에 알렸어요','공감 창에서 도면을 확인하세요. 이 창은 닫아도 돼요.');setTimeout(function(){window.close()},60)}};
+c.postMessage({t:'who',id:id,k:k});setTimeout(function(){if(!A.length){open();return}A.sort(function(a,b){return b.s-a.s});c.postMessage({t:'go',id:id,k:k,tab:A[0].tab});setTimeout(function(){if(!ok)say('공감 창이 대답하지 않아요','공감 창이 도면을 여는 중일 수 있어요.','여기서 공감 열기')},2500)},220)})();
+</script></body></html>
