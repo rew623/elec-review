@@ -1,6 +1,10 @@
 /* ===================== v4.1 나라장터 발주·개찰 진행(매일 GitHub Actions가 data/g2b.json 갱신) · 계약서 읽어 사업에 반영 ===================== */
 var G2B=null;
-async function g2bLoad(force){if(G2B&&!force)return G2B;try{var r=await fetch('data/g2b.json?t='+Date.now(),{cache:'no-store'});G2B=r.ok?await r.json():{bids:[]}}catch(e){G2B={bids:[]}}var loc=null;try{loc=JSON.parse(localStorage.getItem('ed-g2b-local')||'null')}catch(e){}if(loc&&loc.updated&&(!G2B.updated||loc.updated>G2B.updated))G2B=g2bMerge(G2B,loc);return G2B}
+/* 저절로 갱신되는 자료: 인터넷에서 받고 기기에 한 벌 둔다. 인터넷이 없으면 마지막으로 받은 것 */
+async function datNet(url,key,o){var r=null;try{r=await fetch(url,o||{});if(r.ok){var c=r.clone();caches.open('data-v1').then(function(k){return k.put(key,c)}).catch(function(){});return r}}catch(e){}try{var m=await caches.match(key);if(m)return m}catch(e){}if(r)return r;throw new Error('인터넷 연결을 확인하세요')}
+/* 현장에서 인터넷 없이 볼 수 있게, 되는 때 하루 한 번 미리 받아 둔다(공고·업체 명부·학생 수. 모두 400KB쯤) */
+function datPre(){if(!navigator.onLine||(navigator.connection||{}).saveData||ls('ed-datpre')===ymd())return;Promise.all([g2bLoad(),crpLoad(),siLoad()]).then(function(){ls('ed-datpre',ymd())}).catch(function(){})}
+async function g2bLoad(force){if(G2B&&!force)return G2B;try{var r=await datNet('data/g2b.json?t='+Date.now(),'g2b',{cache:'no-store'});G2B=r.ok?await r.json():{bids:[]}}catch(e){G2B={bids:[]}}var loc=null;try{loc=JSON.parse(localStorage.getItem('ed-g2b-local')||'null')}catch(e){}if(loc&&loc.updated&&(!G2B.updated||loc.updated>G2B.updated))G2B=g2bMerge(G2B,loc);return G2B}
 function g2bMerge(a,b){var M={};(a.bids||[]).forEach(function(x){M[x.no]=x});(b.bids||[]).forEach(function(x){var o=M[x.no];if(o&&o.top&&o.top.length&&!(x.top&&x.top.length)){x.top=o.top;x.nBid=o.nBid;x.status='개찰 완료'}M[x.no]=x});return {updated:b.updated>(a.updated||'')?b.updated:a.updated,bids:Object.keys(M).map(function(k){return M[k]}).sort(function(x,y){return (y.ntceDt||'').localeCompare(x.ntceDt||'')})}}
 /* 앱에서 바로 새로 받기 — 공공데이터포털 키(이 기기 localStorage ed-g2b-key)로 직접 부름. 막히면(CORS) 매일 자동 수집만 씀 */
 var G2B_KW=['전기','조명','LED','통신','방송','CCTV','소방','태양광'];

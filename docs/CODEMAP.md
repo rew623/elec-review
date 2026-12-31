@@ -121,6 +121,7 @@
 | `js/570-map-app.js` | 현장 지도(지금 화면) |
 | `js/572-map-marks.js` | 지도 표시·이름: `wjMarks`(바뀐 것만), 겹침 정리 `mpTidy`·`mpSpread`·`mpClu`, 확대·밀기 동안 그대로 `mh*` |
 | `js/574-map-gw.js` | 강원 전체 학교시설(통합정보망 지도 zip): 넣기 `snTake`, 나누기 `gwFrom`, 학교 줄 `gwRows`·`gwFind`, 화면에 든 것만 `gwView`, 멀리서 시군 덩어리 `gwBub` |
+| `js/576-map-lite.js` | 인터넷 없을 때의 간이 지도 ml*: 지도판 `wjAdO`(캔버스, WJ.A와 같은 모양), 저절로 바꾸기 `mlFix`·`mlSwap`, 정말 되는지 `mlNet`. 자료 미리 받기는 250의 `datNet`·`datPre`(캐시 data-v1) |
 | `js/580-photo-find.js` | 사진 찾기 |
 | `js/590-edit-trash.js` | 고치기·지우기·휴지통·자료 정리 |
 | `js/595-drive.js` | 드라이브 큰 폴더 `gRoot`(표 gg=root), 자리로 폴더 찾기 `gDir`, 저절로 정리 `gdAuto`(옛 모양 나누기 `gdSplit`·겹친 폴더 `gdMerge`·자리 바뀐 것 `gpSettle`), 창 `gdSheet` |

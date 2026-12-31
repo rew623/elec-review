@@ -9,4 +9,5 @@ function checkLib(n){
 }
 checkLib(10);
 /* 검토 화면의 허용전류표 카드 → 전체 표(548) */document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-amgo]');if(b){e.preventDefault();amOpen()}});
+/* 인터넷이 될 때 미리 받아 두기(250) */setTimeout(datPre,25000);
 /* 고칠 점 단추(700) */fxDot();

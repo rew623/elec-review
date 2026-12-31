@@ -61,7 +61,7 @@ async function wjSchool(r){WJ.snC=WJ.snC||{};if(WJ.snC[r.id])return WJ.snC[r.id]
 
 /* ---------- 화면 틀 ---------- */
 function wjfIco(n){var P={back:'<path d="M15 18l-6-6 6-6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',me:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>'}
-var WJF_BM=[['hyb','위성+지명'],['sat','위성'],['map','일반'],['cad','지적도']];
+var WJF_BM=[['hyb','위성+지명'],['sat','위성'],['map','일반'],['cad','지적도'],['lite','간이']];
 
 /* ---------- 아래 시트(폰: 끌어 올리기 — 조금·반·크게 / PC: 오른쪽 판) ---------- */
 function wjfWide(){return innerWidth>=1100}

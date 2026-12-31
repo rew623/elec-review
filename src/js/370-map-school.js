@@ -43,7 +43,7 @@ async function siGet(url){try{var r=await fetch(url,{credentials:'omit'});if(r.o
   throw new Error('이 브라우저에서는 학교알리미에 바로 연결이 안 돼요 — PC의 공감 도우미(확장)를 쓰거나, 저장소 자동 수집(시크릿 SCHOOLINFO_KEY)을 켜 주세요.')}
 async function siFetch(key){var y0=new Date().getFullYear();for(var yr=y0;yr>=y0-1;yr--){var s={},n=0;for(var k of ['02','03','04','05']){var u='https://www.schoolinfo.go.kr/openApi.do?apiKey='+encodeURIComponent(key)+'&apiType=62&pbanYr='+yr+'&schulKndCode='+k+'&sidoCode=51&sggCode=51130';var L=siList(await siGet(u));n+=L.length;Object.assign(s,siParse(L))}
     if(n)return {src:'학교알리미 공시(학급별 학생 수)',yr:yr,at:Date.now(),s:s}}throw new Error('학교알리미에서 받은 학교가 없어요(올해·작년)')}
-function siLoad(){if(SI.d)return Promise.resolve(SI.d);if(SI.p)return SI.p;SI.p=(async function(){try{var r=await fetch('data/wonju-stu.json',{cache:'no-cache'});if(r.ok){var j=await r.json();if(j&&j.s&&Object.keys(j.s).length)SI.d=j}}catch(e){}
+function siLoad(){if(SI.d)return Promise.resolve(SI.d);if(SI.p)return SI.p;SI.p=(async function(){try{var r=await datNet('data/wonju-stu.json','wonju-stu',{cache:'no-cache'});if(r.ok){var j=await r.json();if(j&&j.s&&Object.keys(j.s).length)SI.d=j}}catch(e){}
     if(!SI.d){try{var l=JSON.parse(localStorage.getItem('ed-sistu')||'null');if(l&&l.s)SI.d=l}catch(e){}}SI.p=null;return SI.d})();return SI.p}
 function siOf(r){if(r&&r.gw)return r.stu?{stu:r.stu,tsx:1}:null;var d=SI.d;if(!d||!r)return null;return d.s[siNorm(r.name)]||null}
 async function siAsk(btn){var k=(localStorage.getItem('ed-sikey')||'').trim();if(!k){k=(prompt('학교알리미 OPEN API 인증키를 넣어 주세요.\n(이 기기에만 저장 — 백업·동기화에 안 들어가요)')||'').trim();if(!k)return;try{localStorage.setItem('ed-sikey',k)}catch(e){}}

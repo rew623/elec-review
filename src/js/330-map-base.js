@@ -76,9 +76,9 @@ function wjAdL(Lf,el,c,z){var map=Lf.map(el,{zoomControl:false}).setView(c,z),T=
     popup:function(a,b,html){Lf.popup({maxWidth:320,autoPanPadding:[16,16],closeButton:false,className:'wj-lp'}).setLatLng([a,b]).setContent(wjPopEl(html,A.close)).openOn(map)},
     close:function(){map.closePopup()},
     resize:function(){map.invalidateSize()}};return A}
-async function wjMapMake(el){var c=[37.3422,127.9202],eng=localStorage.getItem('ed-wj-eng')||'kakao';
-  if(eng==='kakao'){try{await wjKakao();el.innerHTML='';return wjAdK(el,c,12)}catch(e){wjNote('카카오맵을 못 불러와 기본 지도로 보여요 — '+(e.message||e))}}
-  var Lf=await wjLib();el.innerHTML='';return wjAdL(Lf,el,c,12)}
+async function wjMapMake(el){var c=[37.3422,127.9202],eng=localStorage.getItem('ed-wj-eng')||'kakao';/* 간이 지도(576): 고른 때와 인터넷이 없을 때 */if(WJ.bm==='lite'||!navigator.onLine){mlTell();return wjAdO(el,c,12)}
+  if(eng==='kakao'){try{await wjKakao();el.innerHTML='';return wjAdK(el,c,12)}catch(e){if(!await mlNet()){mlTell();return wjAdO(el,c,12)}wjNote('카카오맵을 못 불러와 기본 지도로 보여요 — '+(e.message||e))}}
+  var Lf;try{Lf=await wjLib()}catch(e){mlTell();return wjAdO(el,c,12)}el.innerHTML='';return wjAdL(Lf,el,c,12)}
 function wjNote(t){var n=$('wjNote');if(n){n.textContent=t||'';n.hidden=!t}}
 async function vwData(data,box){var k=wjKey();var q=new URLSearchParams({service:'data',request:'GetFeature',data:data,key:k,domain:wjDom(),format:'json',errorFormat:'json',geometry:'true',attribute:'true',crs:'EPSG:4326',size:'1000',page:'1',geomFilter:'BOX('+box.join(',')+')'});
   var r=await fetch('https://api.vworld.kr/req/data?'+q,{credentials:'omit'}),j=null;try{j=await r.json()}catch(e){}var res=j&&j.response;if(!res||res.status==='ERROR')throw new Error(res&&res.error?(res.error.text||res.error.code):'HTTP '+r.status);

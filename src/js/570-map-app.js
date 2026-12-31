@@ -44,7 +44,7 @@ var _wjMapMake118=wjMapMake;wjMapMake=async function(el){var A=await _wjMapMake1
   else{A.pt=function(a,b){var p=m.latLngToContainerPoint([a,b]);return {x:p.x,y:p.y}};A.idle=function(cb){m.on('moveend zoomend',cb)};A.drag=function(cb){m.on('dragstart',cb)};A.tap=function(cb){m.on('click',function(e){cb(e.latlng.lat,e.latlng.lng)})};
     A.fitIn=function(P,q){m.fitBounds(P,{paddingTopLeft:[q[3],q[0]],paddingBottomRight:[q[1],q[2]],maxZoom:16,animate:false})};
     A.go=function(a,b,z,dy,soft){z=z||m.getZoom();var p=m.project([a,b],z);p.y+=dy;var t=m.unproject(p,z);if(soft&&z===m.getZoom())m.panTo(t,{duration:.35});else m.setView(t,z,{animate:!!soft})};
-    A.line=function(P,c){var l=Lf.polyline(P,{color:c||'#FF3B5C',weight:4}).addTo(m);return {rm:function(){m.removeLayer(l)}}}}
+    if(Lf)A.line=function(P,c){var l=Lf.polyline(P,{color:c||'#FF3B5C',weight:4}).addTo(m);return {rm:function(){m.removeLayer(l)}}}}
   A.idle(mhIdle);A.idle(gwIdle);if(A.kind==='kakao')kakao.maps.event.addListener(m,'center_changed',mhPan);A.drag(function(){if(MP.fl){MP.fl=false;wjChips()}var q=$('wjQ');if(q&&document.activeElement===q)q.blur();mpSrX()});A.tap(function(a,b){if(MP.ms)mpMsAdd(a,b);else{var y=$('wjLyM');if(y)y.hidden=true}});return A};
 /* 시트·찾기 막대를 뺀 보이는 자리 [위,오른,아래,왼] */
 function mpIn(){var H=($('wjMap')||{}).clientHeight||600,pn=$('wjPn'),w=wjfWide();return [116,w&&pn&&WJ.sel?60:56,w?40:Math.min(H*.6,(pn?mpH(pn.dataset.st):0))+24,24]}
