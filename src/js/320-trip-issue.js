@@ -95,7 +95,7 @@ function issueForm(p,it,ph){closeSheet();var isNew=!it;it=it||{id:pid(),date:ymd
   if(!isNew)$('isDel').addEventListener('click',function(){var L=issuesOf(P);L.splice(L.indexOf(it),1);PDB.save(S.projs).then(function(){closeSheet();issueRefresh()})})}
 var ISS_QUICK=['조치 후 사진 제출','재시공','자재 승인 후 시공','덮기 전 확인 요청','안전시설 보완','시방서 기준 준수'];
 function issueRefresh(){if(S.tab==='photo')renderPhoto();else if(S.tab==='home')renderHome7();else if(S.tab==='pj')renderPj()}
-function issueList(p,flt){closeSheet();var all=!p,L=[],V={f:flt||'open'};var collect=function(){L=[];(all?(S.projs||[]):[p]).forEach(function(x){issuesOf(x).forEach(function(i){L.push({p:x,i:i})})})};collect();
+function issueList(p,flt){closeSheet();var all=!p,L=[],V={f:flt||'open'};var collect=function(){L=[];(all?(S.projs||[]).filter(function(x){return !x.test||TS.on}):[p]).forEach(function(x){issuesOf(x).forEach(function(i){L.push({p:x,i:i})})})};collect();
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});
   var thumb=function(id){var m=id&&(S.photos||[]).filter(function(x){return x.id===id})[0];return m?'<img src="'+m.th+'" alt="">':'<i class="is-noph">사진 없음</i>'};
   function draw(){var td=ymd(),V2=L.filter(function(r){return V.f==='all'||(V.f==='open'?r.i.st!=='done':r.i.st==='done')}).sort(function(a,b){return String(a.i.due||'9').localeCompare(String(b.i.due||'9'))}),no=L.filter(function(r){return r.i.st!=='done'}).length;

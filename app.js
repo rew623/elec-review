@@ -4067,7 +4067,7 @@ async function cloudMerge(rem,R){R=R||{add:0,upd:0,del:0,ph:0,pd:0,ls:0};if(!rem
   /* 사업 */
   var ml=jMap(Lp,'id'),mb=base?jMap(base.projs,'id'):{};SY.q=true;
   try{(rem.projs||[]).forEach(function(rp){var lp=ml[rp.id];if(T[rp.id]&&T[rp.id]>=Math.max(rp.mt||0,lp&&lp.mt||0))return;if(!lp){Lp.push(migrate([rp])[0]);R.add++;return}if(jEq(lp,rp))return;
-      var nw=(rp.mt||0)>(lp.mt||0)?'r':'l',bp=mb[rp.id],m=bp?jm3(syNoMt(bp),syNoMt(lp),syNoMt(rp),nw):jm2(syNoMt(lp),syNoMt(rp),nw,since),same=jEq(m,syNoMt(lp)),mt=jEq(m,syNoMt(rp))?Math.max(rp.mt||0,same?lp.mt||0:0):same?Math.max(lp.mt||0,rp.mt||0):Math.max(Date.now(),(rp.mt||0)+1,(lp.mt||0)+1);
+      var nw=(rp.mt||0)>(lp.mt||0)?'r':'l',bp=mb[rp.id],m=bp?jm3(syNoMt(bp),syNoMt(lp),syNoMt(rp),nw):jm2(syNoMt(lp),syNoMt(rp),nw,since),same=(m=tsMix(m,lp,rp),0)||jEq(m,syNoMt(lp)),mt=jEq(m,syNoMt(rp))?Math.max(rp.mt||0,same?lp.mt||0:0):same?Math.max(lp.mt||0,rp.mt||0):Math.max(Date.now(),(rp.mt||0)+1,(lp.mt||0)+1);
       if(!same){m=jClone(m);jInto(lp,Object.assign(m,{mt:mt}));migrate([lp]);R.upd++}else lp.mt=mt});
     for(var i=Lp.length-1;i>=0;i--)if(T[Lp[i].id]&&T[Lp[i].id]>=(Lp[i].mt||0)){Lp.splice(i,1);R.del++}
     ls('ed-tomb',JSON.stringify(T));
@@ -4085,7 +4085,7 @@ async function cloudMerge(rem,R){R=R||{add:0,upd:0,del:0,ph:0,pd:0,ls:0};if(!rem
     var lc={},th=lm.th;Object.keys(lm).forEach(function(k){if(!SY_PHX[k])lc[k]=lm[k]});if(jEq(lc,rm))continue;var pmx=pb[rm.id]?jm3(pb[rm.id],lc,rm,jT2(rm)>jT2(lc)?'r':'l'):jm2(lc,rm,jT2(rm)>jT2(lc)?'r':'l',since);if(!jEq(pmx,lc)){var keep={synced:lm.synced,synced0:1};if(lm.lb)keep.lb=lm.lb;if(pmx.bv!==lm.bv)th='';pmx=Object.assign(jClone(pmx),keep);if(th)pmx.th=th;var live=(S.photos||[]).filter(function(q){return q.id===rm.id})[0];if(live)jInto(live,pmx);await PHDB.meta0(pmx);R.ph++}}
   for(var dm of PH)if(X[dm.id]>Math.max(dm.rv||0,RV[dm.id]||0)){await PHDB.del0(dm.id);R.pd++}
   ls('ed-sync-phx',JSON.stringify(X));
-  try{bizDesignSync(Lp);budSync(Lp)}catch(e){}
+  try{bizDesignSync(Lp);budSync(Lp);tsEven(Lp)}catch(e){}
   await _pdbSave0.call(PDB,Lp);projSnapInit();await syPhReload();syTell();
   if(S.cur&&!Lp.some(function(p){return p.id===S.cur.p}))S.cur=null;return R}
 function jT2(m){return +m.mt||+m.ts||0}
@@ -5397,7 +5397,7 @@ function issueForm(p,it,ph){closeSheet();var isNew=!it;it=it||{id:pid(),date:ymd
   if(!isNew)$('isDel').addEventListener('click',function(){var L=issuesOf(P);L.splice(L.indexOf(it),1);PDB.save(S.projs).then(function(){closeSheet();issueRefresh()})})}
 var ISS_QUICK=['조치 후 사진 제출','재시공','자재 승인 후 시공','덮기 전 확인 요청','안전시설 보완','시방서 기준 준수'];
 function issueRefresh(){if(S.tab==='photo')renderPhoto();else if(S.tab==='home')renderHome7();else if(S.tab==='pj')renderPj()}
-function issueList(p,flt){closeSheet();var all=!p,L=[],V={f:flt||'open'};var collect=function(){L=[];(all?(S.projs||[]):[p]).forEach(function(x){issuesOf(x).forEach(function(i){L.push({p:x,i:i})})})};collect();
+function issueList(p,flt){closeSheet();var all=!p,L=[],V={f:flt||'open'};var collect=function(){L=[];(all?(S.projs||[]).filter(function(x){return !x.test||TS.on}):[p]).forEach(function(x){issuesOf(x).forEach(function(i){L.push({p:x,i:i})})})};collect();
   var ov=document.createElement('div');ov.className='esheet';document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)closeSheet()});
   var thumb=function(id){var m=id&&(S.photos||[]).filter(function(x){return x.id===id})[0];return m?'<img src="'+m.th+'" alt="">':'<i class="is-noph">사진 없음</i>'};
   function draw(){var td=ymd(),V2=L.filter(function(r){return V.f==='all'||(V.f==='open'?r.i.st!=='done':r.i.st==='done')}).sort(function(a,b){return String(a.i.due||'9').localeCompare(String(b.i.due||'9'))}),no=L.filter(function(r){return r.i.st!=='done'}).length;
@@ -8756,7 +8756,7 @@ function rsKeep(g){var D=S.pdf&&S.pdf.scan;if(!D||!g.auto||!g.pxo||!g.pxo.sc)ret
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.68.1';
+var APP_VERSION='12.68.2';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -19466,25 +19466,32 @@ function setGo(k){SETV.c=k;SETV.q='';setTab('set')}
 /* ===================== v12.41 연습용 사업(ts*) =====================
    시험 삼아 넣은 사업은 p.test=1. 현황·홈·예산·지도·달력·공고 연결에서 빼고, 현황 위 '연습용 n개 보기'를 켜면 '연습' 표시와 함께 보인다. 지우는 것이 아니라 가리는 것이다.
    모으는 화면은 저마다 S.projs를 훑으므로, 그 함수가 도는 동안만 연습용을 뺀 목록을 건네준다. 도는 중에 저장하면 전체 목록이 저장되게 막아 둔다(tsAll) */
-var TS={all:null,on:false};try{TS.on=localStorage.getItem('ed-tsm')==='1'}catch(e){}
+var TS={all:null,on:false};/* '보기'는 이번에 켠 동안만. 기억해 두면 켠 것을 잊고 '왜 또 나오지' 하게 된다 */
+/* 정한 때(tsAt)를 같이 적는다: 기기끼리 합칠 때 늦게 정한 쪽이 이긴다. 표시를 지우지 않고 0으로 두어야 '실제로 되돌림'과 '아직 모름'이 갈린다 */
+function tsSet(P,on){var t=Date.now();P.forEach(function(x){x.test=on?1:0;x.tsAt=t})}
+/* 한 사업의 공종은 늘 같이: 나중에 더한 공종이나 한 공종만 받은 표시 때문에 반만 보이지 않게 */
+function tsEven(L){var G={};(L||[]).forEach(function(p){if(p.biz)(G[p.biz]||(G[p.biz]=[])).push(p)});Object.keys(G).forEach(function(k){var P=G[k];if(P.length<2||!P.some(function(p){return p.test||p.tsAt}))return;var w=P.slice().sort(function(a,b){return (b.tsAt||0)-(a.tsAt||0)||(b.test?1:0)-(a.test?1:0)})[0],on=w.test?1:0;P.forEach(function(p){if((p.test?1:0)!==on)p.test=on;if(w.tsAt&&p.tsAt!==w.tsAt)p.tsAt=w.tsAt})});return L}
+/* 두 기기의 같은 사업 l·r을 합친 m에 */
+function tsMix(m,l,r){var a=l.tsAt||0,b=r.tsAt||0;if(a===b||!jObj(m))return m;var w=a>b?l:r;m.test=w.test?1:0;m.tsAt=w.tsAt;return m}
 function tsWrap(f){return function(){var A=S.projs;if(TS.on||TS.all||!A||!A.some(function(p){return p.test}))return f.apply(this,arguments);var V=A.filter(function(p){return !p.test});TS.all=A;S.projs=V;try{return f.apply(this,arguments)}finally{if(S.projs===V)S.projs=A;TS.all=null}}}
-var _pdbSaveTs=PDB.save;PDB.save=function(L){if(TS.all&&L===S.projs)return PDB.tx('meta','readwrite',function(A){return function(o){o.put(A,'list')}}(TS.all));return _pdbSaveTs.apply(this,arguments)};
-renderHome7=tsWrap(renderHome7);bdBiz=tsWrap(bdBiz);budYearList=tsWrap(budYearList);regRows=tsWrap(regRows);calEvents=tsWrap(calEvents);wjSites=tsWrap(wjSites);gbAuto=tsWrap(gbAuto);gbLinked=tsWrap(gbLinked);dfRows=tsWrap(dfRows);todayItems=tsWrap(todayItems);inbProj=tsWrap(inbProj);smBiz=tsWrap(smBiz);smDraws=tsWrap(smDraws);pjPick=tsWrap(pjPick);projPick=tsWrap(projPick);
+var _pdbSaveTs=PDB.save;PDB.save=function(L){if(!TS.all)tsEven(L);if(TS.all&&L===S.projs)return PDB.tx('meta','readwrite',function(A){return function(o){o.put(A,'list')}}(TS.all));return _pdbSaveTs.apply(this,arguments)};
+var _migrateTs=migrate;migrate=function(){return tsEven(_migrateTs.apply(this,arguments))};
+renderHome7=tsWrap(renderHome7);v9Projs=tsWrap(v9Projs);renderBud=tsWrap(renderBud);bdBiz=tsWrap(bdBiz);budYearList=tsWrap(budYearList);regRows=tsWrap(regRows);calEvents=tsWrap(calEvents);wjSites=tsWrap(wjSites);gbAuto=tsWrap(gbAuto);gbLinked=tsWrap(gbLinked);dfRows=tsWrap(dfRows);todayItems=tsWrap(todayItems);inbProj=tsWrap(inbProj);smBiz=tsWrap(smBiz);smDraws=tsWrap(smDraws);pjPick=tsWrap(pjPick);projPick=tsWrap(projPick);
 /* 현장 고르는 칸: 연습용은 지금 고른 것만 */
 var _pjOptsTs=pjOpts;pjOpts=function(sel){var A=S.projs;if(TS.on||TS.all||!A)return _pjOptsTs.apply(this,arguments);TS.all=A;S.projs=A.filter(function(p){return !p.test||p.id===sel});try{return _pjOptsTs.apply(this,arguments)}finally{S.projs=A;TS.all=null}};
 /* 보기 켜고 끄기 · 고르기 한 줄 */
-function tsBar(re){var B={},n=0,d=document.createElement('div');(S.projs||[]).forEach(function(p){if(p.test&&!B[bdKey(p)]){B[bdKey(p)]=1;n++}});d.className='ts-b';d.innerHTML=(n?'<button type="button" class="v7-btn s" data-tb="on" aria-pressed="'+TS.on+'">연습용 '+n+'개 '+(TS.on?'숨기기':'보기')+'</button>':'')+'<button type="button" class="linkbtn" data-tb="pk">연습용 고르기</button>';d.addEventListener('click',function(e){var b=e.target.closest('[data-tb]');if(!b)return;if(b.dataset.tb==='pk')return tsSheet();TS.on=!TS.on;ls('ed-tsm',TS.on?'1':'0');re();try{v9SideFill()}catch(x){}});return {d:d,n:n}}
+function tsBar(re){var B={},n=0,d=document.createElement('div');(S.projs||[]).forEach(function(p){if(p.test&&!B[bdKey(p)]){B[bdKey(p)]=1;n++}});d.className='ts-b';d.innerHTML=(n?'<button type="button" class="v7-btn s" data-tb="on" aria-pressed="'+TS.on+'">연습용 '+n+'개 '+(TS.on?'숨기기':'보기')+'</button>':'')+'<button type="button" class="linkbtn" data-tb="pk">연습용 고르기</button>';d.addEventListener('click',function(e){var b=e.target.closest('[data-tb]');if(!b)return;if(b.dataset.tb==='pk')return tsSheet();TS.on=!TS.on;re();try{v9SideFill()}catch(x){}});return {d:d,n:n}}
 /* 폰 간단 모드의 현장 목록 아래에도 */
 var _smSitesTs=smSites;smSites=function(){_smSitesTs.apply(this,arguments);var v=$('v-sms');if(!v||!(S.projs||[]).length)return;var o=v.querySelector('.ts-b');if(o)o.remove();v.appendChild(tsBar(smSites).d)};
 /* 사업 관리 창: 이 사업만 바로 */
-function tsPut(p){var P=bizSibsOf(p),on=!p.test;return edDo(on?'연습용으로 두었어요 — 홈·현황·예산·지도에서 빠져요':'실제 사업으로 바꿨어요',P,function(){P.forEach(function(x){if(on)x.test=1;else delete x.test})})}
+function tsPut(p){var P=bizSibsOf(p),on=!p.test;return edDo(on?'연습용으로 두었어요 — 홈·현황·예산·지도에서 빠져요':'실제 사업으로 바꿨어요',P,function(){tsSet(P,on)})}
 /* 현황 위 줄 */
 var _renderProgTs=renderProg;renderProg=function(){_renderProgTs.apply(this,arguments);var box=$('v-prog'),f=box&&box.querySelector('.bd2-f');if(!f)return;var z=tsBar(renderProg),n=z.n;f.insertAdjacentElement('afterend',z.d);
   if(TS.on&&n)box.querySelectorAll('[data-hp]').forEach(function(b){var p=projById(b.dataset.hp),t=b.classList.contains('bd2-bh')?b.querySelector('b'):b.matches('tr')?b.querySelector('.bd2-nm b'):null;if(p&&p.test&&t)t.insertAdjacentHTML('afterbegin','<i class="ts-t">연습</i>')})};
 /* 여러 사업을 한 번에 연습용으로 */
 function tsSheet(){var K={},L=[];(S.projs||[]).forEach(function(p){var k=bdKey(p);if(!K[k])L.push(K[k]={P:[],n:p.bizName||p.name,s:(p.plan||{}).school||''});K[k].P.push(p)});if(!L.length)return;
   var ov=budSheet('<div class="es-head"><div><b>연습용 사업 고르기</b><div class="mini">고른 사업은 홈·현황·예산·지도에서 빠져요. 자료는 그대로 있어요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div class="doc-in ts-l">'+L.map(function(g,i){return '<label class="biz-r"><input type="checkbox" data-ts="'+i+'"'+(g.P.some(function(p){return p.test})?' checked':'')+'><span><b>'+esc(g.n)+'</b>'+(g.s&&g.n.indexOf(g.s)<0?'<small>'+esc(g.s)+'</small>':'')+'</span></label>'}).join('')+'</div><div class="g3 mk-act"><button type="button" class="primary" id="tsOk">저장</button></div>');
-  $('tsOk').addEventListener('click',function(){var C=[],on=0;ov.querySelectorAll('[data-ts]').forEach(function(x){var g=L[+x.dataset.ts];if(x.checked)on++;if(g.P.some(function(p){return !!p.test!==x.checked}))C.push([g,x.checked])});closeSheet();if(!C.length)return;edDo('연습용으로 '+on+'개를 두었어요',[].concat.apply([],C.map(function(c){return c[0].P})),function(){C.forEach(function(c){c[0].P.forEach(function(p){if(c[1])p.test=1;else delete p.test})})}).then(function(){setTab(S.tab)})})}
+  $('tsOk').addEventListener('click',function(){var C=[],on=0;ov.querySelectorAll('[data-ts]').forEach(function(x){var g=L[+x.dataset.ts];if(x.checked)on++;if(g.P.some(function(p){return !!p.test!==x.checked}))C.push([g,x.checked])});closeSheet();/* 고른 것이 바로 빠지게 */var was=TS.on;TS.on=false;if(!C.length){if(was)setTab(S.tab);return}/* 창이 열린 동안 다른 창·기기에서 받은 것으로 바뀌었을 수 있다 */C.forEach(function(c){c[0].P=c[0].P.map(function(p){return projById(p.id)}).filter(Boolean)});edDo('연습용으로 '+on+'개를 두었어요',[].concat.apply([],C.map(function(c){return c[0].P})),function(){C.forEach(function(c){tsSet(c[0].P,c[1])})}).then(function(){setTab(S.tab)})})}
 /* 사업 화면: 연습용이면 알리고 바로 실제로 바꿀 수 있게 */
 var _renderPjTs=renderPj;renderPj=function(){_renderPjTs.apply(this,arguments);var p=curProj(),h=p&&p.test&&$('v-pj')&&$('v-pj').querySelector('.v7-hd');if(!h||$('tsRl'))return;h.insertAdjacentHTML('afterend','<div class="ts-n"><i class="ts-t">연습</i><span>연습용 사업이에요. 홈·현황·예산에는 안 나와요.</span><button type="button" class="linkbtn" id="tsRl">실제 사업으로</button></div>');$('tsRl').addEventListener('click',function(){tsPut(p).then(renderPj)})};
 /* ▶ src/js/700-fixbox.js */

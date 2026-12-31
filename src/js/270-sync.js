@@ -206,7 +206,7 @@ async function cloudMerge(rem,R){R=R||{add:0,upd:0,del:0,ph:0,pd:0,ls:0};if(!rem
   /* 사업 */
   var ml=jMap(Lp,'id'),mb=base?jMap(base.projs,'id'):{};SY.q=true;
   try{(rem.projs||[]).forEach(function(rp){var lp=ml[rp.id];if(T[rp.id]&&T[rp.id]>=Math.max(rp.mt||0,lp&&lp.mt||0))return;if(!lp){Lp.push(migrate([rp])[0]);R.add++;return}if(jEq(lp,rp))return;
-      var nw=(rp.mt||0)>(lp.mt||0)?'r':'l',bp=mb[rp.id],m=bp?jm3(syNoMt(bp),syNoMt(lp),syNoMt(rp),nw):jm2(syNoMt(lp),syNoMt(rp),nw,since),same=jEq(m,syNoMt(lp)),mt=jEq(m,syNoMt(rp))?Math.max(rp.mt||0,same?lp.mt||0:0):same?Math.max(lp.mt||0,rp.mt||0):Math.max(Date.now(),(rp.mt||0)+1,(lp.mt||0)+1);
+      var nw=(rp.mt||0)>(lp.mt||0)?'r':'l',bp=mb[rp.id],m=bp?jm3(syNoMt(bp),syNoMt(lp),syNoMt(rp),nw):jm2(syNoMt(lp),syNoMt(rp),nw,since),same=(m=tsMix(m,lp,rp),0)||jEq(m,syNoMt(lp)),mt=jEq(m,syNoMt(rp))?Math.max(rp.mt||0,same?lp.mt||0:0):same?Math.max(lp.mt||0,rp.mt||0):Math.max(Date.now(),(rp.mt||0)+1,(lp.mt||0)+1);
       if(!same){m=jClone(m);jInto(lp,Object.assign(m,{mt:mt}));migrate([lp]);R.upd++}else lp.mt=mt});
     for(var i=Lp.length-1;i>=0;i--)if(T[Lp[i].id]&&T[Lp[i].id]>=(Lp[i].mt||0)){Lp.splice(i,1);R.del++}
     ls('ed-tomb',JSON.stringify(T));
@@ -224,7 +224,7 @@ async function cloudMerge(rem,R){R=R||{add:0,upd:0,del:0,ph:0,pd:0,ls:0};if(!rem
     var lc={},th=lm.th;Object.keys(lm).forEach(function(k){if(!SY_PHX[k])lc[k]=lm[k]});if(jEq(lc,rm))continue;var pmx=pb[rm.id]?jm3(pb[rm.id],lc,rm,jT2(rm)>jT2(lc)?'r':'l'):jm2(lc,rm,jT2(rm)>jT2(lc)?'r':'l',since);if(!jEq(pmx,lc)){var keep={synced:lm.synced,synced0:1};if(lm.lb)keep.lb=lm.lb;if(pmx.bv!==lm.bv)th='';pmx=Object.assign(jClone(pmx),keep);if(th)pmx.th=th;var live=(S.photos||[]).filter(function(q){return q.id===rm.id})[0];if(live)jInto(live,pmx);await PHDB.meta0(pmx);R.ph++}}
   for(var dm of PH)if(X[dm.id]>Math.max(dm.rv||0,RV[dm.id]||0)){await PHDB.del0(dm.id);R.pd++}
   ls('ed-sync-phx',JSON.stringify(X));
-  try{bizDesignSync(Lp);budSync(Lp)}catch(e){}
+  try{bizDesignSync(Lp);budSync(Lp);tsEven(Lp)}catch(e){}
   await _pdbSave0.call(PDB,Lp);projSnapInit();await syPhReload();syTell();
   if(S.cur&&!Lp.some(function(p){return p.id===S.cur.p}))S.cur=null;return R}
 function jT2(m){return +m.mt||+m.ts||0}
