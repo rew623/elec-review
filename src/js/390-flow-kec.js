@@ -197,7 +197,7 @@ function scanCacheKey(){return S.fileFp?'fp:'+S.fileFp:scanKey()}
 function lastPageKey(){return 'ed-last-'+scanKey()}
 async function scanAll(){
   try{var sv=await SCANSAVE.get(scanCacheKey());
-    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===5&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages&&(sv.an.textPages>0||!(S.pdf.scan&&S.pdf.scan.done))){
+    if(sv&&(sv.key===scanCacheKey()||sv.key===scanKey())&&sv.ver===6&&S.pdf&&sv.an&&sv.an.pages===S.pdf.numPages&&(sv.an.textPages>0||!(S.pdf.scan&&S.pdf.scan.done))){
       S.idx=sv.rows;S.an=sv.an;S.noW=sv.an.noW||0;S.noP=sv.an.noP||'';S.noPs=sv.an.noPs||null;S.rev=null;S.autoOpened=true;S.userPicked=false;
       if(S.an.supply&&S.an.supply.kv&&!S.set.recvManual)S.set.recv=S.an.supply.kv>=1?'high':'low';
       loadIn();setProg(1);setStatus('저장해 둔 분석 결과를 불러왔습니다 · '+S.file.name+' · '+S.an.pages+'쪽');
@@ -222,7 +222,7 @@ async function scanAll(){
     var no=findSheetNo(it,vp.width,vp.height),no2=no?0:findSheetNo2(it,vp.width,vp.height);if(!no&&no2){no=no2;S.noW=2}
     var ttl=no?blockTitle(it,vp.width,vp.height):'';if(no2){ttl=cleanTitle(ttl);if(ttl.replace(/[^가-힣]/g,'').length<3){ttl=cleanTitle(blockTitle2(it,vp.width,vp.height));var fb=1}}
     if(VT&&VT[p-1]){no=VT[p-1][0]||0;ttl=VT[p-1][1]||'';fb=0}
-    rows.push({page:p,no:no,title:ttl,fb:typeof fb!=='undefined'&&fb?1:0});var fb=0;if(!VT&&(!no||ttl.replace(/[^가-힣]/g,'').length<3))rows[rows.length-1].hd=hdPage(it,vp.width,vp.height);if(p<=6)lst.push([it,vp.width,vp.height]);
+    rows.push({page:p,no:no,title:ttl,fb:typeof fb!=='undefined'&&fb?1:0});var fb=0;if(!VT)rows[rows.length-1].hd=hdPage(it,vp.width,vp.height);if(p<=6)lst.push([it,vp.width,vp.height]);
     if(p===6&&!S.segs.length&&!S.userPicked&&!S.autoOpened){
       var nos=Object.keys(LT).map(Number).sort(function(a,b){return a-b}),tgt=nos.filter(function(k){return k>=500&&k<600&&/전등/.test(LT[k])&&/평면도/.test(LT[k])&&!/확대|PIT/.test(LT[k])})[0];
       var off=rows.filter(function(r){return r.no===nos[0]})[0];
@@ -246,6 +246,7 @@ async function scanAll(){
     if(p%8===0){if(!S.rev){S.idx=rows.slice();fillPageSelect()}await new Promise(function(r){setTimeout(r,0)})}
   }}finally{TP.end()}
   S._at={k:scanKey(),p:TX};
+  /* 같은 '번호'가 쪽마다 되풀이되면 도면번호가 아니라 표제란의 등록번호(제 서울E-2-503호)다 → 버리고 진짜 번호 칸(EF-102)에서 다시 */if(!VT){var rn={};rows.forEach(function(r){if(r.no)rn[r.no]=(rn[r.no]||0)+1});rows.forEach(function(r){if(rn[r.no]>=3&&rn[r.no]>n*.25){r.no=0;r.title='';r.fb=0;LT={};S.noW=0}});rows.forEach(function(r){if(r.hd&&r.no&&r.title.replace(/[^가-힣]/g,'').length>=3)delete r.hd})}
   /* E-000 모양이 아닌 도면번호(T-·F-·통신-…)와 도면명 */
   var hf=VT?null:hdFix(rows);if(hf){if(hf.pres.length>1||hf.pres[0]!=='E-'){S.noP=hf.pres[0];S.noPs=hf.pres;if(hf.w)S.noW=hf.w}if(!Object.keys(LT).length||hf.pres[0]!=='E-')lst.forEach(function(a){if(!/도면목록|목록표/.test(a[0].map(function(x){return x.str}).join('').replace(/\s+/g,'')))return;var L=hdList(a[0],a[1],a[2],hf.pres);for(var k in L)if(!LT[k])LT[k]=L[k]})}
   rows.forEach(function(r){
@@ -264,7 +265,7 @@ async function scanAll(){
   if(supply.kv&&!S.set.recvManual)S.set.recv=supply.kv>=1?'high':'low';
   loadIn();
   setProg(1);setStatus('분석 완료 · '+S.file.name+' · '+n+'쪽');
-  try{S.an.noW=S.noW||0;S.an.noP=S.noP;S.an.noPs=S.noPs;SCANSAVE.put({ver:5,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).then(function(){return SCANSAVE.putTx(scanCacheKey(),TX)}).catch(function(){})}catch(e){}
+  try{S.an.noW=S.noW||0;S.an.noP=S.noP;S.an.noPs=S.noPs;SCANSAVE.put({ver:6,key:scanCacheKey(),rows:rows,an:S.an,at:Date.now()}).then(function(){return SCANSAVE.putTx(scanCacheKey(),TX)}).catch(function(){})}catch(e){}
   runReview();
   fillPageSelect();
   var first=rows.filter(function(r){return cellKey(r.no,r.page,r.title)==='5'&&/평면도/.test(r.title||'')&&!/확대|PIT/.test(r.title||'')})[0]||rows.filter(function(r){return r.no})[0];

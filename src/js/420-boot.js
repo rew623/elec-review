@@ -80,7 +80,7 @@ function updFirst(go){var w=window.__updW;if(!w||w.state!=='installed'||updAsk()
 
 loadSet();loadGroups();
 /* ---------- 새로워진 점: data/news.json [{v,d,t:[…]}] — 버전이 바뀐 뒤 한 번 알리고, 더보기에서 언제나 ---------- */
-function nwSeen(){var L=localStorage.getItem('ed-ver');if(L===APP_VERSION)return;try{localStorage.setItem('ed-ver',APP_VERSION)}catch(e){}if(!L&&!(S.projs||[]).length)return;snack('공감이 v'+APP_VERSION+'로 바뀌었어요','새로워진 점',function(){nwSheet(L)})}
+function nwSeen(){var L=localStorage.getItem('ed-ver');if(L===APP_VERSION)return;/* 되돌리기 띠를 덮지 않는다 */if($('snA')&&!$('toast').hidden){setTimeout(nwSeen,3000);return}try{localStorage.setItem('ed-ver',APP_VERSION)}catch(e){}if(!L&&!(S.projs||[]).length)return;snack('공감이 v'+APP_VERSION+'로 바뀌었어요','새로워진 점',function(){nwSheet(L)})}
 async function nwSheet(from){closeSheet();var N=[];try{N=await (await fetch('data/news.json')).json()}catch(e){}
   var num=function(v){return String(v||'0').split('.').reduce(function(a,x){return a*1000+(+x||0)},0)},f=from?num(from):0,ov=document.createElement('div');ov.className='esheet';
   ov.innerHTML='<div class="es-box nw-box" role="dialog" aria-label="새로워진 점"><div class="es-head"><div><b>새로워진 점</b><div class="mini">지금 v'+APP_VERSION+'</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div>'+(N.length?N.map(function(x,i){var nw=f&&num(x.v)>f;return '<details class="nw-v"'+(i===0||nw?' open':'')+'><summary><b>v'+esc(x.v)+'</b> <span class="mini">'+esc(x.d||'')+'</span></summary><ul>'+(x.t||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></details>'}).join(''):'<p class="mini">인터넷이 되는 곳에서 다시 열어 주세요.</p>')+'</div>';
