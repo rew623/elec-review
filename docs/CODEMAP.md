@@ -85,6 +85,9 @@
 | `js/513-trunk.js` | 간선 한 줄씩 tq*(도면에 잘못 적힌 이름 `tqFixN`, 다른 동 도면 잇기 `tqRef`·`tqRfE`, 상세도 칸 빼기 `tqDet`, 시험 `tools/trunk-test.js`): 산출서의 ‘A ∼ B’ 줄 `tqRows`(산식 나누기 `tqEx` 수평·층·오르내림) → 번호표 대신 간선 엔진(505)에 넣기 `tqSets`(lnFdGet이 부름, 묶음 s.gk·확인만 s.cp), 범례·구역 표시 빼기 `tqLgd`, 이름 잇기 `tqAlias`, 이름표 없는 끝점 `tqPlc`, 옥외 배치도 잇기 `tqOut`, 도어릴리즈 줄줄이 `tqDoor`, 바뀐 이름 `tqSw`, 이름 살피기 `tqNmCk`, 트레이 토막 잇기 `tqJoin`·수직 자리 `tqUd`·층 끝 `tqEnd`, 견주기 `tqList`, 검토 목록 `tqRv`·`tqNmRv`, 목록 창 `tqOpen`, 도면 막대 `tqShow`·`tqBar`. 확인·의견은 검토(640)의 rv2Q에 id tq-…로. 시험 `tools/rack-test.js` |
 | `js/514-boq-walk.js` | 내역 맞추기 bw*(도면 화면 오른쪽 '내역' 칸 `#bwPanel`, 폰·크게 보기는 `#bwBar`): `bwRows`(내역 줄마다 산출서 `svAll`·개수 `cxMatch`·길이 `lnCmpRows`를 붙여 상태 bad·nos·see·near·ok·eye·set), `bwOwn`(산출서 구역 → 내역 공종), `bwPn`(분전반 이름 ↔ 결선도), `bwShow`(도면에 켜기), `bwVote`·`bwSet`(맞음·틀림·물어볼 것, `ed-bw-사업id`), `bwRvs`(검토 목록·의견서로) |
 | `js/515-boq-sheet.js` | 대조용 내역서 ms*: `msOpen(x)`(도면·내역을 열고 표 창을 띄움. x 없으면 지금 도면), `msWin`(다른 창 `gonggam-boq`, 모니터가 둘이면 옮김)·`msOv`(폰: 앱 안 창 fx-box), `msDraw`(달라진 줄만 다시 그림), `msPick`(거르기: 볼 것·안 칠한 것·지금 도면 것만), `msGo`(줄 → `bwShow`), `msSet`(형광펜 = `bwSet`), 메모 `bwV()['m:'+id]`, `msXlsx`(대조표·볼 것·도면별 물량), `msPrint` |
+| `js/516-check-xl.js` | 검토 엑셀 xk*: `xkBook`이 시트(개수·길이·부속·의견)를 만든다. 짝 없는 심벌 `xkUnPut`, 박스 묶음 `xkBx`, 주기의 '…공사분' `xkFo`, 표에 못 넣은 심벌은 맨 아래 한 줄로 반드시 알린다. 시험 `tools/xl-test.js` |
+| `js/517-check-app.js` | 검토 엑셀 받기 `xkRun`(단추 `#msX`와 사업 화면), 엑셀의 ▶ → `go.html` → BroadcastChannel `gonggam-go` → `xkGo`, 다 본 엑셀 되돌려 넣기 `xkTake` |
+| `js/513-qty-tab.js` | 도면에 적힌 심벌 총계표·장비 표 읽기 dq* |
 | `js/513-equip.js` | 장비 배치도 표 eq2*: SYMBOL·SPEC·Q'TY 읽기 `eq2Tab`, 도면 기호 수·내역과 비교 `eq2Chk`, 검토 목록 `eq2Rv` |
 | `js/510-erase-plot.js` | 지우기·한 번에 출력 엔진, DXF 쓰기 `plDxf`(블록은 한 번만)·여러 파일을 하나로 `dxJob`→`plDxf(쪽,J)`→`dxEnd` |
 | `js/520-pum.js` | 설계변경 자유 편집·품셈에서 인공 |

@@ -7,6 +7,6 @@
    열린 공감이 없으면 이 창에서 공감을 열어 그 도면까지 간다. 손으로 고치는 파일 */
 (function(){var k=location.hash.slice(1),m=document.getElementById('m'),id=Math.random().toString(36).slice(2),A=[],ok=false,open=function(){location.replace('./index.html#go='+k)},say=function(t,p,b){m.textContent='';var h=document.createElement('b');h.textContent=t;m.appendChild(h);if(p){var q=document.createElement('p');q.textContent=p;m.appendChild(q)}if(b){var a=document.createElement('a');a.href='./index.html#go='+k;a.textContent=b;m.appendChild(a)}};
 if(!k){say('공감','검토 엑셀의 ▶에서 여는 창이에요.','공감 열기');return}if(typeof BroadcastChannel==='undefined'){open();return}
-var c=new BroadcastChannel('gonggam-go');c.onmessage=function(e){var d=e.data||{};if(d.id!==id)return;if(d.t==='here')A.push(d);else if(d.t==='ok'){ok=true;say('도면에 켰어요','공감 창을 보세요. 이 창은 닫아도 돼요.');setTimeout(function(){window.close()},60)}};
+var c=new BroadcastChannel('gonggam-go');c.onmessage=function(e){var d=e.data||{};if(d.id!==id)return;if(d.t==='here')A.push(d);else if(d.t==='ok'){ok=true;say('공감 창에 알렸어요','공감 창에서 도면을 확인하세요. 이 창은 닫아도 돼요.');setTimeout(function(){window.close()},60)}};
 c.postMessage({t:'who',id:id,k:k});setTimeout(function(){if(!A.length){open();return}A.sort(function(a,b){return b.s-a.s});c.postMessage({t:'go',id:id,k:k,tab:A[0].tab});setTimeout(function(){if(!ok)say('공감 창이 대답하지 않아요','공감 창이 도면을 여는 중일 수 있어요.','여기서 공감 열기')},2500)},220)})();
 </script></body></html>
