@@ -338,17 +338,18 @@ function cadParse1(S,name,CAP,SL){CAP=CAP||3000000;
   /* 외부참조(XREF): 같이 온 파일(S.refs, 이름 → 읽은 것)이 있으면 그 파일의 모형을 블록 속처럼 끼워 그린다. 레이어는 CAD의 약속대로 '블록이름|레이어'
      (주 도면에 그 이름이 있으면 거기 적힌 색·켜짐을 쓰고, 0번 레이어는 끼운 자리의 레이어), 선 종류는 주 도면 표 뒤에 붙인다. 그 파일이 또 불러오는 것도 같은 식으로 */
   const XM=S.refs||null,XC=new Map(),LNI=new Map();LY.forEach((l,i)=>{const n=l.n.toUpperCase();if(!LNI.has(n))LNI.set(n,i)});const HLT=S.LT,HLS=S.lts;
+  let XN=0;/* 외부참조 안에 들어온 깊이 */
   function xsrc(b){if(!XM)return null;const q=XM.get(xrn(b.path||b.n))||XM.get(xrn(b.n));if(!q)return null;const key=b.n.toUpperCase();let r=XC.get(key);if(r)return r.on?null:r;
     const off=HLT.length-1;(q.LT||[]).slice(1).forEach(t=>HLT.push(t));const lo=q.L.map((l,i)=>{if(i===q.L0)return L0;const n=b.n+'|'+l.n,u=n.toUpperCase();let j=LNI.get(u);if(j===undefined){j=LY.length;LY.push(Object.assign({},l,{n:n,lt:l.lt>0?l.lt+off:0}));AR.push(BLD.test(l.n)&&!BLX.test(l.n));if(SA)SA.push(sa1(l));LNI.set(u,j)}return j}),mv=i=>lo[i]===undefined?L0:lo[i];
     XB.push((b.path||b.n).split(/[\\/]/).pop());r={on:0,s:{top:q.top,LT:HLT,lts:HLS,pd:q.pd,ps:q.ps,sig:x=>q.sig(x),hid:x=>q.hid(x),at:(E,i)=>{const e=q.at(E,i);if(!e)return e;const c=Object.assign({},e);c.li=mv(e.li);if(c.lt>0)c.lt+=off;if(e.at&&e.at.map)c.at=e.at.map(a=>Object.assign({},a,{li:mv(a.li)}));return c}}};XC.set(key,r);return r}
   /* 블록 하나 펼치기 → 이 블록이 차지한 선 번호 범위로 크기를 잰다 */
   function insert(e,m,depth,li,ci,lt,lw,top){const b=e.b,bp=b?b.base:{x:0,y:0},cr=Math.cos(e.rot||0),sr=Math.sin(e.rot||0),nc=Math.min(200,e.nc||1),nr=Math.min(200,e.nr||1),nm=b?b.n:'',at={};let hasA=false;
     (e.at||[]).forEach(a=>{const v=fixStr(a.s||'');at[fixStr(a.tag||'')]=v;hasA=true;if(!(a.fl&1)&&a.vis!==false){const cl0=cl,cc0=cc;cl=a.li===L0&&depth?li:a.li;if(FZ>=0)cl=FZ;cc=colOf(a,cl,ci);text(m,a);cl=cl0;cc=cc0}});
-    const XS=b&&b.xr&&!b.ents.length&&depth<12?xsrc(b):null;if(b&&b.xr&&!b.ents.length&&!XS)ms('xref',(b.path||b.n).split(/[\\/]/).pop());
+    const XS=b&&b.xr&&!b.ents.length&&depth<12&&!(XN&&b.xo)?xsrc(b):null;if(b&&b.xr&&!b.ents.length&&!XS&&!(XN&&b.xo)&&!(LY[li]&&LY[li].hid)/* 꺼 둔 레이어의 것은 어차피 안 보인다 */)ms('xref',(b.path||b.n).split(/[\\/]/).pop());
     for(let ic=0;ic<nc;ic++)for(let ir=0;ir<nr;ir++){const tx=ic*e.ds,ty=ir*e.dr,L=amul(amul(amul(ocs(m,e),[1,0,0,1,e.x,e.y]),[cr,sr,-sr,cr,cr*tx-sr*ty,sr*tx+cr*ty]),amul([e.sx,0,0,e.sy,0,0],[1,0,0,1,-bp.x,-bp.y])),w=ap(L,bp.x,bp.y);let o=null;const n0=n,k0=k,t0=T.length,x0=texts.length,h0=hn,i0=ins.length;
       if(nm&&(nm[0]!=='*'||/^\*U/i.test(nm))){o={n:nm[0]==='*'?sig(b):fixStr(nm),l:li,x:w[0],y:w[1],top:!!top,r:Math.atan2(L[1],L[0]),h:e.o?S.hid(e.o):e.h,p:PI};if(hasA)o.at=at;ins.push(o)}
       if(b&&b.ents.length&&depth<12){const pi=PI;if(o)PI=ins.length-1;walk(b.ents,L,depth+1,li,ci,lt,lw);PI=pi}
-      else if(XS){const pi=PI,S0=S;if(o)PI=ins.length-1;S=XS.s;XS.on=1;walk(S.top,L,depth+1,li,ci,lt,lw);XS.on=0;S=S0;PI=pi}
+      else if(XS){const pi=PI,S0=S;if(o)PI=ins.length-1;S=XS.s;XS.on=1;XN++;walk(S.top,L,depth+1,li,ci,lt,lw);XS.on=0;XN--;S=S0;PI=pi}
       if(e.clip&&e.clip.length>2)cut(e.clip.map(q=>ap(L,q[0],q[1])),n0,k0,t0,x0,h0,i0+(o?1:0));
       if(o&&n>n0){let a=1e300,c=1e300,d=-1e300,f=-1e300;for(let z=k0;z<k;z+=2){const x=P[z],y=P[z+1];if(x<a)a=x;if(x>d)d=x;if(y<c)c=y;if(y>f)f=y}if(d>=a){o.bb=[a+OX,c+OY,d+OX,f+OY];o.sn=n-n0;o.s0=n0}}if(o&&T.length>t0){/* 칠(세모) 차례 — DXF로 낼 때 블록 안에 넣는다 */o.t0=t0/6;o.tn=(T.length-t0)/6}}}
   /* 잘라낸 블록: 틀 밖의 것을 뺀다(틀에 걸친 선은 잘라서). 이 블록이 넣은 n0부터 끝까지만 */
@@ -554,7 +555,7 @@ function dxfSrc(u8){
     else if(sec==='TABLES'&&t==='STYLE'){const o=one(r),n=U(o[2]||'').trim();STY[n.toUpperCase()]=fontOf(U(o[3]||'').trim(),U(o[4]||'').trim(),n)}
     else if(sec==='TABLES'&&t==='DIMSTYLE'){const o=one(r);DS[U(o[2]||'').trim().toUpperCase()]={a:o[41]!=null?+o[41]:2.5,s:+o[40]||1,b:String(o[341]||'').trim()}}
     else if(sec==='TABLES'&&t==='BLOCK_RECORD'){const o=one(r);HB[String(o[5]||'').trim()]=U(o[2]||'').trim()}
-    else if(sec==='BLOCKS'&&t==='BLOCK'){const o=one(r),fl=+o[70]||0;B=bk(U(o[2]||'').trim());B.base=pt(o,10);B.xr=!!(fl&12);/* 4 붙임 · 8 오버레이 */B.path=U(o[1]||'')}
+    else if(sec==='BLOCKS'&&t==='BLOCK'){const o=one(r),fl=+o[70]||0;B=bk(U(o[2]||'').trim());B.base=pt(o,10);B.xr=!!(fl&12);B.xo=!!(fl&8);/* 4 붙임 · 8 오버레이 */B.path=U(o[1]||'')}
     else if(t==='ENDBLK')B=null;
     else if(sec==='OBJECTS'&&t==='DICTIONARY'){const o=one(r);DO[String(o[5]||'').trim()]=String(o[330]||'').trim()}
     else if(sec==='OBJECTS'&&t==='SPATIAL_FILTER'){const o=one(r);if(+o[71]!==0)SF.push({w:String(o[330]||'').trim(),p:vtx(r.g,10),m:all(r.g,40)})}
@@ -594,7 +595,7 @@ const noDraw=(C,S)=>{if(!C.nseg&&!C.texts.length&&!C.triL.length&&!C.im)throw ne
 /* 외부참조 파일: 읽어 보니 필요한 이름이 있으면 앱에 묻고(need) 받은 것을 S.refs에. 받은 파일이 또 부르는 것까지 네 번 */
 const xrn=s=>{s=String(s||'').split(/[\\/]/).pop().replace(/\.(dwg|dxf|dws|dwt)$/i,'').trim();try{s=s.normalize('NFC')}catch(e){}return s.toUpperCase()};
 let ASK=null;
-async function refsOf(S,d){if(!d.ask)return;const M2=new Map(),seen={};let L=[S];for(let r=0;r<4&&L.length;r++){const N={};L.forEach(s=>(s.blocks||[]).forEach(b=>{if(b.xr&&!b.ents.length){const n=(b.path||b.n).split(/[\\/]/).pop(),k=xrn(n);if(k&&!seen[k]){seen[k]=1;N[k]=n}}}));const nm=Object.values(N);if(!nm.length)break;
+async function refsOf(S,d){if(!d.ask)return;const M2=new Map(),seen={};let L=[S];for(let r=0;r<4&&L.length;r++){const N={};L.forEach(s=>(s.blocks||[]).forEach(b=>{if(b.xr&&!b.ents.length&&!(r&&b.xo)){const n=(b.path||b.n).split(/[\\/]/).pop(),k=xrn(n);if(k&&!seen[k]){seen[k]=1;N[k]=n}}}));const nm=Object.values(N);if(!nm.length)break;
     const got=await new Promise(ok=>{ASK=ok;postMessage({type:'need',names:nm})});L=[];for(const g of got){try{say('외부참조 '+g.name+' 읽는 중…',30);const q=/\.dxf$/i.test(g.name)?dxfSrc(new Uint8Array(g.buf)):dwgOpen(g.buf,KIT);if(q&&q.top&&q.top.length){M2.set(xrn(g.name),q);L.push(q)}}catch(x){if(self.DBG)console.log('XREF',g.name,x)}}}if(M2.size)S.refs=M2}
 async function rawDwg(d){say('파일 읽는 중…',10);const S=dwgOpen(d.buf,Object.assign({say:p=>say('파일 읽는 중…',p)},KIT));await refsOf(S,d);say('선·블록 펼치는 중…',45);const C=cadParse(S,d.name,d.cap);if(S.st.e>20&&S.st.e>S.st.n*.003)throw new Error('RAWREAD '+S.st.e+'/'+S.st.n);noDraw(C,S);if(S.so)C.so=1;return C}
 self.onmessage=async function(e){

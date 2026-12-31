@@ -27,8 +27,11 @@ var GLX={cv:null,gl:null,off:false,D:null,
     var off=D.off=new Uint32Array(n+1),i,k=0;for(i=0;i<n;i++){off[i]=k;k+=C.lens[i]}off[n]=k;
     var P=C.pts,cell=function(x,y){var a=Math.floor(x/cs)+1,b=Math.floor(y/cs)+1;return (a<0?0:a>=nx?nx-1:a)+(b<0?0:b>=ny?ny-1:b)*nx};
     /* 단계별 한계: 이어진 짧은 선을 t(도면 단위)까지 합침 */
-    var th=[0,.28,1.1],nq=[6,3,1];
-    for(var l=0;l<3;l++){if(l===0&&big){/* 아주 큰 도면의 전체 배치: 자세한 단계는 도면 한 장씩(sheets) */D.L.push({n:0,st:new Uint32Array(NT+2),buf:new ArrayBuffer(0),F:new Float32Array(0),U:new Uint32Array(0)});continue}var t=th[l],q=nq[l],cap=0,X,M,A,m=0;if(l===0){for(i=0;i<n;i++)cap+=C.lens[i]===8?q:1}else cap=Math.min(n*3+16,1<<19);
+    /* 도면이 넓게 흩어져 한 장이 작으면 그만큼 잘게(안 그러면 여러 장을 볼 때 짧은 선이 통째로 빠진다) */
+    var fw=0;if(!C.sub&&C.fr&&C.fr.length){var ws=C.fr.map(function(f){return f.x1-f.x0}).sort(function(a,b){return a-b});fw=ws[ws.length>>1]}var th=D.th=fw?[0,Math.min(.28,fw/500),Math.min(1.1,fw/130)]:[0,.28,1.1],nq=[6,3,1];
+    /* 단계 하나 만들기. 보는 크기에 쓰이는 단계만 그때 만든다(셋을 미리 만들면 큰 도면은 폰에서 몇 초) */
+    D.lv=function(l){if(D.L[l])return D.L[l];mk(l);return D.L[l]};
+    var mk=function(l){if(l===0&&big){/* 아주 큰 도면의 전체 배치: 자세한 단계는 도면 한 장씩(sheets) */D.L[l]={n:0,st:new Uint32Array(NT+2),buf:new ArrayBuffer(0),F:new Float32Array(0),U:new Uint32Array(0)};return}var t=th[l],q=nq[l],cap=0,X,M,A,m=0;if(l===0){for(i=0;i<n;i++)cap+=C.lens[i]===8?q:1}else cap=Math.min(n*3+16,1<<19);
       X=new Float32Array(cap*4);M=new Uint32Array(cap);var on=false,sx=0,sy=0,ex=0,ey=0,mm=0,acc=0,qx=NaN,qy=0,qm=0,add=function(x0,y0,x1,y1,me){qx=x1;qy=y1;qm=me;if(m>=cap){cap=Math.ceil(cap*1.7);var X2=new Float32Array(cap*4),M2=new Uint32Array(cap);X2.set(X);M2.set(M);X=X2;M=M2}X[m*4]=x0;X[m*4+1]=y0;X[m*4+2]=x1;X[m*4+3]=y1;M[m++]=me},flush=function(){if(on){if(acc>=t*.45||qx===sx&&qy===sy&&qm===mm&&acc>t*.02)add(sx,sy,ex,ey,mm);on=false}};
       var line=function(x0,y0,x1,y1,me){if(l===0){add(x0,y0,x1,y1,me);return}var L=Math.abs(x1-x0)+Math.abs(y1-y0);if(on&&me===mm&&Math.abs(x0-ex)+Math.abs(y0-ey)<t*.15){acc+=L;ex=x1;ey=y1;if(acc>=t)flush();return}flush();if(L>=t){add(x0,y0,x1,y1,me);return}on=true;sx=x0;sy=y0;ex=x1;ey=y1;mm=me;acc=L};
       var EH=C._eh;for(i=0;i<n;i++){if(EH&&EH[i])continue;var o=off[i],me=C.lay[i]|C.col[i]<<16|(C.pdf?C.dk[i]:1)<<24,ld=C.lt&&C.lt[i]?C.LT[C.lt[i]]:null,lt=ld&&ld.p?dashSum(ld.p):0;if(lt>t*3){/* 점선 */var Q=[P[o],P[o+1]];if(C.lens[i]===4)Q.push(P[o+2],P[o+3]);else{var zn=Math.max(6,Math.min(24,Math.ceil((Math.abs(P[o+6]-P[o])+Math.abs(P[o+7]-P[o+1]))/3)));for(var zz=1;zz<=zn;zz++){var u1=zz/zn,v1=1-u1,a1=v1*v1*v1,b1=3*v1*v1*u1,c1=3*v1*u1*u1,d1=u1*u1*u1;Q.push(a1*P[o]+b1*P[o+2]+c1*P[o+4]+d1*P[o+6],a1*P[o+1]+b1*P[o+3]+c1*P[o+5]+d1*P[o+7])}}dashPath(ld.p,lt,Q,function(x0,y0,x1,y1){if(l)flush();line(x0,y0,x1,y1,me)});if(l)flush();continue}if(C.lens[i]===4)line(P[o],P[o+1],P[o+2],P[o+3],me);else{var px=P[o],py=P[o+1],qn=q,ch=Math.abs(P[o+6]-px)+Math.abs(P[o+7]-py);/* 곡선 나누기: 큰 원은 잘게, 작은 원은 성글게(각져 보이지 않게) */if(l)qn=Math.max(1,Math.min(16,Math.ceil(Math.sqrt(ch*(l===2?.5:2)))));else if(ch>16)qn=Math.min(48,Math.ceil(Math.sqrt(ch)*1.6));for(var z=1;z<=qn;z++){var u=z/qn,v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u,nxp=a*P[o]+b*P[o+2]+c*P[o+4]+d*P[o+6],nyp=a*P[o+1]+b*P[o+3]+c*P[o+5]+d*P[o+7];line(px,py,nxp,nyp,me);px=nxp;py=nyp}}}
@@ -37,10 +40,10 @@ var GLX={cv:null,gl:null,off:false,D:null,
       var cnt=new Uint32Array(NT+2),wh=new Uint16Array(m),lim=cs*1.0;for(i=0;i<m;i++){var x0=X[i*4],y0=X[i*4+1],x1=X[i*4+2],y1=X[i*4+3],w=Math.abs(x1-x0)>lim||Math.abs(y1-y0)>lim?NT:cell((x0+x1)/2,(y0+y1)/2);wh[i]=w;cnt[w+1]++}
       for(i=1;i<NT+2;i++)cnt[i]+=cnt[i-1];var pos=cnt.slice(0,NT+1),buf=new ArrayBuffer(m*24),F=new Float32Array(buf),U=new Uint32Array(buf);
       for(i=0;i<m;i++){var g=pos[wh[i]]++,e=g*6;F[e]=X[i*4];F[e+1]=X[i*4+1];U[e+2]=M[i];F[e+3]=X[i*4+2];F[e+4]=X[i*4+3];U[e+5]=M[i]}
-      D.L.push({n:m,st:cnt,F:F,U:U,buf:buf});X=M=null}
+      D.L[l]={n:m,st:cnt,F:F,U:U,buf:buf};X=M=null};
     if(C.tri&&C.tri.length){var tn=C.triL.length,tb=new ArrayBuffer(tn*36),tf=new Float32Array(tb),tu=new Uint32Array(tb);for(i=0;i<tn;i++)for(var y=0;y<3;y++){var w3=i*9+y*3;tf[w3]=C.tri[i*6+y*2];tf[w3+1]=C.tri[i*6+y*2+1];tu[w3+2]=C.triL[i]|C.triC[i]<<16|1<<24}D.tri={n:tn,buf:tb,F:tf,U:tu}}
     return D},
-  drop:function(){var g=this.gl,D=this.D;if(D&&D.up&&g){D.L.forEach(function(l){l.b&&g.deleteBuffer(l.b)});D.tri&&D.tri.b&&g.deleteBuffer(D.tri.b);D.up=false}this.D=null},
+  drop:function(){var g=this.gl,D=this.D;if(D&&D.up&&g){D.L.forEach(function(l){if(l&&l.b){g.deleteBuffer(l.b);l.b=null}});D.tri&&D.tri.b&&g.deleteBuffer(D.tri.b);D.up=false}this.D=null},
   /* 지금 화면에 걸린 칸들을 [시작,개수] 줄로. 이웃한 칸은 이어 붙임 */
   runs:function(L,x0,y0,x1,y1){var D=this.D,cs=D.cs,a=Math.max(0,Math.floor((x0-cs*.5)/cs)+1),b=Math.min(D.nx-1,Math.floor((x1+cs*.5)/cs)+1),c=Math.max(0,Math.floor((y0-cs*.5)/cs)+1),d=Math.min(D.ny-1,Math.floor((y1+cs*.5)/cs)+1),R=[],n=0;if(x0<=0)a=0;if(y0<=0)c=0;if(x1>=(D.nx-2)*cs)b=D.nx-1;if(y1>=(D.ny-2)*cs)d=D.ny-1;
     if(a===0&&b===D.nx-1&&c===0&&d===D.ny-1)return {R:L.n?[[0,L.n]]:[],n:L.n};
@@ -52,19 +55,20 @@ var GLX={cv:null,gl:null,off:false,D:null,
   /* 레이어 표: 알파 255 보임(제 색) · 128 강조색(rgb) · 0 숨김 */
   lay:function(){if(this.LA&&!this.ldirty)return this.LA;var A=new Uint8Array(4096),C=S.cad,hid=S.cadHid||{},on=S.cadSolo,ak=C&&C.v===2&&!(this.D&&this.D.pdf)&&S.cadDim!==false&&typeof cxBld==='function'?cxBld(C):null,g=S.rv?[58,68,80]:[222,226,232],d=S.cadAk==='lite'?(S.rv?[84,96,112]:[190,197,206]):S.rv?[142,152,164]:[104,116,130];for(var i=0;i<1024;i++)A[i*4+3]=255;if(C&&C.L&&!(this.D&&this.D.pdf))C.L.forEach(function(l,i){if(i>1023)return;var c=null,t=128;if(on!=null){if(on!==i)c=g}else if(hid[i])A[i*4+3]=0;else if(ak&&ak[i]){c=d;t=150}if(c){A[i*4]=c[0];A[i*4+1]=c[1];A[i*4+2]=c[2];A[i*4+3]=t}});this.LA=A;this.ldirty=false;this.ltx=false;return A},
   setLay:function(){this.ldirty=true;this.LA=null},
-  free:function(D){if(!D)return;var g=this.gl;if(D.up&&g){D.L.forEach(function(l){l.b&&g.deleteBuffer(l.b)});D.tri&&D.tri.b&&g.deleteBuffer(D.tri.b)}D.up=false;if(this.D===D){this.D=null;this.src=null}},
+  free:function(D){if(!D)return;var g=this.gl;if(D.up&&g){D.L.forEach(function(l){if(l&&l.b){g.deleteBuffer(l.b);l.b=null}});D.tri&&D.tri.b&&g.deleteBuffer(D.tri.b)}D.up=false;if(this.D===D){this.D=null;this.src=null}},
   use:function(){var C=this.ov||(S.cad&&S.cad.pts?(S.cadS||S.cad):null),src=C||S.segs;if(!src||!(C?C.nseg:src.length)){return null}if(this.src!==src){this.src=src;this.LA=null;this.pk=null;if(!src._glx){src._glx=this.build(C||this.fromSegs(src,S.fills));if(C)src._glx.C=C}this.D=src._glx}return this.D},
   /* 큰 도면의 전체 배치를 확대하면: 화면에 걸린 도면(6장까지)을 한 장씩 자세한 선으로 겹쳐 그림. 아직 안 만든 장은 한 번에 하나씩 만들고 그동안은 굵은 단계로 */
   sheets:function(k,x0,y0,x1,y1){var C=S.cad,F=C&&C.fr||[],V=[],self=this,no=0,v=S.view;F.forEach(function(f,i){if(f.x1>x0&&f.x0<x1&&f.y1>y0&&f.y0<y1)V.push(i+1)});if(!V.length||V.length>6)return false;
     V.forEach(function(n){var s=(C._sub||[]).filter(function(q){return q.sub===n})[0];if(!s||!s._glx)no=no||n});
     if(no){clearTimeout(this.shT);this.shT=setTimeout(function go(){if(S.cad!==C||S.cadS)return;if(vBusy()){self.shT=setTimeout(go,150);return}var s=cxSub(C,no);if(!s._glx){s._glx=self.build(s);s._glx.C=s}draw()},30);return false}
     var L=V.map(function(n){return cxSub(C,n)}),T=ctx.getTransform();try{L.forEach(function(s){self.ov=s;var q=k/s.k,w={x:(v.x-s.x0)*s.k,y:(v.y-s.y0)*s.k,z:v.z/s.k};S.view=w;ctx.setTransform(q,0,0,q,-w.x*q,-w.y*q);self.paint(q,w.x,w.y,w.x+(x1-x0)*s.k,w.y+(y1-y0)*s.k)})}finally{self.ov=null;S.view=v;ctx.setTransform(T)}return true},
-  paint:function(k,x0,y0,x1,y1){var D=this.use();if(!D)return;var px=1/k,li=px>1.05?2:px>.26?1:0;if(D.big&&!li){if(this.sheets(k,x0,y0,x1,y1))return;D=this.use();li=1}var L=D.L[li],r=this.runs(L,x0,y0,x1,y1);this.last={lod:li,n:r.n,all:D.L[0].n};
+  paint:function(k,x0,y0,x1,y1){var D=this.use();if(!D)return;var px=1/k,li=px>D.th[2]*.955?2:px>D.th[1]*.93?1:0;if(D.big&&!li){if(this.sheets(k,x0,y0,x1,y1))return;D=this.use();li=1}var L=D.lv(li),r=this.runs(L,x0,y0,x1,y1);this.last={lod:li,n:r.n,all:D.C.lens.length};
     /* 적으면(가까이 보면) 캔버스로 진짜 곡선 */
     if(li===0&&r.n<(this.off?1e9:this.sw?20000:2500)){this.vec(D,r,k,x0,y0,x1,y1);return}
     if(!this.init()||D.bad===this.gl||this.sw&&r.n<60000){this.soft(D,L,r,k,x0,y0,x1,y1);return}
     var g=this.gl,c=this.cv,W=cv.width,H=cv.height;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-    /* 화면을 껐다 켜거나 메모리가 모자라면 그래픽카드가 자료를 비우고 새로 시작한다(gl이 바뀜). 전에 올려 둔 다른 장도 다시 올린다 — 안 그러면 앞서 그린 장의 선으로 칠이 그려져 도면이 부채꼴로 깨진다 */if(D.up&&D.g!==g)D.up=false;if(!D.up){while(g.getError()){}D.g=g;D.L.forEach(function(l){l.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,l.b);g.bufferData(g.ARRAY_BUFFER,l.buf,g.STATIC_DRAW)});if(D.tri){D.tri.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,D.tri.b);g.bufferData(g.ARRAY_BUFFER,D.tri.buf,g.STATIC_DRAW)}D.up=true;if(g.isContextLost()||g.getError()){/* 그래픽카드 메모리가 모자람 → 이번에는 캔버스로 */D.up=false;D.bad=g;this.soft(D,L,r,k,x0,y0,x1,y1);return}}
+    /* 화면을 껐다 켜거나 메모리가 모자라면 그래픽카드가 자료를 비우고 새로 시작한다(gl이 바뀜). 전에 올려 둔 다른 장도 다시 올린다 — 안 그러면 앞서 그린 장의 선으로 칠이 그려져 도면이 부채꼴로 깨진다 */if(D.up&&D.g!==g)D.up=false;if(!D.up){while(g.getError()){}D.g=g;D.L.forEach(function(l){if(l)l.b=null});if(D.tri){D.tri.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,D.tri.b);g.bufferData(g.ARRAY_BUFFER,D.tri.buf,g.STATIC_DRAW)}D.up=true;if(g.isContextLost()||g.getError()){/* 그래픽카드 메모리가 모자람 → 이번에는 캔버스로 */D.up=false;D.bad=g;this.soft(D,L,r,k,x0,y0,x1,y1);return}}
+    if(!L.b){L.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,L.b);g.bufferData(g.ARRAY_BUFFER,L.buf,g.STATIC_DRAW);if(g.isContextLost()||g.getError()){L.b=null;D.up=false;D.bad=g;this.soft(D,L,r,k,x0,y0,x1,y1);return}}
     var PA=this.pal(),LA=this.lay(),tx=function(u,t,w,h,A){g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t);if(A){g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,A);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST)}};
     tx(0,this.tp,256,1,this.ptx?null:PA);this.ptx=true;tx(1,this.tl,1024,1,this.ltx?null:LA);this.ltx=true;
     g.viewport(0,0,W,H);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
@@ -136,7 +140,7 @@ function paintCore(lite){S.vdm=null;
       var T=S.texts[t],mg=(T.w||80)+T.z*2;if(T.z*vk<.6||T.x<x0-mg||T.x>x1+mg||T.y<y0-mg||T.y>y1+mg)continue;
       if(cC&&T.l!=null){var la=LA[T.l*4+3];if(!la)continue;var nc=la===128?-2:la===150?-4:colr?T.c:-3;if(nc!==lc){lc=nc;ctx.fillStyle=nc===-4||nc===-2?'rgb('+LA[T.l*4]+','+LA[T.l*4+1]+','+LA[T.l*4+2]+')':nc===-3?RC.seg:'rgb('+PA[nc*4]+','+PA[nc*4+1]+','+PA[nc*4+2]+')'}}
       var co=T.r?Math.cos(T.r):1,si=T.r?Math.sin(T.r):0;
-      if(T.z*vk<2.5){ctx.setTransform(k*co,k*si,-k*si,k*co,T.x*k+tx0,T.y*k+ty0);ctx.globalAlpha=.4;ctx.fillRect(0,-T.z*.72,T.w&&cC?T.w:T.s.length*T.z*.8,T.z*.6);ctx.globalAlpha=1;continue}
+      if(T.z*vk<2.5&&T.z*k<4.8){/* 촘촘한 화면(폰)에서는 작은 글자도 글자로 */ctx.setTransform(k*co,k*si,-k*si,k*co,T.x*k+tx0,T.y*k+ty0);ctx.globalAlpha=.4;ctx.fillRect(0,-T.z*.72,T.w&&cC?T.w:T.s.length*T.z*.8,T.z*.6);ctx.globalAlpha=1;continue}
       var tk=txK(ctx,T),q=k*tk[1],qx=k*tk[0];ctx.setTransform(qx*co,qx*si,-q*si,q*co,T.x*k+tx0,T.y*k+ty0);ctx.fillText(T.s,0,0);
     }
     ctx.setTransform(k,0,0,k,tx0,ty0);
