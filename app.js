@@ -766,12 +766,13 @@ function qaRun(files){qaGrp(files);
   var c7=chk('pair','부속 짝 맞춤','아웃렛박스와 커버처럼 같은 수여야 할 부속이 다른 구역',[],'warn');
   var c8=chk('price','단가 선택','단가대비표에서 적용단가가 조사된 가격 중 최저가보다 높은 자재(조달청 우선 등 이유가 있으면 정상)',[],'info');
   var D={};/* 분야별로 모은다 */
-  files.forEach(function(F){F.parts.forEach(function(p){if(p.role==='mat')return;var d=D[F.disc]||(D[F.disc]={san:[],jip:[],nae:[],ilwi:[],dan:[],fsan:[],fjip:[]});d[p.role].push({f:F.name,p:p})})});
+  files.forEach(function(F){F.parts.forEach(function(p){if(p.role==='mat')return;var d=D[F.disc]||(D[F.disc]={san:[],jip:[],nae:[],ilwi:[],dan:[],fsan:[],fjip:[]});/* 회로 목록(산식이 든 곳)은 시트에 붙어 있다 */var sh=p.role==='san'&&(F.all||[]).filter(function(q){return q.san&&q.rows===p.rows})[0];d[p.role].push({f:F.name,p:p,sn:sh&&sh.san})})});
   Object.keys(D).forEach(function(disc){
     var d=D[disc],S={},J={},N={},G={},where=function(x){return disc+' · '+x};
     /* --- 전기·통신 산출서 --- */
+    /* '34.015.5' = '34.0+15.5'에서 +가 빠진 것. 숫자로 못 읽거나 뒤를 버려 그만큼 길이가 준다. 식은 회로 목록(sh.san)에 있고, 목록이 없는 서식은 줄의 산출식 칸에 */
+    d.san.forEach(function(o){var R=o.p.rows||[],h=o.p.h+1,L=o.sn?o.sn.map(function(x){return [x.z||x.sec||'',x.nm||x.sp,x.ex,x.q,x.r+1]}):R.slice(h).map(function(r,i){r=r||[];return ['',qS(r,0)||qS(r,1),qS(r,2),qNum(r[3]),qR(r,h+i)]});L.forEach(function(x){var e=String(x[2]||''),dd=e.match(/\d+\.\d+\.\d+/);if(!dd||!/[+*()×]/.test(e))return;var d2=dd[0].match(/^(\d+\.\d)(\d+\.\d+)$/),dv=d2?qEval(sfEx(e.split(dd[0]).join(d2[1]+'+'+d2[2]))):null;c1.items.push({w:where(o.f+' '+x[4]+'행'),s:x[0],m:String(x[1]||'').trim(),a:'산식에 점이 두 번: '+dd[0]+(d2?' → '+d2[1]+'+'+d2[2]+'에서 +가 빠진 듯':''),b:'적힌 값 '+(x[3]!=null?+(+x[3]).toFixed(3):'없음')+(dv!=null&&x[3]!=null&&Math.abs(dv-x[3])>.05?' · 고치면 '+(+dv.toFixed(2)):'')})})});
     d.san.forEach(function(o){var R=o.p.rows,sec='';for(var i=o.p.h+1;i<R.length;i++){var r=R[i]||[],s=qSec(r);if(s){sec=s;continue}
-      /* '34.015.5' = '34.0+15.5'에서 +가 빠진 것. 엑셀은 숫자로 못 읽거나 뒤를 버려 그만큼 길이가 준다 */var dd=qS(r,2).match(/\d+\.\d+\.\d+/);if(dd&&/[+*()×]/.test(qS(r,2))){var d2=dd[0].match(/^(\d+\.\d)(\d+\.\d+)$/),dv=d2?qEval(sfEx(qS(r,2).split(dd[0]).join(d2[1]+'+'+d2[2]))):null,dq=qNum(r[3]);c1.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:(qS(r,0)||qS(r,1)).trim(),a:'산식에 점이 두 번: '+dd[0]+(d2?' → '+d2[1]+'+'+d2[2]+'에서 +가 빠진 듯':''),b:'적힌 값 '+(dq!=null?+dq.toFixed(3):'없음')+(dv!=null&&dq!=null&&Math.abs(dv-dq)>.05?' · 고치면 '+(+dv.toFixed(2)):'')})}
       var nm=qS(r,6);if(!nm||/품\s*명/.test(nm))continue;var g=qNum(r[9])||1,tot=qNum(r[11]),v=qEval(r[10]),ml=v!=null&&tot!=null&&qS(r,10).match(/^(.+)\*\(?(\d+(?:\.\d+)?)\)?$/);/* '3+6+(2)*(2)'처럼 끝의 배수를 앞 전체에 곱한 표기 */if(ml&&Math.abs((qEval(ml[1])||0)*ml[2]*g-tot)<.06)v=tot/g;
       if(v!=null&&tot!=null&&Math.abs(v*g-tot)>Math.max(0.051,Math.abs(tot)*1e-6))c1.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:nm+' '+qS(r,7),a:'산식 '+qS(r,10)+(g!==1?' × '+g+'가닥':'')+' = '+(+(v*g).toFixed(3)),b:'적힌 합계 '+tot});
       var rm=/전선관/.test(nm)&&(qS(r,0)+' '+qS(r,1)).match(/(?:^|\s)(CD|HI|FL|FX|ELP|PE|ST|G)\s*-?\s*(\d{2,3})\s*C\b/i),ip=rm&&qS(r,7).match(/(\d{2,3})\s*(?:㎜|mm|C\b)/i);if(ip&&rm[2]!==ip[1])c1p.items.push({w:where(o.f+' '+qR(r,i)+'행'),s:sec,m:(qS(r,0)||qS(r,1)).trim(),a:'적요 '+rm[1].toUpperCase()+rm[2]+'C',b:'품목 '+qS(r,7)+(tot!=null?' · '+tot+' m':'')});
@@ -8754,7 +8755,7 @@ function rsKeep(g){var D=S.pdf&&S.pdf.scan;if(!D||!g.auto||!g.pxo||!g.pxo.sc)ret
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.66.0';
+var APP_VERSION='12.66.1';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
