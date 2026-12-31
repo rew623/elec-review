@@ -11,7 +11,20 @@ Object.assign(TLI,{rule:'<path d="M3.5 15.500 15.500 3.500 20.500 8.500 8.500 20
 /* ---- 자료 ---- */
 function drKey(){return 'ed-dr-'+mkId()}
 function drData(k){var own=!k;k=k||drKey();var raw=ls(k)||'',D=own?DR.D:null;if(D&&D.k===k&&D.raw===raw)return D;var o=null;try{o=JSON.parse(raw||'null')}catch(e){}D={k:k,raw:raw,list:o&&o.list||[],pg:o&&o.pg};if(own)DR.D=D;return D}
-function drHere(){return S.file?drData().list.filter(function(o){return o.g===S.pageNum}):[]}
+/* 어느 화면에서 쓴 것인가: ly 's' 현장(감독용) · 'v' 검토 · 없음 = 나누기 전에 그려 알 수 없는 것(양쪽에 다). 펜·형광펜·화살표·사진은 감독용에만 있던 도구라 현장 것
+   서로의 것은 숨겨 두고(DR.oth로 켬) 켜도 보기만 한다 — 고치고 지우는 것은 쓴 화면에서 */
+function drLy(o){return o.ly||(/^(pen|hl|aw|ph)$/.test(o.k)?'s':'')}
+function drMe(){return SU.on?'s':'v'}
+function drOwn(o){var l=drLy(o);return !l||l===drMe()}
+function drSee(o){return DR.oth||drOwn(o)}
+function drHere(){return S.file?drData().list.filter(function(o){return o.g===S.pageNum&&drSee(o)}):[]}
+function drMine(){return drHere().filter(drOwn)}
+function drOthN(){return S.file?drData().list.filter(function(o){return !drOwn(o)}).length:0}
+/* 화면을 바꾸면: 숨긴 채로 시작, 되돌리기 줄도 새로(안 보이는 것이 되돌려지지 않게) */
+function drSwap(){DR.oth=0;DR.U=[];DR.R=[];DR.sel=null}
+function drOth(){DR.oth=DR.oth?0:1;drRe();drOthB()}
+/* 검토 화면의 ‘현장 필기 n’ 단추 */
+function drOthB(){var n=SU.on||S.tab!=='qty'?0:drOthN(),b=$('drOth');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('button');b.type='button';b.id='drOth';['pointerdown','pointerup','wheel','dblclick'].forEach(function(t){b.addEventListener(t,function(e){e.stopPropagation()})});b.addEventListener('click',function(){b.blur();drOth()});stage.appendChild(b);b._k=''}var h=drData().list.filter(function(o){return o.g===S.pageNum&&!drOwn(o)}).length,k=[n,h,DR.oth?1:0].join();if(b._k===k)return;b._k=k;b.setAttribute('aria-pressed',!!DR.oth);b.innerHTML=tlI('pen')+'<span>현장 필기 '+(h||'없음')+(h<n?' <small>전체 '+n+'</small>':'')+'</span>'}
 /* pg = 표시한 쪽의 {쪽:[도면번호,너비,높이]} — 새 도면을 받았을 때 같은 번호 도면으로 옮겨 오려고(619) */function drSave(){var D=drData(),v=D.list.length?JSON.stringify(D.pg?{v:1,list:D.list,pg:D.pg}:{v:1,list:D.list}):null;D.raw=v||'';ls(D.k,v);if(v&&ls(D.k)!==v)toast('이 기기 저장 공간이 부족해서 방금 표시를 저장하지 못했어요.',6000)}
 /* 다시 그리기: 감독용 화면(619)은 표시 판만, 아니면 도면까지 */function drRe(){if(SU.on)suInk();else draw()}
 /* 되돌리기 줄은 도면마다 */function drUk(D){if(DR.uk!==D.k){DR.uk=D.k;DR.U=[];DR.R=[]}}function drRaw(D,s){var o=s?JSON.parse(s):{};D.list=o.list||[];D.pg=o.pg}
@@ -19,7 +32,7 @@ function drHere(){return S.file?drData().list.filter(function(o){return o.g===S.
 function drDo(fn){var D=drData();drUk(D);DR.U.push(D.raw);if(DR.U.length>60)DR.U.shift();DR.R=[];fn(D.list);drSave();drBar();drRe()}
 function drUndo(){var D=drData();drUk(D);if(DR.p.length){DR.p.pop();drBar();drOv();return}if(DR.U.length){DR.R.push(D.raw);drRaw(D,DR.U.pop());DR.sel=null;drSave();drBar();drRe();return}if(SU.on){toast('되돌릴 것이 없어요.');return}if(S.cad&&cxEr().ops.length){erUndo();return}toast('되돌릴 것이 없어요.')}
 function drRedo(){var D=drData();drUk(D);if(!DR.R.length)return;DR.U.push(D.raw);drRaw(D,DR.R.pop());DR.sel=null;drSave();drBar();drRe()}
-var _docNew124=docNew;docNew=function(){_docNew124.apply(this,arguments);Object.assign(DR,{c:null,p:[],h:null,sel:null,U:[],R:[],buf:'',res:null,D:null,k:null,ix:null,li:null,fd:null})};
+var _docNew124=docNew;docNew=function(){_docNew124.apply(this,arguments);Object.assign(DR,{c:null,p:[],h:null,sel:null,U:[],R:[],buf:'',res:null,D:null,k:null,ix:null,li:null,fd:null,oth:0});var ob=$('drOth');if(ob)ob.remove()};
 /* ---- 축척: 쪽 한 칸이 실제 몇 mm인가(DWG는 도면 치수 그대로, PDF는 도면에 적힌 축척이나 두 점 보정) ---- */
 function drK(){var id=mkId()+'#'+S.pageNum;if(DR.k&&DR.k.id===id)return DR.k.k;var o=S.mdl;mdlLoad();DR.k={id:id,k:S.mdl.k||0,t:S.mdl.ks||''};S.mdl=o;return DR.k.k}
 /* 치수 글자(8,100…)와 그 치수선·보조선 사이 거리로 축척 알아내기: 여러 곳이 같은 값을 가리킬 때만. 적힌 축척보다 믿을 만하다(A1 축척만 적고 A3로 뽑은 도면이 많다) */
@@ -67,7 +80,7 @@ function drInk(g,o,k,m,on){if(pnIs(o))return pnDraw(g,o,k,on);if(o.k==='ph')retu
   g.beginPath();G.tr.forEach(function(t){g.moveTo(t[0],t[1]);g.lineTo(t[2],t[3]);g.lineTo(t[4],t[5]);g.closePath()});g.fill();
   G.tx.forEach(function(t){g.save();g.translate(t.x,t.y);if(t.r)g.rotate(t.r);g.scale(t.z/20,t.z/20);g.font='600 20px sans-serif';g.lineWidth=5;g.strokeStyle=S.rv?'rgba(20,26,33,.85)':'rgba(255,255,255,.9)';g.strokeText(t.s,0,0);if(on){g.globalAlpha=.2;g.fillRect(-4,-20,t.w*20/t.z+8,27);g.globalAlpha=1}g.fillText(t.s,0,0);g.restore()})}
 function drMul(){DR.lg=11/S.view.z;return Math.max(1,11/(DR_Z*S.view.z))}
-var _paintMarks124=paintMarks;paintMarks=function(k){var L=SU.on?[]:drHere();if(SU.on)suInk();if(L.length){ctx.save();var m=drMul();L.forEach(function(o){if(!(DR.dg&&DR.dg.o===o))drInk(ctx,o,k,m,o===DR.sel)});ctx.restore()}if(DR.fd&&DR.fd.g===S.pageNum){ctx.save();DR.fd.L.forEach(function(q,i){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r||0);var a=i===DR.fd.i;ctx.fillStyle=a?'rgba(255,146,43,.45)':'rgba(255,212,59,.4)';ctx.strokeStyle='#f76707';ctx.lineWidth=(a?2.6:1.2)*dpr/k;ctx.fillRect(-q.z*.15,-q.z*1.05,q.w+q.z*.3,q.z*1.4);ctx.strokeRect(-q.z*.15,-q.z*1.05,q.w+q.z*.3,q.z*1.4);ctx.restore()});ctx.restore()}
+var _paintMarks124=paintMarks;paintMarks=function(k){drOthB();var L=SU.on?[]:drHere();if(SU.on)suInk();if(L.length){ctx.save();var m=drMul();L.forEach(function(o){if(!(DR.dg&&DR.dg.o===o))drInk(ctx,o,k,m,o===DR.sel)});ctx.restore()}if(DR.fd&&DR.fd.g===S.pageNum){ctx.save();DR.fd.L.forEach(function(q,i){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r||0);var a=i===DR.fd.i;ctx.fillStyle=a?'rgba(255,146,43,.45)':'rgba(255,212,59,.4)';ctx.strokeStyle='#f76707';ctx.lineWidth=(a?2.6:1.2)*dpr/k;ctx.fillRect(-q.z*.15,-q.z*1.05,q.w+q.z*.3,q.z*1.4);ctx.strokeRect(-q.z*.15,-q.z*1.05,q.w+q.z*.3,q.z*1.4);ctx.restore()});ctx.restore()}
   var r=_paintMarks124.apply(this,arguments);drOv();return r};
 /* ---- 붙기: 끝점 □ · 가운데 △ · 만나는 점 ✕ · 직각 ⟂ ---- */
 function drIx(){var src=S.cad?S.cadS:S.segs;if(!src)return null;if(DR.ix&&DR.ix.src===src)return DR.ix;var P,O,N,n,i,k=0,LY=null;
@@ -99,15 +112,15 @@ function drOv(){if(SU.cur)return suLive();var o=$('drCv'),on=S.mode==='dr'&&S.ta
   if(DR.dg&&DR.dg.i!=null&&DR.dg.co&&H){var R=54*dpr,sx=(H.x-S.view.x)*k,sy=(H.y-S.view.y)*k,cx=Math.max(R+8,Math.min(o.width-R-8,sx)),cy=sy-R-58*dpr<R?sy+R+58*dpr:sy-R-58*dpr;g.setTransform(1,0,0,1,0,0);g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle=S.rv?'#141a21':'#fff';g.fill();g.save();g.clip();g.drawImage(cv,sx-R/2.4,sy-R/2.4,R/1.2,R/1.2,cx-R,cy-R,R*2,R*2);g.restore();g.lineWidth=2.5*dpr;g.strokeStyle='#3182f6';g.stroke();g.strokeStyle='#e03131';g.lineWidth=1.4*dpr;g.beginPath();g.moveTo(cx-12*dpr,cy);g.lineTo(cx+12*dpr,cy);g.moveTo(cx,cy-12*dpr);g.lineTo(cx,cy+12*dpr);g.stroke();g.restore()}}
 function drMv(p,dx,dy){return p.map(function(v,i){return v+(i%2?dy:dx)})}
 /* ---- 덧그린 것 고르기 ---- */
-function drHit(pt,co){var r=(co?14:7)/S.view.z,m=drMul(),L=drHere(),b=null,bd=r;L.forEach(function(o){if(pnIs(o)){var pd=pnDist(o,pt.x,pt.y,r);if(pd<=bd){bd=pd;b=o}return}if(o.k==='ph'){var hd=Math.hypot(o.p[0]-pt.x,o.p[1]-16/S.view.z-pt.y)-8/S.view.z;if(hd<=bd){bd=Math.max(0,hd);b=o}return}var G=drGeo(o,m),d=1e9;G.ln.forEach(function(p){var n=p.length,sg=n===4?[p]:[[p[0],p[1],(p[0]+3*p[2]+3*p[4]+p[6])/8,(p[1]+3*p[3]+3*p[5]+p[7])/8],[(p[0]+3*p[2]+3*p[4]+p[6])/8,(p[1]+3*p[3]+3*p[5]+p[7])/8,p[6],p[7]]];sg.forEach(function(q){var dx=q[2]-q[0],dy=q[3]-q[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((pt.x-q[0])*dx+(pt.y-q[1])*dy)/l)):0;d=Math.min(d,Math.hypot(q[0]+dx*u-pt.x,q[1]+dy*u-pt.y))})});
+function drHit(pt,co){var r=(co?14:7)/S.view.z,m=drMul(),L=drMine(),b=null,bd=r;L.forEach(function(o){if(pnIs(o)){var pd=pnDist(o,pt.x,pt.y,r);if(pd<=bd){bd=pd;b=o}return}if(o.k==='ph'){var hd=Math.hypot(o.p[0]-pt.x,o.p[1]-16/S.view.z-pt.y)-8/S.view.z;if(hd<=bd){bd=Math.max(0,hd);b=o}return}var G=drGeo(o,m),d=1e9;G.ln.forEach(function(p){var n=p.length,sg=n===4?[p]:[[p[0],p[1],(p[0]+3*p[2]+3*p[4]+p[6])/8,(p[1]+3*p[3]+3*p[5]+p[7])/8],[(p[0]+3*p[2]+3*p[4]+p[6])/8,(p[1]+3*p[3]+3*p[5]+p[7])/8,p[6],p[7]]];sg.forEach(function(q){var dx=q[2]-q[0],dy=q[3]-q[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((pt.x-q[0])*dx+(pt.y-q[1])*dy)/l)):0;d=Math.min(d,Math.hypot(q[0]+dx*u-pt.x,q[1]+dy*u-pt.y))})});
     G.tx.forEach(function(t){var c=Math.cos(t.r),s=Math.sin(t.r),dx=pt.x-t.x,dy=pt.y-t.y,u=dx*c+dy*s,v=dy*c-dx*s;if(u>-r&&u<t.w+r&&v>-t.z*1.1-r/2&&v<t.z*.3+r/2)d=0});if(d<=bd){bd=d;b=o}});return b}
 /* ---- 명령 ---- */
 function drSet(c){var n=S.cad?null:/^(iso|off|on|la)$/;if(n&&n.test(c)){toast('레이어는 DWG·DXF 도면에만 있어요.');return}DR.p=[];DR.h=DR.res=DR.li=DR.say=DR.fd=null;DR.buf='';if(c!=='m'&&c!=='co')DR.sel=null;DR.c=c;if(c)DR.last=c;if(S.mode!=='dr')setMode('dr');drBar();draw()}
 function drRun(c){DR.buf='';if(!c)return drBar();if(DR_T[c]&&c!=='x')return drSet(c);
-  if(c==='x'){if(DR.sel)return drRm(DR.sel);if(S.cad&&!drHere().length)return setMode('er');return drSet('x')}
+  if(c==='x'){if(DR.sel)return drRm(DR.sel);if(S.cad&&!drMine().length)return setMode('er');return drSet('x')}
   if(c==='on')return S.cad?(cxHidSet({}),toast('레이어를 모두 켰어요.')):drSet('on');if(c==='la'){if(!S.cad)return drSet('la');setMode('pan');S.cxTab='lay';setInsp('qty');renderCadPanel();return}
   if(c==='z'){DR.z=1;drBar();return}if(c==='ze'){fitView();draw();return}if(c==='u')return drUndo();if(c==='y')return drRedo();if(c==='p'){setMode('pan');return}if(c==='plot'){$('plotBtn').click();return}if(c==='f')return drFind();if(c==='sn'){DR.sn=!DR.sn;toast('끝점 붙기를 '+(DR.sn?'켰어요':'껐어요')+'.');return drBar()}if(c==='or'){DR.or=!DR.or;toast(DR.or?'수평·수직으로만 그려요.':'아무 방향으로나 그려요.');return drBar()}}
-function drAdd(o,q){o.id=pid();o.g=S.pageNum;o.c=o.c||DR.col;if(!q){DR.p=[];DR.h=null}drDo(function(L){L.push(o)});return o}
+function drAdd(o,q){o.id=pid();o.ly=drMe();o.g=S.pageNum;o.c=o.c||DR.col;if(!q){DR.p=[];DR.h=null}drDo(function(L){L.push(o)});return o}
 function drRm(o){DR.sel=null;drDo(function(L){var i=L.indexOf(o);if(i>=0)L.splice(i,1)});drSay('지웠어요. ‘되돌리기’로 살릴 수 있어요.')}
 /* 누름 한 번 */
 function drTap(pt,co){DR.res=DR.say=null;if(!DR.c){DR.sel=drHit(pt,co);drBar();draw();return}var c=DR.c;
@@ -161,7 +174,7 @@ function drBar(lite){var o=$('drBar');if(S.mode!=='dr'||S.tab!=='qty'){if(o)o.re
   else if(c){var D=DR_T[c];t='<b>'+D[0]+'</b> ';if(c==='di')t+=n<1?D[1]:Q.length>=4?'모두 <b>'+esc(drLen(drPer(Q))||'—')+'</b>'+(Q.length>4&&drPer(Q.slice(-4))*S.view.z>3?' · 마지막 '+esc(drLen(drPer(Q.slice(-4)))):''):'다음 점을 누르세요';else if(c==='aa')t+=n<1?D[1]:Q.length>=6?esc(drM2(drAr(Q))||'—')+' · 둘레 '+esc(drLen(drPer(Q,1))):'다음 모서리를 누르세요';else if(c==='l')t+=n<1?D[1]:Q.length>=4?esc(drLen(drPer(Q.slice(-4)))||'이어서 누르세요'):'다음 점을 누르세요';
     else if(c==='d'||c==='dh')t+=n<1?'잴 첫 점을 누르세요':n<2?'두 번째 점을 누르세요':'치수선 놓을 곳을 누르세요';else if(c==='r'||c==='cl'||c==='zw')t+=n<1?D[1]:'반대쪽 모서리를 누르세요';else if(c==='c')t+=n<1?D[1]:'둘레를 누르세요'+(Q.length>=4&&k?' · 반지름 '+esc(drLen(drPer(Q))):'');else if(c==='e')t+=n<1?D[1]:n<2?'글 놓을 곳을 누르세요':'글을 쓰세요';else if(c==='t')t+=n<1?D[1]:'글을 쓰세요';else if(c==='cal')t+=n<1?D[1]:n<2?'두 번째 점을 누르세요':'두 점 사이 실제 길이(mm)';else if(c==='m'||c==='co')t+=!DR.sel?D[1]:n<1?'옮길 기준점을 누르세요':'놓을 곳을 누르세요';else t+=D[1]}
   else if(DR.sel)t='<b>'+({l:'선',r:'네모',c:'원',cl:'구름',t:'글자',e:'지시선',d:'치수',a:'넓이',aw:'화살표',pen:'펜',hl:'형광펜',ph:'사진'}[DR.sel.k])+'</b> 끌면 옮겨져요';
-  else t=drHere().length?'덧그린 것 '+drHere().length+'개 · 누르면 고치거나 지워요':'무엇을 할지 고르세요';
+  else t=drMine().length?'덧그린 것 '+drMine().length+'개 · 누르면 고치거나 지워요':'무엇을 할지 고르세요';
   if(!k&&/^(di|aa|d|dh)$/.test(c||'')&&S.pageNum)t+=' <small class="dr-w">축척을 모르는 도면이라 먼저 맞춰야 길이가 나와요</small>';
   if(lite&&$('drS')){$('drS').innerHTML=t;return}
   if(DR.ed||c==='t'&&n>=1||c==='e'&&n>=2||c==='cal'&&n>=2||DR.fd&&DR.fd.on)inp='<form class="dr-in"><input type="'+(c==='cal'?'number':'text')+'" id="drT" '+(c==='cal'?'inputmode="decimal" placeholder="예: 8100"':DR.fd&&DR.fd.on?'enterkeyhint="search" placeholder="예: LBC-1, 방우형"':'placeholder="여기에 쓰고 확인"')+' autocomplete="off" value="'+esc(DR.ed?DR.ed.s||'':DR.fd&&DR.fd.on?DR.fd.v||'':'')+'" maxlength="200"><button type="submit" class="primary">'+(DR.fd&&DR.fd.on?DR.fd.q&&DR.fd.L.length>1?'다음':'찾기':'확인')+'</button></form>';
@@ -192,7 +205,7 @@ document.addEventListener('keydown',function(e){if(S.tab!=='qty'||!S.segs.length
 var _setMode124=setMode;setMode=function(m){var f=S.mode;if(m!=='dr'&&f==='dr')Object.assign(DR,{c:null,p:[],h:null,sel:null,res:null,li:null,buf:'',z:0,say:null,fd:null,ed:null,dg:null});var r=_setMode124.apply(this,arguments);drBar();if(f==='dr'||m==='dr')draw();return r};
 var _modeHint124=modeHint;modeHint=function(){return S.mode==='dr'?'재기·그리기: 끌면 화면 이동, 찍은 점을 끌면 그 점이 옮겨져요.':_modeHint124.apply(this,arguments)};
 /* ---- 인쇄·PDF·DXF에 덧그림·검토 표시 섞기 ---- id = 도면 저장 이름, p = 쪽 */
-function drAll(id,p){var L=drData('ed-dr-'+id).list.filter(function(o){return !p||o.g===p}),M=null;try{M=JSON.parse(ls('ed-mk-'+id)||'null')}catch(e){}(M&&M.list||[]).forEach(function(m){if(m.st==='done')return;[m.np?null:[m.pg,m.x,m.y]].concat(m.also||[]).forEach(function(q){if(q&&q[1]!=null&&(!p||q[0]===p))L.push({k:'mk',g:q[0],p:[q[1],q[2]-10],n:m.id,s:m.txt,c:m.lv==='chk'?5:1})})});return L}
+function drAll(id,p){var L=drData('ed-dr-'+id).list.filter(function(o){return (!p||o.g===p)&&drSee(o)}),M=null;try{M=JSON.parse(ls('ed-mk-'+id)||'null')}catch(e){}(M&&M.list||[]).forEach(function(m){if(m.st==='done')return;[m.np?null:[m.pg,m.x,m.y]].concat(m.also||[]).forEach(function(q){if(q&&q[1]!=null&&(!p||q[0]===p))L.push({k:'mk',g:q[0],p:[q[1],q[2]-10],n:m.id,s:m.txt,c:m.lv==='chk'?5:1})})});return L}
 /* DWG: 도면 조각(q)에 선·글자를 덧붙인 사본 — 진짜 선 앞에 끼운다(뒤쪽은 해치 무늬 자리) */
 function plSub(C,p,cfg){var q=cxSub(C,p),id=C.drk||(C===S.cad&&S.file?mkId():'');if(!id||cfg&&cfg.dr===false)return q;var L=drAll(id,p);if(!L.length)return q;var ly=C.L.findIndex(function(l){return l.n==='덧그림'});if(ly<0){ly=C.L.push({n:'덧그림',c:1})-1;C._ak=C._bld=null}if(S.cadHid&&S.cadHid[ly])delete S.cadHid[ly];
   var P=[],N=[],Y=[],K=[],W=[],Z=[],T=[],TR=[],TC=[],TL=[];L.forEach(function(o){var G=drGeo(o,0),c=G.hl?{1:11,30:31,2:51,3:91,5:141,6:221,7:254}[o.c]||51:o.c||1,/* 굵기 0.01mm: A3로 뽑을 때의 크기 */lw=o.w?Math.max(35,Math.min(255,Math.round(o.w/q.pw*42000))):35;G.ln.forEach(function(s){for(var i=0;i<s.length;i++)P.push(s[i]);N.push(s.length);Y.push(ly);K.push(c);W.push(lw);Z.push(0)});G.tx.forEach(function(t){T.push({s:t.s,x:t.x,y:t.y,z:t.z,r:t.r,w:t.w,l:ly,c:c,i:-1})});G.tr.forEach(function(t){for(var i=0;i<6;i++)TR.push(t[i]);TC.push(c);TL.push(ly)})});
