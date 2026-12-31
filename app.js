@@ -8768,7 +8768,7 @@ function rsKeep(g){var D=S.pdf&&S.pdf.scan;if(!D||!g.auto||!g.pxo||!g.pxo.sc)ret
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.77.0';
+var APP_VERSION='12.77.1';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -12640,7 +12640,7 @@ function lnRe(){var A=lnAG(),Z=LN.XS;if(!A||!Z||Z.k!==lnFp())return false;Object
 function lnPgG(X){return lnGrp(X).map(function(g){return {k:g.k,s:g.s?{k:g.s.k,s:g.s.s,c:g.s.c,n:g.s.n,e:g.s.e,p:g.s.p,em:g.s.em,hx:g.s.hx/* 매입 배관은 HFIX: 빠뜨리면 합계에서만 FR-3이 된다 */,mx:g.s.mx?g.s.mx.map(function(m){return {k:m.k,s:m.s,c:m.c,n:m.n,e:m.e,p:m.p,em:m.em}}):undefined}:null,vt:g.vt,n:g.n,l:+g.l.toFixed(1),T:+(g.T||0).toFixed(1),W:+(g.W||0).toFixed(1),sw:+(g.sw||0).toFixed(1),ty:g.ty?+g.ty.toFixed(1):undefined,bk:g.bk?Object.keys(g.bk).reduce(function(o,q){o[q]=g.bk[q].map(function(v){return +v.toFixed(1)});return o},{}):undefined}})}
 function lnAG(){var k=lnFp();if(LN.A&&LN.A.k===k)return LN.A;var o=null;try{o=JSON.parse(ls('ed-lnall-'+k)||'null')}catch(e){}if(o&&o.v===2&&o.rv===LN_RV){o.k=k;return LN.A=o}return null}
 /* 도면 읽는 규칙(490~513)의 지문 — tools/build.js가 채운다. 규칙이 바뀌면 기기에 저장해 둔 옛 길이를 버리고 저절로 다시 잰다(안 그러면 고쳐도 이미 검토한 사업에는 틀린 값이 남는다) */
-var LN_RV='f436061cee';
+var LN_RV='0ea354ebe3';
 /* 도면에 안 그린 길이를 종류별로 {n 곳, p 배관 m, v 이 규격 m}. 규격을 안 주면 전선관 전체 */
 function lnUnd(z,k){var A=lnAG(),O={};if(A)Object.keys(A.pg).forEach(function(p){var g0=A.pg[p],M=lnMul(g0.t);if(!g0.ru&&!lnOut()[p])lnWsG(g0.G,g0.t).forEach(function(g){if(g.bk&&g.s)Object.keys(g.bk).forEach(function(q){var b=g.bk[q],v=b[1];if(z){var T=lnTot([{k:q==='fx'?g.k:'',s:g.s,l:0,T:b[1],W:b[1]+b[2]||1e-9,sw:q==='sw'?b[1]+b[2]:0}],g0.nt)[z];v=Object.keys(T).reduce(function(a,x){return a+(lnNk(x)===k?T[x]:0)},0);if(!v)return}else if(!g.s.p)return;var e=O[q]||(O[q]={n:0,p:0,v:0});e.n+=b[0]*M;e.p+=b[1]*M;e.v+=v*M})})});return O}
 function lnUndR(O){return Object.keys(LN_UK).filter(function(q){return O[q]&&Math.abs(O[q].v)>=1}).map(function(q){var e=O[q],a=e.p/(e.n||1);return {q:q,t:LN_UK[q][0],n:e.n,v:e.v,s:q==='rd'?'':e.n.toLocaleString()+LN_UK[q][1]+' × '+(q==='hm'?'평균 ':'')+lnM(a)+' m'}})}
@@ -13106,7 +13106,7 @@ function tpAllK(){var P=cxPs(),K=cxKds();return K.length>0&&K.every(function(x){
 function tpAll(){var on=tpAllK();S.cxAu='';if(on)return cxPick(null);cxKds().forEach(function(x){if(!x.L.every(function(n){return cxPs().indexOf(n)>=0}))cxKind1(x.k)})}
 function tpWr(){tpQuiet();if(LN.sel&&LN.sel.t==='all'){LN.sel=null;lnRender();renderCadPanel();draw();return}var mk=lnMk(),go=function(){if(lnMk()!==mk)return;if(!LN.M[mk]||LN.M[mk].no){toast('이 도면에서는 잴 배선을 못 찾았어요.');return}LN.sel={t:'all',k:'all'};lnRender();renderCadPanel();draw()};if(LN.M[mk])go();else{toast('배선을 읽는 중…');Promise.resolve(lnGo(1)).then(go)}}
 /* 전등 평면도를 처음 열면 등기구를 켜 둔다(나머지는 흐리게 하지 않고, 창도 안 띄움). 끄면 이 파일에서는 다시 켜지 않는다 */
-function tpLt(){if(S.cxAu){S.cxAu='';if(cxPs().length)cxPick(null,true);S.cxKs={}}if(!S.cad||!S.cadS||cxPs().length||S.tab!=='qty'||PV.on)return;var t=lnT(S.pageNum);if(!/전등|조명/.test(t)||!/평면/.test(t)||/소등|비상|유도|제어/.test(t)||S.tpNo===lnFp())return;var x=cxKds().filter(function(q){return q.k==='등기구'})[0];if(!x)return;S.cxP=x.L.slice();S.cadPick=x.L[x.L.length-1];S.cxAu=S.cxP.join();cxPicked()}
+function tpLt(){if(S.cxAu){S.cxAu='';if(cxPs().length)cxPick(null,true);S.cxKs={}}if(SU.on/* 현장에서 볼 때는 세지 않은 깨끗한 도면 */||!S.cad||!S.cadS||cxPs().length||S.tab!=='qty'||PV.on)return;var t=lnT(S.pageNum);if(!/전등|조명/.test(t)||!/평면/.test(t)||/소등|비상|유도|제어/.test(t)||S.tpNo===lnFp())return;var x=cxKds().filter(function(q){return q.k==='등기구'})[0];if(!x)return;S.cxP=x.L.slice();S.cadPick=x.L[x.L.length-1];S.cxAu=S.cxP.join();cxPicked()}
 var _cxKind1Tp=cxKind1;cxKind1=function(k){if(S.cxAu&&k==='등기구')S.tpNo=lnFp();S.cxAu='';return _cxKind1Tp.apply(this,arguments)};
 var _cxTogTp=cxTog;cxTog=function(){if(S.cxAu){S.cxAu='';S.cxP=[];S.cadPick=null}return _cxTogTp.apply(this,arguments)};
 var _pageApplyLt=pageApply;pageApply=function(){var r=_pageApplyLt.apply(this,arguments);try{tpLt()}catch(e){console.warn('LT',e)}return r};
@@ -18590,7 +18590,7 @@ function suStart(x,t){if(!S.file||!S.pdf&&!S.cad)return false;var d=docRev()||{}
 function suOff(){if(!SU.on)return;var on=SU.on;suCancel();suFull(0);SU.on=0;SU.lk=0;drSwap();SU.pal=0;SU.S=null;suRotOff();document.body.classList.remove('su');['suBar','suPal','suCv'].forEach(function(i){var e=$(i);if(e)e.remove()});document.documentElement.style.removeProperty('--suh');SU.h=null;/* 다음에 열 때 막대 높이를 다시 알린다(안 하면 도구 막대가 아래 막대 뒤에 깔린다) */VW.P=[];if(on===1){if(S.mode==='dr')setMode('pan');if(vBig())stBig(true)}if(SU.sy){clearTimeout(SU.sy);SU.sy=0;cloudSoon()}draw()}
 function suBack(){if(document.body.classList.contains('su-x')){suFull(0);return}suOff();if(!bkPrev())setTab(SM.on?'smi':'pj')}
 /* 검토 화면으로: 건너뛴 세기·내역 읽기를 그때 한다 */
-function suRev(){suOff();autoPage();renderCadPanel();setTimeout(function(){qaAuto().catch(function(){})},300)}
+function suRev(){suOff();autoPage();renderCadPanel();tpLt();setTimeout(function(){qaAuto().catch(function(){})},300)}
 var _setTabSu=setTab;setTab=function(t){if(SU.on===1&&t!=='qty')suOff();return _setTabSu.apply(this,arguments)};
 var _stBigSu=stBig;stBig=function(){var r=_stBigSu.apply(this,arguments);if(SU.on===1&&!vBig())suOff();return r};
 /* 쓰는 동안에는 드라이브 맞추기를 미룬다(손을 12초 멈추거나 화면을 나가면) */

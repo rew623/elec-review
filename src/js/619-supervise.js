@@ -28,7 +28,7 @@ function suStart(x,t){if(!S.file||!S.pdf&&!S.cad)return false;var d=docRev()||{}
 function suOff(){if(!SU.on)return;var on=SU.on;suCancel();suFull(0);SU.on=0;SU.lk=0;drSwap();SU.pal=0;SU.S=null;suRotOff();document.body.classList.remove('su');['suBar','suPal','suCv'].forEach(function(i){var e=$(i);if(e)e.remove()});document.documentElement.style.removeProperty('--suh');SU.h=null;/* 다음에 열 때 막대 높이를 다시 알린다(안 하면 도구 막대가 아래 막대 뒤에 깔린다) */VW.P=[];if(on===1){if(S.mode==='dr')setMode('pan');if(vBig())stBig(true)}if(SU.sy){clearTimeout(SU.sy);SU.sy=0;cloudSoon()}draw()}
 function suBack(){if(document.body.classList.contains('su-x')){suFull(0);return}suOff();if(!bkPrev())setTab(SM.on?'smi':'pj')}
 /* 검토 화면으로: 건너뛴 세기·내역 읽기를 그때 한다 */
-function suRev(){suOff();autoPage();renderCadPanel();setTimeout(function(){qaAuto().catch(function(){})},300)}
+function suRev(){suOff();autoPage();renderCadPanel();tpLt();setTimeout(function(){qaAuto().catch(function(){})},300)}
 var _setTabSu=setTab;setTab=function(t){if(SU.on===1&&t!=='qty')suOff();return _setTabSu.apply(this,arguments)};
 var _stBigSu=stBig;stBig=function(){var r=_stBigSu.apply(this,arguments);if(SU.on===1&&!vBig())suOff();return r};
 /* 쓰는 동안에는 드라이브 맞추기를 미룬다(손을 12초 멈추거나 화면을 나가면) */
