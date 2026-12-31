@@ -145,7 +145,7 @@ function tripMode(){closeSheet();var T=tripLS()||{on:false,pids:[]},pick=!T.on,s
     else{var P=(T.pids||[]).map(projById).filter(Boolean),ph=(S.photos||[]).filter(function(m){return m.date===T.date});
       h+=tmCards(P,ph);
       var un=ph.filter(function(m){return !m.pid||(T.pids||[]).indexOf(m.pid)<0}).length;
-      h+=dfTripHtml(T);
+      h+=ofLine(P)+dfTripHtml(T);
       h+='<div class="tr-q" style="margin:10px 0"><button type="button" class="chip" id="tmPick">+ 학교 바꾸기</button><button type="button" class="chip" id="tmImp">받은 사진 가져오기</button>'+(un?'<button type="button" class="chip" id="tmPh">다른 사업 사진 '+un+'장</button>':'')+'</div>';
       h+='<div class="g3 mk-act"><button type="button" class="primary" id="tmEnd">출장 끝내기</button></div>'}
     h+='</div>';ov.innerHTML=h;$('esX').addEventListener('click',closeSheet);
