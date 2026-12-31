@@ -10,7 +10,7 @@ PDB.del=function(id){return _delOf.apply(this,arguments).then(function(v){if(OF.
 /* 뒤에서 받고 있는 파일을 누르면 두 번 받지 않고 기다린다 */
 PDB.get=async function(id){if(OF.P[id])await OF.P[id].catch(function(){});return _getOf.apply(this,arguments)};
 async function ofKeys(){if(!OF.K){var L=await PDB.tx('blob','readonly',function(o){return o.getAllKeys()})||[],K={};L.forEach(function(k){K[k]=1});OF.K=K}return OF.K}
-function ofFiles(p){var F=[],seen={},put=function(f){if(f&&f.fid&&!seen[f.fid]){seen[f.fid]=1;F.push(f)}},d=qkRevs(p)[0];if(d){var r=d.r;if(fxUse(r))put(r.fx);else if(vwPhone()&&vwOk(r))put(r.vw);else rvDraws(r).forEach(put)}
+function ofFiles(p){var F=[],seen={},put=function(f){if(f&&f.fid&&!seen[f.fid]){seen[f.fid]=1;F.push(f)}},t=suTop(p),d=t&&t.r?t:qkRevs(p)[0];if(d){var r=d.r;if(fxUse(r))put(r.fx);else if(vwPhone()&&vwOk(r))put(r.vw);else rvDraws(r).forEach(put)}
   var D=qkDocs(p);D.filter(function(x,i){return stepOfDoc(x)==='s_change'||!d&&!i}).forEach(put);put(qkNae(p)[0]);return F}
 /* 한 현장(여러 공종): all 모두, miss 받을 것, no 다른 기기에서 아직 안 올린 것 */
 function ofState(L){var o={all:[],miss:[],no:[],sz:0};L.forEach(function(p){ofFiles(p).forEach(function(f){if(o.all.indexOf(f)>=0)return;o.all.push(f);if((OF.K||{})[f.fid])return;if(gidOfFid(f.fid)){o.miss.push(f);o.sz+=f.size||0}else o.no.push(f)})});return o}

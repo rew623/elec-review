@@ -85,7 +85,7 @@ async function revOpen(p,r){
   S.cur={p:p.id,r:r.id};try{localStorage.setItem('ed-cur',JSON.stringify(S.cur))}catch(e){}
   if(r.pdf){S.opn={p:p.id,r:r.id,t:Date.now()};var f=await revDoc(r);if(!f)S.opn=null;if(f){openPdf(f);PDFSAVE.put(f).catch(function(){})}}
   S.qaFiles=[];S.qaRes=null;S.qaRaw=[];S.qx=null;
-  if(r.xlsx&&r.xlsx.length){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length){S.qaOff=null;S.qaBz=qaAddFiles(fs);if(S.tab==='qa')renderQA();try{await S.qaBz}finally{S.qaBz=null}if(S.tab==='qa')renderQA()}}
+  if(r.xlsx&&r.xlsx.length&&!SU.on){var fs=[];for(var i=0;i<r.xlsx.length;i++){var x=await fileOf(r.xlsx[i]);if(x)fs.push(x)}if(fs.length){S.qaOff=null;S.qaBz=qaAddFiles(fs);if(S.tab==='qa')renderQA();try{await S.qaBz}finally{S.qaBz=null}if(S.tab==='qa')renderQA()}}
   renderHome();
 }
 /* 새로고침·최근 도면처럼 '검토 열기'를 거치지 않고 도면이 열리면 내역이 비어 있다 → 그 차수에 넣어 둔 내역을 저절로 불러온다. 직접 비운 것은 다시 넣지 않는다 */

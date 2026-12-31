@@ -11,7 +11,7 @@ var MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.
 var view=$('view'),stage=$('stage'),cv=$('cv'),ctx=cv.getContext('2d'),raf=0,ptrs={},pinch=null,drag=null;
 var S={pdf:null,pageNum:0,pw:1190,ph:842,segs:[],fills:[],texts:[],view:{x:0,y:0,z:1},fitZ:1,mode:'pan',tab:'qty',cad:null,cadS:null,cadHid:{},cadSolo:null,cadCol:ls('col')==='dark'?'dark':'color',cadDim:ls('dim')!=='0',cadAk:'mid',rv:ls('bg')!=='0'};
 /* 앱에만 있는 것들의 빈자리 */
-var PV={on:0},PGC={peek:function(){return null}};
+var PV={on:0},SU={on:0,pal:0},PGC={peek:function(){return null}};
 function paintOv(){}function paintZones(){}function pdfColOn(){return false}function cxErApply(C,n,q){return q}function pgTip(){}function pgNm(n){return nmOf(n)}function fitTop(){return 0}function fitBot(){return 0}function fitLt(){return 0}function fitRt(){return 0}
 
 /* 바탕·글자 색: CAD는 앱과 같게, PDF는 종이 둘레 */

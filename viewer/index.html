@@ -1055,7 +1055,7 @@ var MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.
 var view=$('view'),stage=$('stage'),cv=$('cv'),ctx=cv.getContext('2d'),raf=0,ptrs={},pinch=null,drag=null;
 var S={pdf:null,pageNum:0,pw:1190,ph:842,segs:[],fills:[],texts:[],view:{x:0,y:0,z:1},fitZ:1,mode:'pan',tab:'qty',cad:null,cadS:null,cadHid:{},cadSolo:null,cadCol:ls('col')==='dark'?'dark':'color',cadDim:ls('dim')!=='0',cadAk:'mid',rv:ls('bg')!=='0'};
 /* 앱에만 있는 것들의 빈자리 */
-var PV={on:0},PGC={peek:function(){return null}};
+var PV={on:0},SU={on:0,pal:0},PGC={peek:function(){return null}};
 function paintOv(){}function paintZones(){}function pdfColOn(){return false}function cxErApply(C,n,q){return q}function pgTip(){}function pgNm(n){return nmOf(n)}function fitTop(){return 0}function fitBot(){return 0}function fitLt(){return 0}function fitRt(){return 0}
 
 /* 바탕·글자 색: CAD는 앱과 같게, PDF는 종이 둘레 */
@@ -1223,7 +1223,8 @@ function vSoon(){clearTimeout(VW.gt);VW.gt=setTimeout(function(){if(S.tab!=='qty
 function pgPre(){clearTimeout(VW.pt);if(!S.pdf||!S.pageNum||S.tab!=='qty'||S.win2)return;var n=S.pageNum,N=S.pdf.numPages,lo=navigator.deviceMemory&&navigator.deviceMemory<3,L=(vBig()&&!lo?[n+1,n-1,n+2]:[n+1]).filter(function(p){return p>0&&p<=N});
   VW.pt=setTimeout(function(){if(document.hidden||S.pageNum!==n)return;if(vBusy()||S.pageLoading||VW.hold){pgPre();return}VW.key=vKey();for(var i=0;i<L.length;i++)if(!vGet(L[i])){if(vMake(L[i])){pgPre();return}if(!S.cad&&S.bg){var q=L[i];vMakeImg(q).then(function(){if(vGet(q))pgPre()});return}}},vBig()?70:500)}
 function vDone(){var v=S.view;VW.r={x:v.x,y:v.y,z:v.z,pg:S.pageNum,s:S.segs,w:cv.width,h:cv.height};VW.at=performance.now();clearTimeout(VW.tm);if(VW.tr)vRest();vSoon();pfSharp()}
-function vRest(){VW.tr=0;cv.style.transition=cv.style.transform=cv.style.opacity='';var d=$('drCv');if(d)d.style.transform='';if(VW.U){VW.U.hidden=true;VW.U.textContent=''}VW.o=null;stage.classList.remove('pg-mv')}
+function vOvs(){return [$('drCv'),$('suCv')].filter(Boolean)}
+function vRest(){VW.tr=0;cv.style.transition=cv.style.transform=cv.style.opacity='';vOvs().forEach(function(d){d.style.transition=d.style.transform=d.style.opacity=''});if(VW.U){VW.U.hidden=true;VW.U.textContent=''}VW.o=null;stage.classList.remove('pg-mv')}
 function vSame(){var r=VW.r;return !!r&&r.pg===S.pageNum&&r.s===S.segs&&r.w===cv.width&&r.h===cv.height}
 function vdraw(){VW.last=performance.now();if(VW.raf||raf)return;VW.raf=requestAnimationFrame(vStep)}
 function vStep(){VW.raf=0;if(VW.hold)return;var n=performance.now(),c=VW.cost,ok=vSame();if(c<9||!ok&&!vGet(S.pageNum||0)){vPaint();return}
@@ -1233,7 +1234,7 @@ function vPaint(){var t=performance.now();paint();var j=performance.now()-t;requ
 function vTf(x,y,s){return 'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) scale('+s.toFixed(5)+')'}
 function vTrans(off){var r=VW.r,v=S.view;off=off||0;if(!VW.tr)VW.key=vKey();if(!VW.o||VW.o.pg!==S.pageNum)vOpen();
   if(vSame()){cv.style.opacity='';cv.style.transform=vTf((r.x-v.x)*v.z+off,(r.y-v.y)*v.z,v.z/r.z)}else{cv.style.opacity='0';cv.style.transform=''}
-  var d=$('drCv');if(d&&!d.hidden)d.style.transform=cv.style.transform;VW.tr=1;var o=VW.o;if(o.cur)o.cur.el.style.transform=vTf((o.cur.e.x-v.x)*v.z+off,(o.cur.e.y-v.y)*v.z,v.z/o.cur.e.z);if(off||o.off){o.off=off;vNb(off)}}
+  vOvs().forEach(function(d){if(!d.hidden){d.style.transform=cv.style.transform;d.style.opacity=cv.style.opacity}});VW.tr=1;var o=VW.o;if(o.cur)o.cur.el.style.transform=vTf((o.cur.e.x-v.x)*v.z+off,(o.cur.e.y-v.y)*v.z,v.z/o.cur.e.z);if(off||o.off){o.off=off;vNb(off)}}
 var VGAP=14;
 function vOpen(){var U=VW.U;if(!U){U=VW.U=document.createElement('div');U.id='pgU';U.hidden=true;stage.insertBefore(U,cv)}U.textContent='';U.style.background=rvColors().cv;var e=vGet(S.pageNum||0);VW.o={pg:S.pageNum,W:stage.clientWidth,H:stage.clientHeight,cur:null,nb:{}};if(e){vSize(e.c);/* 고른 것이 있어 나머지를 흐리게 그린 중이면, 옮길 때 새로 드러나는 자리도 흐리게 */if(vDim())e.c.style.opacity='.38';U.appendChild(e.c);VW.o.cur={e:e,el:e.c}}U.hidden=false}
 function vDim(){return !!(S.vdm&&S.vdm.pg===S.pageNum)}
@@ -1243,13 +1244,13 @@ function vTo(t,ms){var a={x:S.view.x,y:S.view.y,z:S.view.z},t0=performance.now()
 function vZoomTo(f,sx,sy){var v=S.view,z=Math.max(S.fitZ*.8,Math.min(S.cad?3000:60,v.z*f)),t={z:z,x:v.x+sx/v.z-sx/z,y:v.y+sy/v.z-sy/z};if(z<=S.fitZ*1.01)t=fitNow();else t=vBound(t);vTo(t,200)}
 function vTrack(d,p,e){var h=d.h||(d.h=[]),t=performance.now();h.push([t,p.x,p.y]);while(h.length>2&&t-h[0][0]>90)h.shift()}
 function vVel(d){var h=d.h||[],n=h.length;if(n<2||performance.now()-h[n-1][0]>60)return [0,0];var t=Math.max(8,h[n-1][0]-h[0][0]);return [(h[n-1][1]-h[0][1])/t,(h[n-1][2]-h[0][2])/t]}
-function vGlide(d,e){if(S.mode!=='pan'&&S.mode!=='mark')return false;var q=vVel(d),vx=q[0],vy=q[1];if(Math.hypot(vx,vy)<.35||S.view.z<S.fitZ*1.02)return false;var id=S.clamp=(S.clamp||0)+1,l=performance.now();(function step(){if(S.clamp!==id||pinch||drag)return;var n=performance.now(),dt=Math.min(40,n-l);l=n;var v=S.view;v.x-=vx*dt/v.z;v.y-=vy*dt/v.z;var k=Math.exp(-dt/260);vx*=k;vy*=k;vdraw();var b=vBound(v);if(Math.hypot(vx,vy)<.03||Math.abs(b.x-v.x)*v.z+Math.abs(b.y-v.y)*v.z>26){viewClamp();return}requestAnimationFrame(step)})();return true}
+function vGlide(d,e){if(S.mode!=='pan'&&S.mode!=='mark'&&!SU.pal)return false;var q=vVel(d),vx=q[0],vy=q[1];if(Math.hypot(vx,vy)<.35||S.view.z<S.fitZ*1.02)return false;var id=S.clamp=(S.clamp||0)+1,l=performance.now();(function step(){if(S.clamp!==id||pinch||drag)return;var n=performance.now(),dt=Math.min(40,n-l);l=n;var v=S.view;v.x-=vx*dt/v.z;v.y-=vy*dt/v.z;var k=Math.exp(-dt/260);vx*=k;vy*=k;vdraw();var b=vBound(v);if(Math.hypot(vx,vy)<.03||Math.abs(b.x-v.x)*v.z+Math.abs(b.y-v.y)*v.z>26){viewClamp();return}requestAnimationFrame(step)})();return true}
 function pgEdge(s,x,z){var y=S.view.y,l=vBound({z:z,x:s>0?1e9:-1e9,y:y}).x;return s>0?x>l-14/z:x<l+14/z}
 function pgDrag(d,p,e){if(d.sw===-1)return false;var dx=p.x-d.sx,dy=p.y-d.sy;if(VW.turn){/* 앞 장을 아직 읽는 중에 또 밀면: 세어 두었다가 이어서 넘김 */d.sw=2;d.off=Math.abs(dx)>Math.abs(dy)*1.3?dx:0;return true}if(d.sw===2){d.sw=-1;return false}
-  if(!d.sw){if(e.pointerType==='mouse'||S.mode!=='pan'||d.mid||d.m||d.pz||!S.pageNum||S.tab!=='qty'||!S.pdf||S.pdf.numPages<2||PV.on){d.sw=-1;return false}if(Math.hypot(dx,dy)<8)return true;var z=S.view.z,fit=z<=S.fitZ*1.08,s=dx<0?1:-1;if(Math.abs(dx)<Math.abs(dy)*1.3||!fit&&!pgEdge(s,d.vx,z)){d.sw=-1;return false}d.sw=1;d.dir=fit?0:s;d.x8=dx}
+  if(!d.sw){if(e.pointerType==='mouse'||S.mode!=='pan'&&!SU.pal||d.mid||d.m||d.pz||!S.pageNum||S.tab!=='qty'||!S.pdf||S.pdf.numPages<2||PV.on){d.sw=-1;return false}if(Math.hypot(dx,dy)<8)return true;var z=S.view.z,fit=z<=S.fitZ*1.08,s=dx<0?1:-1;if(Math.abs(dx)<Math.abs(dy)*1.3||!fit&&!pgEdge(s,d.vx,z)){d.sw=-1;return false}d.sw=1;d.dir=fit?0:s;d.x8=dx}
   var o=dx-d.x8,t=o<0?1:-1,n=S.pageNum+t;if(d.dir&&t!==d.dir&&o){/* 확대 중에 반대로 끌면 그냥 이동 */d.sw=-1;vTrans(0);return false}if(n<1||n>S.pdf.numPages)o*=.25;d.off=o;VW.last=performance.now();clearTimeout(VW.tm);vTrans(o);return true}
 function pgDrop(d,p,up){var o=d.off||0,W=stage.clientWidth,q=vVel(d)[0],s=o<0?1:-1,n=S.pageNum+s;if(up&&n>0&&n<=S.pdf.numPages&&(Math.abs(o)>W*(d.dir?.36:.24)&&q*o>-.05||Math.abs(q)>(d.dir?.8:.3)&&q*o>0&&Math.abs(o)>(d.dir?60:12)))pgGo(s,o);else pgBack(o)}
-function vEase(ms){[cv].concat(VW.U?[].slice.call(VW.U.children):[]).forEach(function(c){c.style.transition='transform '+ms+'ms cubic-bezier(.22,.75,.28,1)'})}
+function vEase(ms){[cv].concat(vOvs(),VW.U?[].slice.call(VW.U.children):[]).forEach(function(c){c.style.transition='transform '+ms+'ms cubic-bezier(.22,.75,.28,1)'})}
 function pgBack(o){if(!o){vPaint();return}var t=VW.turn={n:S.pageNum,bk:1};VW.hold=1;vEase(180);vTrans(o<0?-.01:.01);t.tm=setTimeout(function(){vFin()},190)}
 async function pgGo(s,o){var n=S.pageNum+s,t=VW.turn={n:n},W=stage.clientWidth;VW.hold=1;clearTimeout(VW.tm);o=o||0;if(!o){VW.key=vKey();vTrans(s>0?-.01:.01);void cv.offsetWidth}var ms=Math.round(Math.max(120,240*(1-Math.abs(o)/W)));vEase(ms);vTrans(s>0?-(W+VGAP):W+VGAP);var end=performance.now()+ms+20;
   await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})});pgTip(n);setTimeout(function(){/* 끝내 못 읽어도 화면이 멈춰 있지 않게 */if(VW.turn===t&&!t.ld){t.ld=1;vFin()}},12000);try{await loadPage(n)}catch(e){try{console.warn(e)}catch(x){}}
@@ -1395,6 +1396,9 @@ function shlSame(a,b){a=shlNz(a);b=shlNz(b);if(a===b||a.indexOf(b)>=0||b.indexOf
 function fdNz(s){return String(s||'').normalize('NFKC').replace(/\s+/g,' ').replace(/([A-Za-z관]) ?[ØøΦφ∅] ?(?=\d{2,3}(?!\d))/g,'$1 ')/* 'ELP Ø30' */.trim()}
 function fdSc(T,w,h,only){var L=Math.max(w,h),pp=Math.abs(L-1190.6)<12?'A3':Math.abs(L-1683.8)<14?'A2':Math.abs(L-2383.9)<18?'A1':'',a=[],b=[];T.forEach(function(t){var q=fdNz(t.s).replace(/\s/g,'').toUpperCase(),m,re=/(A[123])[:=]?(?:1[/:])?(\d{2,4})(?!\d)/g;while((m=re.exec(q)))if(m[1]===pp)a.push(+m[2]);q=q.replace(re,'');if((m=q.match(/(?:^|[^\d])1[/:](\d{2,4})(?!\d)/)))b.push(+m[1])});var one=function(l){return l.length&&l.every(function(v){return v===l[0]})?l[0]*.3528:0};return a.length?one(a):only?0:one(b)}
 function pgAt(){/* 전체 배치를 확대해 보는 중이면 화면 가운데 도면 */if(S.pageNum||!S.cad)return S.pageNum||0;var r=stage.getBoundingClientRect(),v=S.view;return cxShAt(S.cad,v.x+r.width/2/v.z,v.y+r.height/2/v.z)+1}
+var SU={on:0,pal:0,cur:null,x:null,t:null,tool:'pen',pen:0,at:null,nx:null,raf:0},SU_C=[1,30,2,3,5,7],SU_W=[['가늘게',1.6],['보통',2.8],['굵게',5]],
+  SU_T=[['pen','펜'],['hl','형광펜'],['er','지우개'],['r','네모'],['cl','구름'],['aw','화살표'],['t','글']],
+  SU_H={pen:'손가락으로 그리세요. 두 손가락은 옮기기·키우기예요.',hl:'시공 끝난 곳을 칠해 두세요. 두 손가락은 옮기기·키우기예요.',er:'지울 획을 문지르세요.',r:'한쪽 모서리에서 끌어서 그리세요.',cl:'감쌀 곳을 끌어서 그리세요.',aw:'시작점에서 가리킬 곳까지 끄세요.',t:'글 넣을 곳을 누르세요.',ph:'사진을 남길 자리를 누르세요.',is:'지적할 자리를 누르세요.'};
 
 
 /* ---------- 그리기 ---------- */

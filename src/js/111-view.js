@@ -26,7 +26,9 @@ function pgPre(){clearTimeout(VW.pt);if(!S.pdf||!S.pageNum||S.tab!=='qty'||S.win
 /* ---------- 옮기고 키우기 ---------- */
 /* 다 그리고 나면: 옮겨 두었던 그림을 제자리로 */
 function vDone(){var v=S.view;VW.r={x:v.x,y:v.y,z:v.z,pg:S.pageNum,s:S.segs,w:cv.width,h:cv.height};VW.at=performance.now();clearTimeout(VW.tm);if(VW.tr)vRest();vSoon();pfSharp()}
-function vRest(){VW.tr=0;cv.style.transition=cv.style.transform=cv.style.opacity='';var d=$('drCv');if(d)d.style.transform='';if(VW.U){VW.U.hidden=true;VW.U.textContent=''}VW.o=null;stage.classList.remove('pg-mv')}
+/* 도면 위에 얹힌 판(그리는 중 #drCv · 감독용 표시 #suCv)도 같이 움직인다 */
+function vOvs(){return [$('drCv'),$('suCv')].filter(Boolean)}
+function vRest(){VW.tr=0;cv.style.transition=cv.style.transform=cv.style.opacity='';vOvs().forEach(function(d){d.style.transition=d.style.transform=d.style.opacity=''});if(VW.U){VW.U.hidden=true;VW.U.textContent=''}VW.o=null;stage.classList.remove('pg-mv')}
 function vSame(){var r=VW.r;return !!r&&r.pg===S.pageNum&&r.s===S.segs&&r.w===cv.width&&r.h===cv.height}
 /* 보는 자리만 바뀌었을 때(글·표시가 바뀌면 draw) */
 function vdraw(){VW.last=performance.now();if(VW.raf||raf)return;VW.raf=requestAnimationFrame(vStep)}
@@ -38,7 +40,7 @@ function vPaint(){var t=performance.now();paint();var j=performance.now()-t;requ
 function vTf(x,y,s){return 'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) scale('+s.toFixed(5)+')'}
 function vTrans(off){var r=VW.r,v=S.view;off=off||0;if(!VW.tr)VW.key=vKey();if(!VW.o||VW.o.pg!==S.pageNum)vOpen();
   if(vSame()){cv.style.opacity='';cv.style.transform=vTf((r.x-v.x)*v.z+off,(r.y-v.y)*v.z,v.z/r.z)}else{cv.style.opacity='0';cv.style.transform=''}
-  var d=$('drCv');if(d&&!d.hidden)d.style.transform=cv.style.transform;VW.tr=1;var o=VW.o;if(o.cur)o.cur.el.style.transform=vTf((o.cur.e.x-v.x)*v.z+off,(o.cur.e.y-v.y)*v.z,v.z/o.cur.e.z);if(off||o.off){o.off=off;vNb(off)}}
+  vOvs().forEach(function(d){if(!d.hidden){d.style.transform=cv.style.transform;d.style.opacity=cv.style.opacity}});VW.tr=1;var o=VW.o;if(o.cur)o.cur.el.style.transform=vTf((o.cur.e.x-v.x)*v.z+off,(o.cur.e.y-v.y)*v.z,v.z/o.cur.e.z);if(off||o.off){o.off=off;vNb(off)}}
 var VGAP=14;
 /* 밑에 까는 그림들: 지금 쪽 + (밀 때) 앞뒤 쪽 */
 function vOpen(){var U=VW.U;if(!U){U=VW.U=document.createElement('div');U.id='pgU';U.hidden=true;stage.insertBefore(U,cv)}U.textContent='';U.style.background=rvColors().cv;var e=vGet(S.pageNum||0);VW.o={pg:S.pageNum,W:stage.clientWidth,H:stage.clientHeight,cur:null,nb:{}};if(e){vSize(e.c);/* 고른 것이 있어 나머지를 흐리게 그린 중이면, 옮길 때 새로 드러나는 자리도 흐리게 */if(vDim())e.c.style.opacity='.38';U.appendChild(e.c);VW.o.cur={e:e,el:e.c}}U.hidden=false}
@@ -53,16 +55,16 @@ function vZoomTo(f,sx,sy){var v=S.view,z=Math.max(S.fitZ*.8,Math.min(S.cad?3000:
 /* 손을 뗐을 때 미끄러지기 */
 function vTrack(d,p,e){var h=d.h||(d.h=[]),t=performance.now();h.push([t,p.x,p.y]);while(h.length>2&&t-h[0][0]>90)h.shift()}
 function vVel(d){var h=d.h||[],n=h.length;if(n<2||performance.now()-h[n-1][0]>60)return [0,0];var t=Math.max(8,h[n-1][0]-h[0][0]);return [(h[n-1][1]-h[0][1])/t,(h[n-1][2]-h[0][2])/t]}
-function vGlide(d,e){if(S.mode!=='pan'&&S.mode!=='mark')return false;var q=vVel(d),vx=q[0],vy=q[1];if(Math.hypot(vx,vy)<.35||S.view.z<S.fitZ*1.02)return false;var id=S.clamp=(S.clamp||0)+1,l=performance.now();(function step(){if(S.clamp!==id||pinch||drag)return;var n=performance.now(),dt=Math.min(40,n-l);l=n;var v=S.view;v.x-=vx*dt/v.z;v.y-=vy*dt/v.z;var k=Math.exp(-dt/260);vx*=k;vy*=k;vdraw();var b=vBound(v);if(Math.hypot(vx,vy)<.03||Math.abs(b.x-v.x)*v.z+Math.abs(b.y-v.y)*v.z>26){viewClamp();return}requestAnimationFrame(step)})();return true}
+function vGlide(d,e){if(S.mode!=='pan'&&S.mode!=='mark'&&!SU.pal)return false;var q=vVel(d),vx=q[0],vy=q[1];if(Math.hypot(vx,vy)<.35||S.view.z<S.fitZ*1.02)return false;var id=S.clamp=(S.clamp||0)+1,l=performance.now();(function step(){if(S.clamp!==id||pinch||drag)return;var n=performance.now(),dt=Math.min(40,n-l);l=n;var v=S.view;v.x-=vx*dt/v.z;v.y-=vy*dt/v.z;var k=Math.exp(-dt/260);vx*=k;vy*=k;vdraw();var b=vBound(v);if(Math.hypot(vx,vy)<.03||Math.abs(b.x-v.x)*v.z+Math.abs(b.y-v.y)*v.z>26){viewClamp();return}requestAnimationFrame(step)})();return true}
 /* ---------- 도면 넘기기 ---------- */
 /* 확대해서 볼 때 그쪽 끝(여백까지 다 보이는 자리)에 이미 가 있나. s 1 오른쪽 끝, -1 왼쪽 끝 */
 function pgEdge(s,x,z){var y=S.view.y,l=vBound({z:z,x:s>0?1e9:-1e9,y:y}).x;return s>0?x>l-14/z:x<l+14/z}
 /* 옆으로 밀기: 한 장이 다 보일 때, 또는 확대해서 이미 그쪽 끝까지 가 있을 때. true면 여기서 처리 */
 function pgDrag(d,p,e){if(d.sw===-1)return false;var dx=p.x-d.sx,dy=p.y-d.sy;if(VW.turn){/* 앞 장을 아직 읽는 중에 또 밀면: 세어 두었다가 이어서 넘김 */d.sw=2;d.off=Math.abs(dx)>Math.abs(dy)*1.3?dx:0;return true}if(d.sw===2){d.sw=-1;return false}
-  if(!d.sw){if(e.pointerType==='mouse'||S.mode!=='pan'||d.mid||d.m||d.pz||!S.pageNum||S.tab!=='qty'||!S.pdf||S.pdf.numPages<2||PV.on){d.sw=-1;return false}if(Math.hypot(dx,dy)<8)return true;var z=S.view.z,fit=z<=S.fitZ*1.08,s=dx<0?1:-1;if(Math.abs(dx)<Math.abs(dy)*1.3||!fit&&!pgEdge(s,d.vx,z)){d.sw=-1;return false}d.sw=1;d.dir=fit?0:s;d.x8=dx}
+  if(!d.sw){if(e.pointerType==='mouse'||S.mode!=='pan'&&!SU.pal||d.mid||d.m||d.pz||!S.pageNum||S.tab!=='qty'||!S.pdf||S.pdf.numPages<2||PV.on){d.sw=-1;return false}if(Math.hypot(dx,dy)<8)return true;var z=S.view.z,fit=z<=S.fitZ*1.08,s=dx<0?1:-1;if(Math.abs(dx)<Math.abs(dy)*1.3||!fit&&!pgEdge(s,d.vx,z)){d.sw=-1;return false}d.sw=1;d.dir=fit?0:s;d.x8=dx}
   var o=dx-d.x8,t=o<0?1:-1,n=S.pageNum+t;if(d.dir&&t!==d.dir&&o){/* 확대 중에 반대로 끌면 그냥 이동 */d.sw=-1;vTrans(0);return false}if(n<1||n>S.pdf.numPages)o*=.25;d.off=o;VW.last=performance.now();clearTimeout(VW.tm);vTrans(o);return true}
 function pgDrop(d,p,up){var o=d.off||0,W=stage.clientWidth,q=vVel(d)[0],s=o<0?1:-1,n=S.pageNum+s;if(up&&n>0&&n<=S.pdf.numPages&&(Math.abs(o)>W*(d.dir?.36:.24)&&q*o>-.05||Math.abs(q)>(d.dir?.8:.3)&&q*o>0&&Math.abs(o)>(d.dir?60:12)))pgGo(s,o);else pgBack(o)}
-function vEase(ms){[cv].concat(VW.U?[].slice.call(VW.U.children):[]).forEach(function(c){c.style.transition='transform '+ms+'ms cubic-bezier(.22,.75,.28,1)'})}
+function vEase(ms){[cv].concat(vOvs(),VW.U?[].slice.call(VW.U.children):[]).forEach(function(c){c.style.transition='transform '+ms+'ms cubic-bezier(.22,.75,.28,1)'})}
 function pgBack(o){if(!o){vPaint();return}var t=VW.turn={n:S.pageNum,bk:1};VW.hold=1;vEase(180);vTrans(o<0?-.01:.01);t.tm=setTimeout(function(){vFin()},190)}
 /* s 방향으로 한 장. 그림이 옆으로 나가는 동안(그래픽카드가 함) 새 도면을 읽는다 */
 async function pgGo(s,o){var n=S.pageNum+s,t=VW.turn={n:n},W=stage.clientWidth;VW.hold=1;clearTimeout(VW.tm);o=o||0;if(!o){VW.key=vKey();vTrans(s>0?-.01:.01);void cv.offsetWidth}var ms=Math.round(Math.max(120,240*(1-Math.abs(o)/W)));vEase(ms);vTrans(s>0?-(W+VGAP):W+VGAP);var end=performance.now()+ms+20;

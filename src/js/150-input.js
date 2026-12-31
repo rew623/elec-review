@@ -22,15 +22,16 @@ var ptrs={},pinch=null,drag=null;
 function pos(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left-stage.clientLeft,y:e.clientY-r.top-stage.clientTop}}/* 그림(cv)은 움직이는 동안 옮겨지므로 도면 칸 기준으로 */
 function toPage(p){return {x:S.view.x+p.x/S.view.z,y:S.view.y+p.y/S.view.z}}
 function cvDown(e){
+  if(SU.on&&suPalm(e))return;/* 펜슬로 쓰는 중에 닿은 손바닥 */
   VW.ms=e.pointerType==='mouse';if(VW.turn)vFin(true);S.clamp=(S.clamp||0)+1;/* 미끄러지던 것 멈춤 */
   try{cv.setPointerCapture(e.pointerId)}catch(x){}ptrs[e.pointerId]=pos(e);
   if(e.button===1){/* 휠을 누르고 끌면 어떤 상태에서든 이동(CAD처럼) */e.preventDefault();var w=pos(e);drag={sx:w.x,sy:w.y,vx:S.view.x,vy:S.view.y,moved:false,mid:true,start:toPage(w)};S.sel=null;return}
   var ids=Object.keys(ptrs);
   if(ids.length===2){
-    if(drag&&drag.sw===1)vTrans(0);var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:S.view.z,p:toPage({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};drag=null;S.sel=null;
+    suCancel();if(drag&&drag.sw===1)vTrans(0);var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:S.view.z,p:toPage({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};drag=null;S.sel=null;
   }else{
     var p=pos(e);drag={sx:p.x,sy:p.y,vx:S.view.x,vy:S.view.y,moved:false,start:toPage(p)};
-    if(S.mode==='mdl'&&S.mdl&&mdlDragStart(drag.start))drag.m=1;else if(S.mode==='dr'&&drDragStart(drag.start,e.pointerType))drag.m=2;else if(S.mode==='pv'&&pvDragStart(drag.start,e.pointerType))drag.m=3;
+    if(S.mode==='mdl'&&S.mdl&&mdlDragStart(drag.start))drag.m=1;else if(S.mode==='dr'&&SU.pal&&suDown(drag.start,e))drag.m=4;else if(S.mode==='dr'&&drDragStart(drag.start,e.pointerType))drag.m=2;else if(S.mode==='pv'&&pvDragStart(drag.start,e.pointerType))drag.m=3;
     if((S.mode==='sel'||S.mode==='er'||S.mode==='fix'&&(ED.box||e.shiftKey))&&S.segs.length){S.sel={x0:drag.start.x,y0:drag.start.y,x1:drag.start.x,y1:drag.start.y}}
   }
 }
@@ -44,7 +45,7 @@ cv.addEventListener('pointermove',function(e){
     /* 두 손가락: 처음 잡은 자리가 손가락 가운데를 따라오게(확대와 이동을 한 번에) */
     DR.dg=null;zoomAt(pinch.z*d/pinch.d/S.view.z,mx,my);S.view.x=pinch.p.x-mx/S.view.z;S.view.y=pinch.p.y-my/S.view.z;return;
   }
-  if(!drag)return;var p=pos(e);
+  if(!drag)return;if(drag.m===4){suMove(e);return}var p=pos(e);
   if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>4)drag.moved=true;
   if(!drag.mid&&(S.mode==='sel'||S.mode==='er'||S.mode==='fix')&&S.sel){var q=toPage(p);S.sel.x1=q.x;S.sel.y1=q.y;draw()}
   else if(drag.m){if(drag.moved)(drag.m===3?pvDragMove:drag.m===2?drDragMove:mdlDragMove)(toPage(p))}
@@ -55,16 +56,17 @@ function endPtr(e){
   if(rest.length<2)pinch=null;
   if(pin&&rest.length===1){/* 한 손가락을 먼저 떼면 남은 손가락으로 이어서 이동 */var r1=ptrs[rest[0]];drag={sx:r1.x,sy:r1.y,vx:S.view.x,vy:S.view.y,moved:true,pz:1,start:toPage(r1)};return}
   if(!had||!drag)return;
+  if(drag.m===4){if(!suUp(e))return drag=null;drag.m=0;drag.moved=false}/* 펜슬로 톡 누른 것은 누름으로 */
   var d=drag;drag=null;if(d.sw===1){pgDrop(d,had,e.type==='pointerup');return}if(d.sw===2){if(e.type==='pointerup'&&Math.abs(d.off)>36)pgTurn(d.off<0?1:-1);return}if(d.moved&&!(e.type==='pointerup'&&!d.m&&!d.pz&&!d.mid&&!S.sel&&e.pointerType!=='mouse'&&vGlide(d,e)))viewClamp();
   if(d.mid){if(!d.moved&&S.midT&&Date.now()-S.midT<400){fitView();draw()}S.midT=Date.now();return}/* 휠 두 번 누르기 = 전체 맞춤 */
   if(d.m&&(d.m===1||d.moved)){(d.m===3?pvDragEnd:d.m===2?drDragEnd:mdlDragEnd)();return}DR.dg=null;
   if(S.mode==='pv'){if(!d.moved)pvTap(d.start);return}
-  if(S.mode==='dr'&&!d.moved&&S.segs.length){drTap(d.start,e.pointerType!=='mouse');return}
+  if(S.mode==='dr'&&!d.moved&&S.segs.length){if(SU.pal&&suTool1(d.start,e))return;drTap(d.start,e.pointerType!=='mouse');return}
   if(S.mode==='mdl'&&!d.moved&&S.segs.length){if(!S.mdl)mdlLoad();mdlTap(d.start);return}
   if(NM.pin&&!d.moved&&S.segs.length&&nmPinTap(d.start))return;
   if(S.mode==='mark'&&!d.moved&&S.segs.length){mkTap(d.start);return}
   if(S.mode==='align'&&!d.moved&&S.segs.length){ovTap(d.start);return}
-  if((S.mode==='pan'||S.mode==='fix')&&!d.moved&&S.segs.length){var mh=mkHit(d.start);if(mh){mkForm(mh,false);return}if(S.mode==='pan'){var dh=drHere().length&&drHit(d.start,e.pointerType!=='mouse');if(dh){setMode('dr');DR.sel=dh;drBar();draw();return}if(ahHit(d.start)||rvOff(d.start))return;if(S.cad?cxTap(d.start):pxTap(d.start)){S.tapT=0;return}/* 빈 곳 두 번: 그 자리 크게 ↔ 전체 맞춤 */var n=Date.now();if(S.tapT&&n-S.tapT<340&&Math.hypot(d.sx-S.tapX,d.sy-S.tapY)<28){S.tapT=0;if(S.view.z>S.fitZ*1.6)vTo(fitNow(),220);else vZoomTo(3.2,d.sx,d.sy);return}S.tapT=n;S.tapX=d.sx;S.tapY=d.sy}}
+  if((S.mode==='pan'||S.mode==='fix')&&!d.moved&&S.segs.length){if(SU.on&&suTap(d.start,e.pointerType!=='mouse'))return;var mh=mkHit(d.start);if(mh){mkForm(mh,false);return}if(S.mode==='pan'){var dh=!SU.on&&drHere().length&&drHit(d.start,e.pointerType!=='mouse');if(dh){setMode('dr');DR.sel=dh;drBar();draw();return}if(ahHit(d.start)||rvOff(d.start))return;if(S.cad?cxTap(d.start):pxTap(d.start)){S.tapT=0;return}/* 빈 곳 두 번: 그 자리 크게 ↔ 전체 맞춤 */var n=Date.now();if(S.tapT&&n-S.tapT<340&&Math.hypot(d.sx-S.tapX,d.sy-S.tapY)<28){S.tapT=0;if(S.view.z>S.fitZ*1.6)vTo(fitNow(),220);else vZoomTo(3.2,d.sx,d.sy);return}S.tapT=n;S.tapX=d.sx;S.tapY=d.sy}}
   if(S.mode==='fix'){var fs=S.sel;S.sel=null;if(!S.segs.length)return;if(fs&&d.moved&&Math.abs(fs.x1-fs.x0)*S.view.z>8&&Math.abs(fs.y1-fs.y0)*S.view.z>8)eqBox(fs.x0,fs.y0,fs.x1,fs.y1);else if(!d.moved)eqTap(d.start);else if(fs)draw();return}
   if(S.mode==='er'){var er=S.sel;S.sel=null;if(S.segs.length){if(er&&d.moved&&Math.abs(er.x1-er.x0)*S.view.z>8&&Math.abs(er.y1-er.y0)*S.view.z>8)erBox(er.x0,er.y0,er.x1,er.y1);else if(!d.moved)erTap(d.start)}draw();return}
   if(S.mode==='sel'&&S.sel){
