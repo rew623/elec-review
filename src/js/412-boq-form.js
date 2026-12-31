@@ -50,7 +50,7 @@ function bfRows(sh){var R=sh.rows,H=bfHead(R);if(!H)return null;var C=H.C,at={},
     var hq=Object.keys(o.v).some(function(k){return o.v[k].q!=null});if(!o.n&&!any){/* 품명 칸 밖에 적은 제목(줄 전체를 합친 칸) */var L=[];for(c=0;c<r.length;c++)if(r[c]!=null&&String(r[c]).trim()&&bfN(r[c])==null)L.push(c);if(L.length!==1||L[0]===at.b||L[0]===lc||L[0]>nc&&L[0]>(at.s||0))continue;o.n=String(r[L[0]]).trim()}
     if(at.ns!=null&&at.s==null&&o.n&&(any||o.u)){var sp=bfSplit(o.n);o.n=sp[0];o.s=sp[1]}
     if(o.n&&BF_SUM.test(bfW(o.n)))o.t='sum';else if(o.n&&!any&&o.u&&lc<0)o.t='tt';else if(!hq&&!o.u&&o.n&&!(lc>=0&&BF_LINE.test(o.l)&&any))o.t=o.fm&&at.fm!=null?'it':'sec';else if(!o.n){if(o.s&&(o.u||hq))o.n=pn;else if(!hq&&!any)continue;else o.t=hq?'cont':'csum'}
-    if(o.t==='sec'&&o.n.indexOf('::')>0)o.n=o.n.split('::').pop().trim();if(o.t==='it'){pn=o.n;ps=o.s;pu=o.u}A.push(o)}
+    if(o.t==='sec'&&o.n.indexOf('::')>0){/* '2.도급자관급::2-1.분전반': 위 구역이 관급이면 그 말을 붙여 둔다(설치비 줄과 자재 줄을 가르는 근거) */var op=o.n.split('::').map(function(x){return x.trim()}),gp=op.slice(0,-1).filter(function(x){return /관급|자재구매/.test(x)}).pop();o.n=op.pop();if(gp&&!/관급|자재구매/.test(o.n))o.n+=' ('+gp.replace(/^[\d.\-\s]+/,'')+')'}if(o.t==='it'){pn=o.n;ps=o.s;pu=o.u}A.push(o)}
   /* 한 품목을 두세 줄로(위 당초, 아래 변경, 그 아래 증감): 구분 칸이 있거나, 이름 없는 줄이 꼬박꼬박 따라오면 */
   var two=lc>=0;if(!two&&!mode){var it=0,co=0;A.forEach(function(o,k){if(o.t!=='it')return;it++;if(A[k+1]&&A[k+1].t==='cont')co++});two=it>2&&co>it*.6}
   if(two){var B=[],cur=null,st=function(l){for(var q=0;q<BF_ST.length;q++)if(BF_ST[q][0].test(l))return BF_ST[q][1];return null},mv=function(o,s){var x=o.v['-'];if(x){delete o.v['-'];o.v[s]=x}return o};
