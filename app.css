@@ -1926,6 +1926,7 @@ body.su .ed-bar{max-width:720px}
 #suPal.mn{padding:6px;grid-template-columns:auto auto;align-items:center;gap:2px}#suPal.mn .su-gr{width:26px;height:46px;margin:-2px 0 -2px -4px}#suPal.mn .su-gr i{width:5px;height:28px}.su-r.m button{position:relative;min-width:46px;min-height:46px}.su-dt{position:absolute;right:5px;bottom:5px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1.5px var(--panel)}
 #suPal.mn.v{grid-template-columns:auto;justify-items:center}#suPal.mn.v .su-r{flex-direction:column}#suPal.mn.v .su-gr{width:46px;height:24px;margin:-4px 0 0}#suPal.mn.v .su-gr i{width:28px;height:5px}
 /* 안내 글이 필기를 막지 않게 */body.su .toast{pointer-events:none}body.su .toast button{pointer-events:auto}
+.su-r .su-f.sm[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-txt)}
 /* v12.7 건축 도면 정보(545) */
 .es-box.ah-box{max-width:620px}.ah-pick{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border:1.5px dashed var(--accent);border-radius:18px;background:color-mix(in srgb,var(--accent) 7%,var(--panel));color:var(--ink);text-align:left}.ah-pick .ico{width:30px;height:30px;flex:none;color:var(--accent-txt)}.ah-pick b{display:block;font-size:16px;margin-bottom:4px}.ah-pick small{font-size:12.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
 .ah-ex{margin:14px 4px 4px;padding-left:18px;font-size:13.5px;line-height:1.75;color:var(--muted);word-break:keep-all}.ah-ex b{color:var(--ink)}
