@@ -257,5 +257,5 @@ var _stlBase119=stlBase;stlBase=async function(p){var B=await _stlBase119.apply(
 /* 준공금 품의를 쓴 뒤 정산을 고쳤으면 금액이 다르다고 알림 */
 function stPayTx(x){var e=eduLast(x,'done'),s=(x.sup||{}).stl,q=e?budNum(e.pay):0,w=s&&s.done&&+s.con?+s.con-(+s.paid||0):0;return q&&w&&Math.abs(q-w)>1?'품의 '+q.toLocaleString()+'원 — 정산 준공금 '+w.toLocaleString()+'원과 달라요':'품의서 작성함'}
 /* 도면을 연 채 '검토'로 옮겨 오면(화면은 미리 그려져 있음) 그때 검토를 시작 — 안 하면 검토도 안 했는데 '걸린 것이 없어요'로 보였음(폰) */
-var _setTabScan=setTab;setTab=function(){var r=_setTabScan.apply(this,arguments);if(S.tab==='sum'&&S.pdf&&S.rev&&RV2.k!==scanKey()&&!RV2.busy)renderSum();return r};
+var _setTabScan=setTab;setTab=function(){var r=_setTabScan.apply(this,arguments);if(S.tab==='sum'&&S.pdf&&S.rev&&RV2.k!==scanKey()&&!RV2.busy)renderSum();lastOpen(S.tab);return r};
 

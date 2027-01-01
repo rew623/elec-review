@@ -84,7 +84,7 @@ cv.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault()})
 function vBound(v){var R=fitBox(),r=stage.getBoundingClientRect(),tp=fitTop()/v.z,bt=fitBot()/v.z,lt=fitLt()/v.z,W=(r.width-fitRt())/v.z-lt,H=r.height/v.z-tp-bt,fr=VW.ms||SU.lk/* 이 장에 고정: 가장자리 너머까지 */,k=fr?.15:.65,ax=function(p,s,q){if(!fr&&p<=s)return (p-s)/2;var m=Math.min(p,s)*k;return Math.max(m-s,Math.min(p-m,q))};return {z:v.z,x:R.x+ax(R.w,W,v.x-R.x+lt)-lt,y:R.y+ax(R.h,H,v.y-R.y+tp)-tp}}
 function viewClamp(){if(!S.pw||!S.ph||!S.segs.length||pinch||drag)return;var v=S.view;if(v.z<S.fitZ*(VW.ms?.4:.985)){vTo(fitNow(),190);return}var b=vBound(v);if(Math.abs(b.x-v.x)+Math.abs(b.y-v.y)<.5/v.z)return;vTo(b,170)}
 
-/* 마지막으로 연 도면은 이 기기 브라우저(IndexedDB)에 저장해 두고, 앱을 다시 켜면 자동으로 연다(서버로는 보내지 않음) */
+/* 마지막으로 연 도면은 이 기기 브라우저(IndexedDB)에 저장해 두고, 다음에 도면 화면에 들어가면 자동으로 연다(서버로는 보내지 않음) */
 var PDFSAVE={
   db:function(){return new Promise(function(res,rej){var q=indexedDB.open('elec-review-pdf',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})},
   put:function(f){return PDFSAVE.db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('f','readwrite');t.objectStore('f').put(f,'last');t.objectStore('f').put({name:f.name,type:f.type,mod:f.lastModified,vw:f.vw||null},'meta');t.oncomplete=res;t.onerror=rej})})},
@@ -92,9 +92,8 @@ var PDFSAVE={
 };
 $('pdfFile').addEventListener('click',function(){if(ls('ed-cad-used'))cadWarm()});
 $('pdfFile').addEventListener('change',function(e){var fl=[].slice.call(e.target.files||[]);if(fl.length>1){e.target.value='';cxsOpen(fl);return}var f=fl[0];if(f&&/\.(dwg|dxf)$/i.test(f.name)){openCad(f);return}if(f){openPdf(f);PDFSAVE.put(f).catch(function(){toast('도면을 이 기기에 저장하지 못했습니다(저장 공간 부족일 수 있음). 다시 켜면 다시 열어야 합니다.',5000)})}});
-setTimeout(function(){
-  try{if(/[?&]win=2/.test(location.search))throw 0;PDFSAVE.get().then(function(r){if(r&&!S.pdf&&!S.loading){var m=r.meta;if(m.fx){fxLast(m.fx).then(function(f){if(f&&!S.pdf&&!S.loading)openPdf(f)});return}openPdf(vwTag(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}),m.vw))}}).catch(function(){})}catch(e){}
-},800);
+/* 켤 때는 열지 않는다(캐드 도면을 열면 도면 화면으로 끌려가서, 켤 때마다 그 창이 떴다). 도면·검토 화면에 들어갔는데 열린 것이 없을 때 한 번 */
+function lastOpen(t){if(PDFSAVE.did||S.file||/[?&]win=2/.test(location.search)||!/^(cls|qty|sum|qa|spec|cab|cmp)$/.test(t))return;var no=function(){return !!(S.file||S.pdf||S.loading||S.opn||SU.on||S.tab!==t)};setTimeout(function(){if(PDFSAVE.did||no())return;PDFSAVE.did=1;PDFSAVE.get().then(async function(r){if(!r)return;var m=r.meta,f=m.fx?await fxLast(m.fx):vwTag(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}),m.vw);if(!f||no()){PDFSAVE.did=0;return}await openPdf(f);if(S.file===f&&S.tab==='qty'&&t!=='qty')setTab(t)}).catch(function(){})},300)}
 $('goPage').addEventListener('click',function(){loadPage(parseInt($('pageNo').value,10)||1)});
 $('pageNo').addEventListener('keydown',function(e){if(e.key==='Enter')loadPage(parseInt($('pageNo').value,10)||1)});
 $('modePan').addEventListener('click',function(){setMode('pan')});

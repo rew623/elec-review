@@ -1373,7 +1373,7 @@ cv.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault()})
 function vBound(v){var R=fitBox(),r=stage.getBoundingClientRect(),tp=fitTop()/v.z,bt=fitBot()/v.z,lt=fitLt()/v.z,W=(r.width-fitRt())/v.z-lt,H=r.height/v.z-tp-bt,fr=VW.ms||SU.lk/* 이 장에 고정: 가장자리 너머까지 */,k=fr?.15:.65,ax=function(p,s,q){if(!fr&&p<=s)return (p-s)/2;var m=Math.min(p,s)*k;return Math.max(m-s,Math.min(p-m,q))};return {z:v.z,x:R.x+ax(R.w,W,v.x-R.x+lt)-lt,y:R.y+ax(R.h,H,v.y-R.y+tp)-tp}}
 function viewClamp(){if(!S.pw||!S.ph||!S.segs.length||pinch||drag)return;var v=S.view;if(v.z<S.fitZ*(VW.ms?.4:.985)){vTo(fitNow(),190);return}var b=vBound(v);if(Math.abs(b.x-v.x)+Math.abs(b.y-v.y)<.5/v.z)return;vTo(b,170)}
 
-/* 마지막으로 연 도면은 이 기기 브라우저(IndexedDB)에 저장해 두고, 앱을 다시 켜면 자동으로 연다(서버로는 보내지 않음) */
+/* 마지막으로 연 도면은 이 기기 브라우저(IndexedDB)에 저장해 두고, 다음에 도면 화면에 들어가면 자동으로 연다(서버로는 보내지 않음) */
 var PDFSAVE={
   db:function(){return new Promise(function(res,rej){var q=indexedDB.open('elec-review-pdf',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})},
   put:function(f){return PDFSAVE.db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('f','readwrite');t.objectStore('f').put(f,'last');t.objectStore('f').put({name:f.name,type:f.type,mod:f.lastModified,vw:f.vw||null},'meta');t.oncomplete=res;t.onerror=rej})})},
@@ -1381,9 +1381,8 @@ var PDFSAVE={
 };
 $('pdfFile').addEventListener('click',function(){if(ls('ed-cad-used'))cadWarm()});
 $('pdfFile').addEventListener('change',function(e){var fl=[].slice.call(e.target.files||[]);if(fl.length>1){e.target.value='';cxsOpen(fl);return}var f=fl[0];if(f&&/\.(dwg|dxf)$/i.test(f.name)){openCad(f);return}if(f){openPdf(f);PDFSAVE.put(f).catch(function(){toast('도면을 이 기기에 저장하지 못했습니다(저장 공간 부족일 수 있음). 다시 켜면 다시 열어야 합니다.',5000)})}});
-setTimeout(function(){
-  try{if(/[?&]win=2/.test(location.search))throw 0;PDFSAVE.get().then(function(r){if(r&&!S.pdf&&!S.loading){var m=r.meta;if(m.fx){fxLast(m.fx).then(function(f){if(f&&!S.pdf&&!S.loading)openPdf(f)});return}openPdf(vwTag(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}),m.vw))}}).catch(function(){})}catch(e){}
-},800);
+/* 켤 때는 열지 않는다(캐드 도면을 열면 도면 화면으로 끌려가서, 켤 때마다 그 창이 떴다). 도면·검토 화면에 들어갔는데 열린 것이 없을 때 한 번 */
+function lastOpen(t){if(PDFSAVE.did||S.file||/[?&]win=2/.test(location.search)||!/^(cls|qty|sum|qa|spec|cab|cmp)$/.test(t))return;var no=function(){return !!(S.file||S.pdf||S.loading||S.opn||SU.on||S.tab!==t)};setTimeout(function(){if(PDFSAVE.did||no())return;PDFSAVE.did=1;PDFSAVE.get().then(async function(r){if(!r)return;var m=r.meta,f=m.fx?await fxLast(m.fx):vwTag(new File([r.blob],m.name||'도면.pdf',{type:m.type||'application/pdf',lastModified:m.mod||Date.now()}),m.vw);if(!f||no()){PDFSAVE.did=0;return}await openPdf(f);if(S.file===f&&S.tab==='qty'&&t!=='qty')setTab(t)}).catch(function(){})},300)}
 $('goPage').addEventListener('click',function(){loadPage(parseInt($('pageNo').value,10)||1)});
 $('pageNo').addEventListener('keydown',function(e){if(e.key==='Enter')loadPage(parseInt($('pageNo').value,10)||1)});
 $('modePan').addEventListener('click',function(){setMode('pan')});
@@ -8768,7 +8767,7 @@ function rsKeep(g){var D=S.pdf&&S.pdf.scan;if(!D||!g.auto||!g.pxo||!g.pxo.sc)ret
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.77.1';
+var APP_VERSION='12.77.2';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -19293,7 +19292,7 @@ var _stlBase119=stlBase;stlBase=async function(p){var B=await _stlBase119.apply(
 /* 준공금 품의를 쓴 뒤 정산을 고쳤으면 금액이 다르다고 알림 */
 function stPayTx(x){var e=eduLast(x,'done'),s=(x.sup||{}).stl,q=e?budNum(e.pay):0,w=s&&s.done&&+s.con?+s.con-(+s.paid||0):0;return q&&w&&Math.abs(q-w)>1?'품의 '+q.toLocaleString()+'원 — 정산 준공금 '+w.toLocaleString()+'원과 달라요':'품의서 작성함'}
 /* 도면을 연 채 '검토'로 옮겨 오면(화면은 미리 그려져 있음) 그때 검토를 시작 — 안 하면 검토도 안 했는데 '걸린 것이 없어요'로 보였음(폰) */
-var _setTabScan=setTab;setTab=function(){var r=_setTabScan.apply(this,arguments);if(S.tab==='sum'&&S.pdf&&S.rev&&RV2.k!==scanKey()&&!RV2.busy)renderSum();return r};
+var _setTabScan=setTab;setTab=function(){var r=_setTabScan.apply(this,arguments);if(S.tab==='sum'&&S.pdf&&S.rev&&RV2.k!==scanKey()&&!RV2.busy)renderSum();lastOpen(S.tab);return r};
 
 /* ▶ src/js/650-setup.js */
 /* ===================== v11.9 처음 설정 한 장(stSheet) — 앱 설치·드라이브·내 정보·캘린더·PC 폴더·공감 도우미·공공데이터 키를 한 화면에서. 다른 기기는 '주소 보내기'(#gid=)로 구글 ID를 다시 안 넣음.
