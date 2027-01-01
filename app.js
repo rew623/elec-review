@@ -8767,7 +8767,7 @@ function rsKeep(g){var D=S.pdf&&S.pdf.scan;if(!D||!g.auto||!g.pxo||!g.pxo.sc)ret
 /* 버전은 src/VERSION 한 곳에서(tools/build.js가 채움). 업데이트 흐름:
    ① 새 버전은 뒤에서 받아 두고 기다린다 ② 앱을 다 닫았다 열면 브라우저가 저절로 새 버전으로 ③ 켰는데 기다리는 것이 있으면(새로 고침 등) 아무것도 읽기 전에 먼저 바꾼다(updFirst)
    ④ 홈을 보다 다른 앱으로 갔을 때 하던 일이 없으면 그때 바꿔 둔다 → 돌아오면 새 버전 ⑤ 그 밖에는 위에 막대로 묻는다. 설정 '묻고 바꾸기'(ed-upd='ask')면 ⑤만. 바뀐 뒤 '새로워진 점'(data/news.json) 한 번 */
-var APP_VERSION='12.82.0';
+var APP_VERSION='12.83.0';
 var UPD={want:false,busy:false};
 /* 새 버전으로 바꾸기. 옛 서비스워커가 읽던 요청이 남아 있으면 교체가 미뤄지고, 크롬은 교체하는 순간에 온 요청을 잃어버리기도 한다 → 걸린 요청만 끊는다(window.stop).
    여기서 '다시 열기'(location.reload)를 하면 그 이동까지 같이 걸려 화면이 멈춘다 — 하지 말 것 */
@@ -20097,6 +20097,7 @@ function kyRow(d){var v=$('v-'+S.tab);if(!v||v.hidden||/^(qty|map)$/.test(S.tab)
 document.addEventListener('keydown',function(e){if(e.defaultPrevented)return;var t=e.target||{},c=e.code||'',cm=e.ctrlKey||e.metaKey,tx=/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'')&&!/^(checkbox|radio|button|range|color)$/.test(t.type||'')||t.isContentEditable,no=function(){e.preventDefault();e.stopPropagation()},sh=[].slice.call(document.querySelectorAll('.esheet')).filter(bkVis).pop();
   if(KY.m){kyMenuKey(e);return}
   if(c==='AltLeft'||c==='AltRight'){if(!e.repeat&&!cm&&innerWidth>=900){e.preventDefault();clearTimeout(KY.t);KY.t=setTimeout(function(){kyAlt(1)},160)}return}
+  if(e.altKey&&!cm&&/^Arrow(Left|Right)$/.test(c)&&!sh&&!tx&&jbGo(c==='ArrowLeft'?-1:1)){no();clearTimeout(KY.t);kyAlt(0);return}
   if(e.altKey&&!cm){var i=KY_N.indexOf({Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']'}[c]||c.replace(/^(Digit|Numpad)/,''));clearTimeout(KY.t);if(i>=0){var M=kyMenus()[i];if(M&&!sh){no();kyAlt(0);M.click()}}return}
   if(cm&&!e.altKey){if(c==='KeyK'){no();if(sh&&sh.classList.contains('ky-o'))closeSheet();else if(!sh||!bkHold(sh))kyGo();return}
     if(c==='Enter'||c==='NumpadEnter'){var pb=sh&&bkMine(sh,'.primary,.v7-btn.p').filter(function(b){return !b.disabled}).pop();if(pb){no();if(t.blur)t.blur();pb.click()}return}
@@ -20117,8 +20118,8 @@ window.addEventListener('blur',function(){clearTimeout(KY.t);kyAlt(0);SU.sp=0;st
 function kyHelp(){var at=S.tab==='qty'?SU.on===1?'su':'qty':S.tab,row=function(k,t){return '<div class="dr-hr"><span>'+k.split(' ').map(function(x){return /^[~+]$/.test(x)?x:'<kbd>'+esc(x)+'</kbd>'}).join(' ')+'</span><b>'+t+'</b></div>'},NM={pj:'사업 화면',cal:'달력',su:'감독용 도면'},mine=function(s){return KY_K.filter(function(k){return k[0]===s&&k[2]}).map(function(k){return row(k[2],k[3])}).join('')},
     all='<h4>어디서나</h4>'+row('Ctrl + K','찾아가기 — 사업·도면·화면·도구를 몇 글자로')+row('Alt + 1','왼쪽 메뉴 차례대로(Alt를 누르고 있으면 번호가 보여요)')+row('/','이 화면의 찾기 칸으로')+row('↑ ↓','목록에서 줄 옮기기 · Enter로 열기')+row('Ctrl + Enter','열린 창의 파란 단추(저장·넣기)')+row('Ctrl + Z','방금 지우거나 바꾼 것 되돌리기')+row('Ctrl + V','복사한 파일·캡처 넣기')+row('Ctrl + S','다른 기기와 지금 맞추기')+row('Esc','창 닫기·한 단계 뒤로')+row('F1','이 표'),
     ms='<h4>마우스</h4>'+row('오른쪽','사업 줄: 도면·내역서·사진 바로 · 도면: 누른 자리에 지적·글·레이어 끄기')+row('휠','도면 확대 · 누르고 끌면 이동 · 두 번 누르면 전체')+row('끌어놓기','도면·서류·사진을 창에 바로'),
-    O=at==='su'||at==='qty'?[at]:NM[at]?[at,'su']:['pj','su'],B=O.map(function(s){return s==='qty'?'':'<h4>'+NM[s]+(s===at?' <em>지금 화면</em>':'')+'</h4>'+mine(s)+(s==='su'?row('Space','누르고 끌면 이동')+row('Ctrl + F','도면 속 글자 찾기'):'')}).join('');
-  var ov=budSheet('<div class="es-head"><div><b>단축키</b><div class="mini">한글 상태여도 그대로 돼요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div class="dr-h"><div>'+all+ms+'</div><div>'+B+(at==='qty'?'<h4>도면 검토 <em>지금 화면</em></h4>'+row('← →','앞·뒤 도면')+row('Ctrl + F','도면 속 글자 찾기')+row('Ctrl + P','인쇄·PDF')+row('D I','거리 재기 — 글자를 치고 Enter')+row('A A','넓이')+row('L E','지시선')+row('Z E','전체 보기')+'<div class="v7-btns"><button type="button" class="v7-btn" id="kyCad">캐드 단축키 모두 보기</button></div>':'')+'</div></div>');ov.firstChild.classList.add('ky-h');var b=ov.querySelector('#kyCad');if(b)b.addEventListener('click',drHelp)}
+    O=at==='su'||at==='qty'?[at]:NM[at]?[at,'su']:['pj','su'],B=O.map(function(s){return s==='qty'?'':'<h4>'+NM[s]+(s===at?' <em>지금 화면</em>':'')+'</h4>'+mine(s)+(s==='su'?row('Alt + ←','이전에 보던 자리로 · Alt + → 다음 자리로')+row('Space','누르고 끌면 이동')+row('Ctrl + F','도면 속 글자 찾기'):'')}).join('');
+  var ov=budSheet('<div class="es-head"><div><b>단축키</b><div class="mini">한글 상태여도 그대로 돼요.</div></div><button type="button" id="esX" aria-label="닫기">✕</button></div><div class="dr-h"><div>'+all+ms+'</div><div>'+B+(at==='qty'?'<h4>도면 검토 <em>지금 화면</em></h4>'+row('← →','앞·뒤 도면')+row('Alt + ←','이전에 보던 자리로 · Alt + → 다음 자리로')+row('Ctrl + F','도면 속 글자 찾기')+row('Ctrl + P','인쇄·PDF')+row('D I','거리 재기 — 글자를 치고 Enter')+row('A A','넓이')+row('L E','지시선')+row('Z E','전체 보기')+'<div class="v7-btns"><button type="button" class="v7-btn" id="kyCad">캐드 단축키 모두 보기</button></div>':'')+'</div></div>');ov.firstChild.classList.add('ky-h');var b=ov.querySelector('#kyCad');if(b)b.addEventListener('click',drHelp)}
 /* ---------- 오른쪽 단추 ---------- */
 /* L = [[아이콘, 이름, 함수, 글쇠?] | 0 줄 | 'x 제목'] */
 function kyMenu(x,y,L){kyMenuX();var m=document.createElement('div');m.className='ky-m';m.setAttribute('role','menu');m.innerHTML=L.filter(function(q,i,a){return q!==0||i&&a[i-1]!==0&&i<a.length-1}).map(function(q){return q===0?'<i></i>':typeof q==='string'?'<em>'+esc(q)+'</em>':'<button type="button" role="menuitem">'+(TLI[q[0]]?tlI(q[0]):ico(q[0]))+'<span>'+esc(q[1])+'</span>'+(q[3]?'<kbd>'+esc(q[3])+'</kbd>':'')+'</button>'}).join('');document.body.appendChild(m);var F=L.filter(function(q){return q&&typeof q!=='string'}),B=m.querySelectorAll('button');B.forEach(function(b,i){b.addEventListener('click',function(){kyMenuX();F[i][2]()})});var w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,x))+'px';m.style.top=Math.max(6,y+h>innerHeight-6?Math.max(6,Math.min(y,innerHeight)-h):y)+'px';KY.m=m;KY.back=document.activeElement;B[0].focus({preventScroll:true})}
@@ -20147,6 +20148,41 @@ function kyLay(l,off){DR.liL=l;var nm=(S.cad.L[l]||{}).n||'';if(S.mode==='dr')se
 document.addEventListener('paste',function(e){if(e.defaultPrevented)return;var D=e.clipboardData,F=D?[].slice.call(D.files||[]):[];if(!F.length)return;var t=e.target||{};if(/^(INPUT|TEXTAREA)$/.test(t.tagName||'')&&D.getData('text/plain'))return;if($('cmF')&&!$('cmF').hidden)return;/* 달력 일정 창은 스스로 받는다 */e.preventDefault();var n=ymd().replace(/-/g,'')+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'');F=F.map(function(f,i){return /^image\.(png|jpe?g)$/i.test(f.name)?new File([f],'캡처_'+n+(F.length>1?'_'+(i+1):'')+'.'+f.name.split('.').pop(),{type:f.type,lastModified:Date.now()}):f});fileTake(F,$('v-'+S.tab))});
 /* ---------- 왼쪽 메뉴의 찾아가기 단추 ---------- */
 (function(){var a=document.querySelector('#v9side .v9-qk');if(!a)return;var b=document.createElement('button');b.type='button';b.id='kyB';b.title='찾아가기 (Ctrl+K)';b.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></svg><span>찾아가기</span><kbd>Ctrl K</kbd>';b.addEventListener('click',function(e){e.stopPropagation();kyGo()});a.insertAdjacentElement('afterend',b)})();
+/* ▶ src/js/722-jump-back.js */
+/* ===================== v12.83 보던 자리로 왔다 갔다(jb*) =====================
+   도면을 보다가 다른 도면·검토 목록·내역으로 건너가면 떠난 자리(장·확대·위치·동그라미, 목록은 스크롤)를 기억하고 [← 이전] [다음 →]로 오간다(인터넷 창의 뒤로·앞으로와 같음).
+   같은 파일 안에서만, 다른 파일을 열면 비운다. 감독용 화면(SU)은 따로 기억한다. ◀▶로 빨리 넘긴 장은 멈춘 장만 남긴다.
+   단추 자리: 검토 막대(#tabs3) · 크게 볼 때 #pgNav · 감독용 막대 .su-n. 글쇠 Alt+← → · 마우스 옆 단추 */
+var JB={k:'',L:[],i:-1,bz:0,tu:0},JB_T={qty:1,cls:'목록',sum:'검토',qa:'내역',spec:'시방',cab:'간선',cmp:'차수 비교',claude:'Claude'},JB_A={b:'M20 12H5M11 5.500 4.500 12l6.500 6.500',f:'M4 12h15M13 5.500l6.500 6.500-6.500 6.500'};
+function jbKey(){return scanKey()+(SU.on===1?'|su':'')}
+function jbCur(){return JB.k===jbKey()&&JB.L[JB.i]||null}
+/* 지금 자리 → {t 화면, pg 장(0 = 전체 배치)}. 아직 여는 중이면 null */
+function jbNow(){return !JB_T[S.tab]||!S.file||S.loading||!(S.pdf||S.cad)?null:S.tab!=='qty'?{t:S.tab,pg:-1}:S.segs.length||S.pageNum?{t:'qty',pg:S.pageNum||0}:null}
+/* 떠나기 바로 전에: 보던 모습을 적어 둔다 */
+function jbSave(){if(!JB.bz&&!jbCur()&&!S.pageLoading){/* 파일을 열고 처음 보던 자리 */jbAt('',0);if(jbCur())jbCur().ts=0}var q=jbCur();if(!q||JB.bz||q.t!==S.tab)return;if(q.t!=='qty'){q.y=window.scrollY||0;return}if(q.pg!==(S.pageNum||0))return;var r=stage.getBoundingClientRect(),v=S.view;if(r.width<40)return;q.v={r:v.z/(S.fitZ||v.z),x:v.x+r.width/2/v.z,y:v.y+r.height/2/v.z};q.big=vBig()?1:0;q.rv=S.rvAt&&S.rvAt.pg===q.pg?S.rvAt:null}
+/* 닿은 뒤에: 새 자리면 더한다. how = 'tab' 화면만 바뀜(곧 장을 고르면 그 장으로 바뀐다) · 'turn' ◀▶ · '' 건너뜀. rep = 지나온 자리라 바꿔 적음 */
+function jbAt(how,rep){if(JB.bz)return;var k=jbKey(),n=jbNow();if(!n){jbUp();return}if(JB.k!==k){JB.k=k;JB.L=[];JB.i=-1}var L=JB.L,c=L[JB.i];if(c&&c.t===n.t&&c.pg===n.pg){jbUp();return}n.ts=Date.now();n.how=how||'';L.length=JB.i+1;if(c&&rep)L.pop();var b=L[L.length-1];if(!b||b.t!==n.t||b.pg!==n.pg)L.push(n);if(L.length>60)L.shift();JB.i=L.length-1;jbUp()}
+/* 이 자리는 지나가기만 했나: 방금 온 자리이거나, 화면만 바꾸고 바로 장을 골랐거나, ◀▶로 빨리 넘기는 중 */
+function jbPass(how){var c=jbCur(),d=c?Date.now()-c.ts:0;return !!c&&(d<500||c.how==='tab'&&c.t==='qty'&&d<1200||how==='turn'&&c.how==='turn'&&d<3000)}
+function jbNm(q){return q.t!=='qty'?JB_T[q.t]:q.pg?rv2Sh(q.pg)||q.pg+'쪽':'전체'}
+function jbTo(d){return jbCur()?JB.L[JB.i+d]||null:null}
+/* d = -1 앞 자리 · 1 다음 자리. 갈 곳이 없으면 false */
+function jbGo(d){var q=jbTo(d);if(!q||JB.bz||VW.turn||S.pageLoading)return false;jbSave();JB.i+=d;JB.bz=1;(async function(){try{if(S.mode!=='pan'&&!SU.pal)setMode('pan');
+    if(q.t!=='qty'){if(BK.h[BK.h.length-1]===q.t)bkPrev();else setTab(q.t);window.scrollTo(0,q.y||0);requestAnimationFrame(function(){window.scrollTo(0,q.y||0)})}
+    else{var tb=S.tab!=='qty';if(tb){if(BK.h[BK.h.length-1]==='qty')bkPrev();else setTab('qty')}if(!SU.on&&q.big&&!vBig()){stBig(false,true);tb=1}if((S.pageNum||0)!==q.pg){await loadPage(q.pg);if($('pageNo')&&q.pg)$('pageNo').value=q.pg}if(tb)await new Promise(function(r){setTimeout(r,70)});S.rvAt=q.rv||null;jbView(q)}
+  }catch(e){console.warn('JB',e)}JB.bz=0;q.ts=0;q.how='';jbUp()})();return true}
+function jbView(q){var v=q.v,r=stage.getBoundingClientRect();if(!v||v.r<1.02)fitView();else{var z=v.r*S.fitZ;S.view=vBound({x:v.x-r.width/2/z,y:v.y-r.height/2/z,z:z})}draw()}
+/* 단추: 오갈 자리가 생기면 나온다 */
+function jbUp(){var on=JB.L.length>1&&!!jbCur(),h='';if(on)h=[[-1,'b','이전에 보던 자리'],[1,'f','다음 자리']].map(function(x){var q=jbTo(x[0]),n=q?jbNm(q):'',a='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+JB_A[x[1]]+'"/></svg>',s='<span>'+esc(n||(x[0]<0?'이전':'다음'))+'</span>';return '<button type="button" class="jb-'+x[1]+'" data-jb="'+x[0]+'"'+(q?'':' disabled')+' aria-label="'+x[2]+(n?' '+esc(n):'')+'" title="'+x[2]+(n?' — '+esc(q.pg>0?pgNm(q.pg):n):'')+' (Alt+'+(x[0]<0?'←':'→')+')">'+(x[0]<0?a+s:s+a)+'</button>'}).join('');
+  var T=$('tabs3'),W=[[T,T&&!T.hidden&&!!JB_T[S.tab]&&!vBig()],[$('pgNav'),vBig()&&!SU.on],[document.querySelector('#suBar .su-n'),SU.on===1]];W.forEach(function(w){var e=w[0],b=e&&e.querySelector(':scope>.jb');if(!e)return;if(!on||!w[1]){if(b)b.remove();if(e===T)e.classList.remove('has-jb');return}if(!b){b=document.createElement('span');b.className='jb';b.setAttribute('role','group');b.setAttribute('aria-label','보던 자리로');e.appendChild(b)}if(b._h!==h){b._h=h;b.innerHTML=h}if(e===T)e.classList.add('has-jb')})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-jb]');if(b){e.stopPropagation();b.blur();jbGo(+b.dataset.jb)}},true);
+/* 마우스 옆 단추(뒤로·앞으로): 오갈 자리가 있을 때만 가로챈다 */
+['mousedown','mouseup'].forEach(function(t){document.addEventListener(t,function(e){if(e.button!==3&&e.button!==4||document.querySelector('.esheet')||!JB_T[S.tab])return;var d=e.button===3?-1:1;if(!jbTo(d))return;e.preventDefault();if(t==='mouseup')jbGo(d)},true)});
+var _pgTurnJb=pgTurn;pgTurn=function(){if(!VW.turn&&!S.pageLoading){jbSave();JB.tu=Date.now()}return _pgTurnJb.apply(this,arguments)};
+var _loadPageJb=loadPage;loadPage=async function(){var how=VW.turn||Date.now()-JB.tu<900?'turn':'';if(how!=='turn'||Date.now()-JB.tu>=900)jbSave();var rep=jbPass(how),r=await _loadPageJb.apply(this,arguments);jbAt(how,rep);return r};
+var _setTabJb=setTab;setTab=function(t){jbSave();var r=_setTabJb.apply(this,arguments);jbAt('tab',jbPass(''));return r};
+var _revBarJb=v7revBar;v7revBar=function(){var r=_revBarJb.apply(this,arguments);jbUp();return r};
+var _pgNavJb=pgNav;pgNav=function(){var r=_pgNavJb.apply(this,arguments);jbUp();return r};
 /* ▶ src/js/980-start.js */
 /* ===================== 앱 켜기 — 모든 조각이 준비된 뒤 한 번만 그린다 =====================
    새 기능을 만들 때 '맨 바깥에서 바로 그리기'를 넣지 말고 여기 차례에 더한다(앞 조각에서 그리면 뒤 조각이 고쳐 쓴 화면이 두 번 그려지고, 아직 없는 함수를 부르게 된다) */
