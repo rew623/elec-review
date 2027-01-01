@@ -42,7 +42,7 @@ function rv2List(){var L=[],Q=rv2Q(),n0={};
   var X=!S.cad&&pxAGet();if(X)pxTot(X).forEach(function(r){r.pg.forEach(function(q){if(q.st[0]!=='bad')return;var k=X.pg[q.p].k;add({c:CX_TG.test(r.c.kd)?'통신':CX_FG.test(r.c.kd)&&k!=='light'?'소방':k==='outlet'?'전열':'전등',s:'bad',t:pxLab(r.c)+(r.c.tag?' '+r.c.tag:'')+' — '+(/^합쳐서/.test(q.st[1])?q.st[1]:'수량표 '+(q.e.q+(q.e.xq||0))+' · 도면 '+(q.gn!=null?q.gn:q.e.n)),w:'',pg:q.p,px:r.i,f:[r.c.ty,r.c.nm]})})});
   /* 복사해 둔 갯수표·합계가 안 맞는 표 */if(X)Object.keys(X.pg).forEach(function(p){var g=X.pg[p],c=rv2Kd(g.k);if(g.cp)add({c:c,s:'bad',t:'갯수표가 '+rv2Sh(g.cp)+'와 똑같아요 — 다른 층 표를 복사해 두고 안 고친 것 같아요',w:rv2Tt(g.t),pg:+p,ps:[+p,g.cp]});(g.tt||[]).forEach(function(v){add({c:c,s:'warn',t:'갯수표 합계가 안 맞아요 — 적힌 합계 '+v[0]+' · 더하면 '+v[1],w:rv2Tt(g.t),pg:+p})})});
   /* 도면에서 센 수 ↔ 내역(확실한 짝만) */var OT=lnOut();rv2Cx().forEach(function(x){/* 이 내역에 없는 설비(비상방송 등) 도면에만 있는 기구는 도면 한 줄(lnOutRv)로 */var P=x.ps||[x.pg];if(P.length&&P.every(function(p){return OT[p]}))return;add(x)});
-  /* 범례끼리 이름·용량이 다른 것(491) */if(S.cad)csFixRv().concat(csDupRv(),cxGbRv()).forEach(function(x){add(x)});
+  /* 범례끼리 이름·용량이 다른 것(491) */if(S.cad)csFixRv().concat(csDupRv(),cxGbRv(),ntSan()).forEach(function(x){add(x)});
   /* 배선·배관 길이 ↔ 내역(모든 도면을 쟀을 때) */try{lnRv().forEach(function(x){add(x)})}catch(e){console.warn(e)}
   /* 트레이·전선관에 넣어 본 것(549) */try{t3Rv().forEach(function(x){add(x)})}catch(e){console.warn(e)}
   /* 평면도 ↔ 확대평면도 */if(S.cad){cxZoomL().forEach(function(x){add(x)});cxPipe().forEach(function(x){if(x.st!=='ok')add({id:'pipe-'+x.nm,c:'내역',s:'warn',t:x.nm+' 길이 — 도면 '+x.a+' m · 내역 '+x.b+' m',w:x.st==='short'?'내역이 평면 길이보다 짧아요':'내역이 평면의 '+x.r.toFixed(1)+'배예요',pg:x.pg[0],ps:x.pg})})}
