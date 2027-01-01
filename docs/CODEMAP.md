@@ -115,6 +115,7 @@
 | `js/547-mat.js` | 자재 치수 mt*: 케이블 바깥지름 `MT_W`(`mtOd`), 전선관 `MT_P`(`mtPi` 안지름), 트레이 `MT_T`·재질 `MT_M`, 도면 글 → 케이블 `mtRead` |
 | `js/548-amp.js` | 허용전류표 am*: 표 `AM_T`, 보정 `AM_C`(온도)·`AM_G`(묶음), 한 칸 `amOf`, 창 `amOpen`. 검토는 `S.set.amp`(160 `iz`·`ampPh`·`amNew`). 시험 `tools/tray-test.js` |
 | `js/549-tray3d.js` | 트레이·전선관 3D t3*: 배치 `t3Tray`·`t3Pipe`·`t3Duct`, 판정 `t3Judge`, 단면 `t3Draw`, 입체 `t3Build`, 창 `t3Open`·`t3Form`, 도면에서 `t3Fd`·`t3Wr`·`t3Docs`, 검토 목록 `t3Rv`. 시험 `tools/tray-test.js` |
+| `js/552-tap-check.js` | 누르면 맞는지 tc*: 판정 카드 `tcHtml`·`tcPut`(549의 `t3Judge`·`t3Draw`), 번호 `tcCir`(508 cirPop), 배관(512 tpPop), 트레이 누르기 `tcTap`·`tcSec`·`tcPop`. 확실히 못 읽은 것(`tcSoft`)은 ‘확인’까지만 |
 | `js/553-plan3d.js` | 평면도 → 방·벽·문·창·계단 b3*: `b3Plan`, 벽 `b3Pairs`, 창 `b3Win`, 나뉜 방 잇기 `b3Uni`. 시험 `tools/b3-test.js` |
 | `js/554-view3d.js` | 3D 도면 화면 `b3Open`·`b3Draw`: 심벌 높이 `b3Kind`, 다른 도면 겹치기 `b3Fit`, 트레이·간선 `b3Tray`, 방 안으로 `b3In`, 살펴볼 것 `B3.ck`, 나침반 `b3North`(ed-b3n-지문) |
 | `js/555-daylight.js` | 햇빛 dl*: 하늘 `dlSky`, 바깥 창 `dlWins`, 점·방 `dlPt`·`dlRoom`, 도면 한 장 `dlAdd`(q.dy), 창 쪽 등 `dlRow`·`dlLet`, 글 `dlSay`·`dlKec`, 나침반 `dlCp` |
@@ -140,7 +141,7 @@
 | `js/613-upload.js` | (열어 본 도면을 사업에 넣기 `rvPutOpen`) 도면·내역 올리기 `rv*`(공종·차수 고르기 `rvMulti`, 더하기 `rvAdd`), 잘못 들어간 차수 `rvMis*`, 단계 취소 `pjUndo`, 건축 도면 자리 `ax*`, 내려받기 `fl*` |
 | `js/617-quick.js` | 도면·내역 바로 열기 qk*: 사업 화면(610)·간단 화면(540)의 공종 단추 밑 두 칸 `qkHtml`, `qkRevs`(최종 먼저)·`qkDocs`·`qkNae`(변경→계약→발주→설계→차수), 내역서 보기 창 `qkBoq`(찾기·공종·도면에서 보기 `qkAt`), 미리 받기 `qkWarm` |
 | `js/618-offline.js` | 현장 도면 미리 받기 of*: 갈 현장 `ofSites`(출장·공사 중), 받을 파일 `ofFiles`(이 기기가 여는 것만), 받기 `ofRun`·저절로 `ofAuto`(맞추기 뒤), 단추 밑 한 줄 `ofLine`, 모아 보기 `ofSheet`. 켜고 끄기는 syncPol().pre(이 기기만) |
-| `js/619-supervise.js` | 감독용 도면 su*(상태 SU, body.su): 어느 도면 `suTop`(맨 나중에 올린 것)·`suWant`(감독용으로 열까), 열기 `suGo`→`suStart`, 막대 `suBar`, 도구 `suTool`·`suPal`, 긋기 `suDown`·`suMove`·`suUp`(펜슬·손바닥 `suPalm`), 표시 판 `suInk`, 고르기 `suSelL`·`suSelUp`(SU.S), 문지른 만큼 지우기 `suRub2`, 막대 자리 `suPos`·`suGrip`, 이 장에 고정 `suLk`(111 pgDrag·150 vBound가 SU.lk를 봄), 거리 `suDim`(538의 d 모양), 돌리기 `suRot`(stage를 CSS로 돌리고 `pos`에서 되돌림), 사진 `suShot`·`suPhs`, 지적 `suIssue`, 보내기 `suPic`·`suSend`, 앞 도면 표시 옮기기 `suOldGo` — 모양은 css/126-supervise |
+| `js/619-supervise.js` | 감독용 도면 su*(상태 SU, body.su): 어느 도면 `suTop`(맨 나중에 올린 것)·`suWant`(감독용으로 열까), 열기 `suGo`→`suStart`, 막대 `suBar`, 도구 `suTool`·`suPal`, 긋기 `suDown`·`suMove`·`suUp`(펜슬·손바닥 `suPalm`), 표시 판 `suInk`, 고르기 `suSelL`·`suSelUp`(SU.S), 문지른 만큼 지우기 `suRub2`, 막대 자리 `suPos`·`suGrip`, 이 장에 고정 `suLk`(111 pgDrag·150 vBound가 SU.lk를 봄), 거리 `suDim`(538의 d 모양), 돌리기 `suRot`(stage를 CSS로 돌리고 `pos`에서 되돌림), 더보기 `suMore`, 막대의 [검토] `suCk`(SU.ck — 켜야 기구가 눌림, 카드는 `ppHm`으로 막대에 붙음), 겹쳐보기 조작판 빌리기 `suOvl`, 사진 `suShot`·`suPhs`, 지적 `suIssue`, 보내기 `suPic`·`suSend`, 앞 도면 표시 옮기기 `suOldGo` — 모양은 css/126-supervise |
 | `js/612-doc-out.js` | 앱이 만든 문서 창(`openPrint`: 인쇄·PDF·한글·보내기), 한글 파일 만들기 `hxMake`·`hxHtml` |
 | `js/620-board.js` | 추진 사업 현황(BD)·메뉴 |
 | `js/630-fix119.js` | 모의 운영 고침: 사업 추가·고르기·서류 화면·출장 |

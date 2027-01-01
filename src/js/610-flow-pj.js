@@ -205,6 +205,6 @@ var _boqMoney119=boqMoney;boqMoney=async function(p){var r=await _boqMoney119.ap
 async function rvMerge(F){if(F.some(function(f){return !/\.pdf$/i.test(f.name)}))return null;await loadPdfLib();var P=window.PDFLib,o=await P.PDFDocument.create();for(var f of F){var d=await P.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true}),pg=await o.copyPages(d,d.getPageIndices());pg.forEach(function(q){o.addPage(q)})}
   return new File([await o.save()],F[0].name.replace(/\.pdf$/i,'')+' 외 '+(F.length-1)+'개.pdf',{type:'application/pdf',lastModified:Date.now()})}
 revForm=(function(f){return function(p,useCur){if(useCur)return f.apply(this,arguments);rvPick(p)}})(revForm);
-/* 차수 열기: PC는 검토(한눈에) 화면, 폰은 도면으로 */
-async function rvGo(s,r){S.cur={p:s.id,r:r.id};v7save();await revOpen(s,r);setTab(r.pdf?(innerWidth>=900?'sum':'qty'):'qa')}
+/* 차수 열기: 어디서나 도면부터(사용자가 정함). 검토 목록은 위의 [검토] */
+async function rvGo(s,r){S.cur={p:s.id,r:r.id};v7save();await revOpen(s,r);setTab(r.pdf?'qty':'qa')}
 
