@@ -121,6 +121,7 @@
 | `js/554-view3d.js` | 3D 도면 화면 `b3Open`·`b3Draw`: 심벌 높이 `b3Kind`, 다른 도면 겹치기 `b3Fit`, 트레이·간선 `b3Tray`, 방 안으로 `b3In`, 살펴볼 것 `B3.ck`, 나침반 `b3North`(ed-b3n-지문) |
 | `js/555-daylight.js` | 햇빛 dl*: 하늘 `dlSky`, 바깥 창 `dlWins`, 점·방 `dlPt`·`dlRoom`, 도면 한 장 `dlAdd`(q.dy), 창 쪽 등 `dlRow`·`dlLet`, 글 `dlSay`·`dlKec`, 나침반 `dlCp` |
 | `js/556-ceiling.js` | 천장 한 장에 cg*(상태 CG): 어느 도면 `cgSrc`·`cgPl`, 한 장 `cgPage`, 천장 것인지 `cgKind`, 자리 맞추기 `cgFine`, 선 떼기 `cgArt`, 한 층 `cgFloor`, 살필 곳 `cgChk`, 그리기 `cgDraw`, PDF `cgPdf`, 단추 `cgBtn`. 시험 `tools/ceil-test.js` |
+| `js/557-site.js` | 옥외 한 장에 og*(556 화면의 층 ‘OUT’): 도면 고르기 `ogTi`·이름 `ogKn`, 읽기 `ogPage`·`ogRead`(경로 Q.R·맨홀 Q.M·뺀 칸 Q.ex·주기 Q.nt), 맨홀 네모 `ogBox`, 선 묶기 `ogComp`, 바탕 맞추기 `ogFit`, 모으기 `ogFloor`·`ogPut`·`ogBase`, 살필 곳 `ogChk`, 그리기 `ogLines`·`ogMhs`, 카드 `ogCard`, 칩 `ogChips`. 시험 `tools/site-test.js` |
 | `js/551-onepage.js` | 한 장 표 o1*: 자료 `o1Data`(전선관 p·허용전류 a) 하나로 화면 `o1Html`·그림 `o1Img`·인쇄 `o1Prt` |
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
 | `js/560-cards-nav.js` | 그림 카드·화면 전환 |
