@@ -48,9 +48,14 @@ function cxSheetOf(C){if(C._so)return C._so;cxLoose(C);var F=C.fr||[],O=C._so=ne
 function cxSyms(C){
   if(C._sy)return C._sy;var SO=cxSheetOf(C),F=C.fr||[],W0=Math.max(C.pw,C.ph)*.06,n=C.ins.length,sym=new Uint8Array(n),sz=function(o){return o.bb?Math.max(o.bb[2]-o.bb[0],o.bb[3]-o.bb[1]):0};
   for(var i=0;i<n;i++){var o=C.ins[i],s=sz(o),lim=SO[i]>=0?(F[SO[i]].x1-F[SO[i]].x0)*.075:W0;if(!s||s>lim||/^_/.test(o.n))continue;var p=o.p,in2=false;while(p>=0){if(sym[p]){in2=true;break}p=C.ins[p].p}if(!in2)sym[i]=1}
+  cxCover(C,SO,sz,sym);
   /* 겹쳐 그린 것(같은 블록이 같은 자리) */
   var K={},dup=new Uint8Array(n);for(i=0;i<n;i++)if(sym[i]){var o2=C.ins[i],t=Math.max(.01,sz(o2)*.04),k=o2.n+'|'+Math.round(o2.x/t)+'|'+Math.round(o2.y/t);if(K[k])dup[i]=1;else K[k]=1}
   return C._sy={sym:sym,dup:dup}}
+/* 기호에 화각(부채꼴)을 붙여 만든 블록: 3 m 넘는 블록 안에 블록이 하나뿐이고 그것이 범례 등에 따로도 놓인 작은 기호(CCTV 카메라)면 → 바깥이 아니라 그 기호를 센다.
+   바깥 블록이 두 번 넘게 놓였을 때만(상세도·되풀이 방을 묶은 블록은 아님) */
+function cxCover(C,SO,sz,sym){var F=C.fr||[],u=function(i){return F[SO[i]].sf||C.f||1},top={},kid={},num={};C.ins.forEach(function(o,i){if(o.p>=0)(kid[o.p]||(kid[o.p]=[])).push(i);if(sym[i]&&SO[i]>=0){num[o.n]=(num[o.n]||0)+1;if(sz(o)/u(i)<1600)top[o.n]=1}});
+  C.ins.forEach(function(o,i){var K=kid[i],k=K&&K.length===1?C.ins[K[0]]:null;if(!k||!sym[i]||SO[i]<0||num[o.n]<2||kid[K[0]]||!top[k.n]||!k.bb||sz(o)/u(i)<3000||sz(k)>sz(o)/5)return;sym[i]=0;sym[K[0]]=1})}
 /* 범례 알아보기: 심벌이 세로로 나란하고 오른쪽 같은 자리에 글자가 있는 줄이 3개 이상 → 범례. 그 글자가 품목 이름.
    v11.10 갈래: 같은 블록이라도 범례에서 옆 글자(ST·A·C·E2·3 …)로 나눠 적었으면 도면에서도 그 글자를 읽어 따로 셈 → 심벌마다 o._k = 블록이름 또는 블록이름⟨ST⟩.
    한 줄에 심벌 여럿('1구, 2구, 3구 스위치')이면 차례대로 이름을 나눔. 등기구에 덧그린 사선(타입 표시)도 ⟨사선⟩으로 따로 셈. 세는 곳은 모두 o.n이 아니라 o._k를 쓴다 */
@@ -132,7 +137,7 @@ function cxSp(s){return String(s||'').split(/\s+/).filter(function(x){return !/^
 function cxName(C,n,o,map){map=map||{};if(map[n]&&map[n].t)return {t:map[n].t,k:cxKold(map[n].k,map[n].t)||cxKind(map[n].t),src:'직접'};var LN=cxLegend(C).names,L=LN[n],vr=cxVar(n),n0=n;n=cxBase(n);if(L&&L.no)return {t:'',k:'',src:''};if(L&&L.t)return {t:L.t,sp:cxSp(L.sp),k:L.k||(CX_WIRE.test(L.t)?'배선 표시':cxKind(L.t)||cxKind(L.t+' '+n)||''),src:L.l?'상세도':'범례'};
   if(vr){var b0=cxName(C,n,o,map),ad=vr==='사선'?' — 사선 있는 것':' '+vr;return {t:(b0.t||n)+ad,sp:b0.sp,k:b0.k,src:b0.src}}
   var a=o&&o.at;if(a&&(a.NAME||a.SPEC||a.KIND)){var t=(a.NAME||'').replace(/\s*Block D(ata)?\s*$/i,'').trim(),sp=(a.SPEC||'').replace(/\.dwg$/i,'').trim();var kk=/등기구/.test(a.KIND||'')?'등기구':/^SW/.test(a.KIND||'')?'스위치':/^RCT/.test(a.KIND||'')?'콘센트':/^PAN/.test(a.KIND||'')?'분전반':/^BOX/.test(a.KIND||'')?'박스':/배선|입상|입하/.test(a.KIND||'')?'배선 표시':'';if(t||sp)if(/맨홀|핸드홀/.test(n))kk='박스';if(/^분전반 문짝|^콘센트-\(일반\)|^스위치$|^매입 개방$|^IL직부|\.dwg/i.test(t)&&/[가-힣]/.test(n)){sp='';t=n.replace(/\.dwg$/i,'')}return {t:t||sp,sp:t?sp:'',k:kk||cxKind(t+' '+n),src:'블록 정보'}}
-  var nm=/^(A\$C|zw\$|\*|동적블록|_)/i.test(n)?'':n,k=cxKind(nm)||(nm?'':'');return {t:nm&&/[가-힣]{2}|brace/i.test(nm)?cxNice(nm,o&&o.l):'',k:k||(o&&CX_EL.test(o.l)&&!CX_ARC.test(o.l)?cxKind(o.l):''),src:k?'이름':''}}
+  var nm=/^(A\$C|zw\$|\*|동적블록|_)/i.test(n)?'':n,k=cxKind(nm)||(nm?'':'');/* 블록 이름이 번호뿐이어도 '헤드' 레이어에 놓인 것은 헤드다 */return {t:nm&&(/[가-힣]{2}|brace/i.test(nm)||o&&/헤드/.test(o.l)&&!/배관|티|엘보/.test(o.l))?cxNice(nm,o&&o.l):'',k:k||(o&&CX_EL.test(o.l)&&!CX_ARC.test(o.l)?cxKind(o.l):''),src:k?'이름':''}}
 /* 블록 이름을 품목 이름처럼: 버팀대·헤드, 앞의 차례 번호('1-모듈러잭') */function cxNice(n,l){n=n.replace(/^\d{1,2}[-_](?=[가-힣])/,'');if(/버팀대|brace/i.test(n)){var x=(n.match(/횡종|종횡|횡횡|종종|4방향|횡|종/)||[''])[0];return '흔들림 방지 버팀대'+(x?' ('+(x==='4방향'?x:x+'방향')+')':'')}if(/헤드|^sp[-_ ]?h/i.test(l||'')&&!/티|엘보|헤드/.test(n)||/^SP\s*헤드/i.test(n)){var t=(n.match(/(상향|하향|측벽)/)||(l||'').match(/(상향|하향|측벽)/)||[])[1],c=(n.match(/(6[0-9]|7[0-9]|9\d|1[0-4]\d)(?=\D|$)/)||[])[1];return '스프링클러헤드'+(t?' '+t+'형':'')+(c&&!/도형/.test(n)?' '+c+'℃':'')}return n}
 /* 도면 이름 → 종류(여럿일 수 있음) */
 var CX_ST=[['demo','철거',/철거/],['light','전등',/전등|(^|[^상])조명|등기구/],['outlet','전열',/전열(?!교환)|(^|[^상])콘센트/],['trunk','간선',/간선/],['power','동력',/동력/],['hvac','냉난방',/냉난방|냉방|난방|환기|에어컨|전열교환/],

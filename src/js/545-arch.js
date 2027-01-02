@@ -6,7 +6,7 @@ var AH={busy:0},AH_IT=[['ch','천장고'],['ce','천장'],['wa','벽'],['fl','�
   /* 법으로 정한 값이 아닌 흔한 값(창에서 고칠 수 있음): 바닥 마감 두께·천장틀과 천장재 두께·트레이 위 작업 여유·매입등 깊이, mm */AH_DF={ff:50,ct:50,wk:150,ld:120},
   AH_RM=/(실|교실|복도|홀|로비|현관|화장실|창고|계단|강당|체육관|식당|급식소|무대|도서관|센터|라운지|통로|방|관|소)(\(.*\))?[-\s]?\d{0,3}$/;
 /* p를 안 주면 지금 연 도면의 사업(docRev). 사업에 안 넣고 연 도면이면 어느 사업에도 안 붙인다(S.ahT) — 학교마다 건축 도면이 다르다 */
-function ahPj(){var d=docRev();return d?d.p:S.file?null:curProj()}
+function ahPj(){var d=docIn();return d?d.p:S.file?null:curProj()}
 function ahOwn(p){p=p||ahPj();return p?bizSibsOf(p).filter(function(q){return q.plan&&q.plan.arch})[0]||null:null}
 function ahGet(p){var q=ahOwn(p);return q?q.plan.arch:!p&&S.ahT&&S.ahT.k===scanKey()?S.ahT.A:null}
 /* 한 줄 요약: 방 74곳 · 층고 1·2층 */

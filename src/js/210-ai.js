@@ -78,6 +78,8 @@ function docRev(){var f=S.file,c=S.cur||{},q=S._dr;if(!f&&!S.opn||!S.projs)retur
   if(o){var P1=projById(o.p),R1=P1&&revAll(P1).filter(function(r){return r.id===o.r})[0];if(!R1||revFiles(R1).some(hit)||Date.now()-o.t>9e4)S.opn=null;else v={p:P1,r:R1}}
   if(!v&&r0&&revFiles(r0).some(hit))v={p:p0,r:r0};if(!v&&p0)bizSibsOf(p0).some(function(s){return v=at(s)});if(!v)S.projs.some(function(s){return v=at(s)});
   S._dr={f:f,o:S.opn,p:c.p,r:c.r,L:S.projs,t:Date.now(),v:v};return v}
+/* 화면의 도면 내용(S.cad·S.pdf)을 차수에 붙여 저장하거나 '이미 열려 있음'을 볼 때: 여는 중에는 docRev가 벌써 새 차수를 가리키지만 내용은 아직 앞 도면이다 → null */
+function docIn(){var d=docRev();return !d||S.opn||S.loading?null:d}
 /* 검토 화면·의견서에 적을 사업·차수. 사업에 안 넣고 연 도면이면 비운다(다른 학교 이름이 찍히지 않게). 도면 없이 내역만 든 차수는 고른 것 그대로 */
 function docPR(){var d=docRev(),r;if(d)return d;r=curRev();return S.file&&!(r&&!r.pdf)?{p:null,r:null}:{p:curProj(),r:r}}
 async function revOpen(p,r){

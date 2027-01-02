@@ -120,6 +120,7 @@
 | `js/553-plan3d.js` | 평면도 → 방·벽·문·창·계단 b3*: `b3Plan`, 벽 `b3Pairs`, 창 `b3Win`, 나뉜 방 잇기 `b3Uni`. 시험 `tools/b3-test.js` |
 | `js/554-view3d.js` | 3D 도면 화면 `b3Open`·`b3Draw`: 심벌 높이 `b3Kind`, 다른 도면 겹치기 `b3Fit`, 트레이·간선 `b3Tray`, 방 안으로 `b3In`, 살펴볼 것 `B3.ck`, 나침반 `b3North`(ed-b3n-지문) |
 | `js/555-daylight.js` | 햇빛 dl*: 하늘 `dlSky`, 바깥 창 `dlWins`, 점·방 `dlPt`·`dlRoom`, 도면 한 장 `dlAdd`(q.dy), 창 쪽 등 `dlRow`·`dlLet`, 글 `dlSay`·`dlKec`, 나침반 `dlCp` |
+| `js/556-ceiling.js` | 천장 한 장에 cg*(상태 CG): 어느 도면 `cgSrc`·`cgPl`, 한 장 `cgPage`, 천장 것인지 `cgKind`, 자리 맞추기 `cgFine`, 선 떼기 `cgArt`, 한 층 `cgFloor`, 살필 곳 `cgChk`, 그리기 `cgDraw`, PDF `cgPdf`, 단추 `cgBtn`. 시험 `tools/ceil-test.js` |
 | `js/551-onepage.js` | 한 장 표 o1*: 자료 `o1Data`(전선관 p·허용전류 a) 하나로 화면 `o1Html`·그림 `o1Img`·인쇄 `o1Prt` |
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |
 | `js/560-cards-nav.js` | 그림 카드·화면 전환 |
@@ -131,7 +132,7 @@
 | `js/590-edit-trash.js` | 고치기·지우기·휴지통·자료 정리 |
 | `js/595-drive.js` | 드라이브 큰 폴더 `gRoot`(표 gg=root), 자리로 폴더 찾기 `gDir`, 저절로 정리 `gdAuto`(옛 모양 나누기 `gdSplit`·겹친 폴더 `gdMerge`·자리 바뀐 것 `gpSettle`), 창 `gdSheet` |
 | `js/600-print.js` | 한 번에 인쇄 |
-| `js/604-fast.js` | 빠른 도면(차수 r.fx, .gdz): 쓸 수 있나 `fxOk`·열기 `fxDoc`·만들기 `fxMake`·한가할 때 `fxIdle`, 놓은 .gdz 열기 `fxTake`. 묶고 푸는 일은 워커 `cad-fast.js` |
+| `js/604-fast.js` | 빠른 도면(차수 r.fx, .gdz): 쓸 수 있나 `fxOk`·열기 `fxDoc`·만들기 `fxMake`·한가할 때 `fxIdle`, 원본과 같은지 `fxSame`(fx.ok), 놓은 .gdz 열기 `fxTake`. 묶고 푸는 일은 워커 `cad-fast.js` |
 | `js/605-phone-pdf.js` | 폰용 PDF(차수 r.vw): 만들기 `vwMake`, 폰에서 열기, DWG와 같은 저장 이름 `vwTag` |
 | `js/606-shrink.js` | 사진·PDF 용량 줄이기 `szFile`·`szPdf`·`szSheet`, 문서에 넣을 사진 `photoUrls` |
 | `js/607-read-doc.js` | 문서 읽기 rd*: hwp·hwpx·docx·xlsx·csv·html → 덩이 [{t}\|{h}\|{tab}\|{im}] → 글자 `rdText`·화면 `rdHtmlOf`·엑셀 `rdSheets`. HTML → PDF 파일 `htPdf`(펼치는 틀 `htFrame`), 그림 쪽 PDF `imPdf` |

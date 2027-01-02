@@ -69,7 +69,7 @@ function rv2Cx(){var q=S.qx,X=S.cad?null:pxAGet();if(!q||!q.D||!S.cad&&!X)return
 /* 마지막으로 검토한 앱 버전과 그때 나온 것(r.rv = {v,t,b 고칠 것,w 확인할 것,ids}) → 앱이 좋아졌으면 사업 화면에서 다시 검토하게, 새로 나온 것은 '새로' */
 function rv2Px(){S.spec=null;S.rngRes={};S.pxA=null;try{localStorage.removeItem(pxKey2())}catch(e){}}
 function rv2Hs(id){return strHash(id).split('.')[0].slice(-6)}
-function rv2Note(){try{var r=(docRev()||{}).r;if(!r||RV2.busy)return;var k=scanKey(),L=rv2List().filter(function(x){return x.s!=='info'&&!x.tq}),o=r.rv,first=RV2.nk!==k,old=first&&o&&o.v!==APP_VERSION;
+function rv2Note(){try{var r=(docIn()||{}).r;if(!r||RV2.busy)return;var k=scanKey(),L=rv2List().filter(function(x){return x.s!=='info'&&!x.tq}),o=r.rv,first=RV2.nk!==k,old=first&&o&&o.v!==APP_VERSION;
   if(first){RV2.nk=k;RV2.oi=old?o.ids||[]:null}RV2.nw={};if(RV2.oi)L.forEach(function(x){if(RV2.oi.indexOf(rv2Hs(x.id))<0)RV2.nw[x.id]=1});
   if(!o||o.v!==APP_VERSION||o.b+o.w!==L.length){r.rv={v:APP_VERSION,t:Date.now(),b:L.filter(function(x){return x.s==='bad'}).length,w:L.filter(function(x){return x.s==='warn'}).length,ids:L.slice(0,400).map(function(x){return rv2Hs(x.id)})};PDB.save(S.projs)}
   if(old){var n=Object.keys(RV2.nw).length;toast('새 버전으로 다시 검토했어요'+(n?' — 새로 나온 것 '+n+'건':' — 새로 나온 것은 없어요')+'.',4500)}}catch(e){console.warn('RVN',e)}}

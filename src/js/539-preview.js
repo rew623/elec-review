@@ -41,7 +41,7 @@ function pvGrid(Q){var cur=!Q,mm=cur?drK():Q.mm;if(!mm)return null;if(cur){var k
   if(cur)PV.G=G;return G}
 /* 글 → 방 이름('' = 방 이름이 아님) */
 var PV_SUB=/계단|화장실|창고|현관|샤워|청소|EPS|TPS/;
-function pvRnm(t){var s=t.s.replace(/\s+/g,'');return s.length>16||s.length<2||!/실$|실\d*$|실\(|교실|복도|홀|화장실|창고|계단|현관|로비|강당|체육관|식당|센터|준비|기계|전기|방재|관$|클래스$|스튜디오|휴게|라커|샤워|통로/.test(s)||/[:：=]|평면|설비|범례|참조|공사|배관|전선관|박스|스위치|소등|사무소|설계업|인출|전원|철거|이설|^[(\[]/.test(s)?'':s}
+function pvRnm(t){var s=t.s.replace(/\s+/g,'');return s.length>16||s.length<2||!/실$|실\d*$|실\(|교실|복도|홀|화장실|창고|계단|현관|로비|강당|체육관|식당|센터|준비|기계|전기|방재|관$|클래스$|스튜디오|휴게|라커|샤워|통로/.test(s)||/[:：=]|평면|설비|범례|참조|공사|배관|전선관|박스|스위치|소등|사무소|설계업|인출|전원|철거|이설|추가|변경|교체|^[(\[]/.test(s)?'':s}
 /* 방 이름을 딱 감싼 상자들(이름 줄 + 그 아래 번호·레벨 줄까지) [[x0,y0,x1,y1]…] */
 var PV_NM=/실$|실\d*(-\d+)?$|실\d*\(|교실|복도|홀|화장실|창고|계단|현관|로비|강당|체육관|식당|준비|휴게|라커|샤워|통로|입구|경사로|서고|EPS|TPS/;
 function pvBoxes(Q){if(Q.bx)return Q.bx;var L=pvSg(Q),H=[],o=[],i;for(i=0;i<L.length;i+=4)if(Math.abs(L[i+1]-L[i+3])<.35){var l=Math.abs(L[i]-L[i+2]);if(l>8&&l<260)H.push([Math.min(L[i],L[i+2]),Math.max(L[i],L[i+2]),(L[i+1]+L[i+3])/2])}if(!H.length)return Q.bx=o;H.sort(function(a,b){return a[2]-b[2]});
