@@ -179,9 +179,10 @@ function paint(){
 /* 넓은 화면은 위쪽 단추 자리를 비우고 맞춤 */
 function fitTop(){if(PV.on)return 0;var b=document.getElementById('tb2');return innerWidth>=980&&b&&b.offsetHeight?b.offsetHeight+18:0}
 /* 폰(세로)은 아래쪽 단추 줄 자리를 비움. 폰을 가로로 보면 단추가 옆이라 비울 것 없음 */
-function fitBot(){var p=document.getElementById('pvBar');if(p)return p.offsetHeight+20;var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight&&b.offsetWidth>b.offsetHeight?b.offsetHeight+14:0}
+/* 폰을 가로로 들고 미리 보기 조건을 펼치면 막대가 오른쪽에 선다 */function pvSide(){var p=document.getElementById('pvBar');return p&&getComputedStyle(p).getPropertyValue('--side').trim()==='1'?p:null}
+function fitBot(){var p=document.getElementById('pvBar');if(p)return pvSide()?0:p.offsetHeight+20;var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight&&b.offsetWidth>b.offsetHeight?b.offsetHeight+14:0}
 /* 폰을 가로로 들면 오른쪽 세로 단추 줄 자리를 비움 */
-function fitRt(){if(PV.on)return 0;var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight>b.offsetWidth?b.offsetWidth+12:0}
+function fitRt(){if(PV.on){var p=pvSide();return p?p.offsetWidth+16:0}var b=document.getElementById('tb2');return innerWidth<980&&b&&b.offsetHeight>b.offsetWidth?b.offsetWidth+12:0}
 /* 왼쪽은 크게 볼 때의 ◀ ▶ */function fitLt(){var b=innerWidth<980&&vBig()&&document.getElementById('pgNav');return b&&b.offsetHeight>b.offsetWidth?b.offsetWidth+12:0}
 function fitFor(pw,ph,x0,y0){var r=stage.getBoundingClientRect(),tp=fitTop(),lt=fitLt(),w=r.width-fitRt()-lt,h=r.height-tp-fitBot(),z=Math.min(w/pw,h/ph);return {z:z,x:(x0||0)-(w/z-pw)/2-lt/z,y:(y0||0)-(h/z-ph)/2-tp/z}}
 /* 전체 배치는 도면들이 놓인 자리에 */

@@ -104,7 +104,7 @@
 | `js/537-edit-qty.js` | 수량 고치기(모든 도면 같은 막대 `eqBar`): 빼기·더하기 `eqTap`·네모 `eqBox`·처음으로 `eqReset`, PDF 고친 것 `pxEd`(ed-pxed-지문) |
 | `js/538-draft.js` | 재기·덧그리기·글자 찾기(DR): 명령표 `DR_A`, 모양 `drGeo`, 붙기 `drSnap`, 막대 `drBar`, 인쇄에 섞기 `plSub`(DWG)·`drLib`(PDF), 저장 ed-dr- |
 | `js/538-pen.js` | 필기 획 pn*: 압축 저장 `pnMk`·`pnPts`, 부드러운 선 `pnBez`, 힘에 따른 굵기 `pnPath`, 그리기 `pnDraw`, 출력 모양 `pnGeo`, 닿았나 `pnDist`, 잘게 나누기 `pnDense`, 떨림 보정 `pnSm`, 멈추면 도형 `pnShape` |
-| `js/539-preview.js` | 설치 전 미리 보기(PV): 방 나누기 `pvGrid`, 조명 `pvLight`, 감지기 `pvDet`, 헤드 `pvHead`, 거리 `pvDist`, 와이파이 `pvAp`, CCTV `pvCam`, 방 이름 지시선 `pvLbl`·`pvLead`, 코트 선 합치기 `pvCourt`, 막대 `pvBar` — 종류를 더할 때 `PV_K`·`pvKs`·`pvRun` |
+| `js/539-preview.js` | 설치 전 미리 보기(PV): 방 나누기 `pvGrid`, 조명 `pvLight`, 감지기 `pvDet`, 헤드 `pvHead`, 거리 `pvDist`, 와이파이 `pvAp`, CCTV `pvCam`, 방 이름 지시선 `pvLbl`·`pvLead`, 코트 선 합치기 `pvCourt`, 막대 `pvBar` — 종류를 더할 때 `PV_K`·`pvKs`·`pvRun` 가림에 잘린 벽·문 잇기 `pvHeal`·`pvArcs`, 폰 한 줄 막대 `pvMini`, 건물에 맞추기 `pvFit`. |
 | `js/542-lux.js` | 조도 계산 lx*: 배광 파일 읽기 `lxIes`·`lxLdt`·`lxRead`, 빔각만 아는 등 `lxBm`, 광도 `lxI`, 바로 온 빛 `lxD1`, 방 되튐 `lxRoom`(방사도법), 도면 한 장 `lxCalc`(539 `pvLight`가 그림으로), 네모 방 시험 `lxTry` — 고치면 `node tools/lux-test.js` |
 | `js/543-lux-sheet.js` | 배광 보관함 `lxPut`·`lxTb`(ed-lxl), 넣기 `lxTake`·`lxGive`, 조도 계산표 `lxSheet`·`lxAll`(계산해 둔 것 `lxC`), 햇빛 요약 `lxDyS`, 엑셀 `lxXl`·인쇄 `lxPrt` |
 | `js/548-lux-doc.js` | 설계사 조도계산서 읽기 lxd*: Relux·DIALux PDF `lxdPages`·`lxdVal`, 광속법 표 `lxdTab`, 방 짝짓기 `lxdMatch`·점검 `lxdFlag` |
