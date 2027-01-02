@@ -21,3 +21,6 @@ function ldSet(v){if(LD.on===v)return;var c=document.documentElement.classList;i
 /* wide: 볼 것이 가로로 긴가. 폰(짧은 쪽 700 아래)을 세로로 들었을 때만 눕힌다 */
 function ldOn(wide){if(!wide||!matchMedia('(pointer:coarse)').matches||Math.min(LD.w(),LD.h())>=700)return false;LD.want=1;if(LD.w()<LD.h())ldSet(1);return true}
 function ldOff(){LD.want=0;ldSet(0)}
+/* 크게 볼 때 오른쪽 기능 띠 접기: 띠 왼쪽 가장자리의 손잡이 하나(감독 #suBar · 한번에 보기 #cgBr · 검토 #tb2가 같이 씀). 접어도 도면 이름은 작게 남는다 */
+function rlB(){var h=document.body.classList.contains('rl-h');return '<button type="button" class="rl-b" aria-expanded="'+!h+'" aria-label="'+(h?'기능 보이기':'기능 숨기기')+'"><i></i></button>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rl-b');if(!b)return;e.stopPropagation();var h=document.body.classList.toggle('rl-h');[].forEach.call(document.querySelectorAll('.rl-b'),function(x){x.setAttribute('aria-expanded',!h);x.setAttribute('aria-label',h?'기능 보이기':'기능 숨기기')});if(CG.on)cgSize();else if(SU.on===1)suFit();else if(vBig()){var z=S.view.z/(S.fitZ||1);if(z<1.02){fitView();draw()}}},true);

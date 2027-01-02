@@ -14,7 +14,7 @@
 | `js/110-draw.js` | 도면 그리기: GLX(WebGL2)·옛 캔버스 |
 | `js/111-view.js` | 도면 보기(VW): 보는 자리만 바뀔 때 `vdraw`(cv를 옮기고 키움 → 멈추면 `vPaint`), 밑그림 `vGrab`·`vMake`·`pgPre`, 부드럽게 `vTo`·`vGlide`, 넘기기 `pgDrag`·`pgGo`·`pgTurn`, 전체↔한 장 `pgAll` |
 | `js/112-pdfium.js` | 스캔 PDF 쪽을 PDFium 워커로(PDFM): 열기 `pfOpen`·쪽 그림 `pfPage`·미리 `pfAhead`·확대 조각 `pfSharp`(S.hd)·바탕 깔기 `pdfBg`(안 되면 pdf.js) |
-| `js/113-land.js` | 크게 = 가로로 눕히기 ld*(상태 LD): `ldOn(가로로 긴가)`·`ldOff`, 실제로 눕히고 세움 `ldSet`, @media `ldQ`·`ldMq`. 창 크기·손가락 자리·getBoundingClientRect·elementFromPoint를 눕힌 것으로 돌려준다 — 검토 530 `stFs`·감독 619 `suFull`·한 장에 556 `cgBig`. 시험 `tools/view-test.js` |
+| `js/113-land.js` | 크게 = 가로로 눕히기 ld*(상태 LD): `ldOn(가로로 긴가)`·`ldOff`, 실제로 눕히고 세움 `ldSet`, @media `ldQ`·`ldMq`. 창 크기·손가락 자리·getBoundingClientRect·elementFromPoint를 눕힌 것으로 돌려준다 — 검토 530 `stFs`·감독 619 `suFull`·한 장에 556 `cgBig`. 오른쪽 기능 띠 접는 손잡이 `rlB`(body.rl-h). 시험 `tools/view-test.js` |
 | `js/120-qa.js` | 내역 검토 엔진 1: 산출서·집계표·내역서 읽기·맞추기 |
 | `js/130-cad-ies.js` | CAD 열기 1 · 옛 기억 파일 다시 읽기 `cxStl` |
 | `js/140-model.js` | 검토 모델링: 축척·장비 이격·조도·트레이·3D 보기 |
