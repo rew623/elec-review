@@ -14,6 +14,7 @@
 | `js/110-draw.js` | 도면 그리기: GLX(WebGL2)·옛 캔버스 |
 | `js/111-view.js` | 도면 보기(VW): 보는 자리만 바뀔 때 `vdraw`(cv를 옮기고 키움 → 멈추면 `vPaint`), 밑그림 `vGrab`·`vMake`·`pgPre`, 부드럽게 `vTo`·`vGlide`, 넘기기 `pgDrag`·`pgGo`·`pgTurn`, 전체↔한 장 `pgAll` |
 | `js/112-pdfium.js` | 스캔 PDF 쪽을 PDFium 워커로(PDFM): 열기 `pfOpen`·쪽 그림 `pfPage`·미리 `pfAhead`·확대 조각 `pfSharp`(S.hd)·바탕 깔기 `pdfBg`(안 되면 pdf.js) |
+| `js/113-land.js` | 크게 = 가로로 눕히기 ld*(상태 LD): `ldOn(가로로 긴가)`·`ldOff`, 실제로 눕히고 세움 `ldSet`, @media `ldQ`·`ldMq`. 창 크기·손가락 자리·getBoundingClientRect·elementFromPoint를 눕힌 것으로 돌려준다 — 검토 530 `stFs`·감독 619 `suFull`·한 장에 556 `cgBig`. 시험 `tools/view-test.js` |
 | `js/120-qa.js` | 내역 검토 엔진 1: 산출서·집계표·내역서 읽기·맞추기 |
 | `js/130-cad-ies.js` | CAD 열기 1 · 옛 기억 파일 다시 읽기 `cxStl` |
 | `js/140-model.js` | 검토 모델링: 축척·장비 이격·조도·트레이·3D 보기 |
@@ -73,7 +74,7 @@
 | `js/495-cad-set.js` | 나뉜 도면 한 벌: 차수의 DWG 여러 개를 이어 하나처럼 `revDoc`·`cxsJoin`(파일마다 축척은 `fr.sf`), 여러 개 골라 열기 `cxsOpen`, 도면 합치기 `cxsPick`(저장은 608 `FC_DO.join`), 외부참조 끼우기 `cxr*`(판독기가 묻는 이름의 파일을 찾아 줌) |
 | `js/494-cad-open.js` | CAD 열기 뒷일: 붙인 그림 `cxIms`, 못 그린 것 알림 `cxMissHtml`, 다시 읽어 쪽·자리가 바뀐 도면의 메모 옮기기 `cxPgMig` |
 | `js/492-cx-zoom.js` | CAD: 풀린 심벌(cxLoose)·확대평면도 겹침(cxZoom)·소화배관 길이(cxPipe) |
-| `js/498-sheet-list.js` | 도면목록표·도면명 shl*: 목록표 읽기 `shlTab`, 올린 도면과 맞추기 `shlGet`(없는 것 no·이름 다른 것 df), 검토 목록 `shlRv`, 못 잰 까닭 `shlWhy`, 표제란 ‘도면명’ 칸 `shlTb`(490 cxFrames가 부름), 목록표로 가리기 `shlFix`(495 cxFrames 감싼 곳), 같은 층인지 `shlFlq` |
+| `js/498-sheet-list.js` | 도면목록표·도면명 shl*: 목록표 읽기 `shlTab`, 올린 도면과 맞추기 `shlGet`(없는 것 no·이름 다른 것 df), 검토 목록 `shlRv`, 못 잰 까닭 `shlWhy`, 표제란 ‘도면명’ 칸 `shlTb`(490 cxFrames가 부름), 목록표로 가리기 `shlFix`(495 cxFrames 감싼 곳), 같은 층인지 `shlFlq`. 도면 번호·이름 어긋남 sht*: 모으기 `shtGet`, 지적 `shtRv`, 겹쳐 찍힌 번호 `shtOv`, 표제란 ↔ 그림 제목 `shtTtl`, PIT층 ↔ 지하1층 `shtPit`, 같은 이름인지 `shtNm`. 시험 `tools/tick-test.js` |
 | `js/500-el.js` | 전기 계통 읽기(EL) |
 | `js/501-note-ck.js` | 선 옆 간선 글 견주기 nt*: 글 읽기 `ntRead`·`ntSpec`, 한 장 `ntPage`, 규격 글 없는 옥외 구간 `ntBare`, 견주기 `ntCross`(500 elCross가 부름 → 검토 목록), 산출서 간선 줄의 굵기 ↔ 케이블 표 `ntSan`, 산출서 안에서 관 ↔ 트레이 굵기 `ntSanIn`(640 rv2List가 부름). 시험 `tools/note-ck-test.js` |
 | `js/505-feeder.js` | 전력간선 길이 fd*: 번호 글자 규칙 `fdNo`(한 곳), 번호표 `fdTab`·`fdSch`·표 이름 `fdTtl`·남의 몫 `fdXt`, 선 그래프 `fdNet`·`fdPath`, 분전반 그림 `fdDgB`, 트레이 `fdTray`·`fdBand` + 이름표 `fdTips`·나란한 선 `fdPair`·고르기 `fdTrk`, 번호 동그라미 `fdMark`, 방 이름 → 그 방 분전반 `fdOwn`(`fdAsg`), 분전반 쪽 내려오기 `fdEndT`, 못 믿는 까닭 `fdDt`(c.dt), 층 맞추기 `fdFit`·`fdLink`, 이름 맞추기 `fdAl`·`fdIds`·`fdRoom`, 끊긴 곳 건너뛰기 `fdJump`, 합계 `fdRun`·`fdSum`, 쪽 선·글자 읽기 `fdIn`(PDF·CAD 같은 모양) · 레이스웨이 네모 → 가운데 선 `fdRw` |
@@ -120,8 +121,8 @@
 | `js/553-plan3d.js` | 평면도 → 방·벽·문·창·계단 b3*: `b3Plan`, 벽 `b3Pairs`, 창 `b3Win`, 나뉜 방 잇기 `b3Uni`. 시험 `tools/b3-test.js` |
 | `js/554-view3d.js` | 3D 도면 화면 `b3Open`·`b3Draw`: 심벌 높이 `b3Kind`, 다른 도면 겹치기 `b3Fit`, 트레이·간선 `b3Tray`, 방 안으로 `b3In`, 살펴볼 것 `B3.ck`, 나침반 `b3North`(ed-b3n-지문) |
 | `js/555-daylight.js` | 햇빛 dl*: 하늘 `dlSky`, 바깥 창 `dlWins`, 점·방 `dlPt`·`dlRoom`, 도면 한 장 `dlAdd`(q.dy), 창 쪽 등 `dlRow`·`dlLet`, 글 `dlSay`·`dlKec`, 나침반 `dlCp` |
-| `js/556-ceiling.js` | 천장 한 장에 cg*(상태 CG): 어느 도면 `cgSrc`·`cgPl`, 한 장 `cgPage`, 천장 것인지 `cgKind`, 자리 맞추기 `cgFine`, 선 떼기 `cgArt`, 한 층 `cgFloor`, 살필 곳 `cgChk`, 그리기 `cgDraw`, 아래 막대 `cgBar`(619와 같은 모양), 화면 맞춤 `cgFull`·`cgSize`, 크게 `cgBig`, 손짓 `cgTouch`, 층 바꾸기 `cgTo`·◀▶ `cgStep`, 바탕 선 `cgArch`·표제란 `cgEdge`, 벽으로 못 맞춘 장 `cgVote`, PIT층=지하1층 `cgPit`, 나머지 층 미리 `cgPre`, PDF `cgPdf`, 단추 `cgBtn`. 시험 `tools/ceil-test.js` |
-| `js/557-site.js` | 옥외 한 장에 og*(556 화면의 층 ‘OUT’): 도면 고르기 `ogTi`·이름 `ogKn`, 읽기 `ogPage`·`ogRead`(경로 Q.R·맨홀 Q.M·뺀 칸 Q.ex·주기 Q.nt), 맨홀 네모 `ogBox`, 선 묶기 `ogComp`, 바탕 맞추기 `ogFit`, 모으기 `ogFloor`·`ogPut`·`ogBase`, 살필 곳 `ogChk`, 도면 그대로 `ogRaw`, 그리기 `ogLines`·`ogMhs`·글 `ogTx`, 카드 `ogCard`, 칩 `ogChips`. 시험 `tools/site-test.js` |
+| `js/556-ceiling.js` | 천장 한 장에 cg*(상태 CG): 어느 도면 `cgSrc`·`cgPl`, 한 장 `cgPage`, 천장 것인지 `cgKind`, 자리 맞추기 `cgFine`, 선 떼기 `cgArt`, 한 층 `cgFloor`, 살필 곳 `cgChk`, 그리기 `cgDraw`, 막대와 공종별 기구 표시 `cgBar`(619와 같은 모양, 크게 보면 오른쪽 띠)·켜고 끄기 `cgKs`·한 공종 `cgKys`, 알림 `cgInf`, 화면 맞춤 `cgFull`·`cgSize`, 크게 `cgBig`, 손짓 `cgTouch`, 층 바꾸기 `cgTo`·◀▶ `cgStep`, 바탕 선 `cgArch`·표제란 `cgEdge`, 벽으로 못 맞춘 장 `cgVote`, PIT층=지하1층 `cgPit`, 나머지 층 미리 `cgPre`, PDF `cgPdf`, 단추 `cgBtn`. 시험 `tools/ceil-test.js` |
+| `js/557-site.js` | 옥외 한 장에 og*(556 화면의 층 ‘OUT’): 도면 고르기 `ogTi`·이름 `ogKn`, 읽기 `ogPage`·`ogRead`(경로 Q.R·맨홀 Q.M·뺀 칸 Q.ex·주기 Q.nt), 맨홀 네모 `ogBox`, 선 묶기 `ogComp`, 바탕 맞추기 `ogFit`, 모으기 `ogFloor`·`ogPut`·`ogBase`, 살필 곳 `ogChk`, 도면의 기호와 나머지 나누기 `ogRaw`(P·Tx 늘 / P2·T2 누른 도면만), 색 `ogCl`, 그리기 `ogLines`·`ogMhs`·이름 `ogNms`·글 `ogTx`, 카드 `ogCard`, 칩 `ogChips`·`ogRun`. 시험 `tools/site-test.js` |
 | `js/558-over-pen.js` | 겹친 도면 필기 cn*(상태 CN): 저장 자리 `cnKey`(538 표시와 같은 모양), 그리기 `cnDraw`·`cnInk`, 긋기 `cnDown`·`cnMove`·`cnUp`, 지우개 `cnRub`, 막대 `cnBar`. 시험 `tools/ceil-test.js` |
 | `js/551-onepage.js` | 한 장 표 o1*: 자료 `o1Data`(전선관 p·허용전류 a) 하나로 화면 `o1Html`·그림 `o1Img`·인쇄 `o1Prt` |
 | `js/550-defect-week.js` | 하자 관리·법정 기한·업무 정리 |

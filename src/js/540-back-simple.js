@@ -2,7 +2,7 @@
    폰 뒤로 가기(popstate)·PC Esc 둘 다 bkBack 하나로. ① 떠 있는 창(BK_OV) 중 맨 위 — 창 안에서 한 단계 들어가 있으면(BK_STEP) 그 단계부터 ② 도면 위 상태(고른 심벌·표시 중·지우기·크게) ③ 사진 고르기 ④ 지도(메뉴·건물 카드·찾기·학교 시트) ⑤ 앞 화면(BK.h)
    새 창을 만들 때: .esheet 안 .es-head 마지막 버튼 또는 aria-label="닫기"가 닫기 버튼이면 따로 할 것 없음. 창 안 '← 돌아가기' 버튼은 BK_STEP에 id를 더한다 */
 var BK={h:[],t:0,pop:0},BK_OV='.esheet,.lawpk,.cam,.cam-set,.cs-pick,.m3d,.dwp,.ihelp,.ph-z,.cadprog',BK_STEP='#prBk2,#prBk,#pmBk,#pmX,#iwBack,#lbBack,#psBk,#cmCancel,#pxStop,#mCancel',
-  BK_X='#cgO,[aria-label="닫기"],#esX,#b3X,#bvX,#camX,#cvX,#m3dClose,#qxX,#cbX,#ihClose,#cadProgX,#lpX',BK_RT={home:1,prog:1,stat:1,docs:1,more:1,photo:1,smh:1,sms:1,smf:1,smd:1,cal:1};
+  BK_X='[aria-label="닫기"],#esX,#b3X,#bvX,#camX,#cvX,#m3dClose,#qxX,#cbX,#ihClose,#cadProgX,#lpX',BK_RT={home:1,prog:1,stat:1,docs:1,more:1,photo:1,smh:1,sms:1,smf:1,smd:1,cal:1};
 function bkVis(e){return !!e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'}
 function bkTop(){var top=null,tz=-1;document.querySelectorAll(BK_OV).forEach(function(o){if(!bkVis(o))return;var a=o;while(a.parentElement&&a.parentElement!==document.body)a=a.parentElement;var z=parseInt(getComputedStyle(a).zIndex,10)||0;if(z>=tz){tz=z;top=o}});return top}
 function bkMine(o,sel){return [].slice.call(o.querySelectorAll(sel)).filter(function(b){return bkVis(b)&&b.closest(BK_OV)===o})}

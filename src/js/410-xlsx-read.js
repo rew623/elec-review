@@ -51,7 +51,7 @@ function floorKey(s){
   s=String(s||'').replace(/\s+/g,'');
   var m;
   if(/PIT|피트/i.test(s))return 'PIT';
-  if(/RF|옥탑|지붕|PH/i.test(s))return 'RF';
+  if(/RF|옥탑|옥상층|지붕|PH/i.test(s))return 'RF';
   if((m=s.match(/(?:B|지하)(\d+)/i)))return 'B'+m[1];
   if((m=s.match(/(\d+)(?:F|층)/i)))return m[1]+'F';
   return null;
